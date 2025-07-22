@@ -34,6 +34,13 @@ export default function CameraScreen() {
   const [isZooming, setIsZooming] = useState(false);
   const [flashMode, setFlashMode] = useState<'off' | 'on' | 'auto'>('off');
 
+  // 화면 방향 감지
+  const [screenData, setScreenData] = useState(Dimensions.get('window'));
+  const [isLandscape, setIsLandscape] = useState(false);
+  const [actualImageOrientation, setActualImageOrientation] = useState<
+    'portrait' | 'landscape'
+  >('portrait');
+
   // 동영상 관련 상태
   const [recordingMode, setRecordingMode] = useState<'photo' | 'video'>(
     'photo',
@@ -56,6 +63,44 @@ export default function CameraScreen() {
     initialZoom: number | null;
   }>({initialDistance: null, initialZoom: null});
 
+  // 화면 방향 감지 (더 강력한 방법)
+  useEffect(() => {
+    const updateLayout = (result: any) => {
+      const {width, height} = result.window;
+      setScreenData(result.window);
+      const newIsLandscape = width > height;
+
+      console.log('=== 방향 변화 감지 ===');
+      console.log('화면 크기:', `${width}x${height}`);
+      console.log(
+        '방향:',
+        newIsLandscape ? '가로 (LANDSCAPE)' : '세로 (PORTRAIT)',
+      );
+      console.log('이전 방향:', isLandscape ? '가로' : '세로');
+      console.log('==================');
+
+      setIsLandscape(newIsLandscape);
+    };
+
+    // 초기 방향 설정
+    const initial = Dimensions.get('window');
+    setScreenData(initial);
+    const initialIsLandscape = initial.width > initial.height;
+    setIsLandscape(initialIsLandscape);
+
+    console.log('=== 초기 방향 설정 ===');
+    console.log('초기 화면 크기:', `${initial.width}x${initial.height}`);
+    console.log(
+      '초기 방향:',
+      initialIsLandscape ? '가로 (LANDSCAPE)' : '세로 (PORTRAIT)',
+    );
+    console.log('==================');
+
+    const subscription = Dimensions.addEventListener('change', updateLayout);
+
+    return () => subscription?.remove();
+  }, [isLandscape]);
+
   useEffect(() => {
     if (!hasPermission) {
       requestPermission();
@@ -70,6 +115,14 @@ export default function CameraScreen() {
       }
     };
   }, []);
+
+  // 카메라 크기 및 위치 계산
+  const getCameraLayout = () => {
+    const width = screenData.width;
+    const height = (width * 4) / 3;
+    const marginTop = 0;
+    return {width, height, marginTop};
+  };
 
   // 핀치 제스처 처리를 위한 PanResponder
   const panResponder = useRef(
@@ -142,10 +195,28 @@ export default function CameraScreen() {
   const takePhoto = async () => {
     if (camera.current == null) return;
     try {
+      console.log('=== 사진 촬영 ===');
+      console.log('현재 isLandscape:', isLandscape);
+      console.log('===============');
+
       const photo = await camera.current.takePhoto({
         flash: flashMode,
       });
       setCapturedPhoto(photo.path);
+
+      // 이미지 크기 확인
+      Image.getSize(
+        `file://${photo.path}`,
+        (width, height) => {
+          console.log('Image.getSize 성공:', width, 'x', height);
+          const imageOrientation = width > height ? 'landscape' : 'portrait';
+          setActualImageOrientation(imageOrientation);
+          console.log('설정된 이미지 방향:', imageOrientation);
+        },
+        error => {
+          console.log('Image.getSize 실패:', error);
+        },
+      );
 
       setTimeout(() => {
         setShowButtons(true);
@@ -160,6 +231,10 @@ export default function CameraScreen() {
     if (camera.current == null) return;
 
     try {
+      console.log('=== 동영상 녹화 시작 ===');
+      console.log('현재 isLandscape:', isLandscape);
+      console.log('==================');
+
       setIsRecording(true);
       setRecordingTime(0);
 
@@ -169,7 +244,7 @@ export default function CameraScreen() {
       }, 1000);
 
       await camera.current.startRecording({
-        flash: flashMode === 'auto' ? 'on' : flashMode, // auto일 때는 on으로 변환
+        flash: flashMode === 'auto' ? 'on' : flashMode,
         onRecordingFinished: video => {
           console.log('🎥 동영상 녹화 완료:', video);
           setCapturedVideo(video.path);
@@ -254,6 +329,7 @@ export default function CameraScreen() {
     setZoom(1);
     setRecordingTime(0);
     setIsVideoPlaying(false);
+    setActualImageOrientation('portrait');
   };
 
   const handleConfirm = () => {
@@ -294,19 +370,45 @@ export default function CameraScreen() {
 
   // 사진/동영상이 찍힌 상태
   if (capturedPhoto || capturedVideo) {
+    const cameraLayout = getCameraLayout();
+
     return (
       <View style={styles.container}>
         {/* 미리보기 */}
         {capturedPhoto ? (
           <Image
             source={{uri: `file://${capturedPhoto}`}}
-            style={styles.previewImage}
+            style={[
+              styles.previewImage,
+              actualImageOrientation === 'landscape'
+                ? {
+                    // 실제 가로 이미지일 때: 3:4 비율 컨테이너
+                    width: cameraLayout.width,
+                    height: (cameraLayout.width * 3) / 4,
+                    marginTop:
+                      (cameraLayout.height - (cameraLayout.width * 3) / 4) / 2,
+                  }
+                : {
+                    // 실제 세로 이미지일 때: 4:3 비율 컨테이너
+                    width: cameraLayout.width,
+                    height: cameraLayout.height,
+                    marginTop: cameraLayout.marginTop,
+                  },
+            ]}
           />
         ) : capturedVideo ? (
           <View>
             <Video
               source={{uri: `file://${capturedVideo}`}}
-              style={styles.previewImage}
+              style={[
+                styles.previewImage,
+                {
+                  width: cameraLayout.width,
+                  height: cameraLayout.height,
+                  marginTop: cameraLayout.marginTop,
+                  alignSelf: 'center',
+                },
+              ]}
               resizeMode="cover"
               repeat={true}
               muted={false}
@@ -320,61 +422,70 @@ export default function CameraScreen() {
               }}
             />
             {/* 비디오 재생/일시정지 버튼 */}
-            <TouchableOpacity
-              style={styles.playButton}
+            {/* <TouchableOpacity
+              style={[
+                styles.playButton,
+                {
+                  top: cameraLayout.height / 2 - 25,
+                },
+              ]}
               onPress={() => setIsVideoPlaying(!isVideoPlaying)}>
               <Text style={styles.playButtonText}>
                 {isVideoPlaying ? '⏸️' : '▶️'}
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
             {/* 녹화 시간 표시 */}
-            <View style={styles.videoDuration}>
+            <View
+              style={[
+                styles.videoDuration,
+                {
+                  top: cameraLayout.marginTop + cameraLayout.height - 40,
+                  right: 20,
+                },
+              ]}>
               <Text style={styles.videoDurationText}>
                 {formatTime(recordingTime)}
               </Text>
             </View>
           </View>
         ) : null}
-
         {showButtons && (
-          <>
-            <View
-              style={[
-                styles.reButton,
-                {top: 150 + (Dimensions.get('window').width * 4) / 3 + 20},
-              ]}>
-              <TouchableOpacity onPress={handleRetake}>
-                <View style={{alignItems: 'center', gap: 3}}>
-                  <CameraRevertIcon />
-                  <Text style={styles.bottomText}>retake</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-            <View
-              style={[
-                styles.uploadButton,
-                {top: 150 + (Dimensions.get('window').width * 4) / 3 + 20},
-              ]}>
-              <TouchableOpacity onPress={handleConfirm}>
-                <View style={{alignItems: 'center', gap: 3}}>
-                  <CameraUploadIcon />
-                  <Text style={styles.bottomText}>upload</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-          </>
+          <View style={[styles.buttonBox]}>
+            <TouchableOpacity onPress={handleRetake}>
+              <View style={{alignItems: 'center', gap: 3}}>
+                <CameraRevertIcon />
+                <Text style={styles.bottomText}>retake</Text>
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleConfirm}>
+              <View style={{alignItems: 'center', gap: 3}}>
+                <CameraUploadIcon />
+                <Text style={styles.bottomText}>upload</Text>
+              </View>
+            </TouchableOpacity>
+            {/* </View> */}
+          </View>
         )}
       </View>
     );
   }
 
   // 카메라 화면
+  const cameraLayout = getCameraLayout();
+
   return (
     <View style={styles.container}>
-      <View style={styles.cameraContainer} {...panResponder.panHandlers}>
+      <View style={[styles.cameraContainer]} {...panResponder.panHandlers}>
         <Camera
           ref={camera}
-          style={styles.camera}
+          style={[
+            styles.camera,
+            {
+              width: cameraLayout.width,
+              height: cameraLayout.height,
+              alignSelf: 'center',
+            },
+          ]}
           device={device}
           isActive={true}
           photo={recordingMode === 'photo'}
@@ -385,7 +496,13 @@ export default function CameraScreen() {
 
       {/* 녹화 중 표시 */}
       {isRecording && (
-        <View style={styles.recordingIndicator}>
+        <View
+          style={[
+            styles.recordingIndicator,
+            {
+              top: 20,
+            },
+          ]}>
           <View style={styles.recordingDot} />
           <Text style={styles.recordingText}>
             REC {formatTime(recordingTime)}
@@ -395,7 +512,13 @@ export default function CameraScreen() {
 
       {/* 줌 표시 */}
       {isZooming && (
-        <View style={styles.zoomIndicator}>
+        <View
+          style={[
+            styles.zoomIndicator,
+            {
+              top: cameraLayout.marginTop + cameraLayout.height / 2 - 20,
+            },
+          ]}>
           <Text style={styles.zoomText}>{zoom.toFixed(1)}x</Text>
         </View>
       )}
@@ -425,7 +548,13 @@ export default function CameraScreen() {
       </TouchableOpacity>
 
       {/* 모드 전환 버튼 (사진/동영상) */}
-      <View style={styles.modeSelector}>
+      <View
+        style={[
+          styles.modeSelector,
+          {
+            top: cameraLayout.height + 10, // 카메라 아래 10px
+          },
+        ]}>
         <TouchableOpacity
           style={[
             styles.modeButton,
@@ -480,21 +609,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'black',
   },
   message: {color: 'white', fontSize: 16},
+
   container: {flex: 1, backgroundColor: 'black'},
   cameraContainer: {
-    flex: 1,
     width: '100%',
-    marginTop: 150,
+    alignItems: 'center',
   },
   camera: {
-    width: Dimensions.get('window').width,
-    height: (Dimensions.get('window').width * 4) / 3,
+    // 동적으로 스타일이 적용됨
   },
 
   // 녹화 중 표시
   recordingIndicator: {
     position: 'absolute',
-    top: 170,
     left: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -518,13 +645,11 @@ const styles = StyleSheet.create({
 
   zoomIndicator: {
     position: 'absolute',
-    top: '50%',
     alignSelf: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 20,
-    marginTop: -20,
   },
   zoomText: {
     color: 'white',
@@ -535,7 +660,6 @@ const styles = StyleSheet.create({
   // 모드 선택기
   modeSelector: {
     position: 'absolute',
-    bottom: 120,
     alignSelf: 'center',
     flexDirection: 'row',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -562,7 +686,7 @@ const styles = StyleSheet.create({
   // 셔터/녹화 버튼
   shutterButton: {
     position: 'absolute',
-    bottom: 40,
+    bottom: 80,
     alignSelf: 'center',
     width: 70,
     height: 70,
@@ -589,18 +713,24 @@ const styles = StyleSheet.create({
     backgroundColor: '#ff4444',
     borderRadius: 8, // 사각형 모양으로 변경
   },
+  closeButton: {
+    position: 'absolute',
+    top: 10,
+    left: 20,
+    padding: 10,
+    borderRadius: 25,
+  },
 
   switchButton: {
     position: 'absolute',
-    top: 60,
+    top: 10,
     right: 20,
-    // backgroundColor: 'rgba(255, 255, 255, 0.2)',
     padding: 10,
     borderRadius: 25,
   },
   flashButton: {
     position: 'absolute',
-    top: 120,
+    top: 60, // switchButton 아래 60px
     right: 20,
     padding: 10,
     borderRadius: 25,
@@ -627,23 +757,13 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
   },
-  closeButton: {
-    position: 'absolute',
-    top: 60,
-    left: 20,
-    // backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    padding: 10,
-    borderRadius: 25,
-  },
 
   // 미리보기
   previewImage: {
-    width: Dimensions.get('window').width,
-    height: (Dimensions.get('window').width * 4) / 3,
-    marginTop: 150,
-    resizeMode: 'cover',
     backgroundColor: '#000',
-    position: 'relative', // 추가: 내부 요소들의 절대 위치 기준
+    position: 'relative',
+    alignSelf: 'center',
+    resizeMode: 'cover',
   },
   video: {
     width: '100%',
@@ -651,10 +771,8 @@ const styles = StyleSheet.create({
   },
   playButton: {
     position: 'absolute',
-    top: '50%',
     left: '50%',
-    transform: [{translateX: -25}, {translateY: -25}],
-    marginTop: 75,
+    transform: [{translateX: -25}],
     width: 50,
     height: 50,
     borderRadius: 25,
@@ -667,8 +785,6 @@ const styles = StyleSheet.create({
   },
   videoDuration: {
     position: 'absolute',
-    bottom: 10,
-    right: 10,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -679,26 +795,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
   },
-
-  reButton: {
+  buttonBox: {
     position: 'absolute',
-    bottom: 80,
-    left: 60,
-    paddingHorizontal: 30,
-    paddingVertical: 15,
-    borderRadius: 20,
-    justifyContent: 'center',
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
     alignItems: 'center',
-  },
-  uploadButton: {
-    position: 'absolute',
-    bottom: 80,
-    right: 60,
-    paddingHorizontal: 30,
-    paddingVertical: 15,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    bottom: 100,
   },
   bottomText: {
     color: 'white',

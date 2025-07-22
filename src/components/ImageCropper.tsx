@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useRef, useState, useCallback} from 'react';
 import {
   View,
   Image,
@@ -7,22 +7,21 @@ import {
   Dimensions,
   PanResponder,
   Animated,
-  GestureResponderEvent,
-  PanResponderGestureState,
 } from 'react-native';
 
 interface ImageCropperProps {
-  photo?: string; // optional로 변경
+  photo?: string;
+  imageOrientation?: 'portrait' | 'landscape';
   onGestureStart?: () => void;
   onGestureEnd?: () => void;
 }
 
 export const ImageCropper: React.FC<ImageCropperProps> = ({
   photo,
+  imageOrientation = 'portrait',
   onGestureStart,
   onGestureEnd,
 }) => {
-  // photo가 없으면 에러 처리
   if (!photo) {
     return (
       <View style={styles.cropContainer}>
@@ -33,113 +32,274 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
     );
   }
 
-  const [scale] = useState(new Animated.Value(1));
-  const [translateX] = useState(new Animated.Value(0));
-  const [translateY] = useState(new Animated.Value(0));
+  // Animated Values - 완전히 안정적으로 관리
+  const animatedValues = useRef({
+    scale: new Animated.Value(1),
+    translateX: new Animated.Value(0),
+    translateY: new Animated.Value(0),
+  }).current;
 
+  // 현재 상태값들 (표시용) - 최소한으로만 업데이트
   const [currentScale, setCurrentScale] = useState(1);
-  const [currentTranslateX, setCurrentTranslateX] = useState(0);
-  const [currentTranslateY, setCurrentTranslateY] = useState(0);
+  const scaleUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const pinchRef = useRef({
-    initialDistance: 0,
-    initialScale: 1,
+  // 제스처 상태 관리 - 모든 상태를 하나의 객체로 통합
+  const gesture = useRef({
+    // 스케일 관련
+    scale: 1,
     lastScale: 1,
+
+    // 이동 관련
+    translateX: 0,
+    translateY: 0,
     lastTranslateX: 0,
     lastTranslateY: 0,
+
+    // 핀치 제스처 관련
+    initialDistance: 0,
+    initialScale: 1,
+    center: {x: 0, y: 0},
+    initialCenter: {x: 0, y: 0},
+
+    // 상태 플래그
+    isGesturing: false,
+    isPinching: false,
+    isDragging: false,
   });
 
-  // scale 값이 변경될 때마다 lastScale 동기화
-  React.useEffect(() => {
-    pinchRef.current.lastScale = currentScale;
-  }, [currentScale]);
+  // 컨테이너 크기 계산
+  const getContainerDimensions = useCallback(() => {
+    const screenWidth = Dimensions.get('window').width - 32;
 
-  // translate 값이 변경될 때마다 동기화
-  React.useEffect(() => {
-    pinchRef.current.lastTranslateX = currentTranslateX;
-    pinchRef.current.lastTranslateY = currentTranslateY;
-  }, [currentTranslateX, currentTranslateY]);
+    if (imageOrientation === 'landscape') {
+      return {
+        width: screenWidth,
+        height: (screenWidth * 3) / 4,
+      };
+    } else {
+      return {
+        width: screenWidth,
+        height: (screenWidth * 4) / 3,
+      };
+    }
+  }, [imageOrientation]);
 
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: event => {
-        return event.nativeEvent.touches.length === 2;
-      },
-      onMoveShouldSetPanResponder: event => {
-        return event.nativeEvent.touches.length === 2;
-      },
-      onStartShouldSetPanResponderCapture: event => {
-        return event.nativeEvent.touches.length === 2;
-      },
-      onMoveShouldSetPanResponderCapture: event => {
-        return event.nativeEvent.touches.length === 2;
-      },
-      onPanResponderGrant: event => {
-        const touches = event.nativeEvent.touches;
-        if (touches.length === 2) {
-          onGestureStart?.(); // 부모에게 제스처 시작 알림
-          const distance = getDistance(touches[0], touches[1]);
-          pinchRef.current.initialDistance = distance;
-          pinchRef.current.initialScale = currentScale;
-          pinchRef.current.lastScale = currentScale;
-          pinchRef.current.lastTranslateX = currentTranslateX;
-          pinchRef.current.lastTranslateY = currentTranslateY;
-        }
-      },
-      onPanResponderMove: (event, gestureState) => {
-        const touches = event.nativeEvent.touches;
-        if (touches.length === 2) {
-          const distance = getDistance(touches[0], touches[1]);
-          const scaleRatio = distance / pinchRef.current.initialDistance;
-          const newScale = Math.max(
-            0.5,
-            Math.min(3, pinchRef.current.initialScale * scaleRatio),
-          );
-
-          setCurrentScale(newScale);
-          scale.setValue(newScale);
-        } else if (touches.length === 1 && currentScale > 1) {
-          // 단일 터치로 이동 (줌이 되어있을 때만) - gestureState 사용
-          const newTranslateX =
-            pinchRef.current.lastTranslateX + gestureState.dx;
-          const newTranslateY =
-            pinchRef.current.lastTranslateY + gestureState.dy;
-
-          setCurrentTranslateX(newTranslateX);
-          setCurrentTranslateY(newTranslateY);
-          translateX.setValue(newTranslateX);
-          translateY.setValue(newTranslateY);
-        }
-      },
-      onPanResponderRelease: () => {
-        onGestureEnd?.(); // 부모에게 제스처 종료 알림
-        // 아무것도 하지 않음 - 값들은 이미 실시간으로 업데이트됨
-      },
-      onPanResponderTerminate: () => {
-        onGestureEnd?.(); // 부모에게 제스처 종료 알림
-      },
-      onShouldBlockNativeResponder: () => true, // 네이티브 제스처 차단
-    }),
-  ).current;
-
-  const getDistance = (touch1: any, touch2: any) => {
+  // 두 터치 포인트 간의 거리 계산
+  const getDistance = useCallback((touch1: any, touch2: any) => {
     const dx = touch1.pageX - touch2.pageX;
     const dy = touch1.pageY - touch2.pageY;
     return Math.sqrt(dx * dx + dy * dy);
-  };
+  }, []);
+
+  // 두 터치 포인트의 중심점 계산
+  const getCenter = useCallback((touch1: any, touch2: any) => {
+    return {
+      x: (touch1.pageX + touch2.pageX) / 2,
+      y: (touch1.pageY + touch2.pageY) / 2,
+    };
+  }, []);
+
+  // 이동 제한 계산 및 적용
+  const clampTranslate = useCallback(
+    (x: number, y: number, currentScale: number) => {
+      const container = getContainerDimensions();
+      const maxX = ((currentScale - 1) * container.width) / 2;
+      const maxY = ((currentScale - 1) * container.height) / 2;
+
+      return {
+        x: Math.max(-maxX, Math.min(maxX, x)),
+        y: Math.max(-maxY, Math.min(maxY, y)),
+      };
+    },
+    [getContainerDimensions],
+  );
+
+  // 애니메이션 값 업데이트 (리렌더링 최소화)
+  const updateAnimatedValues = useCallback(
+    (newScale: number, newX: number, newY: number) => {
+      // 애니메이션 값만 직접 업데이트 (리렌더링 없음)
+      animatedValues.scale.setValue(newScale);
+      animatedValues.translateX.setValue(newX);
+      animatedValues.translateY.setValue(newY);
+
+      // 내부 상태 업데이트
+      gesture.current.scale = newScale;
+      gesture.current.translateX = newX;
+      gesture.current.translateY = newY;
+
+      // UI 업데이트는 쓰로틀링으로 최소화
+      if (scaleUpdateTimeoutRef.current) {
+        clearTimeout(scaleUpdateTimeoutRef.current);
+      }
+      scaleUpdateTimeoutRef.current = setTimeout(() => {
+        setCurrentScale(newScale);
+      }, 50); // 50ms 쓰로틀링
+    },
+    [animatedValues],
+  );
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponderCapture: evt => {
+        // 2개 터치일 때는 무조건 캡처하여 외부 스크롤 차단
+        return evt.nativeEvent.touches.length === 2;
+      },
+      onMoveShouldSetPanResponderCapture: evt => {
+        // 제스처 중이거나 2개 터치일 때 캡처
+        return (
+          gesture.current.isGesturing || evt.nativeEvent.touches.length === 2
+        );
+      },
+      onPanResponderGrant: evt => {
+        const touches = evt.nativeEvent.touches;
+
+        if (touches.length === 2) {
+          // 핀치 제스처 시작
+          gesture.current.isGesturing = true;
+          gesture.current.isPinching = true;
+          gesture.current.isDragging = false;
+          onGestureStart?.();
+
+          // 초기값 설정
+          gesture.current.initialDistance = getDistance(touches[0], touches[1]);
+          gesture.current.initialScale = gesture.current.lastScale;
+          gesture.current.initialCenter = getCenter(touches[0], touches[1]);
+          gesture.current.center = {...gesture.current.initialCenter};
+        } else if (touches.length === 1 && gesture.current.lastScale > 1) {
+          // 단일 터치 시작 (줌된 상태에서만)
+          gesture.current.isGesturing = true;
+          gesture.current.isDragging = true;
+          gesture.current.isPinching = false;
+          onGestureStart?.();
+        }
+      },
+
+      onPanResponderMove: (evt, gestureState) => {
+        const touches = evt.nativeEvent.touches;
+
+        if (touches.length === 2 && gesture.current.isPinching) {
+          // 외부 스크롤 완전 차단
+          evt.preventDefault?.();
+
+          // 핀치 줌 + 동시 이동 처리
+          const distance = getDistance(touches[0], touches[1]);
+          const center = getCenter(touches[0], touches[1]);
+
+          // 스케일 계산 (더 부드럽게)
+          const scaleRatio = distance / gesture.current.initialDistance;
+          const newScale = Math.max(
+            1.0,
+            Math.min(3.0, gesture.current.initialScale * scaleRatio),
+          );
+
+          // 중심점 이동 계산 (더 안정적으로)
+          const centerDeltaX =
+            (center.x - gesture.current.initialCenter.x) * 0.6;
+          const centerDeltaY =
+            (center.y - gesture.current.initialCenter.y) * 0.6;
+
+          // 부드러운 이동 계산
+          const newTranslateX = gesture.current.lastTranslateX + centerDeltaX;
+          const newTranslateY = gesture.current.lastTranslateY + centerDeltaY;
+
+          // 경계 제한 적용
+          const clamped = clampTranslate(
+            newTranslateX,
+            newTranslateY,
+            newScale,
+          );
+
+          // 애니메이션 값 업데이트
+          updateAnimatedValues(newScale, clamped.x, clamped.y);
+        } else if (touches.length === 1 && gesture.current.isDragging) {
+          // 단일 터치 드래그
+          const newTranslateX =
+            gesture.current.lastTranslateX + gestureState.dx;
+          const newTranslateY =
+            gesture.current.lastTranslateY + gestureState.dy;
+
+          // 경계 제한 적용
+          const clamped = clampTranslate(
+            newTranslateX,
+            newTranslateY,
+            gesture.current.lastScale,
+          );
+
+          // 이동만 업데이트
+          updateAnimatedValues(gesture.current.lastScale, clamped.x, clamped.y);
+        }
+      },
+
+      onPanResponderRelease: () => {
+        if (gesture.current.isGesturing) {
+          // 현재 상태를 마지막 상태로 저장
+          gesture.current.lastScale = gesture.current.scale;
+          gesture.current.lastTranslateX = gesture.current.translateX;
+          gesture.current.lastTranslateY = gesture.current.translateY;
+
+          // 제스처 상태 리셋
+          gesture.current.isGesturing = false;
+          gesture.current.isPinching = false;
+          gesture.current.isDragging = false;
+
+          // 최종 스케일 값 업데이트
+          setCurrentScale(gesture.current.scale);
+
+          onGestureEnd?.();
+        }
+      },
+
+      onPanResponderTerminate: () => {
+        if (gesture.current.isGesturing) {
+          // 현재 상태를 마지막 상태로 저장
+          gesture.current.lastScale = gesture.current.scale;
+          gesture.current.lastTranslateX = gesture.current.translateX;
+          gesture.current.lastTranslateY = gesture.current.translateY;
+
+          // 제스처 상태 리셋
+          gesture.current.isGesturing = false;
+          gesture.current.isPinching = false;
+          gesture.current.isDragging = false;
+
+          // 최종 스케일 값 업데이트
+          setCurrentScale(gesture.current.scale);
+
+          onGestureEnd?.();
+        }
+      },
+
+      // 제스처 중일 때 네이티브 응답 완전 차단
+      onShouldBlockNativeResponder: () => {
+        return gesture.current.isGesturing;
+      },
+    }),
+  ).current;
+
+  const containerStyle = getContainerDimensions();
 
   return (
     <View style={styles.cropContainer}>
-      <View style={styles.imageContainer} {...panResponder.panHandlers}>
+      <View
+        style={[
+          styles.imageContainer,
+          containerStyle,
+          imageOrientation === 'landscape' && styles.landscapeContainer,
+        ]}
+        {...panResponder.panHandlers}>
         <Animated.Image
           source={{uri: 'file://' + photo}}
           style={[
-            styles.image,
+            {
+              width: '100%',
+              height: '100%',
+            },
             {
               transform: [
-                {translateX: translateX},
-                {translateY: translateY},
-                {scale: scale},
+                {translateX: animatedValues.translateX},
+                {translateY: animatedValues.translateY},
+                {scale: animatedValues.scale},
               ],
             },
           ]}
@@ -148,9 +308,9 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
       </View>
 
       {/* 줌 레벨 표시 */}
-      {currentScale !== 1 && (
-        <View style={styles.cropGuide}>
-          <Text style={styles.cropGuideText}>{currentScale.toFixed(1)}x</Text>
+      {currentScale > 1.05 && (
+        <View style={styles.zoomIndicator}>
+          <Text style={styles.zoomText}>{currentScale.toFixed(1)}x</Text>
         </View>
       )}
     </View>
@@ -159,37 +319,44 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
 
 const styles = StyleSheet.create({
   cropContainer: {
-    backgroundColor: '#f0f0f0',
-    borderRadius: 8,
+    // backgroundColor: '#f0f0f0',
+    // borderRadius: 8,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   imageContainer: {
-    width: Dimensions.get('window').width - 32, // 좌우 패딩 16씩 제외
-    height: ((Dimensions.get('window').width - 32) * 4) / 3, // 4:3 비율
     alignSelf: 'center',
-    overflow: 'hidden', // 이미지가 컨테이너 밖으로 나가지 않도록
+    overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#fff',
   },
-  image: {
-    width: '100%',
-    height: '100%',
+  landscapeContainer: {
+    borderColor: '#007AFF',
   },
-  cropGuide: {
+  zoomIndicator: {
     position: 'absolute',
-    bottom: 8,
-    right: 8,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
+    bottom: 12,
+    right: 12,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
-  cropGuideText: {
+  zoomText: {
     color: '#fff',
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '600',
   },
   errorText: {
     color: '#999',

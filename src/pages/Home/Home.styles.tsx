@@ -2,17 +2,18 @@ import {StyleSheet} from 'react-native';
 
 export const styles = StyleSheet.create({
   container: {
-    flex: 1, // 전체 화면을 채우도록 설정
-    justifyContent: 'flex-start', // 기본적인 내용 배치를 위로 설정 (기본값이므로 선택사항)
+    flex: 1,
+    backgroundColor: '#fff', // 또는 원하는 배경색
+  },
+  logoContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonBox: {
-    position: 'absolute', // 절대 위치로 설정
-    bottom: 0, // 화면의 아래쪽에 위치
-    width: '100%',
-    gap: 5,
-    paddingBottom: 50, // 상하 여백
-    paddingHorizontal: 70, // 좌우 여백
-    backgroundColor: 'transparent', // 필요시 배경색 설정
+    paddingHorizontal: 70,
+    paddingBottom: 50, // 안전 영역을 위한 여백
+    gap: 16, // 버튼 간 간격
   },
   buttonA: {
     backgroundColor: '#007AFF',

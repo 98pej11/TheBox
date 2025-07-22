@@ -63,14 +63,3 @@ export const postUpload = async (request: PostData) => {
     throw error;
   }
 };
-
-// 유틸리티 함수 - contentType 결정
-export const getContentType = (mimeType: string): string => {
-  if (mimeType.startsWith('image/')) {
-    return 'IMAGE';
-  } else if (mimeType.startsWith('video/')) {
-    return 'VIDEO';
-  } else {
-    return 'IMAGE'; // 기본값
-  }
-};

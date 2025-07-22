@@ -10,7 +10,10 @@ import {
   Animated,
 } from 'react-native';
 import Video from 'react-native-video';
-
+import VolumeOnIcon from '../statics/icons/NewPost/volume_on.svg';
+import VolumeOffIcon from '../statics/icons/NewPost/volume_off.svg';
+import PlayIcon from '../statics/icons/NewPost/play.svg';
+import PauseIcon from '../statics/icons/NewPost/pause.svg';
 interface VideoCropperProps {
   video: string;
 }
@@ -198,12 +201,12 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
               },
             ]}>
             {/* 중앙 재생/일시정지 버튼 */}
-            <TouchableOpacity
-              style={styles.playPauseButton}
-              onPress={togglePlayPause}>
-              <Text style={styles.playPauseText}>
-                {isPlaying ? '⏸️' : '▶️'}
-              </Text>
+            <TouchableOpacity onPress={togglePlayPause}>
+              {isPlaying ? (
+                <PauseIcon width={30} height={30} />
+              ) : (
+                <PlayIcon width={30} height={30} />
+              )}
             </TouchableOpacity>
 
             {/* 하단 컨트롤바 */}
@@ -236,7 +239,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
                 style={styles.volumeButton}
                 onPress={toggleVolume}>
                 <Text style={styles.volumeText}>
-                  {volume > 0 ? '🔊' : '🔇'}
+                  {volume > 0 ? <VolumeOnIcon /> : <VolumeOffIcon />}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -245,12 +248,12 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
       </TouchableOpacity>
 
       {/* 비디오 정보 */}
-      <View style={styles.infoContainer}>
+      {/* <View style={styles.infoContainer}>
         <Text style={styles.infoText}>📹 Video • {formatTime(duration)}</Text>
         <Text style={styles.infoSubtext}>
           Tap to show/hide controls • Pinch to zoom
         </Text>
-      </View>
+      </View> */}
     </View>
   );
 };
@@ -305,21 +308,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  // 중앙 재생 버튼
-  playPauseButton: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 'auto',
-    marginTop: 'auto',
-  },
-  playPauseText: {
-    fontSize: 24,
-  },
-
   // 하단 컨트롤
   bottomControls: {
     position: 'absolute',
@@ -328,7 +316,7 @@ const styles = StyleSheet.create({
     right: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: 'rgba(0, 0, 0, 0.2)',
     paddingHorizontal: 15,
     paddingVertical: 10,
     borderRadius: 25,

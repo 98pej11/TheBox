@@ -17,4 +17,5 @@ export type RootStackParamList = {
   CameraScreen: undefined;
   NewPost: {photo?: string; video?: string};
   AllPosts: undefined;
+  PostDetail: {postId: number};
 };

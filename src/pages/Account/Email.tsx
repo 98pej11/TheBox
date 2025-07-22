@@ -6,6 +6,7 @@ import {styles as S} from './Create.styles';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {accountStore} from '../../stores/accountStore';
 import {useState} from 'react';
+import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
 
 export default function Email() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -27,30 +28,34 @@ export default function Email() {
   };
 
   return (
-    <View style={S.container}>
-      <View style={S.inputBox}>
-        <Text style={S.textA}>what’s your email</Text>
-        <TextInput
-          style={S.inputField}
-          placeholder="Email"
-          keyboardType="email-address"
-          autoCapitalize="none" // 대문자 변경 방지
-          onChangeText={handleEmailChange}
-        />
+    <KeyboardAvoidingWrapper>
+      <View style={S.container}>
+        <View style={S.inputBox}>
+          <Text style={S.textA}>what’s your email</Text>
+          <TextInput
+            style={S.inputField}
+            placeholder="Email"
+            keyboardType="email-address"
+            autoCapitalize="none" // 대문자 변경 방지
+            onChangeText={handleEmailChange}
+          />
+        </View>
+        <View style={S.buttonBox}>
+          <Text style={S.textB}>Terms of service and policy</Text>
+          <TouchableOpacity
+            style={isValid ? S.buttonA : S.buttonB}
+            disabled={!isValid}
+            onPress={() => {
+              console.log(accountStore.loginId);
+              accountStore.sendEmailCode();
+              navigation.navigate('Verification', {from: 'email'});
+            }}>
+            <Text style={isValid ? S.buttonTextA : S.buttonTextB}>
+              Continue
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
-      <View style={S.buttonBox}>
-        <Text style={S.textB}>Terms of service and policy</Text>
-        <TouchableOpacity
-          style={isValid ? S.buttonA : S.buttonB}
-          disabled={!isValid}
-          onPress={() => {
-            console.log(accountStore.loginId);
-            accountStore.sendEmailCode();
-            navigation.navigate('Verification', {from: 'email'});
-          }}>
-          <Text style={isValid ? S.buttonTextA : S.buttonTextB}>Continue</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+    </KeyboardAvoidingWrapper>
   );
 }

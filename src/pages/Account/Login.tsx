@@ -1,23 +1,29 @@
-import {TouchableOpacity, View, Text, TextInput} from 'react-native';
-// import {observer} from 'mobx-react-lite';
+import {
+  TouchableOpacity,
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
-
-import {styles as S} from './Login.styles';
 import {useState} from 'react';
 import {accountStore} from '../../stores/accountStore';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {observer} from 'mobx-react-lite';
+import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
 
 export default observer(function Login() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
   const handleIdChange = (value: string) => {
-    accountStore.loginId = value; // Store의 email 업데이트
+    accountStore.loginId = value;
   };
 
   const handlePasswordChange = (value: string) => {
-    accountStore.password = value; // Store의 password 업데이트
+    accountStore.password = value;
   };
 
   const handleLogin = () => {
@@ -26,28 +32,82 @@ export default observer(function Login() {
   };
 
   return (
-    <View style={S.container}>
-      <View style={S.inputBox}>
-        <TextInput
-          style={S.inputField} // 스타일을 추가하여 텍스트 입력 필드를 디자인
-          placeholder="Number or Email"
-          keyboardType="email-address" // 이메일 입력 시 사용
-          value={accountStore.loginId} // Store의 email 값 사용
-          onChangeText={handleIdChange}
-        />
-        <TextInput
-          style={S.inputField}
-          placeholder="Password"
-          secureTextEntry={true} // 비밀번호 입력 시 텍스트가 보이지 않도록 설정
-          value={accountStore.password} // Store의 email 값 사용
-          onChangeText={handlePasswordChange}
-        />
+    <KeyboardAvoidingWrapper>
+      <View style={styles.content}>
+        <View style={styles.inputBox}>
+          <TextInput
+            style={styles.inputField}
+            placeholder="Number or Email"
+            keyboardType="email-address"
+            value={accountStore.loginId}
+            onChangeText={handleIdChange}
+          />
+          <TextInput
+            style={styles.inputField}
+            placeholder="Password"
+            secureTextEntry={true}
+            value={accountStore.password}
+            onChangeText={handlePasswordChange}
+          />
+        </View>
       </View>
-      <View style={S.buttonBox}>
-        <TouchableOpacity style={S.buttonB} onPress={handleLogin}>
-          <Text style={S.buttonTextB}>Continue</Text>
+
+      <View style={styles.buttonBox}>
+        <TouchableOpacity style={styles.buttonB} onPress={handleLogin}>
+          <Text style={styles.buttonTextB}>Continue</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </KeyboardAvoidingWrapper>
   );
+});
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  inputBox: {
+    width: '100%',
+    gap: 5,
+    paddingHorizontal: 70,
+  },
+  buttonBox: {
+    width: '100%',
+    paddingBottom: 50,
+    paddingHorizontal: 70,
+  },
+  inputField: {
+    backgroundColor: '#F2F2F7',
+    borderColor: '#CDCCCC',
+    borderWidth: 1,
+    height: 50,
+    padding: 15,
+    marginBottom: 10,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonB: {
+    backgroundColor: '#fff',
+    borderColor: '#cdcbcb',
+    borderWidth: 1,
+    height: 50,
+    padding: 10,
+    marginBottom: 10,
+    borderRadius: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonTextA: {
+    color: 'white',
+    fontSize: 16,
+  },
+  buttonTextB: {
+    color: '#797979',
+    fontSize: 16,
+  },
 });

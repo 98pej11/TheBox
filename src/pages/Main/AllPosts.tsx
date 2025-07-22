@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
 import {
   View,
@@ -10,6 +10,9 @@ import {
   Image,
   Dimensions,
   SafeAreaView,
+  TextInput,
+  Alert,
+  Keyboard,
 } from 'react-native';
 import postStore from '../../stores/postStore';
 import {Post} from '../../types/postTypes';
@@ -17,11 +20,20 @@ import LogoIcon from '../../statics/icons/Feed/logo.svg';
 import NoticeIcon from '../../statics/icons/Feed/notice.svg';
 import SearchIcon from '../../statics/icons/Feed/search.svg';
 import Footer from './Footer';
+import EmojiPicker, {EmojiType} from 'rn-emoji-keyboard';
+import SendIcon from '../../statics/icons/Feed/send.svg';
+import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
+import {getMimeTypeFromPath} from '../../utils/fileUtils';
 
 const {width} = Dimensions.get('window');
 
 export default observer(function AllPosts() {
   const [refreshing, setRefreshing] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
+  const [commentTexts, setCommentTexts] = useState<{[key: number]: string}>({});
+  const flatListRef = useRef<FlatList>(null);
+  const inputRefs = useRef<{[key: number]: TextInput}>({});
 
   useEffect(() => {
     postStore.fetchAllPosts();
@@ -39,9 +51,44 @@ export default observer(function AllPosts() {
     }
   };
 
+  const handlePick = (emoji: EmojiType) => {
+    setSelectedEmoji(emoji.emoji);
+    setIsOpen(false);
+  };
+
+  const handleCommentChange = (postId: number, text: string) => {
+    setCommentTexts(prev => ({
+      ...prev,
+      [postId]: text,
+    }));
+  };
+
+  const handleSendComment = async (postId: number) => {
+    const commentText = commentTexts[postId];
+    if (!commentText || commentText.trim() === '') {
+      Alert.alert('알림', '댓글을 입력해주세요.');
+      return;
+    }
+
+    try {
+      Alert.alert('성공', '댓글이 전송되었습니다.');
+      setCommentTexts(prev => ({
+        ...prev,
+        [postId]: '',
+      }));
+      Keyboard.dismiss();
+    } catch (error) {
+      Alert.alert('오류', '댓글 전송에 실패했습니다.');
+    }
+  };
+
+  const isVideoContent = (contentUrl: string): boolean => {
+    const mimeType = getMimeTypeFromPath(contentUrl);
+    return mimeType.startsWith('video/');
+  };
+
   const renderPost = ({item}: {item: Post}) => (
     <View style={styles.postContainer}>
-      {/* 사용자 정보 헤더 */}
       <View style={styles.postHeader}>
         <View style={styles.userInfo}>
           <View style={styles.avatar}>
@@ -50,7 +97,7 @@ export default observer(function AllPosts() {
             </Text>
           </View>
           <View style={styles.userDetails}>
-            <Text style={styles.username}>User {item.userId}</Text>
+            <Text style={styles.username}>{item.userId}</Text>
             <Text style={styles.postMeta}>
               {item.content.date} {'>'} {item.content.time} {'>'}{' '}
               {item.categories.join(', ')}
@@ -59,13 +106,11 @@ export default observer(function AllPosts() {
         </View>
       </View>
 
-      {/* 텍스트 내용 */}
       {item.text && <Text style={styles.postText}>{item.text}</Text>}
 
-      {/* 콘텐츠 이미지/비디오 */}
       {item.content.contentUrl && (
         <View style={styles.contentContainer}>
-          {item.content.contentType === 'image' ? (
+          {!isVideoContent(item.content.contentUrl) ? (
             <Image
               source={{uri: item.content.contentUrl}}
               style={styles.contentImage}
@@ -79,19 +124,39 @@ export default observer(function AllPosts() {
         </View>
       )}
 
-      {/* 위치 정보 */}
       {item.location.locationName && (
         <Text style={styles.location}>📍 {item.location.locationName}</Text>
       )}
 
-      {/* 인터랙션 버튼들 */}
       <View style={styles.interactionContainer}>
-        <View style={styles.reactionButton}>
-          <Text style={styles.reactionEmoji}>❤️</Text>
-          <Text style={styles.reactionEmoji}>😊</Text>
-        </View>
+        <TouchableOpacity onPress={() => setIsOpen(true)}>
+          <Text style={styles.emojiButton}>{selectedEmoji || '❔'}</Text>
+        </TouchableOpacity>
+        <EmojiPicker
+          open={isOpen}
+          onClose={() => setIsOpen(false)}
+          onEmojiSelected={handlePick}
+        />
         <View style={styles.inputContainer}>
-          <Text style={styles.inputPlaceholder}>send message....</Text>
+          <TextInput
+            ref={ref => {
+              if (ref) inputRefs.current[item.id] = ref;
+            }}
+            style={styles.textInput}
+            placeholder="send message.."
+            placeholderTextColor="#999"
+            value={commentTexts[item.id] || ''}
+            onChangeText={text => handleCommentChange(item.id, text)}
+            multiline
+            maxLength={500}
+            returnKeyType="send"
+            onSubmitEditing={() => handleSendComment(item.id)}
+          />
+          <TouchableOpacity
+            style={styles.sendButton}
+            onPress={() => handleSendComment(item.id)}>
+            <SendIcon width={20} height={20} />
+          </TouchableOpacity>
         </View>
       </View>
     </View>
@@ -108,46 +173,57 @@ export default observer(function AllPosts() {
 
   if (postStore.isLoading && !postStore.posts.length) {
     return (
-      <SafeAreaView style={styles.container}>
+      <View style={styles.topSafeArea}>
+        <SafeAreaView style={styles.topOnly} />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#000" />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* 헤더 */}
-      <View style={styles.header}>
-        <LogoIcon />
-        <View style={styles.headerIcons}>
-          <TouchableOpacity style={styles.iconButton}>
-            <SearchIcon />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconButton}>
-            <NoticeIcon />
-          </TouchableOpacity>
+    <View style={styles.topSafeArea}>
+      <SafeAreaView style={styles.topOnly} />
+      <KeyboardAvoidingWrapper>
+        <View style={styles.header}>
+          <LogoIcon />
+          <View style={styles.headerIcons}>
+            <TouchableOpacity style={styles.iconButton}>
+              <SearchIcon />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconButton}>
+              <NoticeIcon />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
-      <FlatList
-        data={postStore.posts}
-        renderItem={renderPost}
-        keyExtractor={item => item.id.toString()}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={renderFooter}
-        showsVerticalScrollIndicator={false}
-      />
-      <Footer />
-    </SafeAreaView>
+        <FlatList
+          ref={flatListRef}
+          data={postStore.posts}
+          renderItem={renderPost}
+          keyExtractor={item => item.id.toString()}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={renderFooter}
+          showsVerticalScrollIndicator={false}
+        />
+        <Footer />
+      </KeyboardAvoidingWrapper>
+    </View>
   );
 });
 
 const styles = StyleSheet.create({
+  topSafeArea: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  topOnly: {
+    backgroundColor: '#fff',
+  },
   container: {
     flex: 1,
     backgroundColor: '#fff',
@@ -159,11 +235,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     backgroundColor: '#fff',
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
   },
   headerIcons: {
     flexDirection: 'row',
@@ -180,7 +256,7 @@ const styles = StyleSheet.create({
   },
   postContainer: {
     backgroundColor: '#fff',
-    marginVertical: 20,
+    paddingVertical: 20,
     paddingHorizontal: 16,
   },
   postHeader: {
@@ -257,24 +333,33 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#f0f0f0',
   },
-  reactionButton: {
-    flexDirection: 'row',
-    marginRight: 12,
-  },
-  reactionEmoji: {
+  emojiButton: {
     fontSize: 20,
-    marginRight: 4,
+    marginRight: 12,
+    padding: 4,
   },
   inputContainer: {
+    flexDirection: 'row',
     flex: 1,
+    alignItems: 'center',
     backgroundColor: '#f5f5f5',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 8,
+    minHeight: 40,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
-  inputPlaceholder: {
-    color: '#999',
+  textInput: {
+    flex: 1,
+    color: '#000',
     fontSize: 14,
+    paddingVertical: 0,
+    maxHeight: 100,
+  },
+  sendButton: {
+    marginLeft: 8,
+    padding: 4,
   },
   footer: {
     paddingVertical: 20,

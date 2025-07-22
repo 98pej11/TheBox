@@ -3,14 +3,17 @@ import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {styles as S} from './Home.styles';
 import {RootStackParamList} from '../../types/navigationTypes';
-import Footer from '../Main/Footer';
+
+import Logo from '../../statics/icons/Feed/logo.svg';
 
 export default function Home() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
   return (
     <View style={S.container}>
-      {/* <Text>App Logo</Text> */}
+      <View style={S.logoContainer}>
+        <Logo />
+      </View>
       <View style={S.buttonBox}>
         <TouchableOpacity
           style={S.buttonA}

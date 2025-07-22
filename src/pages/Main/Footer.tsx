@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useNavigationState} from '@react-navigation/native';
 
 import CameraIcon from '../../statics/icons/Footer/camera.svg';
 import CameraFillIcon from '../../statics/icons/Footer/camera_fill.svg';
@@ -14,6 +14,7 @@ import {observer} from 'mobx-react-lite';
 import {accountStore} from '../../stores/accountStore';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {StackNavigationProp} from '@react-navigation/stack';
+import {footerStore} from '../../stores/footerStore';
 
 const icons = [
   {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Map'},
@@ -26,10 +27,17 @@ const icons = [
 const Footer = observer(() => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const hasProfileImage = accountStore.userProfile.profileImageUrl !== '';
-  const [activeTab, setActiveTab] = useState<string>(''); // 현재 활성화된 탭
+
+  // 현재 화면 이름 가져오기
+  const currentRouteName = useNavigationState(state => {
+    if (state?.routes && state.index !== undefined) {
+      return state.routes[state.index].name;
+    }
+    return '';
+  });
 
   const handlePress = (label: string) => {
-    setActiveTab(label); // 활성화된 탭 설정
+    footerStore.setActiveTab(label);
 
     if (label === 'CameraScreen') {
       navigation.navigate('CameraScreen');
@@ -42,7 +50,7 @@ const Footer = observer(() => {
   return (
     <View style={styles.footer}>
       {icons.map(({Icon, FillIcon, label}, index) => {
-        const isActive = activeTab === label;
+        const isActive = currentRouteName === label;
         const IconComponent = isActive ? FillIcon : Icon;
         return (
           <TouchableOpacity
@@ -53,7 +61,11 @@ const Footer = observer(() => {
           </TouchableOpacity>
         );
       })}
-      <TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => {
+          footerStore.setActiveTab('MyFeed');
+          navigation.navigate('MyFeed');
+        }}>
         {hasProfileImage ? (
           <Image
             source={{uri: accountStore.userProfile.profileImageUrl}}

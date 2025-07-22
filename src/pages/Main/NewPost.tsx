@@ -6,6 +6,7 @@ import {
   TextInput,
   TouchableOpacity,
   Text,
+  Image, // ← 추가됨
 } from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
@@ -27,7 +28,7 @@ import {useImageCrop} from '../../hooks/useImageCrop';
 import {getMimeTypeFromPath, generateFileName} from '../../utils/fileUtils';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {uploadImageToS3} from '../../utils/uploadUtils';
-import {postUpload, getContentType} from '../../apis/postUpload';
+import {postUpload} from '../../apis/postUpload';
 import axios from 'axios';
 import {LocationModal} from '../../components/LocationModal';
 
@@ -43,6 +44,11 @@ export default function NewPost() {
   // 미디어 파일 경로와 타입 결정
   const mediaPath = photo || video;
   const isVideo = !!video;
+
+  // 이미지 방향 상태 추가
+  const [imageOrientation, setImageOrientation] = useState<
+    'portrait' | 'landscape'
+  >('portrait');
 
   // mediaPath가 없으면 에러 처리
   if (!mediaPath) {
@@ -76,7 +82,23 @@ export default function NewPost() {
 
   useEffect(() => {
     friendsStore.fetchFriendList();
-  }, []);
+
+    // 이미지인 경우에만 방향 감지
+    if (!isVideo && mediaPath) {
+      Image.getSize(
+        `file://${mediaPath}`,
+        (width, height) => {
+          console.log('NewPost - Image.getSize 성공:', width, 'x', height);
+          const orientation = width > height ? 'landscape' : 'portrait';
+          setImageOrientation(orientation);
+          console.log('NewPost - 설정된 이미지 방향:', orientation);
+        },
+        error => {
+          console.log('NewPost - Image.getSize 실패:', error);
+        },
+      );
+    }
+  }, [isVideo, mediaPath]);
 
   const [isImageGesturing, setIsImageGesturing] = useState(false);
 
@@ -94,8 +116,8 @@ export default function NewPost() {
       console.log('미디어 타입:', isVideo ? 'VIDEO' : 'PHOTO');
       console.log('미디어 경로:', mediaPath);
 
-      // 1. 파일 정보 생성
-      const mimeType = getMimeTypeFromPath(mediaPath!); // 타입 단언 추가
+      // MIME 타입을 가져오는 부분
+      const mimeType = getMimeTypeFromPath(mediaPath!); // 경로에서 MIME 타입을 추출
       const fileName = generateFileName(mimeType);
       const fileSize = 1024 * 1024; // 실제 파일 크기로 변경 권장
 
@@ -126,7 +148,7 @@ export default function NewPost() {
 
       await axios.put(preSignedUrl, blob, {
         headers: {
-          'Content-Type': mimeType,
+          'Content-Type': mimeType, // 여기서 MIME 타입 사용
           'Content-Length': fileSize.toString(),
         },
       });
@@ -137,11 +159,10 @@ export default function NewPost() {
       console.log('=== 3단계: 게시물 데이터 준비 ===');
       console.log('filePath:', filePath);
       console.log('mimeType:', mimeType);
-      console.log('contentType will be:', getContentType(mimeType));
 
       // content는 필수 필드 - 명시적으로 생성
       const contentData = {
-        contentType: getContentType(mimeType), // 'IMAGE' 또는 'VIDEO'
+        contentType: mimeType, // 'image/jpeg' 또는 'video/mp4' 등
         contentUrl: filePath, // S3에 업로드된 파일 경로
       };
 
@@ -206,7 +227,7 @@ export default function NewPost() {
       {isVideo ? (
         <VideoCropper video={mediaPath!} />
       ) : (
-        <ImageCropper photo={mediaPath!} />
+        <ImageCropper photo={mediaPath!} imageOrientation={imageOrientation} />
       )}
 
       <TextInput
@@ -218,9 +239,12 @@ export default function NewPost() {
         onChangeText={setText}
       />
 
-      <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
-        <Text style={styles.buttonText}>Upload</Text>
-      </TouchableOpacity>
+      {/* 버튼을 텍스트 입력창 바로 아래로 이동 */}
+      <View style={styles.buttonContainer}>
+        <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
+          <Text style={styles.buttonText}>Upload</Text>
+        </TouchableOpacity>
+      </View>
 
       {modalType === 'category' && (
         <SelectionModal
@@ -231,7 +255,7 @@ export default function NewPost() {
           onConfirm={confirmModal}
           onCancel={cancelModal}
           onToggleItem={
-            toggleCategorySelection as (item: string | number) => void
+            toggleCategorySelection as (item: string | number | {}) => void
           }
         />
       )}
@@ -245,14 +269,15 @@ export default function NewPost() {
           onConfirm={confirmModal}
           onCancel={cancelModal}
           onToggleItem={
-            toggleMentionSelection as (item: string | number) => void
+            toggleMentionSelection as (item: string | number | {}) => void
           }
         />
       )}
 
       {modalType === 'location' && (
-        <LocationModal
+        <SelectionModal
           visible={modalVisible}
+          modalType={modalType}
           tempSelected={
             tempLocation.length > 0
               ? tempLocation[0]
@@ -265,7 +290,7 @@ export default function NewPost() {
           onClose={closeModal}
           onConfirm={confirmModal}
           onCancel={cancelModal}
-          onToggleItem={setLocationData}
+          onToggleItem={setLocationData as (item: string | number | {}) => void}
         />
       )}
     </KeyboardAwareScrollView>
@@ -280,27 +305,35 @@ const styles = StyleSheet.create({
   scrollContainer: {
     flexGrow: 1,
     padding: 16,
+    paddingBottom: 50, // 하단 여백 추가
   },
   textInput: {
     marginTop: 16,
-    height: 120,
+    marginBottom: 20, // 텍스트 입력창과 버튼 사이 간격
+    minHeight: 120,
     padding: 12,
-    fontSize: 16,
+    fontSize: 14,
     textAlignVertical: 'top',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    borderRadius: 8,
+  },
+  buttonContainer: {
+    alignItems: 'center',
+    marginTop: 20,
+    marginBottom: 30, // 하단 여백
   },
   confirmButton: {
-    position: 'absolute',
-    bottom: 80,
     backgroundColor: '#1FA1FF',
     paddingVertical: 12,
     paddingHorizontal: 60,
     borderRadius: 60,
     alignItems: 'center',
-    alignSelf: 'center',
   },
   buttonText: {
     color: '#fff',
     fontSize: 14,
+    fontWeight: '500',
   },
   errorText: {
     color: '#ff0000',

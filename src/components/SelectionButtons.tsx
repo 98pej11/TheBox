@@ -1,6 +1,12 @@
 import React from 'react';
 import {View, TouchableOpacity, Text, StyleSheet} from 'react-native';
 import {friendsStore} from '../stores/friendsStore';
+import CategoryIcon from '../statics/icons/NewPost/category.svg';
+import TagIcon from '../statics/icons/NewPost/tag.svg';
+import LocationIcon from '../statics/icons/NewPost/location.svg';
+import CategoryFillIcon from '../statics/icons/NewPost/category_fill.svg';
+import TagFillIcon from '../statics/icons/NewPost/tag_fill.svg';
+import LocationFillIcon from '../statics/icons/NewPost/location_fill.svg';
 
 interface SelectionButtonsProps {
   selectedItems: {
@@ -31,51 +37,63 @@ export const SelectionButtons: React.FC<SelectionButtonsProps> = ({
     return friendNames.length > 0 ? friendNames.join(', ') : 'Mention';
   };
 
+  // 카테고리 선택 여부 확인
+  const isCategorySelected = selectedItems.category.length > 0;
+  // 멘션 선택 여부 확인
+  const isMentionSelected = selectedItems.mention.length > 0;
+  // 위치 선택 여부 확인
+  const isLocationSelected = selectedItems.location.length > 0;
+
   return (
-    <View>
+    <View style={styles.container}>
       <TouchableOpacity
         style={styles.iconButton}
         onPress={() => onOpenModal('category')}>
-        <Text>🔖</Text>
-        <Text style={styles.iconLabel}>
-          {selectedItems.category.length > 0
-            ? selectedItems.category.join(', ')
-            : 'Category'}
-        </Text>
+        {isCategorySelected ? (
+          <CategoryFillIcon width={18} height={18} fill="#888888" />
+        ) : (
+          <CategoryIcon width={18} height={18} />
+        )}
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.iconButton}
         onPress={() => onOpenModal('mention')}>
-        <Text>👤</Text>
-        <Text style={styles.iconLabel}>
-          {getSelectedFriendNames(selectedItems.mention)}
-        </Text>
+        {isMentionSelected ? (
+          <TagFillIcon width={18} height={18} />
+        ) : (
+          <TagIcon width={18} height={18} />
+        )}
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.iconButton}
         onPress={() => onOpenModal('location')}>
-        <Text>📍</Text>
-        <Text style={styles.iconLabel}>
-          {selectedItems.location.length > 0
-            ? selectedItems.location.map(loc => loc.locationName).join(', ')
-            : 'Location'}
-        </Text>
+        {isLocationSelected ? (
+          <LocationFillIcon width={18} height={18} />
+        ) : (
+          <LocationIcon width={18} height={18} />
+        )}
       </TouchableOpacity>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    justifyContent: 'center', // 가운데 정렬로 변경
+    alignItems: 'center',
+    marginTop: 10,
+  },
   iconButton: {
     flexDirection: 'row',
-    marginLeft: 8,
-    marginBottom: 12,
+    alignItems: 'center',
+    paddingHorizontal: 30,
+    paddingBottom: 20,
   },
-  iconLabel: {
-    fontSize: 13,
-    marginLeft: 10,
-    color: '#4b4b4b',
-  },
+  // iconLabel: {
+  //   fontSize: 13,
+  //   color: '#4b4b4b',
+  // },
 });

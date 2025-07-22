@@ -9,10 +9,13 @@ import {
   FlatList,
   Image,
 } from 'react-native';
+import {useNavigation} from '@react-navigation/native';
 import postStore from '../../stores/postStore';
 import MyPostIcon from '../../statics/icons/my_post.svg';
 import MentionPostIcon from '../../statics/icons/mention_post.svg';
 import {accountStore} from '../../stores/accountStore';
+import {StackNavigationProp} from '@react-navigation/stack';
+import {RootStackParamList} from '../../types/navigationTypes';
 
 interface Post {
   id: number;
@@ -25,6 +28,7 @@ interface Post {
 
 export default observer(function PostList() {
   const [activeTab, setActiveTab] = useState('my_post');
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
   useEffect(() => {
     if (accountStore.accessToken) {
@@ -36,15 +40,24 @@ export default observer(function PostList() {
     setActiveTab(tab);
   };
 
+  const handlePostPress = (post: Post) => {
+    navigation.navigate('PostDetail', {
+      postId: post.id,
+    });
+  };
+
   const renderItem = ({item}: {item: Post}) =>
     item.content?.contentUrl ? (
-      <View style={styles.imageContainer}>
+      <TouchableOpacity
+        style={styles.imageContainer}
+        onPress={() => handlePostPress(item)}
+        activeOpacity={0.8}>
         <Image
           source={{uri: item.content.contentUrl}}
           style={styles.image}
           resizeMode="cover"
         />
-      </View>
+      </TouchableOpacity>
     ) : null;
 
   return (
@@ -145,11 +158,11 @@ const styles = StyleSheet.create({
   imageContainer: {
     flex: 1,
     aspectRatio: 1, // 정사각형
-    margin: 1,
+    margin: 0.5,
   },
   image: {
     width: '100%',
     height: '100%',
-    borderRadius: 4,
+    // borderRadius: 4,
   },
 });
