@@ -20,6 +20,7 @@ import CameraScreen from './src/pages/Main/CameraScreen';
 import NewPost from './src/pages/Main/NewPost';
 import AllPosts from './src/pages/Main/AllPosts';
 import PostDetail from './src/pages/Main/PostDetail';
+import PostDeleted from './src/pages/Main/PostDeleted';
 
 const Stack = createStackNavigator<RootStackParamList>();
 const DevSettings = NativeModules.DevSettings;
@@ -132,6 +133,15 @@ function App(): React.JSX.Element {
             component={PostDetail}
             options={{
               headerTitle: 'Post Detail',
+              headerBackTitle: '',
+              headerTintColor: '#000000',
+            }}
+          />
+          <Stack.Screen
+            name="PostDeleted"
+            component={PostDeleted}
+            options={{
+              headerTitle: '최근 삭제된 게시물',
               headerBackTitle: '',
               headerTintColor: '#000000',
             }}

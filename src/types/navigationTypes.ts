@@ -18,4 +18,5 @@ export type RootStackParamList = {
   NewPost: {photo?: string; video?: string};
   AllPosts: undefined;
   PostDetail: {postId: number};
+  PostDeleted: undefined;
 };

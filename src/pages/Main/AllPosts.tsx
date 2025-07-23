@@ -13,6 +13,7 @@ import {
   TextInput,
   Alert,
   Keyboard,
+  Modal,
 } from 'react-native';
 import postStore from '../../stores/postStore';
 import {Post} from '../../types/postTypes';
@@ -20,20 +21,31 @@ import LogoIcon from '../../statics/icons/Feed/logo.svg';
 import NoticeIcon from '../../statics/icons/Feed/notice.svg';
 import SearchIcon from '../../statics/icons/Feed/search.svg';
 import Footer from './Footer';
-import EmojiPicker, {EmojiType} from 'rn-emoji-keyboard';
 import SendIcon from '../../statics/icons/Feed/send.svg';
 import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
 import {getMimeTypeFromPath} from '../../utils/fileUtils';
+// import EmojiPicker from '../../components/EmojiPicker';
+import MessageIcon from '../../statics/icons/Feed/message.svg';
 
 const {width} = Dimensions.get('window');
 
 export default observer(function AllPosts() {
   const [refreshing, setRefreshing] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
+  const [isEmojiSelectorOpen, setIsEmojiSelectorOpen] = useState(false);
+  const [currentPostId, setCurrentPostId] = useState<number | null>(null);
+  const [selectedEmojis, setSelectedEmojis] = useState<{[key: number]: string}>(
+    {},
+  );
   const [commentTexts, setCommentTexts] = useState<{[key: number]: string}>({});
+  const [emojiButtonLayout, setEmojiButtonLayout] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
   const flatListRef = useRef<FlatList>(null);
   const inputRefs = useRef<{[key: number]: TextInput}>({});
+  const emojiButtonRefs = useRef<{[key: number]: any}>({});
 
   useEffect(() => {
     postStore.fetchAllPosts();
@@ -51,9 +63,42 @@ export default observer(function AllPosts() {
     }
   };
 
-  const handlePick = (emoji: EmojiType) => {
-    setSelectedEmoji(emoji.emoji);
-    setIsOpen(false);
+  // 이모지 버튼 클릭 시 - 해당 게시물 ID 저장하고 위치 측정 후 모달 열기
+  const handleEmojiButtonPress = (postId: number) => {
+    const buttonRef = emojiButtonRefs.current[postId];
+    if (buttonRef) {
+      buttonRef.measure(
+        (x: any, y: any, width: any, height: any, pageX: any, pageY: any) => {
+          setEmojiButtonLayout({
+            x: pageX,
+            y: pageY,
+            width,
+            height,
+          });
+          setCurrentPostId(postId);
+          setIsEmojiSelectorOpen(true);
+        },
+      );
+    }
+  };
+
+  // 이모지 선택 시 - 현재 게시물에만 적용
+  const handleEmojiPick = (emoji: string): void => {
+    if (currentPostId !== null) {
+      setSelectedEmojis(prev => ({
+        ...prev,
+        [currentPostId]: emoji,
+      }));
+    }
+    setIsEmojiSelectorOpen(false);
+    setCurrentPostId(null);
+  };
+
+  // 이모지 선택기 닫기
+  const handleEmojiSelectorClose = () => {
+    setIsEmojiSelectorOpen(false);
+    setCurrentPostId(null);
+    setEmojiButtonLayout(null);
   };
 
   const handleCommentChange = (postId: number, text: string) => {
@@ -129,14 +174,16 @@ export default observer(function AllPosts() {
       )}
 
       <View style={styles.interactionContainer}>
-        <TouchableOpacity onPress={() => setIsOpen(true)}>
-          <Text style={styles.emojiButton}>{selectedEmoji || '❔'}</Text>
+        <TouchableOpacity
+          ref={ref => {
+            if (ref) emojiButtonRefs.current[item.id] = ref;
+          }}
+          onPress={() => handleEmojiButtonPress(item.id)}>
+          <Text style={styles.emojiButton}>
+            {selectedEmojis[item.id] || <MessageIcon />}
+          </Text>
         </TouchableOpacity>
-        <EmojiPicker
-          open={isOpen}
-          onClose={() => setIsOpen(false)}
-          onEmojiSelected={handlePick}
-        />
+
         <View style={styles.inputContainer}>
           <TextInput
             ref={ref => {
@@ -211,6 +258,42 @@ export default observer(function AllPosts() {
           showsVerticalScrollIndicator={false}
         />
         <Footer />
+
+        {/* 커스텀 위치 이모지 피커 */}
+        <Modal
+          visible={isEmojiSelectorOpen}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={handleEmojiSelectorClose}>
+          <TouchableOpacity
+            style={styles.modalOverlay}
+            activeOpacity={1}
+            onPress={handleEmojiSelectorClose}>
+            {emojiButtonLayout && (
+              <View
+                style={[
+                  styles.emojiPickerContainer,
+                  {
+                    position: 'absolute',
+                    left: Math.max(10, emojiButtonLayout.x - 80), // 화면 왼쪽 끝에서 최소 10px 떨어지게
+                    top: Math.max(50, emojiButtonLayout.y - 110), // 화면 위쪽 끝에서 최소 50px 떨어지게
+                  },
+                ]}>
+                <Text style={styles.emojiTitle}>Send Reaction</Text>
+                <View style={styles.emojiRow}>
+                  {['❤️', '😂', '😮', '😢', '😠', '👍'].map((emoji, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={styles.emojiItem}
+                      onPress={() => handleEmojiPick(emoji)}>
+                      <Text style={styles.emojiText}>{emoji}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+          </TouchableOpacity>
+        </Modal>
       </KeyboardAvoidingWrapper>
     </View>
   );
@@ -364,5 +447,47 @@ const styles = StyleSheet.create({
   footer: {
     paddingVertical: 20,
     alignItems: 'center',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+  },
+  emojiPickerContainer: {
+    backgroundColor: 'white',
+    borderRadius: 40,
+    padding: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+    minWidth: 280,
+  },
+  emojiTitle: {
+    fontSize: 12,
+    color: '#666',
+    textAlign: 'center',
+    padding: 5,
+  },
+  emojiRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+  },
+  emojiItem: {
+    padding: 8,
+    borderRadius: 25,
+    minWidth: 36,
+    minHeight: 36,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emojiText: {
+    fontSize: 28,
+    textAlign: 'center',
   },
 });

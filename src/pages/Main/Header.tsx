@@ -11,8 +11,12 @@ import CameraIcon from '../../statics/icons/semi_camera.svg';
 import MenuIcon from '../../statics/icons/menu.svg'; // 같은 방식으로 아이콘 가져오기
 import UserIcon from '../../statics/icons/menu_user.svg'; // 계정 관리 아이콘 예시
 import LogoutIcon from '../../statics/icons/menu_logout.svg'; // 로그아웃 아이콘 예시
+import {useNavigation} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
+import {RootStackParamList} from '../../types/navigationTypes';
 
 const Header = () => {
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [modalVisible, setModalVisible] = useState(false); // 모달 상태 관리
 
   // 모달을 열 때
@@ -29,6 +33,13 @@ const Header = () => {
   const handleLogout = () => {
     console.log('로그아웃 클릭');
     // 로그아웃 처리 코드 추가
+  };
+
+  // 최근 삭제된 게시물 클릭 시
+  const handleDeletedPosts = () => {
+    console.log('삭제 게시물 이동');
+    closeModal();
+    navigation.navigate('PostDeleted');
   };
 
   return (
@@ -55,6 +66,12 @@ const Header = () => {
               <TouchableOpacity style={styles.menuItem}>
                 <UserIcon width={20} height={20} style={{marginLeft: 20}} />
                 <Text style={styles.modalText}>계정 관리</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={handleDeletedPosts}>
+                <UserIcon width={20} height={20} style={{marginLeft: 20}} />
+                <Text style={styles.modalText}>최근 삭제된 게시물</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={handleLogout} style={styles.menuItem}>
                 <LogoutIcon width={20} height={20} style={{marginLeft: 20}} />

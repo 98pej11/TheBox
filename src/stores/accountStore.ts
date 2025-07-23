@@ -5,6 +5,10 @@ import {postSignUp} from '../apis/postSignUp';
 import {UserInfo, UserProfile} from '../types/accountTypes';
 import {postEmailCode} from '../apis/postEmailCode';
 import {getMyProfile} from '../apis/getMyProfile';
+import {getMyInfo} from '../apis/getMyInfo';
+import {getFriendList} from '../apis/getFriendList';
+import {friendsStore} from './friendsStore';
+import {Friend} from '../types/friendTypes';
 
 class AccountStore {
   loginId: string = 'aaa@fake.com';
@@ -23,7 +27,12 @@ class AccountStore {
     profileImageUrl: '',
     profileLink: '',
   };
-
+  myInfo: Friend = {
+    id: 0,
+    imageUrl: '',
+    firstName: '',
+    lastName: '',
+  };
   constructor() {
     makeAutoObservable(this, {setLogin: action});
   }
@@ -63,19 +72,35 @@ class AccountStore {
       });
   }
 
-  // 로그인
-  setLogin() {
-    postLogin(this.loginId, this.password)
-      .then((res: any) => {
-        console.log('성공', res);
-        runInAction(() => {
-          console.log(res);
-          this.accessToken = res.accessToken;
-        });
-      })
-      .catch(error => {
-        console.log('실패', error);
+  async fetchMyInfo() {
+    try {
+      const response: Friend = await getMyInfo();
+      console.log(response);
+      runInAction(() => {
+        this.myInfo = response;
       });
+    } catch (error) {
+      runInAction(() => {});
+    }
+  }
+
+  // 로그인
+  async setLogin() {
+    try {
+      const res = await postLogin(this.loginId, this.password);
+      this.accessToken = res.accessToken;
+
+      // 두 API를 동시에 시작
+      await Promise.all([
+        this.fetchMyInfo(), // 1초
+        friendsStore.fetchFriendList(), // 2초
+      ]);
+
+      console.log(this.myInfo, friendsStore.friendList);
+      // 총 2초 소요 (더 긴 시간만큼)
+    } catch (error) {
+      console.log('실패', error);
+    }
   }
 
   // 회원가입
