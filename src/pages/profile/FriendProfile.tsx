@@ -10,8 +10,8 @@ import {
 
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {friendsStore} from '../../stores/friendsStore';
+import {RootStackParamList} from '@/types/navigationTypes';
+import {friendsStore} from '@/stores/friendsStore';
 
 const FriendProfile = () => {
   // const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();

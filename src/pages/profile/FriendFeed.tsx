@@ -1,12 +1,13 @@
 import React, {useEffect} from 'react';
 import {StyleSheet, SafeAreaView} from 'react-native';
-import Footer from './Footer';
-import Header from './Header';
-import Profile from './FriendProfile';
-// import {friendsStore} from '../../stores/friendsStore';
-import PostList2 from './PostList2';
+import Footer from '@/components/Footer';
+
+import Profile from '@/pages/profile/FriendProfile';
+// import {friendsStore} from '@/stores/friendsStore';
+import PostList2 from '@/pages/profile/PostList2';
 import {RouteProp, useRoute} from '@react-navigation/native';
-import {RootStackParamList} from '../../types/navigationTypes';
+import {RootStackParamList} from '@/types/navigationTypes';
+import Menu from '@/pages/profile/Menu';
 
 type FriendFeedRouteProp = RouteProp<RootStackParamList, 'FriendFeed'>;
 
@@ -16,7 +17,7 @@ export default function FriendFeed() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header />
+      <Menu />
       <Profile />
       <PostList2 userId={id} />
       <Footer />

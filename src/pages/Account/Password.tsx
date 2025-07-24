@@ -3,11 +3,11 @@ import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
 import {styles as S} from './Create.styles';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {accountStore} from '../../stores/accountStore';
+import {RootStackParamList} from '@/types/navigationTypes';
+import {accountStore} from '@/stores/accountStore';
 import {useEffect, useState} from 'react';
 import {observer} from 'mobx-react-lite';
-import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
+import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 
 export default observer(function Password() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();

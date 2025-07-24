@@ -1,26 +1,28 @@
 import React, {useEffect} from 'react';
+import {NativeModules} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {SafeAreaView, StatusBar, StyleSheet, View} from 'react-native';
-import Home from './src/pages/Home/Home';
-import {RootStackParamList} from './src/types/navigationTypes';
-import Login from './src/pages/Account/Login';
-import PhoneNumber from './src/pages/Account/PhoneNumber';
-import {NativeModules} from 'react-native';
-import Verification from './src/pages/Account/Verification';
-import Email from './src/pages/Account/Email';
-import Password from './src/pages/Account/Password';
-import Name from './src/pages/Account/Name';
-import Birthday from './src/pages/Account/Birthday';
-import MyFeed from './src/pages/Main/MyFeed';
-import ProfileEdit from './src/pages/Main/ProfileEdit';
-import FriendList from './src/pages/Main/FriendList';
-import FriendFeed from './src/pages/Main/FriendFeed';
-import CameraScreen from './src/pages/Main/CameraScreen';
-import NewPost from './src/pages/Main/NewPost';
-import AllPosts from './src/pages/Main/AllPosts';
-import PostDetail from './src/pages/Main/PostDetail';
-import PostDeleted from './src/pages/Main/PostDeleted';
+import {RootStackParamList} from '@/types/navigationTypes';
+
+import Home from '@/pages/home/Home';
+import Login from '@/pages/account/Login';
+import PhoneNumber from '@/pages/account/PhoneNumber';
+import Verification from '@/pages/account/Verification';
+import Email from '@/pages/account/Email';
+import Password from '@/pages/account/Password';
+import Name from '@/pages/account/Name';
+import Birthday from '@/pages/account/Birthday';
+
+import MyFeed from '@/pages/profile/MyFeed';
+import ProfileEdit from '@/pages/profile/ProfileEdit';
+import FriendList from '@/pages/profile/FriendList';
+import FriendFeed from '@/pages/profile/FriendFeed';
+import CameraScreen from '@/pages/camera/CameraScreen';
+import NewPost from '@/pages/camera/NewPost';
+import AllPosts from '@/pages/allposts/AllPosts';
+import PostDetail from '@/pages/allposts/PostDetail';
+import PostDeleted from '@/pages/profile/PostDeleted';
 
 const Stack = createStackNavigator<RootStackParamList>();
 const DevSettings = NativeModules.DevSettings;

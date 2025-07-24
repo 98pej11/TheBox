@@ -2,9 +2,9 @@ import {TouchableOpacity, View, Text} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {styles as S} from './Home.styles';
-import {RootStackParamList} from '../../types/navigationTypes';
+import {RootStackParamList} from '@/types/navigationTypes';
 
-import Logo from '../../statics/icons/Feed/logo.svg';
+import Logo from '@/statics/icons/Feed/logo.svg';
 
 export default function Home() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();

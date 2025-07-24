@@ -1,12 +1,12 @@
 import React from 'react';
 import {View, TouchableOpacity, Text, StyleSheet} from 'react-native';
-import {friendsStore} from '../stores/friendsStore';
-import CategoryIcon from '../statics/icons/NewPost/category.svg';
-import TagIcon from '../statics/icons/NewPost/tag.svg';
-import LocationIcon from '../statics/icons/NewPost/location.svg';
-import CategoryFillIcon from '../statics/icons/NewPost/category_fill.svg';
-import TagFillIcon from '../statics/icons/NewPost/tag_fill.svg';
-import LocationFillIcon from '../statics/icons/NewPost/location_fill.svg';
+import {friendsStore} from '@/stores/friendsStore';
+import CategoryIcon from '@/statics/icons/NewPost/category.svg';
+import TagIcon from '@/statics/icons/NewPost/tag.svg';
+import LocationIcon from '@/statics/icons/NewPost/location.svg';
+import CategoryFillIcon from '@/statics/icons/NewPost/category_fill.svg';
+import TagFillIcon from '@/statics/icons/NewPost/tag_fill.svg';
+import LocationFillIcon from '@/statics/icons/NewPost/location_fill.svg';
 
 interface SelectionButtonsProps {
   selectedItems: {

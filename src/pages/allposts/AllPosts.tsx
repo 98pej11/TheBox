@@ -15,17 +15,18 @@ import {
   Keyboard,
   Modal,
 } from 'react-native';
-import postStore from '../../stores/postStore';
-import {Post} from '../../types/postTypes';
-import LogoIcon from '../../statics/icons/Feed/logo.svg';
-import NoticeIcon from '../../statics/icons/Feed/notice.svg';
-import SearchIcon from '../../statics/icons/Feed/search.svg';
-import Footer from './Footer';
-import SendIcon from '../../statics/icons/Feed/send.svg';
-import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
-import {getMimeTypeFromPath} from '../../utils/fileUtils';
-// import EmojiPicker from '../../components/EmojiPicker';
-import MessageIcon from '../../statics/icons/Feed/message.svg';
+import postStore from '@/stores/postStore';
+import {Post} from '@/types/postTypes';
+import LogoIcon from '@/statics/icons/Feed/logo.svg';
+import NoticeIcon from '@/statics/icons/Feed/notice.svg';
+import SearchIcon from '@/statics/icons/Feed/search.svg';
+import SendIcon from '@/statics/icons/Feed/send.svg';
+import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
+import {getMimeTypeFromPath} from '@/utils/fileUtils';
+// import EmojiPicker from '@/components/EmojiPicker';
+import MessageIcon from '@/statics/icons/Feed/message.svg';
+import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
+import Footer from '@/components/Footer';
 
 const {width} = Dimensions.get('window');
 
@@ -179,9 +180,14 @@ export default observer(function AllPosts() {
             if (ref) emojiButtonRefs.current[item.id] = ref;
           }}
           onPress={() => handleEmojiButtonPress(item.id)}>
-          <Text style={styles.emojiButton}>
-            {selectedEmojis[item.id] || <MessageIcon />}
-          </Text>
+          {/* hasReactions 값에 따라서만 아이콘 결정 */}
+          <View style={styles.messageIconContainer}>
+            {item.hasReactions ? (
+              <MessageFilledIcon width={20} height={20} />
+            ) : (
+              <MessageIcon width={20} height={20} />
+            )}
+          </View>
         </TouchableOpacity>
 
         <View style={styles.inputContainer}>
@@ -489,5 +495,13 @@ const styles = StyleSheet.create({
   emojiText: {
     fontSize: 28,
     textAlign: 'center',
+  },
+  messageIconContainer: {
+    padding: 4, // 아이콘 주변에 4px 여백
+    marginRight: 12, // 오른쪽에 12px 간격 (텍스트 입력창과의 거리)
+    justifyContent: 'center', // 세로 중앙 정렬
+    alignItems: 'center', // 가로 중앙 정렬
+    minWidth: 28, // 최소 너비 28px (터치 영역 확보)
+    minHeight: 28, // 최소 높이 28px (터치 영역 확보)
   },
 });

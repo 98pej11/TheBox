@@ -18,12 +18,12 @@ import {
 import Video from 'react-native-video';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {RootStackParamList} from '../../types/navigationTypes';
-import CameraSwitchIcon from '../../statics/icons/Camera/camera_switch.svg';
-import CameraCloseIcon from '../../statics/icons/Camera/camera_close.svg';
-import CameraUploadIcon from '../../statics/icons/Camera/camera_upload.svg';
-import CameraRevertIcon from '../../statics/icons/Camera/camera_revert.svg';
-import CameraFlashIcon from '../../statics/icons/Camera/camera_flash.svg';
+import {RootStackParamList} from '@/types/navigationTypes';
+import CameraSwitchIcon from '@/statics/icons/Camera/camera_switch.svg';
+import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
+import CameraUploadIcon from '@/statics/icons/Camera/camera_upload.svg';
+import CameraRevertIcon from '@/statics/icons/Camera/camera_revert.svg';
+import CameraFlashIcon from '@/statics/icons/Camera/camera_flash.svg';
 
 export default function CameraScreen() {
   const [cameraType, setCameraType] = useState<'front' | 'back'>('back');

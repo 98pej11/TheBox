@@ -10,27 +10,27 @@ import {
 } from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {friendsStore} from '../../stores/friendsStore';
-import {putFileUpload} from '../../apis/putFileUpload';
+import {RootStackParamList} from '@/types/navigationTypes';
+import {friendsStore} from '@/stores/friendsStore';
+import {putFileUpload} from '@/apis/putFileUpload';
 
 // 분리된 컴포넌트들 import
-import {ImageCropper} from '../../components/ImageCropper';
-import {VideoCropper} from '../../components/VideoCropper'; // 새로 추가
-import {SelectionButtons} from '../../components/SelectionButtons';
-import {SelectionModal} from '../../components/SelectionModal';
+import {ImageCropper} from '@/components/ImageCropper';
+import {VideoCropper} from '@/components/VideoCropper'; // 새로 추가
+import {SelectionButtons} from '@/components/SelectionButtons';
+import {SelectionModal} from '@/components/SelectionModal';
 
 // 커스텀 훅 import
-import {useModal} from '../../hooks/useModal';
-import {useImageCrop} from '../../hooks/useImageCrop';
+import {useModal} from '@/hooks/useModal';
+import {useImageCrop} from '@/hooks/useImageCrop';
 
 // 유틸리티 함수 import
-import {getMimeTypeFromPath, generateFileName} from '../../utils/fileUtils';
+import {getMimeTypeFromPath, generateFileName} from '@/utils/fileUtils';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {uploadImageToS3} from '../../utils/uploadUtils';
-import {postUpload} from '../../apis/postUpload';
+import {uploadImageToS3} from '@/utils/uploadUtils';
+import {postUpload} from '@/apis/postUpload';
 import axios from 'axios';
-import {LocationModal} from '../../components/LocationModal';
+import {LocationModal} from '@/components/LocationModal';
 
 type NewPostRouteProp = RouteProp<RootStackParamList, 'NewPost'>;
 

@@ -8,8 +8,8 @@ import {
   StyleSheet,
   ScrollView,
 } from 'react-native';
-import {getModalData} from '../statics/data/modalData';
-import CheckIcon from '../statics/icons/NewPost/check.svg';
+import {getModalData} from '@/statics/data/modalData';
+import CheckIcon from '@/statics/icons/NewPost/check.svg';
 interface SelectionModalProps {
   visible: boolean;
   modalType: 'category' | 'mention' | 'location' | null;

@@ -6,7 +6,11 @@
     "strict": true,
     "noEmit": true,
     "isolatedModules": true,
-    "jsx": "react-native"
+    "jsx": "react-native",
+    "baseUrl": ".", // 루트로 변경!
+    "paths": {
+      "@/*": ["src/*"] // src/* 로 변경!
+    }
   },
-  "include": ["@types", "src/**/*", "svg.d.ts"]
+  "include": ["App.tsx", "src/**/*", "svg.d.ts"]
 }

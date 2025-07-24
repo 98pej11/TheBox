@@ -9,10 +9,10 @@ import {
   FlatList,
   Image,
 } from 'react-native';
-import postStore from '../../stores/postStore';
-import MyPostIcon from '../../statics/icons/my_post.svg';
-import MentionPostIcon from '../../statics/icons/mention_post.svg';
-import {accountStore} from '../../stores/accountStore';
+import postStore from '@/stores/postStore';
+import MyPostIcon from '@/statics/icons/my_post.svg';
+import MentionPostIcon from '@/statics/icons/mention_post.svg';
+import {accountStore} from '@/stores/accountStore';
 
 interface Post {
   id: number;

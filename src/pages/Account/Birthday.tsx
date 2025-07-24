@@ -4,11 +4,11 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {Picker} from '@react-native-picker/picker';
 
 import {styles as S} from './Create.styles';
-import {RootStackParamList} from '../../types/navigationTypes';
+import {RootStackParamList} from '@/types/navigationTypes';
 import {useState} from 'react';
-import {accountStore} from '../../stores/accountStore';
+import {accountStore} from '@/stores/accountStore';
 import {observer} from 'mobx-react-lite';
-import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
+import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 
 export default observer(function Birthday() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();

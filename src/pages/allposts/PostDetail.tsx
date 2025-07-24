@@ -14,11 +14,11 @@ import {
   Alert,
 } from 'react-native';
 import {useRoute, useNavigation} from '@react-navigation/native';
-import {accountStore} from '../../stores/accountStore';
-import {getMimeTypeFromPath} from '../../utils/fileUtils';
-import {getPostDetail} from '../../apis/getPostDetail';
-import TrashIcon from '../../statics/icons/trash.svg';
-import {deleteSoftPost} from '../../apis/deleteSoftPost';
+import {accountStore} from '@/stores/accountStore';
+import {getMimeTypeFromPath} from '@/utils/fileUtils';
+import {getPostDetail} from '@/apis/getPostDetail';
+import TrashIcon from '@/statics/icons/trash.svg';
+import {deleteSoftPost} from '@/apis/deleteSoftPost';
 
 const {width} = Dimensions.get('window');
 

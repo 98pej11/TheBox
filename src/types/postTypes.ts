@@ -19,6 +19,7 @@ export interface Post {
   text: string;
   tagIds: number[];
   categories: string[];
+  hasReactions: boolean; // 여기
 }
 
 export interface PostsResponse {
@@ -37,4 +38,19 @@ export interface PostRequestData {
   text: string;
   tagIds: number[];
   categories: string[];
+}
+
+export interface Reaction {
+  status: string;
+  postId: number;
+  reactedUserId: number;
+  iconType: number;
+}
+export interface ReactionList {
+  postId: number;
+  hasReactions: boolean;
+  reactions: {
+    iconType: number;
+    count: number;
+  }[];
 }

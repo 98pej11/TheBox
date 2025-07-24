@@ -5,9 +5,9 @@ import {StackNavigationProp} from '@react-navigation/stack';
 
 import {styles as S} from './Create.styles';
 import React, {useState} from 'react';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {accountStore} from '../../stores/accountStore';
-import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
+import {RootStackParamList} from '@/types/navigationTypes';
+import {accountStore} from '@/stores/accountStore';
+import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 
 export default function PhoneNumber() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();

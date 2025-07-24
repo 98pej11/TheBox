@@ -3,12 +3,12 @@ import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
 import {styles as S} from './Create.styles';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {accountStore} from '../../stores/accountStore';
-import {postEmailVerification} from '../../apis/postEmailVerification';
+import {RootStackParamList} from '@/types/navigationTypes';
+import {accountStore} from '@/stores/accountStore';
+import {postEmailVerification} from '@/apis/postEmailVerification';
 import {runInAction} from 'mobx';
 import {observer} from 'mobx-react-lite';
-import KeyboardAvoidingWrapper from '../../components/KeyboardAvoidingWrapper';
+import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 // import {RootStackParamList} from '@src/types/navigationTypes';
 
 export default observer(function Verification() {

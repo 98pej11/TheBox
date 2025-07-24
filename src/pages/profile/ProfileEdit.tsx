@@ -10,13 +10,13 @@ import {
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
-import {putMyProfile} from '../../apis/putMyProfile';
-import {postImgUpload} from '../../apis/postImgUpload';
+import {putMyProfile} from '@/apis/putMyProfile';
+import {postImgUpload} from '@/apis/postImgUpload';
 import {observer} from 'mobx-react-lite';
 import axios from 'axios'; // Axios를 사용하여 이미지 업로드 처리
 import {useNavigation} from '@react-navigation/native';
-import {accountStore} from '../../stores/accountStore';
-import {uploadImageToS3} from '../../utils/uploadUtils';
+import {accountStore} from '@/stores/accountStore';
+import {uploadImageToS3} from '@/utils/uploadUtils';
 
 const ProfileEdit = observer(() => {
   const navigation = useNavigation();

@@ -10,12 +10,12 @@ import {
   Image,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import postStore from '../../stores/postStore';
-import MyPostIcon from '../../statics/icons/my_post.svg';
-import MentionPostIcon from '../../statics/icons/mention_post.svg';
-import {accountStore} from '../../stores/accountStore';
+import postStore from '@/stores/postStore';
+import MyPostIcon from '@/statics/icons/my_post.svg';
+import MentionPostIcon from '@/statics/icons/mention_post.svg';
+import {accountStore} from '@/stores/accountStore';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {RootStackParamList} from '../../types/navigationTypes';
+import {RootStackParamList} from '@/types/navigationTypes';
 
 interface Post {
   id: number;

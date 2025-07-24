@@ -10,10 +10,10 @@ import {
   Animated,
 } from 'react-native';
 import Video from 'react-native-video';
-import VolumeOnIcon from '../statics/icons/NewPost/volume_on.svg';
-import VolumeOffIcon from '../statics/icons/NewPost/volume_off.svg';
-import PlayIcon from '../statics/icons/NewPost/play.svg';
-import PauseIcon from '../statics/icons/NewPost/pause.svg';
+import VolumeOnIcon from '@/statics/icons/NewPost/volume_on.svg';
+import VolumeOffIcon from '@/statics/icons/NewPost/volume_off.svg';
+import PlayIcon from '@/statics/icons/NewPost/play.svg';
+import PauseIcon from '@/statics/icons/NewPost/pause.svg';
 interface VideoCropperProps {
   video: string;
 }

@@ -12,6 +12,5 @@ export const putFileUpload = async (
     fileSize,
     fileType,
   });
-  console.log(response.data.data);
   return response.data.data;
 };

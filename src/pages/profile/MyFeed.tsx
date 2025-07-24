@@ -1,11 +1,12 @@
 import React, {useEffect} from 'react';
 import {StyleSheet, SafeAreaView} from 'react-native';
-import Footer from './Footer';
-import Header from './Header';
-import Profile from './MyProfile';
-import PostList from './PostList';
+import Footer from '@/components/Footer';
+
+import Profile from '@/pages/profile/MyProfile';
+import PostList from '@/pages/profile/PostList';
 import {observer} from 'mobx-react-lite';
-import {accountStore} from '../../stores/accountStore';
+import {accountStore} from '@/stores/accountStore';
+import Menu from '@/pages/profile/Menu';
 
 export default observer(function MyFeed() {
   useEffect(() => {
@@ -16,7 +17,7 @@ export default observer(function MyFeed() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header />
+      <Menu />
       <Profile />
       <PostList />
       <Footer />

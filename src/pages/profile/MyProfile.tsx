@@ -8,12 +8,12 @@ import {
   TouchableOpacity,
 } from 'react-native';
 
-import PlusFriendIcon from '../../statics/icons/plus_friend.svg';
+import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {RootStackParamList} from '../../types/navigationTypes';
+import {RootStackParamList} from '@/types/navigationTypes';
 import {observer} from 'mobx-react-lite';
-import {accountStore} from '../../stores/accountStore';
+import {accountStore} from '@/stores/accountStore';
 
 export default observer(function MyProfile() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();

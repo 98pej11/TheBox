@@ -9,17 +9,17 @@ import {
   FlatList,
   Alert,
 } from 'react-native';
-import Footer from './Footer';
-import SearchIcon from '../../statics/icons/search.svg';
-import XIcon from '../../statics/icons/x.svg';
-import SendIcon from '../../statics/icons/send_friend.svg'; // 전송 아이콘
-import DeleteIcon from '../../statics/icons/delete_friend.svg'; // 삭제 아이콘
-import {friendsStore} from '../../stores/friendsStore';
+import Footer from '@/components/Footer';
+import SearchIcon from '@/statics/icons/search.svg';
+import XIcon from '@/statics/icons/x.svg';
+import SendIcon from '@/statics/icons/send_friend.svg'; // 전송 아이콘
+import DeleteIcon from '@/statics/icons/delete_friend.svg'; // 삭제 아이콘
+import {friendsStore} from '@/stores/friendsStore';
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {Friend} from '../../types/friendTypes';
+import {RootStackParamList} from '@/types/navigationTypes';
+import {Friend} from '@/types/friendTypes';
 
 export default observer(function FriendList() {
   const [searchText, setSearchText] = useState(''); // 입력값을 관리하는 상태

@@ -2,19 +2,19 @@ import React, {useState} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
 import {useNavigation, useNavigationState} from '@react-navigation/native';
 
-import CameraIcon from '../../statics/icons/Footer/camera.svg';
-import CameraFillIcon from '../../statics/icons/Footer/camera_fill.svg';
-import MapIcon from '../../statics/icons/Footer/map.svg';
-import MapFillIcon from '../../statics/icons/Footer/map_fill.svg';
-import ChatIcon from '../../statics/icons/Footer/chat.svg';
-import ChatFillIcon from '../../statics/icons/Footer/chat_fill.svg';
-import UserIcon from '../../statics/icons/Footer/user.svg';
-import UserFillIcon from '../../statics/icons/Footer/user_fill.svg';
+import CameraIcon from '@/statics/icons/Footer/camera.svg';
+import CameraFillIcon from '@/statics/icons/Footer/camera_fill.svg';
+import MapIcon from '@/statics/icons/Footer/map.svg';
+import MapFillIcon from '@/statics/icons/Footer/map_fill.svg';
+import ChatIcon from '@/statics/icons/Footer/chat.svg';
+import ChatFillIcon from '@/statics/icons/Footer/chat_fill.svg';
+import UserIcon from '@/statics/icons/Footer/user.svg';
+import UserFillIcon from '@/statics/icons/Footer/user_fill.svg';
 import {observer} from 'mobx-react-lite';
-import {accountStore} from '../../stores/accountStore';
-import {RootStackParamList} from '../../types/navigationTypes';
+import {accountStore} from '@/stores/accountStore';
+import {RootStackParamList} from '@/types/navigationTypes';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {footerStore} from '../../stores/footerStore';
+import {footerStore} from '@/stores/footerStore';
 
 const icons = [
   {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Map'},

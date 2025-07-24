@@ -7,15 +7,15 @@ import {
   Modal,
   TouchableWithoutFeedback,
 } from 'react-native';
-import CameraIcon from '../../statics/icons/semi_camera.svg';
-import MenuIcon from '../../statics/icons/menu.svg'; // 같은 방식으로 아이콘 가져오기
-import UserIcon from '../../statics/icons/menu_user.svg'; // 계정 관리 아이콘 예시
-import LogoutIcon from '../../statics/icons/menu_logout.svg'; // 로그아웃 아이콘 예시
+import CameraIcon from '@/statics/icons/semi_camera.svg';
+import MenuIcon from '@/statics/icons/menu.svg'; // 같은 방식으로 아이콘 가져오기
+import UserIcon from '@/statics/icons/menu_user.svg'; // 계정 관리 아이콘 예시
+import LogoutIcon from '@/statics/icons/menu_logout.svg'; // 로그아웃 아이콘 예시
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {RootStackParamList} from '../../types/navigationTypes';
+import {RootStackParamList} from '@/types/navigationTypes';
 
-const Header = () => {
+const Menu = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [modalVisible, setModalVisible] = useState(false); // 모달 상태 관리
 
@@ -160,4 +160,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Header;
+export default Menu;
