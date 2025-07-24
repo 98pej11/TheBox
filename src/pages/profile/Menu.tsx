@@ -14,6 +14,7 @@ import LogoutIcon from '@/statics/icons/menu_logout.svg'; // 로그아웃 아이
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
+import TrashIcon from '@/statics/icons/trash.svg';
 
 const Menu = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -70,10 +71,12 @@ const Menu = () => {
               <TouchableOpacity
                 style={styles.menuItem}
                 onPress={handleDeletedPosts}>
-                <UserIcon width={20} height={20} style={{marginLeft: 20}} />
+                <TrashIcon width={20} height={20} style={{marginLeft: 20}} />
                 <Text style={styles.modalText}>최근 삭제된 게시물</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handleLogout} style={styles.menuItem}>
+              <TouchableOpacity
+                onPress={handleLogout}
+                style={[styles.menuItem, {borderBottomWidth: 0}]}>
                 <LogoutIcon width={20} height={20} style={{marginLeft: 20}} />
                 <Text style={[styles.modalText, {color: '#ff0000'}]}>
                   로그아웃
@@ -149,11 +152,11 @@ const styles = StyleSheet.create({
     gap: 15,
     // marginLeft: 25,
     borderBottomWidth: 1,
-    borderBottomColor: '#B3B3B3',
+    borderBottomColor: '#cecece',
     // paddingVertical: 10, // 패딩 추가
   },
   modalText: {
-    fontSize: 17,
+    fontSize: 14,
     fontWeight: 'regular',
     textAlign: 'center',
     paddingVertical: 20,

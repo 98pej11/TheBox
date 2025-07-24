@@ -88,6 +88,7 @@ class AccountStore {
   async setLogin() {
     try {
       const res = await postLogin(this.loginId, this.password);
+      console.log(res);
       this.accessToken = res.accessToken;
 
       // 두 API를 동시에 시작

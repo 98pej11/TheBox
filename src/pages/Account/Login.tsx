@@ -6,6 +6,7 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -26,9 +27,14 @@ export default observer(function Login() {
     accountStore.password = value;
   };
 
-  const handleLogin = () => {
-    accountStore.setLogin();
-    navigation.navigate('MyFeed');
+  const handleLogin = async () => {
+    try {
+      await accountStore.setLogin();
+      navigation.navigate('MyFeed');
+    } catch (error) {
+      console.log('로그인 오류:', error);
+      Alert.alert('오류', '로그인 중 오류가 발생했습니다.');
+    }
   };
 
   return (

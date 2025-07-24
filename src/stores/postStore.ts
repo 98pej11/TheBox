@@ -1,8 +1,9 @@
 import {makeAutoObservable, runInAction} from 'mobx';
-import {getPost} from '../apis/getPost';
-import {getFriendPost} from '../apis/getFriendPost';
-import {Post, PostsResponse} from '../types/postTypes';
-import {getAllPosts} from '../apis/getAllPosts';
+import {getPost} from '@/apis/getPost';
+import {getFriendPost} from '@/apis/getFriendPost';
+import {Post, PostsResponse, ReactionStat} from '@/types/postTypes';
+import {getAllPosts} from '@/apis/getAllPosts';
+import {getReaction} from '@/apis/getReaction';
 
 // 응답 데이터의 타입 정의
 class PostStore {
@@ -10,8 +11,9 @@ class PostStore {
   next: string | null = null;
   previous: string | null = null;
   isLoading: boolean = false;
-  isLoadingMore: boolean = false; // 무한스크롤 로딩 상태 추가
+  isLoadingMore: boolean = false;
   error: string | null = null;
+  reactionStat: ReactionStat | null = null;
 
   constructor() {
     makeAutoObservable(this);
@@ -183,6 +185,22 @@ class PostStore {
     this.posts = [];
     this.next = null;
     this.previous = null;
+  }
+
+  // 내 데이터를 불러오는 함수
+  async fetchReactionStat(postId: number) {
+    try {
+      const response = await getReaction(postId);
+      console.log('반응:', response);
+      // 응답 타입에 맞춰서 상태 업데이트
+      runInAction(() => {
+        this.reactionStat = response;
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
+      });
+    }
   }
 }
 

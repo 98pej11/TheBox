@@ -101,11 +101,10 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   totalBox: {
-    paddingHorizontal: 40,
+    paddingHorizontal: 35,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 0, // 기본 마진
   },
   totalBoxNoLink: {
     marginBottom: 10, // 링크가 없을 때 추가 마진
@@ -138,14 +137,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   introduce: {
-    marginTop: 5,
+    margin: 5,
     fontSize: 16,
     fontWeight: '500',
     color: '#333',
   },
   linkContainer: {
     paddingHorizontal: 40,
-    // marginTop: 20,
     marginBottom: 15,
   },
   linkText: {
@@ -153,7 +151,7 @@ const styles = StyleSheet.create({
     color: '#587fd3',
   },
   buttonContainer: {
-    paddingHorizontal: 30,
+    paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
@@ -162,13 +160,15 @@ const styles = StyleSheet.create({
   button: {
     paddingHorizontal: 40,
     paddingVertical: 7,
-    borderWidth: 1,
-    borderColor: '#DBDBDB',
+    // borderWidth: 1,
+    backgroundColor: '#ebebeb',
+    // borderColor: '#efefef',
     borderRadius: 5,
     alignItems: 'center',
   },
   buttonText: {
     fontSize: 14,
     color: '#333',
+    fontWeight: 600,
   },
 });

@@ -46,7 +46,8 @@ export interface Reaction {
   reactedUserId: number;
   iconType: number;
 }
-export interface ReactionList {
+
+export interface ReactionStat {
   postId: number;
   hasReactions: boolean;
   reactions: {

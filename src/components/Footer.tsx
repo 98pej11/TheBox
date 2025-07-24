@@ -90,9 +90,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: '#c6c6c6',
     paddingVertical: 15,
+    paddingBottom: 34, // SafeArea까지 고려한 하단 패딩
     position: 'absolute',
-    bottom: 20,
+    bottom: 0, // bottom: 20 -> bottom: 0으로 변경
     width: '100%',
+    zIndex: 1000,
   },
   menuItem: {
     alignItems: 'center',

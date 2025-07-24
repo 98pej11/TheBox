@@ -12,7 +12,7 @@ const axiosInstance1 = axios.create({
 axiosInstance1.interceptors.request.use(
   config => {
     const token = accountStore.accessToken;
-
+    console.log(token);
     console.log('🚀 [API 요청 시작]');
     console.log('📝 Method:', config.method?.toUpperCase());
     console.log('📡 Headers:', config.headers);
@@ -20,6 +20,7 @@ axiosInstance1.interceptors.request.use(
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+
       console.log('🔑 Authorization 추가됨:', config.headers.Authorization);
     } else {
       console.warn('⚠️ Authorization 토큰 없음!');

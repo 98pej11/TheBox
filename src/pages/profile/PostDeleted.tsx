@@ -23,7 +23,37 @@ const PostDeleted = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [nextUrl, setNextUrl] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedPosts, setSelectedPosts] = useState<Set<number>>(new Set());
+  const [selectionOrder, setSelectionOrder] = useState<number[]>([]); // 선택 순서 추적
   const navigation = useNavigation();
+
+  // 헤더 버튼 설정
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <View style={styles.headerButtons}>
+          {!isSelectionMode ? (
+            <TouchableOpacity
+              style={styles.headerSelectButton}
+              onPress={toggleSelectionMode}>
+              <Text style={styles.headerButtonText}>선택</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={styles.headerSelectAllButton}
+              onPress={toggleSelectAll}>
+              <Text style={styles.headerSelectAllText}>
+                {selectedPosts.size === deletedPosts.length
+                  ? '전체 해제'
+                  : '전체 선택'}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      ),
+    });
+  }, [isSelectionMode, selectedPosts.size, deletedPosts.length]);
 
   // 삭제된 게시물 불러오기
   const fetchDeletedPosts = async () => {
@@ -45,27 +75,113 @@ const PostDeleted = () => {
   };
 
   useEffect(() => {
-    console.log('들어옴');
     fetchDeletedPosts();
   }, []);
 
-  // 게시물 상세보기 또는 액션 모달
-  const handlePostPress = (item: Post) => {
-    Alert.alert('삭제된 게시물', '이 게시물에 대해 어떤 작업을 하시겠습니까?', [
-      {text: '취소', style: 'cancel'},
-      {
-        text: '복구',
-        onPress: () => handleRestorePost(item.id),
-      },
-      {
-        text: '영구 삭제',
-        style: 'destructive',
-        onPress: () => handlePermanentDelete(item.id),
-      },
-    ]);
+  // 선택 모드 토글
+  const toggleSelectionMode = () => {
+    setIsSelectionMode(!isSelectionMode);
+    setSelectedPosts(new Set());
+    setSelectionOrder([]);
   };
 
-  // 게시물 복구
+  // 전체 선택/해제
+  const toggleSelectAll = () => {
+    if (selectedPosts.size === deletedPosts.length) {
+      // 전체 선택되어 있으면 전체 해제
+      setSelectedPosts(new Set());
+      setSelectionOrder([]);
+    } else {
+      // 전체 선택
+      const allPostIds = new Set(deletedPosts.map(post => post.id));
+      setSelectedPosts(allPostIds);
+      setSelectionOrder(deletedPosts.map(post => post.id));
+    }
+  };
+
+  // 게시물 선택/해제
+  const togglePostSelection = (postId: number) => {
+    const newSelected = new Set(selectedPosts);
+    let newOrder = [...selectionOrder];
+
+    if (newSelected.has(postId)) {
+      newSelected.delete(postId);
+      newOrder = newOrder.filter(id => id !== postId);
+    } else {
+      newSelected.add(postId);
+      newOrder.push(postId);
+    }
+
+    setSelectedPosts(newSelected);
+    setSelectionOrder(newOrder);
+  };
+
+  // 게시물 상세보기 또는 액션 모달 (선택 모드가 아닐 때)
+  const handlePostPress = (item: Post) => {
+    if (isSelectionMode) {
+      togglePostSelection(item.id);
+      return;
+    }
+    return;
+  };
+
+  // 선택된 게시물들 복구
+  const handleBulkRestore = () => {
+    if (selectedPosts.size === 0) {
+      Alert.alert('알림', '복구할 게시물을 선택해주세요.');
+      return;
+    }
+
+    Alert.alert(
+      '게시물 복구',
+      `선택된 ${selectedPosts.size}개의 게시물을 복구하시겠습니까?`,
+      [
+        {text: '취소', style: 'cancel'},
+        {
+          text: '복구',
+          onPress: () => {
+            // 복구 API 호출 로직
+            console.log('선택된 게시물들 복구:', Array.from(selectedPosts));
+            setSelectedPosts(new Set());
+            setSelectionOrder([]);
+            setIsSelectionMode(false);
+          },
+        },
+      ],
+    );
+  };
+
+  // 선택된 게시물들 영구 삭제
+  const handleBulkPermanentDelete = () => {
+    if (selectedPosts.size === 0) {
+      Alert.alert('알림', '삭제할 게시물을 선택해주세요.');
+      return;
+    }
+
+    Alert.alert(
+      '영구 삭제',
+      `선택된 ${selectedPosts.size}개의 게시물을 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`,
+      [
+        {text: '취소', style: 'cancel'},
+        {
+          text: '삭제',
+          style: 'destructive',
+          onPress: () => {
+            // 영구 삭제 API 호출 로직
+            console.log(
+              '선택된 게시물들 영구 삭제:',
+              Array.from(selectedPosts),
+            );
+            setSelectedPosts(new Set());
+            setSelectionOrder([]);
+            setIsSelectionMode(false);
+          },
+        },
+      ],
+    );
+  };
+
+  // 게시물 복구 (단일)
   const handleRestorePost = (postId: number) => {
     Alert.alert('게시물 복구', '이 게시물을 복구하시겠습니까?', [
       {text: '취소', style: 'cancel'},
@@ -79,7 +195,7 @@ const PostDeleted = () => {
     ]);
   };
 
-  // 게시물 영구 삭제
+  // 게시물 영구 삭제 (단일)
   const handlePermanentDelete = (postId: number) => {
     Alert.alert(
       '영구 삭제',
@@ -102,10 +218,12 @@ const PostDeleted = () => {
   const renderGridItem = ({item}: {item: Post}) => {
     // 이미지가 있는 경우 이미지 표시, 없으면 텍스트 미리보기
     const hasImage = item.content?.contentUrl;
+    const isSelected = selectedPosts.has(item.id);
+    const selectionNumber = selectionOrder.indexOf(item.id) + 1; // 선택 순서 (1부터 시작)
 
     return (
       <TouchableOpacity
-        style={styles.gridItem}
+        style={[styles.gridItem, isSelected && styles.selectedGridItem]}
         onPress={() => handlePostPress(item)}
         activeOpacity={0.8}>
         {hasImage ? (
@@ -122,17 +240,20 @@ const PostDeleted = () => {
           </View>
         )}
 
-        {/* 삭제됨 표시 오버레이 */}
-        <View style={styles.deletedOverlay}>
-          <Text style={styles.deletedText}>삭제됨</Text>
-        </View>
-
-        {/* 사용자 정보 */}
-        <View style={styles.userBadge}>
-          <Text style={styles.userBadgeText}>
-            {item.userId.toString().charAt(0)}
-          </Text>
-        </View>
+        {/* 선택 표시 */}
+        {isSelectionMode && (
+          <View style={styles.selectionOverlay}>
+            <View
+              style={[
+                styles.selectionCircle,
+                isSelected && styles.selectedCircle,
+              ]}>
+              {isSelected ? (
+                <Text style={styles.selectionNumber}>{selectionNumber}</Text>
+              ) : null}
+            </View>
+          </View>
+        )}
       </TouchableOpacity>
     );
   };
@@ -181,6 +302,27 @@ const PostDeleted = () => {
             : styles.gridContainer
         }
       />
+
+      {/* 선택 모드일 때 하단 액션 바 */}
+      {isSelectionMode && (
+        <View style={styles.bottomActionBar}>
+          <TouchableOpacity
+            style={[styles.actionButton]}
+            onPress={handleBulkRestore}>
+            <Text style={styles.restoreButtonText}>복원</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.actionButton]}
+            onPress={handleBulkPermanentDelete}>
+            <Text style={styles.deleteButtonText}>삭제</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.actionButton]}
+            onPress={toggleSelectionMode}>
+            <Text style={styles.cancelButtonText}>취소</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };
@@ -193,6 +335,66 @@ const styles = StyleSheet.create({
   safeArea: {
     backgroundColor: '#fff',
   },
+  // 헤더 버튼 스타일들
+  headerButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 8,
+  },
+  headerSelectButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  headerButtonText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#007AFF',
+  },
+  headerSelectAllButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  headerSelectAllText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#007AFF',
+  },
+  // 하단 액션 바 스타일들
+  bottomActionBar: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    paddingHorizontal: 4,
+    paddingVertical: 10,
+    paddingBottom: 34, // SafeArea 고려
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+    gap: 12,
+  },
+  actionButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  restoreButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#34C759',
+  },
+
+  deleteButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FF3B30',
+  },
+
+  cancelButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#8E8E93',
+  },
+  // 기존 스타일들
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -217,16 +419,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   gridContainer: {
-    padding: 2,
+    padding: 1,
   },
   gridItem: {
-    flex: 1,
+    width: (width - 4) / 3, // 정확한 3분할 계산
     aspectRatio: 1, // 정사각형
-    margin: 1,
+    margin: 0.5,
     position: 'relative',
     backgroundColor: '#f5f5f5',
-    borderRadius: 4,
+    // borderRadius: 4,
     overflow: 'hidden',
+  },
+  selectedGridItem: {
+    borderWidth: 2,
+    borderColor: '#007AFF',
   },
   gridImage: {
     width: '100%',
@@ -246,24 +452,30 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 16,
   },
-  deletedOverlay: {
+  selectionOverlay: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    top: 4,
+    right: 4,
+    zIndex: 1,
+  },
+  selectionCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#fff',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  deletedText: {
-    color: 'white',
+  selectedCircle: {
+    backgroundColor: '#007AFF',
+    borderColor: '#007AFF',
+  },
+  selectionNumber: {
+    color: '#fff',
     fontSize: 14,
-    fontWeight: 'bold',
-    backgroundColor: 'rgba(255, 0, 0, 0.8)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
+    fontWeight: 'semibold',
   },
   userBadge: {
     position: 'absolute',
