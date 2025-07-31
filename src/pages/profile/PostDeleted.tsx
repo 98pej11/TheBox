@@ -14,6 +14,8 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import {Post, PostsResponse} from '@/types/postTypes';
 import {getPostDeleted} from '@/apis/getPostDeleted';
+import {patchPostRestore} from '@/apis/patchPostRestore';
+import {deleteHardPost} from '@/apis/deleteHardPost';
 
 const {width} = Dimensions.get('window');
 
@@ -24,8 +26,7 @@ const PostDeleted = () => {
   const [nextUrl, setNextUrl] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSelectionMode, setIsSelectionMode] = useState(false);
-  const [selectedPosts, setSelectedPosts] = useState<Set<number>>(new Set());
-  const [selectionOrder, setSelectionOrder] = useState<number[]>([]); // 선택 순서 추적
+  const [selectedPosts, setSelectedPosts] = useState<number[]>([]);
   const navigation = useNavigation();
 
   // 헤더 버튼 설정
@@ -44,7 +45,7 @@ const PostDeleted = () => {
               style={styles.headerSelectAllButton}
               onPress={toggleSelectAll}>
               <Text style={styles.headerSelectAllText}>
-                {selectedPosts.size === deletedPosts.length
+                {selectedPosts.length === deletedPosts.length
                   ? '전체 해제'
                   : '전체 선택'}
               </Text>
@@ -53,7 +54,11 @@ const PostDeleted = () => {
         </View>
       ),
     });
-  }, [isSelectionMode, selectedPosts.size, deletedPosts.length]);
+  }, [isSelectionMode, selectedPosts.length, deletedPosts.length]);
+
+  useEffect(() => {
+    fetchDeletedPosts();
+  }, []);
 
   // 삭제된 게시물 불러오기
   const fetchDeletedPosts = async () => {
@@ -61,8 +66,8 @@ const PostDeleted = () => {
       const response: PostsResponse = await getPostDeleted();
 
       // response.results가 배열인지 확인
-      const posts = Array.isArray(response?.results) ? response.results : [];
-      console.log(response.results);
+      const posts = Array.isArray(response?.results) ? response.results : []; // Post
+      console.log(posts);
       setDeletedPosts(posts);
       setIsLoading(false);
       console.log(deletedPosts);
@@ -74,46 +79,33 @@ const PostDeleted = () => {
     }
   };
 
-  useEffect(() => {
-    fetchDeletedPosts();
-  }, []);
-
   // 선택 모드 토글
   const toggleSelectionMode = () => {
     setIsSelectionMode(!isSelectionMode);
-    setSelectedPosts(new Set());
-    setSelectionOrder([]);
+    setSelectedPosts([]);
   };
 
   // 전체 선택/해제
   const toggleSelectAll = () => {
-    if (selectedPosts.size === deletedPosts.length) {
+    if (selectedPosts.length === deletedPosts.length) {
       // 전체 선택되어 있으면 전체 해제
-      setSelectedPosts(new Set());
-      setSelectionOrder([]);
+      setSelectedPosts([]);
     } else {
       // 전체 선택
-      const allPostIds = new Set(deletedPosts.map(post => post.id));
+      const allPostIds = deletedPosts.map(post => post.id);
       setSelectedPosts(allPostIds);
-      setSelectionOrder(deletedPosts.map(post => post.id));
     }
   };
 
   // 게시물 선택/해제
   const togglePostSelection = (postId: number) => {
-    const newSelected = new Set(selectedPosts);
-    let newOrder = [...selectionOrder];
-
-    if (newSelected.has(postId)) {
-      newSelected.delete(postId);
-      newOrder = newOrder.filter(id => id !== postId);
+    if (selectedPosts.includes(postId)) {
+      // 이미 선택된 경우 제거
+      setSelectedPosts(selectedPosts.filter(id => id !== postId));
     } else {
-      newSelected.add(postId);
-      newOrder.push(postId);
+      // 선택되지 않은 경우 추가
+      setSelectedPosts([...selectedPosts, postId]);
     }
-
-    setSelectedPosts(newSelected);
-    setSelectionOrder(newOrder);
   };
 
   // 게시물 상세보기 또는 액션 모달 (선택 모드가 아닐 때)
@@ -127,24 +119,32 @@ const PostDeleted = () => {
 
   // 선택된 게시물들 복구
   const handleBulkRestore = () => {
-    if (selectedPosts.size === 0) {
+    if (selectedPosts.length === 0) {
       Alert.alert('알림', '복구할 게시물을 선택해주세요.');
       return;
     }
 
     Alert.alert(
       '게시물 복구',
-      `선택된 ${selectedPosts.size}개의 게시물을 복구하시겠습니까?`,
+      `선택된 ${selectedPosts.length}개의 게시물을 복구하시겠습니까?`,
       [
         {text: '취소', style: 'cancel'},
         {
           text: '복구',
-          onPress: () => {
-            // 복구 API 호출 로직
-            console.log('선택된 게시물들 복구:', Array.from(selectedPosts));
-            setSelectedPosts(new Set());
-            setSelectionOrder([]);
-            setIsSelectionMode(false);
+          onPress: async () => {
+            try {
+              console.log('selectedPosts', selectedPosts);
+              // selectedPosts가 이미 배열이므로 바로 사용
+              await patchPostRestore(selectedPosts);
+
+              Alert.alert('성공', '게시물이 복구되었습니다.');
+              setSelectedPosts([]);
+              setIsSelectionMode(false);
+              fetchDeletedPosts();
+            } catch (error) {
+              console.error('복구 실패:', error);
+              Alert.alert('오류', '게시물 복구에 실패했습니다.');
+            }
           },
         },
       ],
@@ -153,61 +153,31 @@ const PostDeleted = () => {
 
   // 선택된 게시물들 영구 삭제
   const handleBulkPermanentDelete = () => {
-    if (selectedPosts.size === 0) {
+    if (selectedPosts.length === 0) {
       Alert.alert('알림', '삭제할 게시물을 선택해주세요.');
       return;
     }
 
     Alert.alert(
       '영구 삭제',
-      `선택된 ${selectedPosts.size}개의 게시물을 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`,
+      `선택된 ${selectedPosts.length}개의 게시물을 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`,
       [
         {text: '취소', style: 'cancel'},
         {
           text: '삭제',
           style: 'destructive',
-          onPress: () => {
-            // 영구 삭제 API 호출 로직
-            console.log(
-              '선택된 게시물들 영구 삭제:',
-              Array.from(selectedPosts),
-            );
-            setSelectedPosts(new Set());
-            setSelectionOrder([]);
-            setIsSelectionMode(false);
-          },
-        },
-      ],
-    );
-  };
+          onPress: async () => {
+            try {
+              await deleteHardPost(selectedPosts);
 
-  // 게시물 복구 (단일)
-  const handleRestorePost = (postId: number) => {
-    Alert.alert('게시물 복구', '이 게시물을 복구하시겠습니까?', [
-      {text: '취소', style: 'cancel'},
-      {
-        text: '복구',
-        onPress: () => {
-          // 복구 API 호출 로직
-          console.log('게시물 복구:', postId);
-        },
-      },
-    ]);
-  };
-
-  // 게시물 영구 삭제 (단일)
-  const handlePermanentDelete = (postId: number) => {
-    Alert.alert(
-      '영구 삭제',
-      '이 게시물을 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.',
-      [
-        {text: '취소', style: 'cancel'},
-        {
-          text: '삭제',
-          style: 'destructive',
-          onPress: () => {
-            // 영구 삭제 API 호출 로직
-            console.log('게시물 영구 삭제:', postId);
+              Alert.alert('성공', '게시물이 영구 삭제되었습니다.');
+              setSelectedPosts([]);
+              setIsSelectionMode(false);
+              fetchDeletedPosts();
+            } catch (error) {
+              console.error('삭제 실패:', error);
+              Alert.alert('오류', '게시물 삭제에 실패했습니다.');
+            }
           },
         },
       ],
@@ -218,8 +188,8 @@ const PostDeleted = () => {
   const renderGridItem = ({item}: {item: Post}) => {
     // 이미지가 있는 경우 이미지 표시, 없으면 텍스트 미리보기
     const hasImage = item.content?.contentUrl;
-    const isSelected = selectedPosts.has(item.id);
-    const selectionNumber = selectionOrder.indexOf(item.id) + 1; // 선택 순서 (1부터 시작)
+    const isSelected = selectedPosts.includes(item.id);
+    const selectionNumber = selectedPosts.indexOf(item.id) + 1; // 선택 순서 (1부터 시작)
 
     return (
       <TouchableOpacity

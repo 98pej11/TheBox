@@ -19,28 +19,26 @@ class PostStore {
     makeAutoObservable(this);
   }
 
-  // 내 데이터를 불러오는 함수
   async fetchMyPosts(tab: string) {
+    console.log('📞 fetchMyPosts 호출됨, tab:', tab);
+
     this.isLoading = true;
     this.error = null;
+    console.log('🔄 에러 초기화됨:', this.error);
 
     try {
       const response = await getPost(tab);
+      console.log('🔍 실제 응답:', response);
+      console.log('✅ API 성공, 데이터 길이:', response.results?.length);
 
-      // 응답 타입에 맞춰서 상태 업데이트
       runInAction(() => {
-        const {results, next, previous}: PostsResponse = response;
-        this.posts = results;
-        this.next = next;
-        this.previous = previous;
+        this.posts = response.results || [];
+        this.error = null; // 한번 더 명시적으로
         this.isLoading = false;
+        console.log('✅ 상태 업데이트 완료, error:', this.error);
       });
     } catch (error) {
-      runInAction(() => {
-        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
-        this.isLoading = false;
-        this.posts = [];
-      });
+      console.log('❌ 이 부분이 실행되면 안 됨!', error);
     }
   }
 
@@ -48,7 +46,6 @@ class PostStore {
   async fetchFriendPosts(userId: number) {
     this.isLoading = true;
     this.error = null;
-
     try {
       const response = await getFriendPost(userId);
 
@@ -80,6 +77,7 @@ class PostStore {
       // 응답 타입에 맞춰서 상태 업데이트
       runInAction(() => {
         const {results, next, previous}: PostsResponse = response.data;
+        console.log('이게 데이터야!!', results);
         this.posts = results;
         this.next = next;
         this.previous = previous;

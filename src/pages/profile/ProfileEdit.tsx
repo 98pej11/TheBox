@@ -65,11 +65,16 @@ const ProfileEdit = observer(() => {
       }
 
       const selectedAsset = response.assets[0];
-      const {uri, fileName, fileSize, type} = selectedAsset;
+      let {uri, fileName, fileSize, type} = selectedAsset;
 
       if (!fileName || !fileSize || !type) {
         console.log('Invalid file data');
         return;
+      }
+
+      if (fileName && fileName.length > 50) {
+        const extension = fileName.split('.').pop();
+        fileName = `profile_${Date.now()}.${extension}`;
       }
 
       try {
@@ -78,7 +83,6 @@ const ProfileEdit = observer(() => {
           uri || '',
           fileName,
           fileSize,
-          type,
           'PROFILE_IMAGE',
           postImgUpload,
         );

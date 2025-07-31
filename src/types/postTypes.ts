@@ -19,7 +19,7 @@ export interface Post {
   text: string;
   tagIds: number[];
   categories: string[];
-  hasReactions: boolean; // 여기
+  hasReactions: boolean;
 }
 
 export interface PostsResponse {

@@ -37,6 +37,9 @@ export default observer(function PostList() {
   }, [activeTab, accountStore.accessToken]);
 
   const handleTabPress = (tab: string) => {
+    if (tab !== activeTab) {
+      postStore.clearPosts();
+    }
     setActiveTab(tab);
   };
 

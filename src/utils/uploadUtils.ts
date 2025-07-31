@@ -1,51 +1,67 @@
-// S3에 이미지 업로드하는 공통 함수
 export const uploadImageToS3 = async (
-  imageUri: string, // 이미지 파일의 로컬 URI
-  fileName: string, // 업로드할 파일명
-  fileSize: number, // 파일 크기 (바이트 단위)
-  mimeType: string, // MIME 타입
-  uploadType: string, // 업로드 카테고리
+  imageUri: string,
+  fileName: string,
+  fileSize: number,
+  fileType: string,
   getPreSignedUrlFn: Function,
 ) => {
   try {
+    console.log('🔄 1단계: Pre-signed URL 요청 시작');
+    console.log('파라미터:', {fileName, fileSize, fileType});
+
     // 1단계: Pre-signed URL 받기
     const {filePath, preSignedUrl} = await getPreSignedUrlFn(
       fileName,
       fileSize,
-      uploadType,
+      fileType,
     );
+
+    console.log('✅ 1단계 성공:', {filePath, preSignedUrl});
 
     if (!filePath || !preSignedUrl) {
       throw new Error('Pre-signed URL 요청 실패');
     }
 
-    if (!imageUri) {
-      throw new Error('이미지 URI가 없습니다');
-    }
-
+    console.log('🔄 2단계: 이미지 blob 변환 시작');
     // 2단계: 이미지를 blob으로 변환
     const fetchResponse = await fetch(imageUri);
     const blob = await fetchResponse.blob();
+    console.log('✅ 2단계 성공, blob 크기:', blob.size);
 
+    console.log('🔄 3단계: S3 업로드 시작');
     // 3단계: S3에 업로드
     const response = await fetch(preSignedUrl, {
       method: 'PUT',
       headers: {
-        'Content-Type': mimeType,
+        'Content-Type': fileType,
         'Content-Length': fileSize.toString(),
       },
       body: blob,
     });
 
-    // 4단계: 업로드 결과 확인
+    console.log('✅ 3단계 응답:', response.status);
+
     if (response.status === 200) {
       console.log('File uploaded successfully');
       return filePath;
     } else {
       throw new Error(`Failed to upload file. Status: ${response.status}`);
     }
-  } catch (error) {
-    console.error('Error during file upload:', error);
-    throw error;
+  } catch (error: any) {
+    if (error.response) {
+      // 서버가 응답을 보냈지만 에러 상태 코드
+      console.error('🔍 응답 상태:', error.response.status);
+      console.error('🔍 응답 헤더:', error.response.headers);
+      console.error('🔍 응답 데이터:', error.response.data); // 👈 이게 가장 중요!
+      console.error('🔍 요청 URL:', error.config?.url);
+      console.error('🔍 요청 방법:', error.config?.method);
+      console.error('🔍 요청 데이터:', error.config?.data);
+    } else if (error.request) {
+      // 요청은 보냈지만 응답을 받지 못함
+      console.error('🔍 요청 정보:', error.request);
+    } else {
+      // 요청 설정 중에 에러 발생
+      console.error('🔍 에러 메시지:', error.message);
+    }
   }
 };

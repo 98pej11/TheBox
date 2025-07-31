@@ -123,7 +123,7 @@ class AccountStore {
   async fetchMyProfile() {
     try {
       const response = await getMyProfile();
-      console.log(response);
+      console.log('내 프로필 정보:', response);
 
       // 안전하게 값을 할당 (null이나 undefined여도 오류 없이 처리)
       this.loginId = response.loginId || '';

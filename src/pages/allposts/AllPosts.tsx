@@ -24,12 +24,12 @@ import {useEmojiReactions} from '@/hooks/useEmojiReactions';
 
 // 이모지 옵션 배열 (상수로 분리 가능)
 const EMOJI_OPTIONS = [
-  {emoji: '❤️', iconType: 0},
-  {emoji: '😊', iconType: 1},
-  {emoji: '🥳', iconType: 2},
-  {emoji: '😮', iconType: 3},
-  {emoji: '😍', iconType: 4},
-  {emoji: '🥲', iconType: 5},
+  {emoji: '❤️', iconType: 1},
+  {emoji: '😊', iconType: 2},
+  {emoji: '🥳', iconType: 3},
+  {emoji: '😮', iconType: 4},
+  {emoji: '😍', iconType: 5},
+  {emoji: '🥲', iconType: 6},
 ];
 
 export default observer(function AllPosts() {

@@ -114,7 +114,8 @@ export default observer(function PostDetail() {
     return {date: dateStr, time: timeStr};
   };
 
-  const handleDeletePost = () => {
+  const handleDeletePost = (postId: number) => {
+    console.log(postId);
     Alert.alert('게시물 삭제', '정말로 이 게시물을 삭제하시겠습니까?', [
       {text: '취소', style: 'cancel'},
       {
@@ -122,7 +123,7 @@ export default observer(function PostDetail() {
         style: 'destructive',
         onPress: async () => {
           try {
-            await deleteSoftPost(556);
+            await deleteSoftPost(postId);
             Alert.alert('삭제 완료', '게시물이 삭제되었습니다.', [
               {
                 text: '확인',
@@ -198,7 +199,7 @@ export default observer(function PostDetail() {
               </View>
               <TouchableOpacity
                 style={styles.deleteButton}
-                onPress={() => handleDeletePost()}>
+                onPress={() => handleDeletePost(post.id)}>
                 <TrashIcon width={20} height={20} color="#666" />
               </TouchableOpacity>
             </View>
