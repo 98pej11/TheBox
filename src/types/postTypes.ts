@@ -40,18 +40,12 @@ export interface PostRequestData {
   categories: string[];
 }
 
-export interface Reaction {
-  status: string;
-  postId: number;
-  reactedUserId: number;
-  iconType: number;
-}
-
 export interface ReactionStat {
   postId: number;
   hasReactions: boolean;
   reactions: {
     iconType: number;
     count: number;
+    isMine: boolean;
   }[];
 }

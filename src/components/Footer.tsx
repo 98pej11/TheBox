@@ -18,7 +18,7 @@ import {footerStore} from '@/stores/footerStore';
 
 const icons = [
   {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Map'},
-  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat'},
+  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat'}, // Chat으로 다시 변경
   {Icon: CameraIcon, FillIcon: CameraFillIcon, label: 'CameraScreen'},
   {Icon: UserIcon, FillIcon: UserFillIcon, label: 'AllPosts'},
 ];
@@ -43,8 +43,12 @@ const Footer = observer(() => {
       navigation.navigate('CameraScreen');
     } else if (label === 'AllPosts') {
       navigation.navigate('AllPosts');
+    } else if (label === 'Chat') {
+      navigation.navigate('Chat'); // Chat 화면으로 이동
+    } else if (label === 'Map') {
+      // Map 화면 네비게이션 (아직 구현되지 않음)
+      console.log('Map navigation not implemented yet');
     }
-    // 추후 추가
   };
 
   return (

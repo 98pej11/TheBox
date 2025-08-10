@@ -13,6 +13,7 @@ import Email from '@/pages/account/Email';
 import Password from '@/pages/account/Password';
 import Name from '@/pages/account/Name';
 import Birthday from '@/pages/account/Birthday';
+import Chat from '@/pages/chat/Chat';
 
 import MyFeed from '@/pages/profile/MyFeed';
 import ProfileEdit from '@/pages/profile/ProfileEdit';
@@ -147,6 +148,11 @@ function App(): React.JSX.Element {
               headerBackTitle: '',
               headerTintColor: '#000000',
             }}
+          />
+          <Stack.Screen
+            name="Chat"
+            component={Chat}
+            options={{headerShown: false}}
           />
         </Stack.Navigator>
       </NavigationContainer>

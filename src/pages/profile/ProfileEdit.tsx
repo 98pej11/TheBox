@@ -67,6 +67,13 @@ const ProfileEdit = observer(() => {
       const selectedAsset = response.assets[0];
       let {uri, fileName, fileSize, type} = selectedAsset;
 
+      console.log(
+        'uri, fileName, fileSize, type: ',
+        uri,
+        fileName,
+        fileSize,
+        type,
+      );
       if (!fileName || !fileSize || !type) {
         console.log('Invalid file data');
         return;

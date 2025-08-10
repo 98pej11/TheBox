@@ -22,7 +22,6 @@ interface PostItemProps {
   onCommentChange: (text: string) => void;
   onSendComment: () => void;
   onEmojiButtonPress: () => void;
-  onEmojiButtonLongPress: () => void;
   emojiButtonRef: (ref: any) => void;
   inputRef: (ref: any) => void;
 }
@@ -33,7 +32,6 @@ const PostItem: React.FC<PostItemProps> = ({
   onCommentChange,
   onSendComment,
   onEmojiButtonPress,
-  onEmojiButtonLongPress,
   emojiButtonRef,
   inputRef,
 }) => {
@@ -66,11 +64,32 @@ const PostItem: React.FC<PostItemProps> = ({
       {item.content.contentUrl && (
         <View style={styles.contentContainer}>
           {!isVideoContent(item.content.contentUrl) ? (
-            <Image
-              source={{uri: item.content.contentUrl}}
-              style={styles.contentImage}
-              resizeMode="cover"
-            />
+            <>
+              <Image
+                source={{
+                  uri: item.content.contentUrl,
+                }}
+                style={styles.contentImage}
+                resizeMode="cover" // 🔥 주석 해제해보세요
+                onLoad={() =>
+                  console.log('✅ 이미지 로드 성공:', item.content.contentUrl)
+                }
+                onError={error => {
+                  console.log('❌ 이미지 로드 실패 상세 정보:');
+                  console.log('URL:', item.content.contentUrl);
+                  console.log(
+                    'Error:',
+                    JSON.stringify(error.nativeEvent, null, 2),
+                  );
+                  console.log('Error code:', error.nativeEvent?.error);
+                  // console.log('Error message:', error.nativeEvent?.message);
+                }}
+                onLoadStart={() =>
+                  console.log('🔄 이미지 로드 시작:', item.content.contentUrl)
+                }
+                onLoadEnd={() => console.log('🏁 이미지 로드 완료')}
+              />
+            </>
           ) : (
             <View style={styles.videoPlaceholder}>
               <Text style={styles.videoText}>Video Content</Text>
@@ -87,13 +106,12 @@ const PostItem: React.FC<PostItemProps> = ({
         <TouchableOpacity
           ref={emojiButtonRef}
           onPress={onEmojiButtonPress}
-          onLongPress={onEmojiButtonLongPress}
           delayLongPress={200}>
           <View style={styles.messageIconContainer}>
             {item.hasReactions ? (
-              <MessageFilledIcon width={20} height={20} />
+              <MessageFilledIcon width={22} height={22} />
             ) : (
-              <MessageIcon width={20} height={20} />
+              <MessageIcon width={22} height={22} />
             )}
           </View>
         </TouchableOpacity>
@@ -224,7 +242,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   messageIconContainer: {
-    padding: 4,
+    paddingLeft: 4,
     marginRight: 12,
     justifyContent: 'center',
     alignItems: 'center',

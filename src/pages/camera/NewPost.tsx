@@ -29,8 +29,6 @@ import {getMimeTypeFromPath, generateFileName} from '@/utils/fileUtils';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {uploadImageToS3} from '@/utils/uploadUtils';
 import {postUpload} from '@/apis/postUpload';
-import axios from 'axios';
-import {LocationModal} from '@/components/LocationModal';
 
 type NewPostRouteProp = RouteProp<RootStackParamList, 'NewPost'>;
 
@@ -119,44 +117,36 @@ export default function NewPost() {
       // MIME 타입을 가져오는 부분
       const mimeType = getMimeTypeFromPath(mediaPath!); // 경로에서 MIME 타입을 추출
       const fileName = generateFileName(mimeType);
-      const fileSize = 1024 * 1024; // 실제 파일 크기로 변경 권장
+
+      const fileUri = mediaPath;
+      console.log('fileUri:', fileUri);
+      const response = await fetch(fileUri);
+      console.log('fileUri:', response);
+      const blob = await response.blob();
+      console.log('blob:', blob);
+      const fileSize = blob.size;
+      console.log('fileSize:', fileSize);
 
       console.log('파일 정보:', {fileName, fileSize, mimeType});
 
-      // 2. Pre-signed URL 요청
-      console.log('=== 1단계: Pre-signed URL 요청 ===');
-      const result = await putFileUpload(fileName, fileSize, mimeType);
-
-      if (!result || !result.filePath || !result.preSignedUrl) {
-        throw new Error('Pre-signed URL 요청 실패');
-      }
-
-      const {filePath, preSignedUrl} = result;
-      console.log('Pre-signed URL 응답:', {filePath, preSignedUrl});
-
-      // 3. S3에 미디어 파일 업로드
-      console.log(
-        `=== 2단계: S3에 ${isVideo ? '동영상' : '이미지'} 업로드 ===`,
+      // 🔥 uploadImageToS3 유틸 함수 사용 - 훨씬 간단해짐!
+      console.log('=== uploadImageToS3 유틸 함수로 업로드 시작 ===');
+      const filePath = await uploadImageToS3(
+        fileUri,
+        fileName,
+        fileSize,
+        mimeType,
+        putFileUpload, // Pre-signed URL 요청 함수 전달
       );
 
-      if (!mediaPath) {
-        throw new Error('미디어 파일 URI가 없습니다');
+      if (!filePath) {
+        throw new Error('파일 업로드 실패');
       }
 
-      const fetchResponse = await fetch(`file://${mediaPath}`);
-      const blob = await fetchResponse.blob();
+      console.log('업로드 성공, filePath:', filePath);
 
-      await axios.put(preSignedUrl, blob, {
-        headers: {
-          'Content-Type': mimeType, // 여기서 MIME 타입 사용
-          'Content-Length': fileSize.toString(),
-        },
-      });
-
-      console.log('S3 업로드 성공');
-
-      // 4. 게시물 데이터 준비
-      console.log('=== 3단계: 게시물 데이터 준비 ===');
+      // 게시물 데이터 준비
+      console.log('=== 게시물 데이터 준비 ===');
       console.log('filePath:', filePath);
       console.log('mimeType:', mimeType);
 

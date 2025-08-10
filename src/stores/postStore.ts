@@ -4,6 +4,7 @@ import {getFriendPost} from '@/apis/getFriendPost';
 import {Post, PostsResponse, ReactionStat} from '@/types/postTypes';
 import {getAllPosts} from '@/apis/getAllPosts';
 import {getReaction} from '@/apis/getReaction';
+import {patchReaction} from '@/apis/patchReaction';
 
 // 응답 데이터의 타입 정의
 class PostStore {
@@ -185,7 +186,7 @@ class PostStore {
     this.previous = null;
   }
 
-  // 내 데이터를 불러오는 함수
+  // 리액션 목록
   async fetchReactionStat(postId: number) {
     try {
       const response = await getReaction(postId);
@@ -193,6 +194,26 @@ class PostStore {
       // 응답 타입에 맞춰서 상태 업데이트
       runInAction(() => {
         this.reactionStat = response;
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
+      });
+    }
+  }
+
+  // 리액션 단일 변경
+  async updateReaction(postId: number, iconType: number) {
+    try {
+      const response = await patchReaction(postId, iconType);
+
+      console.log('반응:', response);
+      runInAction(() => {
+        this.reactionStat = response;
+        const post = this.posts.find(p => p.id === postId);
+        if (post) {
+          post.hasReactions = response.hasReactions;
+        }
       });
     } catch (error) {
       runInAction(() => {

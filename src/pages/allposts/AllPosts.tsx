@@ -65,9 +65,6 @@ export default observer(function AllPosts() {
       onCommentChange={text => comments.handleCommentChange(item.id, text)}
       onSendComment={() => comments.handleSendComment(item.id)}
       onEmojiButtonPress={() => emojiReactions.handleEmojiButtonPress(item.id)}
-      onEmojiButtonLongPress={() =>
-        emojiReactions.handleEmojiButtonLongPress(item.id)
-      }
       emojiButtonRef={ref => {
         if (ref) emojiReactions.emojiButtonRefs.current[item.id] = ref;
       }}
@@ -130,16 +127,16 @@ export default observer(function AllPosts() {
 
         <Footer />
 
-        {/* 이모지 선택 모달 (짧게 누르기) */}
+        {/* 통합된 이모지 반응 모달 (반응 보내기 + 통계) */}
         <Modal
-          visible={emojiReactions.isEmojiSelectorOpen}
+          visible={emojiReactions.isReactionStatsOpen}
           transparent={true}
           animationType="fade"
-          onRequestClose={emojiReactions.handleEmojiSelectorClose}>
+          onRequestClose={emojiReactions.closeReactionStatsModal}>
           <TouchableOpacity
             style={styles.modalOverlay}
             activeOpacity={1}
-            onPress={emojiReactions.handleEmojiSelectorClose}>
+            onPress={emojiReactions.closeReactionStatsModal}>
             {emojiReactions.emojiButtonLayout && (
               <View
                 style={[
@@ -152,80 +149,37 @@ export default observer(function AllPosts() {
                 ]}>
                 <Text style={styles.emojiTitle}>Send Reaction</Text>
                 <View style={styles.emojiRow}>
-                  {EMOJI_OPTIONS.map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      style={styles.emojiItem}
-                      onPress={() =>
-                        emojiReactions.handleEmojiPick(
-                          item.emoji,
-                          item.iconType,
-                        )
-                      }>
-                      <Text style={styles.emojiText}>{item.emoji}</Text>
-                    </TouchableOpacity>
-                  ))}
+                  {EMOJI_OPTIONS.map((item, index) => {
+                    // 통계 데이터 가져오기
+                    const reactionData = postStore.reactionStat?.reactions.find(
+                      reaction => reaction.iconType === item.iconType,
+                    );
+                    const count = reactionData?.count || 0;
+                    const isMine = reactionData?.isMine || false;
+
+                    return (
+                      <View key={index} style={styles.emojiContainer}>
+                        <TouchableOpacity
+                          style={[
+                            styles.emojiItem,
+                            isMine && styles.emojiItemSelected, // isMine이 true일 때만 선택 표시
+                          ]}
+                          onPress={() => {
+                            emojiReactions.handleEmojiPick(
+                              item.emoji,
+                              item.iconType,
+                            );
+                          }}>
+                          <Text style={styles.emojiText}>{item.emoji}</Text>
+                        </TouchableOpacity>
+                        <Text style={styles.emojiCount}>{count}</Text>
+                      </View>
+                    );
+                  })}
                 </View>
               </View>
             )}
           </TouchableOpacity>
-        </Modal>
-
-        <Modal
-          visible={emojiReactions.isReactionStatsOpen}
-          transparent={true}
-          animationType="fade"
-          onRequestClose={emojiReactions.closeReactionStatsModal}>
-          <TouchableWithoutFeedback
-            onPress={emojiReactions.closeReactionStatsModal}>
-            <View style={styles.statsModalOverlay}>
-              <View style={styles.statsModalContent}>
-                <View style={styles.statsModalHeader}>
-                  <Text style={styles.statsModalTitle}>Reaction Stat</Text>
-                </View>
-
-                {emojiReactions.isLoadingStats ? (
-                  <View style={styles.statsLoadingContainer}>
-                    <ActivityIndicator size="large" color="#000" />
-                    <Text style={styles.statsLoadingText}>로딩 중...</Text>
-                  </View>
-                ) : postStore.reactionStat?.hasReactions ? (
-                  <View style={styles.statsListContainer}>
-                    {EMOJI_OPTIONS.map(emojiOption => {
-                      const reactionData =
-                        postStore.reactionStat?.reactions.find(
-                          reaction =>
-                            reaction.iconType === emojiOption.iconType,
-                        );
-
-                      if (!reactionData || reactionData.count === 0) {
-                        return null;
-                      }
-
-                      return (
-                        <View
-                          key={emojiOption.iconType}
-                          style={styles.reactionStatItem}>
-                          <Text style={styles.reactionStatEmoji}>
-                            {emojiOption.emoji}
-                          </Text>
-                          <Text style={styles.reactionStatText}>
-                            {reactionData.count}개
-                          </Text>
-                        </View>
-                      );
-                    })}
-                  </View>
-                ) : (
-                  <View style={styles.noReactionsContainer}>
-                    <Text style={styles.noReactionsText}>
-                      아직 반응이 없습니다
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
         </Modal>
       </KeyboardAvoidingWrapper>
     </View>
@@ -276,8 +230,10 @@ const styles = StyleSheet.create({
   },
   emojiPickerContainer: {
     backgroundColor: 'white',
-    borderRadius: 40,
-    padding: 8,
+    borderRadius: 50,
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    paddingBottom: 16,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
@@ -286,31 +242,54 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
-    minWidth: 280,
+    minWidth: 320,
   },
   emojiTitle: {
     fontSize: 12,
     color: '#666',
     textAlign: 'center',
-    padding: 5,
+    padding: 8,
   },
   emojiRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
+  },
+  emojiContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emojiItem: {
-    padding: 8,
+    padding: 2,
+    borderRadius: 20,
+    minWidth: 32,
+    minHeight: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emojiItemSelected: {
+    borderWidth: 2,
+    borderColor: '#d3d3d3',
+  },
+  emojiText: {
+    fontSize: 24,
+    textAlign: 'center',
+  },
+  emojiStatItem: {
+    padding: 10,
     borderRadius: 25,
     minWidth: 36,
     minHeight: 36,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
   },
-  emojiText: {
-    fontSize: 28,
+  emojiCount: {
+    fontSize: 10,
+    color: '#666',
     textAlign: 'center',
+    marginTop: 4,
   },
   statsModalOverlay: {
     flex: 1,
@@ -416,13 +395,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
   },
-
   reactionStatHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     minWidth: 80,
   },
-
   reactionStatCount: {
     fontSize: 16,
     fontWeight: 'bold',

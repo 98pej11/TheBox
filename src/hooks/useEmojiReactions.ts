@@ -6,7 +6,6 @@ import {patchReaction} from '@/apis/patchReaction';
 export const useEmojiReactions = () => {
   const [isLoadingStats, setIsLoadingStats] = useState(false);
   const [currentPostId, setCurrentPostId] = useState<number | null>(null);
-  const [isEmojiSelectorOpen, setIsEmojiSelectorOpen] = useState(false);
   const [isReactionStatsOpen, setIsReactionStatsOpen] = useState(false);
   const [emojiButtonLayout, setEmojiButtonLayout] = useState<{
     x: number;
@@ -17,8 +16,11 @@ export const useEmojiReactions = () => {
 
   const emojiButtonRefs = useRef<{[key: number]: any}>({});
 
-  // 짧게 누르기: 이모지 선택 모달
-  const handleEmojiButtonPress = (postId: number) => {
+  // 통합된 모달 열기
+  const handleEmojiButtonPress = async (postId: number) => {
+    setCurrentPostId(postId);
+
+    // 버튼 위치 측정
     const buttonRef = emojiButtonRefs.current[postId];
     if (buttonRef) {
       buttonRef.measure(
@@ -29,27 +31,20 @@ export const useEmojiReactions = () => {
             width,
             height,
           });
-          setCurrentPostId(postId);
-          setIsEmojiSelectorOpen(true);
         },
       );
     }
-  };
 
-  // 길게 누르기: 반응 통계 모달
-  const handleEmojiButtonLongPress = async (postId: number) => {
-    setCurrentPostId(postId);
-
-    // 먼저 데이터를 미리 로드
+    // 통계 데이터 로드
     setIsLoadingStats(true);
     await postStore.fetchReactionStat(postId);
     setIsLoadingStats(false);
 
-    // 로딩 완료 후 모달 열기
+    // 모달 열기
     setIsReactionStatsOpen(true);
   };
 
-  // 이모지 선택 시
+  // 이모지 선택 시 (모달은 닫지 않고 통계만 업데이트)
   const handleEmojiPick = async (
     emoji: string,
     iconType: number,
@@ -58,43 +53,32 @@ export const useEmojiReactions = () => {
       try {
         console.log(`선택된 이모지: ${emoji} (iconType: ${iconType})`);
 
-        // API 호출
-        await patchReaction(currentPostId, iconType);
+        // store 메서드 사용 - patchReaction 응답으로 reactionStat 바로 업데이트됨
+        await postStore.updateReaction(currentPostId, iconType);
 
         console.log('✅ 반응 추가 성공');
-
-        // 게시물 목록 새로고침하여 hasReactions 값 업데이트
-        await postStore.fetchAllPosts();
       } catch (error) {
         console.error('❌ 반응 추가 실패:', error);
         Alert.alert('오류', '반응 추가에 실패했습니다.');
       }
     }
-
-    // 모달 닫기
-    setIsEmojiSelectorOpen(false);
-    setCurrentPostId(null);
-    setEmojiButtonLayout(null);
   };
 
-  // 이모지 선택 모달 닫기
-  const handleEmojiSelectorClose = () => {
-    setIsEmojiSelectorOpen(false);
-    setCurrentPostId(null);
-    setEmojiButtonLayout(null);
-  };
-
-  // 반응 통계 모달 닫기
+  // 통합된 모달 닫기
   const closeReactionStatsModal = () => {
     setIsReactionStatsOpen(false);
     setCurrentPostId(null);
+    setEmojiButtonLayout(null);
   };
+
+  // 더 이상 사용하지 않는 함수들 (호환성을 위해 남겨둠)
+  const handleEmojiSelectorClose = closeReactionStatsModal;
 
   return {
     // States
     isLoadingStats,
     currentPostId,
-    isEmojiSelectorOpen,
+    isEmojiSelectorOpen: false, // 더 이상 사용하지 않지만 호환성을 위해 유지
     isReactionStatsOpen,
     emojiButtonLayout,
 
@@ -103,7 +87,6 @@ export const useEmojiReactions = () => {
 
     // Handlers
     handleEmojiButtonPress,
-    handleEmojiButtonLongPress,
     handleEmojiPick,
     handleEmojiSelectorClose,
     closeReactionStatsModal,
