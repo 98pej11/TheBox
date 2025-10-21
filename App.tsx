@@ -13,7 +13,8 @@ import Email from '@/pages/account/Email';
 import Password from '@/pages/account/Password';
 import Name from '@/pages/account/Name';
 import Birthday from '@/pages/account/Birthday';
-import Chat from '@/pages/chat/Chat';
+import ChatRooms from '@/pages/chat/ChatRooms';
+import OneChat from '@/pages/chat/OneChat';
 
 import MyFeed from '@/pages/profile/MyFeed';
 import ProfileEdit from '@/pages/profile/ProfileEdit';
@@ -151,7 +152,12 @@ function App(): React.JSX.Element {
           />
           <Stack.Screen
             name="Chat"
-            component={Chat}
+            component={ChatRooms}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="ChatRoom"
+            component={OneChat}
             options={{headerShown: false}}
           />
         </Stack.Navigator>

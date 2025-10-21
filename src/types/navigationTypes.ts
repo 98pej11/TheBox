@@ -20,4 +20,5 @@ export type RootStackParamList = {
   PostDetail: {postId: number};
   PostDeleted: undefined;
   Chat: undefined;
+  ChatRoom: undefined;
 };

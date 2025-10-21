@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
   View,
   Text,
@@ -6,20 +6,56 @@ import {
   StyleSheet,
   Linking,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {friendsStore} from '@/stores/friendsStore';
+import {createChatRoom} from '@/apis/createChatRoom';
 
-const FriendProfile = () => {
-  // const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+interface FriendProfileProps {
+  friendId: number;
+}
+
+const FriendProfile = ({friendId}: FriendProfileProps) => {
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+
+  // 채팅방 생성 로딩 상태
+  const [creatingRoom, setCreatingRoom] = useState(false);
 
   const handleLinkPress = () => {
     Linking.openURL(friendsStore.userProfile.profileLink);
   };
 
+  // 채팅방 생성 및 이동
+  const handleCreateChatRoom = async () => {
+    try {
+      setCreatingRoom(true);
+      console.log('새 채팅룸 생성 중...');
+
+      // props로 받은 friendId 사용
+      if (!friendId) {
+        console.error('Friend ID가 없습니다.');
+        return;
+      }
+
+      const newRoomData = await createChatRoom(friendId);
+      console.log('생성된 채팅룸:', newRoomData);
+
+      // 생성된 채팅룸으로 네비게이션
+      navigation.navigate('ChatRoom', {
+        roomId: newRoomData.chatRoomId,
+      });
+    } catch (err) {
+      console.error('채팅룸 생성 실패:', err);
+      // 에러 처리 - 사용자에게 알림 가능
+      // Alert.alert('오류', '채팅룸을 생성하는데 실패했습니다.');
+    } finally {
+      setCreatingRoom(false);
+    }
+  };
   // 프로필 이미지가 있는지 확인
   const hasProfileImage = friendsStore.userProfile.profileImageUrl !== '';
 
@@ -66,12 +102,19 @@ const FriendProfile = () => {
 
       <View style={styles.buttonContainer}>
         <TouchableOpacity
-          style={styles.button}
-          onPress={() => {
-            // 메세지 보내기 예정
-            // navigation.navigate('');
-          }}>
-          <Text style={styles.buttonText}>메세지 보내기</Text>
+          style={[styles.button, creatingRoom && styles.buttonDisabled]}
+          onPress={handleCreateChatRoom}
+          disabled={creatingRoom}>
+          {creatingRoom ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color="#333" />
+              <Text style={[styles.buttonText, {marginLeft: 8}]}>
+                생성 중...
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.buttonText}>메세지 보내기</Text>
+          )}
         </TouchableOpacity>
       </View>
     </View>
@@ -157,9 +200,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
   buttonText: {
     fontSize: 14,
     color: '#333',
+  },
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
 

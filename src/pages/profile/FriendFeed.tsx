@@ -18,7 +18,7 @@ export default function FriendFeed() {
   return (
     <SafeAreaView style={styles.container}>
       <Menu />
-      <Profile />
+      <Profile friendId={id} />
       <PostList2 userId={id} />
       <Footer />
     </SafeAreaView>

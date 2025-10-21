@@ -9,10 +9,12 @@ import {getMyInfo} from '../apis/getMyInfo';
 import {getFriendList} from '../apis/getFriendList';
 import {friendsStore} from './friendsStore';
 import {Friend} from '../types/friendTypes';
+import {chatStore} from '@/stores/chatStore';
 
 class AccountStore {
   loginId: string = 'aaa@fake.com';
   password: string = 'password';
+  userId: number = 1;
   userInfo: UserInfo = {
     firstName: '',
     lastName: '',
@@ -84,23 +86,26 @@ class AccountStore {
     }
   }
 
-  // 로그인
   async setLogin() {
     try {
       const res = await postLogin(this.loginId, this.password);
-      console.log(res);
+      console.log('로그인 응답:', res);
       this.accessToken = res.accessToken;
 
-      // 두 API를 동시에 시작
-      await Promise.all([
-        this.fetchMyInfo(), // 1초
-        friendsStore.fetchFriendList(), // 2초
-      ]);
+      await Promise.all([this.fetchMyInfo(), friendsStore.fetchFriendList()]);
 
-      console.log(this.myInfo, friendsStore.friendList);
-      // 총 2초 소요 (더 긴 시간만큼)
+      console.log('myInfo:', this.myInfo);
+
+      if (this.myInfo) {
+        console.log('===== WebSocket 초기화 시작 =====');
+        console.log('accessToken:', this.accessToken?.substring(0, 20));
+        chatStore.initializeWebSocket(this.accessToken);
+        console.log('===== WebSocket 초기화 호출 완료 =====');
+      } else {
+        console.error('myInfo가 없어서 WebSocket 초기화 안 함');
+      }
     } catch (error) {
-      console.log('실패', error);
+      console.log('로그인 실패', error);
     }
   }
 
@@ -126,6 +131,7 @@ class AccountStore {
       console.log('내 프로필 정보:', response);
 
       // 안전하게 값을 할당 (null이나 undefined여도 오류 없이 처리)
+      this.userId = response.userId || 1;
       this.loginId = response.loginId || '';
       this.userInfo = {...response.userInfo};
       this.userProfile = {...response.userProfile};
