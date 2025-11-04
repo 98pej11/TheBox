@@ -11,7 +11,6 @@ import {
 interface ChatInputProps {
   messageText: string;
   isConnected: boolean;
-  isEditing: boolean;
   onChangeText: (text: string) => void;
   onSend: () => void;
   onCameraPress?: () => void;
@@ -20,7 +19,6 @@ interface ChatInputProps {
 export const ChatInput: React.FC<ChatInputProps> = ({
   messageText,
   isConnected,
-  isEditing,
   onChangeText,
   onSend,
   onCameraPress,
@@ -35,9 +33,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         <View style={styles.textInputContainer}>
           <TextInput
             style={styles.textInput}
-            placeholder={
-              isEditing ? '메시지 편집...' : '메시지를 입력하세요...'
-            }
+            placeholder="메시지를 입력하세요..."
             value={messageText}
             onChangeText={onChangeText}
             multiline

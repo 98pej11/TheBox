@@ -63,6 +63,7 @@ export const useWebSocket = (
     }
   }, []);
 
+  /** 웹소켓 등록 */
   const connect = useCallback(() => {
     // 이미 연결되어 있거나 연결 중이면 무시
     if (
@@ -125,6 +126,7 @@ export const useWebSocket = (
     }
   }, [url, userId]); // onMessage, onConnectionChange 제거
 
+  /** 웹소켓 끊기 */
   const disconnect = useCallback(() => {
     console.log('🔌 Disconnecting WebSocket...');
 
@@ -143,6 +145,7 @@ export const useWebSocket = (
     onConnectionChangeRef.current?.(false);
   }, []);
 
+  /** 채팅방 입장 */
   const enterRoom = useCallback(
     (roomKey: string) => {
       console.log('🚪 enterRoom 호출됨, roomKey:', roomKey); // 추가
@@ -154,6 +157,7 @@ export const useWebSocket = (
     [userId, sendEvent],
   );
 
+  /** 채팅방 퇴장 */
   const leaveRoom = useCallback(() => {
     if (currentRoomRef.current) {
       sendEvent({eventType: 'LEAVE_ROOM', userId});
@@ -161,6 +165,7 @@ export const useWebSocket = (
     }
   }, [userId, sendEvent]);
 
+  /** 메세지 전송 */
   const sendMessage = useCallback(
     (
       content: string,
@@ -189,11 +194,13 @@ export const useWebSocket = (
     [userId, sendEvent],
   );
 
+  /** 타이핑 */
   const sendTyping = useCallback(() => {
     if (!currentRoomRef.current) return;
     sendEvent({eventType: 'TYPING', userId, roomKey: currentRoomRef.current});
   }, [userId, sendEvent]);
 
+  /** 리액션 */
   const sendReaction = useCallback(
     (messageId: number, reactionType: string) => {
       if (!currentRoomRef.current) return;

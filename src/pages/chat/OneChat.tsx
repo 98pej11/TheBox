@@ -10,88 +10,39 @@ import {
   Platform,
   ActivityIndicator,
   StyleSheet,
+  Keyboard,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 
-// Hooks
-import {useWebSocket} from '@/hooks/useWebSocket';
 import {useChatRoom} from '@/hooks/useChatRoom';
-
-// Components - 경로 수정
 import {ChatHeader} from '@/pages/chat/ChatHeader';
 import {ChatMessage} from '@/pages/chat/ChatMessage';
 import {ChatInput} from '@/pages/chat/ChatInput';
-
-// Stores
+import {ChatTypingIndicator} from '@/pages/chat/ChatTypingIndicator';
 import {chatStore} from '@/stores/chatStore';
-import {accountStore} from '@/stores/accountStore';
-
-const WS_URL =
-  'ws://ec2-54-180-103-157.ap-northeast-2.compute.amazonaws.com:8080/ws-raw';
 
 export default observer(function OneChat() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
-  const userId = accountStore.userId || 1;
-
   const flatListRef = useRef<FlatList>(null);
 
-  // WebSocket Hook
-  const {
-    enterRoom: wsEnterRoom,
-    leaveRoom: wsLeaveRoom,
-    sendMessage: wsSendMessage,
-    sendTyping: wsSendTyping,
-    editMessage: wsEditMessage,
-  } = useWebSocket(
-    WS_URL,
-    userId,
-    data => {
-      console.log('💬 Message handler called');
-      chatStore.handleWebSocketMessage(data);
-    },
-    connected => {
-      console.log(`🔌 Connection changed: ${connected}`);
-      chatStore.setConnectionStatus(connected);
-    },
-  );
-
-  // ChatRoom Hook
   const {
     messageText,
-    editingMessageId,
     loading,
     error,
-    setEditingMessageId,
     setMessageText,
     handleSendMessage,
     handleMessageTextChange,
     initializeChatRoom,
-  } = useChatRoom(
-    wsEnterRoom,
-    wsLeaveRoom,
-    wsSendMessage,
-    wsSendTyping,
-    wsEditMessage,
-  );
+  } = useChatRoom();
 
-  // 기존 useEffect 제거하고 이렇게 변경
   useEffect(() => {
     if (!chatStore.selectedChatRoom) {
       console.log('⚠️ No chat room selected, going back');
       navigation.goBack();
-      return;
     }
-
-    console.log('📱 OneChat 마운트됨');
-
-    // cleanup 함수에서 방 나가기만 하고 WebSocket은 유지
-    return () => {
-      console.log('📱 OneChat 언마운트됨');
-      // wsLeaveRoom은 호출하지 않음 (WebSocket 연결 유지)
-    };
-  }, []);
+  }, [chatStore.selectedChatRoom]);
 
   useEffect(() => {
     if (chatStore.currentRoomMessages.length > 0) {
@@ -100,6 +51,34 @@ export default observer(function OneChat() {
       }, 100);
     }
   }, [chatStore.currentRoomMessages.length]);
+
+  // 타이핑 상태가 변경될 때 스크롤
+  useEffect(() => {
+    if (
+      chatStore.isOtherUserTyping &&
+      chatStore.currentRoomMessages.length > 0
+    ) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({animated: true});
+      }, 100);
+    }
+  }, [chatStore.isOtherUserTyping]);
+
+  // 👇 수정: 키보드가 나타날 때 즉시 스크롤
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        requestAnimationFrame(() => {
+          flatListRef.current?.scrollToEnd({animated: false});
+        });
+      },
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+    };
+  }, []);
 
   const renderEmpty = () => (
     <View style={styles.emptyChatContainer}>
@@ -149,45 +128,41 @@ export default observer(function OneChat() {
         onBackPress={() => navigation.goBack()}
       />
 
-      {editingMessageId && (
-        <View style={styles.editModeIndicator}>
-          <Text style={styles.editModeText}>메시지 편집 중...</Text>
-          <TouchableOpacity
-            onPress={() => {
-              setEditingMessageId(null);
-              setMessageText('');
-            }}>
-            <Text style={styles.editModeCancelText}>취소</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
       <KeyboardAvoidingView
         style={styles.chatArea}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
-        <FlatList
-          ref={flatListRef}
-          data={chatStore.currentRoomMessages}
-          renderItem={({item, index}) => (
-            <ChatMessage
-              item={item}
-              index={index}
-              messages={chatStore.currentRoomMessages}
-              chatRoom={chatStore.selectedChatRoom}
-            />
-          )}
-          keyExtractor={item => item.messageId.toString()}
-          style={styles.messagesList}
-          contentContainerStyle={styles.messagesContent}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={renderEmpty}
-        />
-
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}>
+        <View style={styles.messagesContainer}>
+          <FlatList
+            ref={flatListRef}
+            data={chatStore.currentRoomMessages}
+            renderItem={({item, index}) => (
+              <ChatMessage
+                item={item}
+                index={index}
+                messages={chatStore.currentRoomMessages}
+                chatRoom={chatStore.selectedChatRoom}
+              />
+            )}
+            keyExtractor={item => item.messageId.toString()}
+            style={styles.messagesList}
+            contentContainerStyle={[
+              styles.messagesContent,
+              chatStore.isOtherUserTyping && styles.messagesContentWithTyping,
+            ]}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={renderEmpty}
+            onContentSizeChange={() => {
+              requestAnimationFrame(() => {
+                flatListRef.current?.scrollToEnd({animated: false});
+              });
+            }}
+          />
+          <ChatTypingIndicator />
+        </View>
         <ChatInput
           messageText={messageText}
           isConnected={chatStore.isConnected}
-          isEditing={!!editingMessageId}
           onChangeText={handleMessageTextChange}
           onSend={handleSendMessage}
         />
@@ -207,13 +182,20 @@ const styles = StyleSheet.create({
   chatArea: {
     flex: 1,
   },
-  messagesList: {
+  messagesContainer: {
     flex: 1,
     backgroundColor: '#f8f8f8',
+  },
+  messagesList: {
+    flex: 1,
   },
   messagesContent: {
     paddingVertical: 20,
     paddingBottom: 10,
+    flexGrow: 1,
+  },
+  messagesContentWithTyping: {
+    paddingBottom: 60,
   },
   emptyChatContainer: {
     flex: 1,
@@ -226,26 +208,6 @@ const styles = StyleSheet.create({
     color: '#666',
     textAlign: 'center',
     lineHeight: 24,
-  },
-  editModeIndicator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    backgroundColor: '#d1ecf1',
-    borderBottomWidth: 1,
-    borderBottomColor: '#bee5eb',
-  },
-  editModeText: {
-    color: '#0c5460',
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  editModeCancelText: {
-    color: '#dc3545',
-    fontSize: 12,
-    fontWeight: 'bold',
   },
   loadingContainer: {
     flex: 1,

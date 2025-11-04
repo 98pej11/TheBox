@@ -38,13 +38,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               ? `${chatRoom.userSummary.lastName} ${chatRoom.userSummary.firstName}`
               : '채팅'}
           </Text>
-          <Text
-            style={[
-              styles.connectionStatus,
-              {color: isConnected ? '#4CAF50' : '#999'},
-            ]}>
-            {isConnected ? '연결됨' : '연결 중...'}
-          </Text>
         </View>
       </View>
     </View>

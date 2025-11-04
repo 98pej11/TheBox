@@ -26,7 +26,7 @@ export interface Message {
   messageType: 'TEXT' | 'IMAGE' | 'FILE';
   originTarget: OriginTarget;
   content: string;
-  reaction?: Reaction;
+  reaction?: number;
   sentAt: string;
 }
 
@@ -34,18 +34,6 @@ export interface OriginTarget {
   originId: number;
   originType: string;
   originContent: string;
-}
-
-export interface Reaction {
-  reactionId: number;
-  reactionUserId: number;
-  reactionType:
-    | 'HEART'
-    | 'SURPRISE'
-    | 'SMILE'
-    | 'LAUGH'
-    | 'ANGRY'
-    | 'THUMBS_UP';
 }
 
 export interface ChatUser {

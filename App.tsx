@@ -1,9 +1,20 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react'; // 👈 useState 추가
 import {NativeModules} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
-import {SafeAreaView, StatusBar, StyleSheet, View} from 'react-native';
+import {
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+  View,
+  ActivityIndicator,
+} from 'react-native'; // 👈 ActivityIndicator 추가
 import {RootStackParamList} from '@/types/navigationTypes';
+
+// WebSocket Store
+import {websocketStore} from '@/stores/websocketStore';
+import {accountStore} from '@/stores/accountStore';
+import {chatStore} from '@/stores/chatStore';
 
 import Home from '@/pages/home/Home';
 import Login from '@/pages/account/Login';
@@ -30,11 +41,46 @@ const Stack = createStackNavigator<RootStackParamList>();
 const DevSettings = NativeModules.DevSettings;
 
 function App(): React.JSX.Element {
+  const [isReady, setIsReady] = useState(false); // 👈 추가
+  const [initialRoute, setInitialRoute] =
+    useState<keyof RootStackParamList>('Home'); // 👈 추가
+
   useEffect(() => {
-    // 앱이 시작될 때 자동으로 원격 디버깅을 활성화
     if (__DEV__ && DevSettings) {
       DevSettings.setIsDebuggingRemotely(true);
     }
+
+    // 👇 수정: 초기화 로직
+    const initializeApp = async () => {
+      console.log('🚀 앱 초기화 시작...');
+
+      // accountStore 초기화 대기
+      while (!accountStore.isInitialized) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+
+      const userId = accountStore.userId;
+      const isLoggedIn = accountStore.isLoggedIn;
+
+      console.log('👤 Current userId:', userId);
+      console.log('🔐 Is logged in:', isLoggedIn);
+
+      if (userId && isLoggedIn) {
+        console.log('✅ 로그인 상태 - MyFeed로 시작');
+        setInitialRoute('MyFeed'); // 👈 로그인 상태면 MyFeed
+      } else {
+        console.log('⚠️ 로그인 안 됨 - Home으로 시작');
+        setInitialRoute('Home'); // 👈 비로그인 상태면 Home
+      }
+
+      setIsReady(true); // 👈 초기화 완료
+    };
+
+    initializeApp();
+
+    return () => {
+      console.log('🛑 앱 종료');
+    };
   }, []);
 
   const globalHeaderStyle = {
@@ -44,18 +90,25 @@ function App(): React.JSX.Element {
     headerTintColor: '#000000',
   };
 
+  // 👇 추가: 로딩 화면
+  if (!isReady) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#8426ee" />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.topSafeArea} />
-      {/* <StatusBar barStyle="dark-content" backgroundColor="#fff" /> */}
       <NavigationContainer>
         <Stack.Navigator
-          initialRouteName="Home"
+          initialRouteName={initialRoute} // 👈 동적으로 변경
           screenOptions={{
             headerStyle: globalHeaderStyle,
             headerShadowVisible: false,
           }}>
-          {/** 회원 관련 */}
           <Stack.Screen
             name="Home"
             component={Home}
@@ -96,7 +149,6 @@ function App(): React.JSX.Element {
             component={Verification}
             options={{headerTitle: 'Create', headerBackTitle: ''}}
           />
-          {/** 메인 관련 */}
           <Stack.Screen
             name="MyFeed"
             component={MyFeed}
@@ -172,6 +224,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   topSafeArea: {
+    backgroundColor: '#fff',
+  },
+  // 👇 추가: 로딩 화면 스타일
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: '#fff',
   },
 });
