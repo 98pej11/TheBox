@@ -7,6 +7,8 @@ import {
   StyleSheet,
   Platform,
 } from 'react-native';
+import {observer} from 'mobx-react-lite';
+import {chatStore} from '@/stores/chatStore';
 
 interface ChatInputProps {
   messageText: string;
@@ -16,44 +18,61 @@ interface ChatInputProps {
   onCameraPress?: () => void;
 }
 
-export const ChatInput: React.FC<ChatInputProps> = ({
-  messageText,
-  isConnected,
-  onChangeText,
-  onSend,
-  onCameraPress,
-}) => {
-  return (
-    <View style={styles.inputContainer}>
-      <View style={styles.messageInputRow}>
-        <TouchableOpacity style={styles.cameraButton} onPress={onCameraPress}>
-          <Text style={styles.cameraIcon}>+</Text>
-        </TouchableOpacity>
+export const ChatInput: React.FC<ChatInputProps> = observer(
+  ({messageText, isConnected, onChangeText, onSend, onCameraPress}) => {
+    const hasReplyTarget = chatStore.replyTarget !== null;
 
-        <View style={styles.textInputContainer}>
-          <TextInput
-            style={styles.textInput}
-            placeholder="메시지를 입력하세요..."
-            value={messageText}
-            onChangeText={onChangeText}
-            multiline
-            placeholderTextColor="#999"
-          />
+    return (
+      <View style={styles.inputContainer}>
+        {/* 답글 대상 프리뷰 */}
+        {hasReplyTarget && (
+          <View style={styles.replyPreviewContainer}>
+            <View style={styles.replyBar} />
+            <View style={styles.replyContent}>
+              <Text style={styles.replyLabel}>답글 중</Text>
+              <Text style={styles.replyText} numberOfLines={1}>
+                {chatStore.replyTarget?.content}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => chatStore.clearReplyTarget()}>
+              <Text style={styles.closeIcon}>✕</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        <View style={styles.messageInputRow}>
+          <TouchableOpacity style={styles.cameraButton} onPress={onCameraPress}>
+            <Text style={styles.cameraIcon}>+</Text>
+          </TouchableOpacity>
+
+          <View style={styles.textInputContainer}>
+            <TextInput
+              style={styles.textInput}
+              placeholder="메시지를 입력하세요..."
+              value={messageText}
+              onChangeText={onChangeText}
+              multiline
+              placeholderTextColor="#999"
+            />
+          </View>
+
+          <TouchableOpacity
+            style={[
+              styles.sendButton,
+              (!messageText.trim() || !isConnected) &&
+                styles.sendButtonDisabled,
+            ]}
+            onPress={onSend}
+            disabled={!messageText.trim() || !isConnected}>
+            <Text style={styles.sendIcon}>➤</Text>
+          </TouchableOpacity>
         </View>
-
-        <TouchableOpacity
-          style={[
-            styles.sendButton,
-            (!messageText.trim() || !isConnected) && styles.sendButtonDisabled,
-          ]}
-          onPress={onSend}
-          disabled={!messageText.trim() || !isConnected}>
-          <Text style={styles.sendIcon}>➤</Text>
-        </TouchableOpacity>
       </View>
-    </View>
-  );
-};
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   inputContainer: {
@@ -63,6 +82,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 12,
     paddingBottom: Platform.OS === 'ios' ? 40 : 12,
+  },
+  // 👇 추가: 답글 프리뷰 스타일
+  replyPreviewContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#f8f8f8',
+    borderRadius: 12,
+    padding: 10,
+    marginBottom: 10,
+    alignItems: 'center',
+  },
+  replyBar: {
+    width: 3,
+    height: '100%',
+    backgroundColor: '#8426ee',
+    borderRadius: 2,
+    marginRight: 10,
+  },
+  replyContent: {
+    flex: 1,
+  },
+  replyLabel: {
+    fontSize: 11,
+    color: '#8426ee',
+    fontWeight: '600',
+    marginBottom: 2,
+  },
+  replyText: {
+    fontSize: 13,
+    color: '#666',
+  },
+  closeButton: {
+    padding: 5,
+    marginLeft: 10,
+  },
+  closeIcon: {
+    fontSize: 18,
+    color: '#999',
   },
   messageInputRow: {
     flexDirection: 'row',

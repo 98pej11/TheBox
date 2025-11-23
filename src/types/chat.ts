@@ -15,7 +15,7 @@ export interface ChatRoomResponse {
     isDelete: boolean;
     messageType: 'TEXT';
     content: string;
-    sentAt: string;
+    createdAt: string;
   };
 }
 
@@ -24,10 +24,10 @@ export interface Message {
   userId: number;
   isMyMessage: boolean;
   messageType: 'TEXT' | 'IMAGE' | 'FILE';
-  originTarget: OriginTarget;
+  originTarget: OriginTarget | null;
   content: string;
   reaction?: number;
-  sentAt: string;
+  createdAt: string;
 }
 
 export interface OriginTarget {

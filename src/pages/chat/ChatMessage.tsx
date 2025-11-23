@@ -27,6 +27,7 @@ const {width: SCREEN_WIDTH} = Dimensions.get('window');
 
 // 이모지 옵션 (인덱스 0~5)
 const EMOJI_OPTIONS = ['❤️', '😊', '🥳', '😮', '😍', '🥲'];
+
 export const ChatMessage: React.FC<ChatMessageProps> = ({
   item,
   index,
@@ -36,25 +37,39 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   const isMyMessage = item.isMyMessage;
   const [showReactionModal, setShowReactionModal] = useState(false);
 
-  const formatTime = (sentAt: string) => {
+  // 메시지 타입 판별
+  const isReplyToText =
+    item.originTarget !== null && item.originTarget.originType === 'TEXT';
+
+  const isReplyToPost =
+    item.originTarget !== null && item.originTarget.originType === 'POST';
+
+  // ✅ 수정된 시간 포맷 함수
+  const formatTime = (createdAt: string) => {
     try {
-      const date = new Date(sentAt);
-      return date.toLocaleTimeString('ko-KR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+      const date = new Date(createdAt);
+
+      // 로컬 시간으로 자동 변환하여 포맷팅
+      const hours = date.getHours().toString().padStart(2, '0');
+      const minutes = date.getMinutes().toString().padStart(2, '0');
+
+      return `${hours}:${minutes}`;
     } catch (error) {
       return '';
     }
   };
 
-  const formatDate = (sentAt: string) => {
+  // ✅ 수정된 날짜 포맷 함수
+  const formatDate = (createdAt: string) => {
     try {
-      const date = new Date(sentAt);
-      const year = date.getFullYear();
-      const month = date.getMonth() + 1;
-      const day = date.getDate();
-      return `${year}년 ${month}월 ${day}일`;
+      const date = new Date(createdAt);
+
+      // 로컬 시간으로 자동 변환하여 날짜 포맷팅
+      return new Intl.DateTimeFormat('ko-KR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }).format(date);
     } catch (error) {
       return '';
     }
@@ -64,15 +79,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     if (index === 0) return true;
     const currentMessage = messages[index];
     const previousMessage = messages[index - 1];
-    const currentDate = new Date(currentMessage.sentAt).toDateString();
-    const previousDate = new Date(previousMessage.sentAt).toDateString();
+    const currentDate = new Date(currentMessage.createdAt).toDateString();
+    const previousDate = new Date(previousMessage.createdAt).toDateString();
     return currentDate !== previousDate;
   };
 
-  // 리액션 선택 (인덱스 0~5 전송)
   const handleEmojiSelect = (emojiIndex: number) => {
-    console.log('🎉 Reaction selected index:', emojiIndex);
-
     if (!chatStore.selectedChatRoom) return;
 
     websocketStore.send({
@@ -80,22 +92,63 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       roomKey: chatStore.selectedChatRoom.roomKey,
       userId: chatStore.currentUserId,
       originId: item.messageId,
-      reactionType: emojiIndex, // 👈 0~5
+      reactionType: emojiIndex,
     });
 
     setShowReactionModal(false);
   };
 
-  // 복사
   const handleCopy = () => {
     Clipboard.setString(item.content);
     setShowReactionModal(false);
   };
 
-  // 답글달기
   const handleReply = () => {
-    // TODO: 답글 기능 구현
+    chatStore.setReplyTarget(item);
     setShowReactionModal(false);
+  };
+
+  const renderReplyToTextOutside = () => {
+    if (!isReplyToText) return null;
+
+    return (
+      <View
+        style={[
+          styles.replyTargetOutside,
+          isMyMessage
+            ? styles.replyTargetOutsideRight
+            : styles.replyTargetOutsideLeft,
+        ]}>
+        <View style={styles.replyBarOutside} />
+        <Text style={styles.replyTextOutside} numberOfLines={1}>
+          {item.originTarget?.originContent || '원본 메시지'}
+        </Text>
+      </View>
+    );
+  };
+
+  const renderReplyToPostOutside = () => {
+    if (!isReplyToPost) return null;
+
+    return (
+      <View
+        style={[
+          styles.postTargetOutside,
+          isMyMessage
+            ? styles.postTargetOutsideRight
+            : styles.postTargetOutsideLeft,
+        ]}>
+        <View style={styles.postIconWrapperOutside}>
+          <Text style={styles.postIconOutside}>📄</Text>
+        </View>
+        <View style={styles.postContentOutside}>
+          <Text style={styles.postLabelOutside}>포스트</Text>
+          <Text style={styles.postTextOutside} numberOfLines={1}>
+            {item.originTarget?.originContent || '포스트 내용'}
+          </Text>
+        </View>
+      </View>
+    );
   };
 
   const showDateSeparator = shouldShowDateSeparator();
@@ -105,7 +158,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       {showDateSeparator && (
         <View style={styles.dateSeparatorContainer}>
           <Text style={styles.dateSeparatorText}>
-            {formatDate(item.sentAt)}
+            {formatDate(item.createdAt)}
           </Text>
         </View>
       )}
@@ -117,7 +170,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             ? styles.myMessageContainer
             : styles.otherMessageContainer,
         ]}>
-        {/* 상대방 메시지일 때 프로필 이미지 */}
         {!isMyMessage && (
           <View style={styles.profileContainer}>
             {chatRoom?.userSummary.profileImageUrl ? (
@@ -136,45 +188,60 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           </View>
         )}
 
-        {/* 내 메시지일 때: 시간 - 말풍선 순서 */}
-        {isMyMessage && (
-          <Text style={[styles.timeText, styles.timeLeftOfBubble]}>
-            {formatTime(item.sentAt)}
-          </Text>
-        )}
-
-        {/* 메시지 말풍선 */}
-        <TouchableOpacity
-          activeOpacity={0.9}
-          onLongPress={() => setShowReactionModal(true)}
-          style={[
-            styles.messageBubble,
-            isMyMessage ? styles.myMessageBubble : styles.otherMessageBubble,
-          ]}>
-          <Text
-            style={[
-              styles.messageText,
-              isMyMessage ? styles.myMessageText : styles.otherMessageText,
-            ]}>
-            {item.content}
-          </Text>
-
-          {/* 리액션 표시 */}
-          {item.reaction !== undefined && item.reaction !== null && (
-            <View style={styles.reactionContainer}>
-              <Text style={styles.reactionEmoji}>
-                {EMOJI_OPTIONS[item.reaction] || '❤️'}
-              </Text>
+        <View style={styles.messageContentWrapper}>
+          {(isReplyToText || isReplyToPost) && (
+            <View style={styles.replyTargetWrapper}>
+              {renderReplyToTextOutside()}
+              {renderReplyToPostOutside()}
             </View>
           )}
-        </TouchableOpacity>
 
-        {/* 상대방 메시지일 때: 말풍선 - 시간 순서 */}
-        {!isMyMessage && (
-          <Text style={[styles.timeText, styles.timeRightOfBubble]}>
-            {formatTime(item.sentAt)}
-          </Text>
-        )}
+          <View
+            style={[
+              styles.bubbleTimeWrapper,
+              isMyMessage
+                ? styles.bubbleTimeWrapperRight
+                : styles.bubbleTimeWrapperLeft,
+            ]}>
+            {isMyMessage && (
+              <Text style={[styles.timeText, styles.timeLeftOfBubble]}>
+                {formatTime(item.createdAt)}
+              </Text>
+            )}
+
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onLongPress={() => setShowReactionModal(true)}
+              style={[
+                styles.messageBubble,
+                isMyMessage
+                  ? styles.myMessageBubble
+                  : styles.otherMessageBubble,
+              ]}>
+              <Text
+                style={[
+                  styles.messageText,
+                  isMyMessage ? styles.myMessageText : styles.otherMessageText,
+                ]}>
+                {item.content}
+              </Text>
+
+              {item.reaction !== undefined && item.reaction !== null && (
+                <View style={styles.reactionContainer}>
+                  <Text style={styles.reactionEmoji}>
+                    {EMOJI_OPTIONS[item.reaction] || '❤️'}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+
+            {!isMyMessage && (
+              <Text style={[styles.timeText, styles.timeRightOfBubble]}>
+                {formatTime(item.createdAt)}
+              </Text>
+            )}
+          </View>
+        </View>
       </View>
 
       {/* 리액션 모달 */}
@@ -187,7 +254,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           <View style={styles.modalOverlay}>
             <TouchableWithoutFeedback>
               <View style={styles.centeredContent}>
-                {/* 이모지 바 (위) - 항상 중앙 */}
                 <View style={styles.emojiBar}>
                   <Text style={styles.emojiBarTitle}>
                     공감을 남기려면 길게 누르세요
@@ -204,7 +270,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   </View>
                 </View>
 
-                {/* 메시지 + 옵션 래퍼 (정렬용) */}
                 <View
                   style={[
                     styles.messageAndOptionsWrapper,
@@ -212,7 +277,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                       ? styles.messageAndOptionsRight
                       : styles.messageAndOptionsLeft,
                   ]}>
-                  {/* 메시지 미리보기 */}
                   <View style={styles.messagePreviewContainer}>
                     <View
                       style={[
@@ -233,14 +297,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                     </View>
                   </View>
 
-                  {/* 옵션 메뉴 */}
-                  <View
-                    style={[
-                      styles.optionsMenu,
-                      {
-                        maxWidth: 150,
-                      },
-                    ]}>
+                  <View style={[styles.optionsMenu, {maxWidth: 150}]}>
                     <TouchableOpacity
                       style={styles.optionItem}
                       onPress={handleReply}>
@@ -311,8 +368,29 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#666',
   },
+  // 👇 수정: 전체 래퍼
+  messageContentWrapper: {
+    // 자식들을 세로로 배치
+  },
+  // 👇 추가: 답글 대상 전용 래퍼
+  replyTargetWrapper: {
+    // width 제거 → 텍스트 길이에 맞게 자동 조정
+    maxWidth: SCREEN_WIDTH * 0.7, // 최대 70%까지만 확장
+    marginBottom: 4,
+  },
+  // 말풍선 + 시간 래퍼
+  bubbleTimeWrapper: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+  },
+  bubbleTimeWrapperRight: {
+    alignSelf: 'flex-end',
+  },
+  bubbleTimeWrapperLeft: {
+    alignSelf: 'flex-start',
+  },
   messageBubble: {
-    maxWidth: '70%',
+    // maxWidth: SCREEN_WIDTH * 0.7,
     paddingHorizontal: 15,
     paddingVertical: 10,
     borderRadius: 20,
@@ -342,11 +420,9 @@ const styles = StyleSheet.create({
   },
   timeLeftOfBubble: {
     marginRight: 6,
-    alignSelf: 'flex-end',
   },
   timeRightOfBubble: {
     marginLeft: 6,
-    alignSelf: 'flex-end',
   },
   reactionContainer: {
     position: 'absolute',
@@ -356,12 +432,84 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 6,
     paddingVertical: 4,
-    // borderWidth: 1,
-    // borderColor: '#E0E0E0',
   },
   reactionEmoji: {
     fontSize: 12,
   },
+
+  replyTargetOutside: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f0f0f0',
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    alignSelf: 'flex-start', // 내용에 맞게 너비 결정
+  },
+
+  replyTargetOutsideRight: {
+    alignSelf: 'flex-end',
+  },
+  replyTargetOutsideLeft: {
+    alignSelf: 'flex-start',
+  },
+  replyBarOutside: {
+    width: 2,
+    height: 20,
+    backgroundColor: '#8426ee',
+    borderRadius: 1,
+    marginRight: 8,
+  },
+  replyTextOutside: {
+    fontSize: 12,
+    color: '#666',
+    flexWrap: 'wrap',
+    minWidth: 20, // 텍스트가 짧을 때 최소 너비
+  },
+
+  // POST 답글 대상 스타일
+  postTargetOutside: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(132, 38, 238, 0.1)',
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    marginBottom: 4,
+    width: '100%', // 👈 부모(replyTargetWrapper)의 100%
+  },
+  postTargetOutsideRight: {
+    alignSelf: 'flex-end',
+  },
+  postTargetOutsideLeft: {
+    alignSelf: 'flex-start',
+  },
+  postIconWrapperOutside: {
+    width: 24,
+    height: 24,
+    backgroundColor: '#fff',
+    borderRadius: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+  },
+  postIconOutside: {
+    fontSize: 14,
+  },
+  postContentOutside: {
+    flex: 1,
+  },
+  postLabelOutside: {
+    fontSize: 10,
+    color: '#8426ee',
+    fontWeight: '600',
+    marginBottom: 1,
+  },
+  postTextOutside: {
+    fontSize: 11,
+    color: '#666',
+  },
+
   // 모달 스타일
   modalOverlay: {
     flex: 1,
@@ -373,7 +521,6 @@ const styles = StyleSheet.create({
     width: SCREEN_WIDTH * 0.85,
     alignItems: 'center',
   },
-  // 이모지 바
   emojiBar: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 30,
@@ -399,19 +546,6 @@ const styles = StyleSheet.create({
   emojiText: {
     fontSize: 28,
   },
-  plusButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#e0e0e0',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  plusText: {
-    fontSize: 20,
-    color: '#666',
-  },
-  // 메시지 + 옵션 래퍼
   messageAndOptionsWrapper: {
     width: '100%',
   },
@@ -421,7 +555,6 @@ const styles = StyleSheet.create({
   messageAndOptionsRight: {
     alignItems: 'flex-end',
   },
-  // 메시지 미리보기
   messagePreviewContainer: {
     marginBottom: 12,
   },
@@ -431,7 +564,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
   },
-  // 옵션 메뉴
   optionsMenu: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 16,
@@ -450,16 +582,8 @@ const styles = StyleSheet.create({
   optionItemLast: {
     borderBottomWidth: 0,
   },
-  optionIcon: {
-    fontSize: 18,
-    marginRight: 12,
-    width: 22,
-  },
   optionText: {
     fontSize: 15,
     color: '#000',
-  },
-  dangerText: {
-    color: '#ff3b30',
   },
 });

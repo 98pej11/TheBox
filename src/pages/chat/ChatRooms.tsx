@@ -198,13 +198,13 @@ export default observer(function ChatRooms() {
             <Text style={styles.userName}>{fullName}</Text>
             <Text style={styles.lastMessage}>
               {item.messageInfo.isMyMessage ? '나: ' : ''}
-              최근 메시지
+              {item.messageInfo.content}
             </Text>
           </View>
 
           <View style={styles.rightContainer}>
             <Text style={styles.timeText}>
-              {formatTime(item.messageInfo.sentAt)}
+              {formatTime(item.messageInfo.createdAt)}
             </Text>
           </View>
         </TouchableOpacity>

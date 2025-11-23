@@ -22,6 +22,7 @@ class FriendsStore {
     profileImageUrl: '',
     profileLink: '',
   };
+
   constructor() {
     makeAutoObservable(this);
   }
@@ -29,7 +30,7 @@ class FriendsStore {
   async fetchFriendList() {
     try {
       const response: FriendList = await getFriendList();
-      console.log(response);
+      console.log('친구목록을 불러옵니다', response);
       runInAction(() => {
         this.friendList = response.friendList;
         this.friendCount = response.friendCount;
@@ -61,6 +62,24 @@ class FriendsStore {
       runInAction(() => {});
     }
   }
+
+  // 👇 추가: userId로 친구 정보 찾기
+  getFriend = (userId: number): Friend | undefined => {
+    return this.friendList.find(friend => friend.id === userId);
+  };
+
+  // 👇 추가: userId로 친구 이름 가져오기
+  getFriendName = (userId: number): string => {
+    const friend = this.getFriend(userId);
+    if (!friend) return '사용자';
+    return `${friend.lastName} ${friend.firstName}`;
+  };
+
+  // 👇 추가: userId로 친구 프로필 이미지 가져오기
+  getFriendImage = (userId: number): string | undefined => {
+    const friend = this.getFriend(userId);
+    return friend?.imageUrl;
+  };
 }
 
 export const friendsStore = new FriendsStore();

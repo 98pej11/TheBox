@@ -7,8 +7,9 @@ class ChatStore {
   messages: Message[] = [];
   currentUserId: number | null = null;
   messageHandler: ((data: any) => void) | null = null;
-  typingUsers: Set<number> = new Set(); // 👈 추가: 타이핑 중인 사용자들
-  typingTimeouts: Map<number, NodeJS.Timeout> = new Map(); // 👈 추가: 타이핑 타임아웃 관리
+  typingUsers: Set<number> = new Set();
+  typingTimeouts: Map<number, NodeJS.Timeout> = new Map();
+  replyTarget: Message | null = null;
 
   constructor() {
     makeAutoObservable(this);
@@ -71,22 +72,23 @@ class ChatStore {
       case 'SEND':
       case 'CHAT_MESSAGE':
       case 'MESSAGE':
-        this.handleNewMessage(data);
+        this.handleNewMessage(data); // 채팅방 메시지 기록
+        // 알림도 항상 표시
+        this.handleNotificationMessage(data);
         break;
       case 'REACTION':
         this.handleMessageReaction(data);
         break;
       case 'TYPING':
-        this.handleTyping(data); // 👈 수정: 타이핑 핸들러 호출
+        this.handleTyping(data);
         break;
       default:
         console.log('❓ Unknown event type:', data.eventType);
     }
   };
 
-  // 👇 추가: 타이핑 이벤트 처리
   private handleTyping = (data: any) => {
-    const userId = Number(data.userId || data.senderId);
+    const userId = Number(data.userId || 0);
 
     // 본인이 아닌 경우에만 처리
     if (userId && userId !== this.currentUserId) {
@@ -116,12 +118,10 @@ class ChatStore {
     }
   };
 
-  // 👇 추가: 타이핑 중인 사용자 확인
   get isOtherUserTyping() {
     return this.typingUsers.size > 0;
   }
 
-  // 👇 추가: 타이핑 중인 사용자 이름 가져오기
   get typingUserName() {
     if (this.selectedChatRoom && this.typingUsers.size > 0) {
       return `${this.selectedChatRoom.userSummary.firstName}`;
@@ -144,21 +144,20 @@ class ChatStore {
       return;
     }
 
-    // senderId 또는 userId 처리
+    // userId로만 처리
     const messageId = Number(messageData.messageId || Date.now());
-    const userId = Number(messageData.userId || messageData.senderId || 0);
+    const userId = Number(messageData.userId || 0);
     const isMyMessage = userId === this.currentUserId;
 
     console.log('🔍 Message check:', {
       messageId,
       userId,
-      senderId: messageData.senderId,
       currentUserId: this.currentUserId,
       isMyMessage,
       roomKey: messageData.roomKey,
     });
 
-    // 👇 추가: 메시지가 오면 해당 사용자의 타이핑 상태 제거
+    // 메시지가 오면 해당 사용자의 타이핑 상태 제거
     if (userId && this.typingUsers.has(userId)) {
       runInAction(() => {
         const timeout = this.typingTimeouts.get(userId);
@@ -176,16 +175,26 @@ class ChatStore {
       userId: userId,
       isMyMessage: isMyMessage,
       messageType: messageData.messageType || 'TEXT',
-      originTarget: messageData.originTarget || {
-        originId: 0,
-        originType: 'POST',
-        originContent: '',
-      },
+      originTarget: messageData.originTarget || null, // 👈 빈 객체 대신 null
       content: messageData.content || '',
       reaction: messageData.reactions || messageData.reaction,
-      sentAt:
-        messageData.createdAt || messageData.sentAt || new Date().toISOString(),
+      createdAt: messageData.createdAt
+        ? messageData.createdAt.includes('T')
+          ? // 이미 ISO 형식이면 Z가 있는지 확인
+            messageData.createdAt.endsWith('Z')
+            ? messageData.createdAt
+            : messageData.createdAt + 'Z'
+          : // 공백 형식이면 T로 변환하고 Z 추가 (UTC로 해석)
+            messageData.createdAt.replace(' ', 'T') + 'Z'
+        : new Date().toISOString(),
     };
+
+    console.log('🕐 새 메시지 타임스탬프:', {
+      content: message.content,
+      createdAt: messageData.createdAt,
+      formatted: message.createdAt,
+      parsed: new Date(message.createdAt).getTime(),
+    });
 
     console.log('✅ Transformed message:', message);
 
@@ -197,9 +206,26 @@ class ChatStore {
 
     runInAction(() => {
       this.messages.push(message);
-      this.messages.sort(
-        (a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime(),
+
+      console.log(
+        '📝 정렬 전 마지막:',
+        this.messages[this.messages.length - 1]?.content,
       );
+
+      this.messages.sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+
+      console.log(
+        '📋 정렬 후 전체 메시지:',
+        this.messages.map(m => ({
+          content: m.content.substring(0, 10),
+          createdAt: m.createdAt,
+          timestamp: new Date(m.createdAt).getTime(),
+        })),
+      );
+
       console.log('📊 Total messages:', this.messages.length);
       console.log(
         '💬 Latest message:',
@@ -210,16 +236,53 @@ class ChatStore {
 
   private handleMessageReaction = (eventData: any) => {
     const messageId = Number(eventData.originId || eventData.messageId);
-    const reactionType = Number(eventData.reactionType); // 👈 0~5 인덱스
+    const reactionType = Number(eventData.reactionType);
 
     if (!messageId) return;
 
     runInAction(() => {
       const message = this.messages.find(m => m.messageId === messageId);
       if (message) {
-        message.reaction = reactionType; // 👈 number로 저장
+        message.reaction = reactionType;
         console.log('❤️ Reaction added:', messageId, '→', reactionType);
       }
+    });
+  };
+
+  private handleNotificationMessage = (data: any) => {
+    const {notificationStore} = require('@/stores/notificationStore');
+    const {friendsStore} = require('@/stores/friendsStore');
+    const userId = Number(data.userId || 0);
+
+    // 본인이 보낸 메시지는 알림 표시 안 함
+    if (userId === this.currentUserId) {
+      console.log('⚠️ 본인 메시지 - 알림 표시 안 함');
+      return;
+    }
+
+    // 현재 보고 있는 채팅방의 메시지는 알림 표시 안 함
+    // if (
+    //   this.selectedChatRoom &&
+    //   data.roomKey === this.selectedChatRoom.roomKey
+    // ) {
+    //   console.log('⚠️ 현재 채팅방 메시지 - 알림 표시 안 함');
+    //   return;
+    // }
+
+    console.log('📢 알림용 메시지 수신:', data);
+
+    // friendsStore에서 사용자 이름 가져오기
+    const userName = friendsStore.getFriendName(userId);
+    const profileUrl = friendsStore.getFriendImage(userId);
+
+    // 알림 표시
+    notificationStore.showNotification({
+      roomKey: data.roomKey,
+      userId,
+      userName,
+      content: data.content,
+      messageId: Number(data.messageId),
+      profileUrl, // 여기에 연결
     });
   };
 
@@ -239,7 +302,6 @@ class ChatStore {
     });
   };
 
-  // 👇 추가: 채팅방 나갈 때 타이핑 상태도 정리
   clearTypingState = () => {
     runInAction(() => {
       // 모든 타임아웃 취소
@@ -256,11 +318,22 @@ class ChatStore {
       if (!exists) {
         this.messages.push(message);
         this.messages.sort(
-          (a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime(),
+          (a, b) =>
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
         );
         console.log('➕ Message added:', message.messageId, message.content);
       }
     });
+  };
+
+  setReplyTarget = (message: Message | null) => {
+    this.replyTarget = message;
+    console.log('📝 답글 대상 설정:', message?.content);
+  };
+
+  clearReplyTarget = () => {
+    this.replyTarget = null;
+    console.log('🧹 답글 대상 초기화');
   };
 }
 

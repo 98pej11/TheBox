@@ -123,7 +123,7 @@ class WebSocketStore {
     console.log('🔌 WebSocket 상태:', this.ws?.readyState);
     console.log('🔌 연결 상태:', this.isConnected);
     const payload: any = {
-      eventType: 'SEND',
+      eventType: 'CHAT',
       userId: this.currentUserId,
       roomKey,
       content,
@@ -133,6 +133,8 @@ class WebSocketStore {
       payload.originId = originId;
       payload.originType = originType;
     }
+
+    console.log('📤 전송 페이로드:', JSON.stringify(payload, null, 2));
 
     return this.send(payload);
   }
