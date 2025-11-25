@@ -11,10 +11,12 @@ import CameraIcon from '@/statics/icons/semi_camera.svg';
 import MenuIcon from '@/statics/icons/menu.svg'; // 같은 방식으로 아이콘 가져오기
 import UserIcon from '@/statics/icons/menu_user.svg'; // 계정 관리 아이콘 예시
 import LogoutIcon from '@/statics/icons/menu_logout.svg'; // 로그아웃 아이콘 예시
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, CommonActions} from '@react-navigation/native'; // 👈 CommonActions 추가
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import TrashIcon from '@/statics/icons/trash.svg';
+import {accountStore} from '@/stores/accountStore'; // 👈 추가
+import {postNotificationStore} from '@/stores/postNotificationStore'; // 👈 추가
 
 const Menu = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -31,9 +33,29 @@ const Menu = () => {
   };
 
   // 로그아웃 클릭 시
-  const handleLogout = () => {
-    console.log('로그아웃 클릭');
-    // 로그아웃 처리 코드 추가
+  const handleLogout = async () => {
+    console.log('🚪 로그아웃 시작...');
+    closeModal(); // 모달 닫기
+
+    try {
+      // 알림 시스템 연결 해제
+      postNotificationStore.disconnectSSE();
+
+      // 로그아웃 처리 (WebSocket 해제, AsyncStorage 정리, 상태 초기화)
+      await accountStore.logout();
+
+      console.log('✅ 로그아웃 완료 - Home으로 이동');
+
+      // Home 화면으로 네비게이션 스택 리셋 (뒤로가기 방지)
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{name: 'Home'}],
+        }),
+      );
+    } catch (error) {
+      console.error('❌ 로그아웃 실패:', error);
+    }
   };
 
   // 최근 삭제된 게시물 클릭 시

@@ -9,7 +9,7 @@ interface InAppNotification {
   profileUrl?: string | null;
 }
 
-class NotificationStore {
+class ChatToastStore {
   visible: boolean = false;
   currentNotification: InAppNotification | null = null;
   private hideTimeout: NodeJS.Timeout | null = null;
@@ -33,7 +33,7 @@ class NotificationStore {
         this.hideNotification();
       }, 3000);
 
-      console.log('📢 알림 표시:', notification);
+      console.log('📢 채팅 토스트 알림 표시:', notification);
     });
   };
 
@@ -53,7 +53,7 @@ class NotificationStore {
         this.hideTimeout = null;
       }
 
-      console.log('📢 알림 숨김');
+      console.log('📢 채팅 토스트 알림 숨김');
     });
   };
 
@@ -67,4 +67,4 @@ class NotificationStore {
   };
 }
 
-export const notificationStore = new NotificationStore();
+export const chatToastStore = new ChatToastStore();

@@ -1,19 +1,16 @@
-import React, {useEffect, useState, useRef} from 'react'; // 👈 useRef 추가
+import React, {useEffect, useState, useRef} from 'react';
 import {NativeModules} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {NavigationContainerRef} from '@react-navigation/native';
 import {
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   View,
   ActivityIndicator,
-} from 'react-native'; // 👈 ActivityIndicator 추가
+} from 'react-native';
 import {RootStackParamList} from '@/types/navigationTypes';
 
-// WebSocket Store
-import {websocketStore} from '@/stores/websocketStore';
 import {accountStore} from '@/stores/accountStore';
 import {chatStore} from '@/stores/chatStore';
 import {postNotificationStore} from '@/stores/postNotificationStore';
@@ -45,9 +42,9 @@ const Stack = createStackNavigator<RootStackParamList>();
 const DevSettings = NativeModules.DevSettings;
 
 function App(): React.JSX.Element {
-  const [isReady, setIsReady] = useState(false); // 👈 추가
+  const [isReady, setIsReady] = useState(false);
   const [initialRoute, setInitialRoute] =
-    useState<keyof RootStackParamList>('Home'); // 👈 추가
+    useState<keyof RootStackParamList>('Home');
   const navigationRef =
     useRef<NavigationContainerRef<RootStackParamList>>(null);
 
@@ -56,59 +53,27 @@ function App(): React.JSX.Element {
       DevSettings.setIsDebuggingRemotely(true);
     }
 
-    // 👇 수정: 초기화 로직
     const initializeApp = async () => {
-      console.log('🚀 앱 초기화 시작...');
-
-      // accountStore 초기화 대기
       while (!accountStore.isInitialized) {
         await new Promise(resolve => setTimeout(resolve, 100));
       }
 
-      const userId = accountStore.userId;
-      const isLoggedIn = accountStore.isLoggedIn;
-
-      console.log('👤 Current userId:', userId);
-      console.log('🔐 Is logged in:', isLoggedIn);
-
-      if (userId && isLoggedIn) {
-        console.log('✅ 로그인 상태 - MyFeed로 시작');
-
-        // 👇 알림 시스템 초기화
-        try {
-          await postNotificationStore.fetchNotifications(); // 기존 알림 로드
-          postNotificationStore.connectSSE(); // SSE 연결
-          console.log('✅ 알림 시스템 초기화 완료');
-        } catch (error) {
-          console.error('❌ 알림 시스템 초기화 실패:', error);
-        }
-
-        setInitialRoute('MyFeed'); // 👈 로그인 상태면 MyFeed
+      if (accountStore.userId && accountStore.isLoggedIn && accountStore.accessToken) {
+        setInitialRoute('MyFeed');
       } else {
-        console.log('⚠️ 로그인 안 됨 - Home으로 시작');
-        setInitialRoute('Home'); // 👈 비로그인 상태면 Home
+        setInitialRoute('Home');
       }
 
-      setIsReady(true); // 👈 초기화 완료
+      setIsReady(true);
     };
 
     initializeApp();
 
     return () => {
-      console.log('🛑 앱 종료');
-      // 👇 SSE 연결 종료
       postNotificationStore.disconnectSSE();
     };
   }, []);
 
-  const globalHeaderStyle = {
-    shadowColor: 'transparent',
-    elevation: 0,
-    borderBottomWidth: 0,
-    headerTintColor: '#000000',
-  };
-
-  // 👇 추가: 로딩 화면
   if (!isReady) {
     return (
       <View style={styles.loadingContainer}>
@@ -118,28 +83,24 @@ function App(): React.JSX.Element {
   }
 
   const handleNotificationPress = async (roomKey: string) => {
-    console.log('📢 알림 클릭:', roomKey);
-
     try {
-      // 모든 채팅방 정보 가져오기
       const chatRooms = await getChatRooms();
-
-      // roomKey에 해당하는 채팅방 찾기
       const targetChatRoom = chatRooms.find(room => room.roomKey === roomKey);
 
       if (targetChatRoom) {
-        // 채팅방 정보 설정
         chatStore.setSelectedChatRoom(targetChatRoom);
-
-        // 채팅방으로 이동
         navigationRef.current?.navigate('ChatRoom');
-        console.log('✅ 채팅방으로 이동:', targetChatRoom.roomKey);
-      } else {
-        console.log('⚠️ 채팅방을 찾을 수 없습니다:', roomKey);
       }
     } catch (error) {
       console.error('❌ 채팅방 이동 실패:', error);
     }
+  };
+
+  const globalHeaderStyle = {
+    shadowColor: 'transparent',
+    elevation: 0,
+    borderBottomWidth: 0,
+    headerTintColor: '#000000',
   };
 
   return (
@@ -147,7 +108,7 @@ function App(): React.JSX.Element {
       <SafeAreaView style={styles.topSafeArea} />
       <NavigationContainer ref={navigationRef}>
         <Stack.Navigator
-          initialRouteName={initialRoute} // 👈 동적으로 변경
+          initialRouteName={initialRoute}
           screenOptions={{
             headerStyle: globalHeaderStyle,
             headerShadowVisible: false,
@@ -270,7 +231,6 @@ const styles = StyleSheet.create({
   topSafeArea: {
     backgroundColor: '#fff',
   },
-  // 👇 추가: 로딩 화면 스타일
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

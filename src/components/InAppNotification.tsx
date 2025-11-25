@@ -9,7 +9,7 @@ import {
   Platform,
   Image,
 } from 'react-native';
-import {notificationStore} from '@/stores/notificationStore';
+import {chatToastStore} from '@/stores/chatToastStore';
 
 interface InAppNotificationProps {
   onPress?: (roomKey: string) => void;
@@ -20,7 +20,7 @@ export const InAppNotification: React.FC<InAppNotificationProps> = observer(
     const translateY = useRef(new Animated.Value(-120)).current;
 
     useEffect(() => {
-      if (notificationStore.visible) {
+      if (chatToastStore.visible) {
         translateY.setValue(-120); // 연속 알림 대비 초기화
         Animated.spring(translateY, {
           toValue: 0,
@@ -35,15 +35,15 @@ export const InAppNotification: React.FC<InAppNotificationProps> = observer(
           useNativeDriver: true,
         }).start();
       }
-    }, [notificationStore.visible]);
+    }, [chatToastStore.visible]);
 
-    const current = notificationStore.currentNotification;
+    const current = chatToastStore.currentNotification;
     if (!current) return null;
 
     const {userName, content, roomKey, profileUrl} = current;
 
     const handlePress = () => {
-      notificationStore.hideNotification();
+      chatToastStore.hideNotification();
       if (onPress && roomKey) onPress(roomKey);
     };
 

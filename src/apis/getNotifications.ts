@@ -8,8 +8,10 @@ import {NotificationsResponse} from '../types/notificationTypes';
  * - Authorization 헤더 필수
  */
 export const getNotifications = async (): Promise<NotificationsResponse> => {
+  console.log('들어옴?');
   const response = await axiosInstance1.get<NotificationsResponse>(
-    '/notifications',
+    '/notifications/',
   );
+  console.log(response);
   return response.data;
 };

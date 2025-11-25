@@ -12,19 +12,24 @@ const axiosInstance1 = axios.create({
 axiosInstance1.interceptors.request.use(
   config => {
     const token = accountStore.accessToken;
-    console.log(token);
-    console.log('🚀 [API 요청 시작]');
-    console.log('📝 Method:', config.method?.toUpperCase());
-    console.log('📡 Headers:', config.headers);
-    console.log('📄 Data:', config.data);
+
+    console.log('🔍 [인터셉터] URL:', config.url);
+    console.log('🔍 [인터셉터] Method:', config.method);
+    console.log('🔍 [인터셉터] Token 존재:', !!token);
+    console.log('🔍 [인터셉터] Token 길이:', token?.length);
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-
-      console.log('🔑 Authorization 추가됨:', config.headers.Authorization);
+      console.log(
+        '✅ Authorization 헤더 설정 완료:',
+        config.headers.Authorization.substring(0, 50) + '...',
+      );
+      console.log('📡 최종 Authorization 헤더:', config.headers.Authorization);
     } else {
-      console.warn('⚠️ Authorization 토큰 없음!');
+      console.warn('⚠️ Authorization 토큰 없음! 헤더에 추가하지 않음');
     }
+
+    console.log('📡 모든 헤더:', JSON.stringify(config.headers, null, 2));
 
     return config;
   },
@@ -36,21 +41,35 @@ axiosInstance1.interceptors.request.use(
 
 axiosInstance1.interceptors.response.use(
   response => {
-    console.log('✅ [API 응답 성공]:', response);
+    // console.log('✅ [API 응답 성공]:', response);
     return response;
   },
-  error => {
-    console.error('❌ [API 요청 오류]:', error);
+  async error => {
+    // console.error('❌ [API 요청 오류]:', error);
 
-    if (error.response) {
-      console.error('📌 서버 응답 상태:', error.response.status);
-      console.error('📌 서버 응답 데이터:', error.response.data);
-      console.error('📌 응답 헤더:', error.response.headers);
-    } else if (error.request) {
-      console.error('📌 요청은 갔지만 응답 없음:', error.request);
-    } else {
-      console.error('📌 요청 설정 오류:', error.message);
+    const originalRequest = error.config;
+
+    // 401 에러이고, 아직 재시도하지 않은 경우
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      // refreshToken 관련 코드 삭제
+
+      // console.warn('⚠️ 401 에러 발생, refreshToken 사용 안 함');
+
+      // refreshToken이 없으면 그냥 에러 반환
+      return Promise.reject(error);
     }
+
+    // if (error.response) {
+    //   console.error('📌 서버 응답 상태:', error.response.status);
+    //   console.error('📌 서버 응답 데이터:', error.response.data);
+    //   console.error('📌 응답 헤더:', error.response.headers);
+    // } else if (error.request) {
+    //   console.error('📌 요청은 갔지만 응답 없음:', error.request);
+    // } else {
+    //   console.error('📌 요청 설정 오류:', error.message);
+    // }
 
     return Promise.reject(error);
   },

@@ -1,5 +1,7 @@
 import {SSEPostReactionEvent} from '../types/notificationTypes';
 import {accountStore} from '../stores/accountStore';
+// @ts-ignore
+import {EventSourcePolyfill} from 'event-source-polyfill';
 
 /**
  * SSE 연결 관리 서비스
@@ -14,16 +16,17 @@ const SSE_ENDPOINT = '/notifications/stream';
 export type SSEEventHandler = (event: SSEPostReactionEvent) => void;
 
 export class NotificationSSEService {
-  private eventSource: EventSource | null = null;
+  private eventSource: EventSourcePolyfill | null = null;
   private eventHandlers: SSEEventHandler[] = [];
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 5;
   private reconnectDelay = 3000; // 3초
+  private isConnecting = false;
 
   /**
-   * SSE 연결 시작
+   * SSE 연결 시작 (event-source-polyfill 사용)
    */
-  connect() {
+  async connect() {
     const token = accountStore.accessToken;
 
     if (!token) {
@@ -31,42 +34,105 @@ export class NotificationSSEService {
       return;
     }
 
-    // Authorization 헤더를 포함한 URL 구성
-    // EventSource는 헤더를 직접 설정할 수 없으므로 쿼리 파라미터로 전달
-    const url = `${SSE_BASE_URL}${SSE_ENDPOINT}?token=${token}`;
-
-    try {
-      console.log('🔌 SSE 연결 시작...');
-
-      // @ts-ignore - React Native에서 EventSource 사용
-      this.eventSource = new EventSource(url);
-
-      this.eventSource.onopen = () => {
-        console.log('✅ SSE 연결 성공');
-        this.reconnectAttempts = 0; // 연결 성공 시 재연결 카운트 초기화
-      };
-
-      this.eventSource.onerror = error => {
-        console.error('❌ SSE 연결 오류:', error);
-        this.handleReconnect();
-      };
-
-      // new_post_reaction 이벤트 리스너
-      this.eventSource.addEventListener('new_post_reaction', (event: any) => {
-        try {
-          const data: SSEPostReactionEvent = JSON.parse(event.data);
-          console.log('📬 SSE 이벤트 수신:', data);
-
-          // 모든 핸들러에게 이벤트 전달
-          this.eventHandlers.forEach(handler => handler(data));
-        } catch (error) {
-          console.error('❌ SSE 이벤트 파싱 오류:', error);
-        }
-      });
-    } catch (error) {
-      console.error('❌ SSE 연결 생성 실패:', error);
-      this.handleReconnect();
+    if (this.isConnecting) {
+      console.log('⚠️ SSE 연결 진행 중...');
+      return;
     }
+
+    this.isConnecting = true;
+
+    const url = `${SSE_BASE_URL}${SSE_ENDPOINT}`;
+    console.log('🔌 SSE 연결 시작...');
+    console.log('📡 URL:', url);
+    console.log('🔑 Authorization:', `Bearer ${token.substring(0, 20)}...`);
+
+    // @ts-ignore
+    this.eventSource = new EventSourcePolyfill(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      heartbeatTimeout: 120000, // 2분
+    });
+
+    console.log('📊 EventSource 생성 직후 readyState:', this.eventSource.readyState);
+
+    // 연결 타임아웃 체크 (10초)
+    setTimeout(() => {
+      if (this.eventSource && this.eventSource.readyState === 0) {
+        console.warn('⚠️ SSE 연결이 10초 동안 CONNECTING 상태입니다.');
+        console.warn('⚠️ 서버가 응답하지 않거나 CORS 문제일 수 있습니다.');
+      }
+    }, 10000);
+
+    // 연결 성공
+    this.eventSource.onopen = () => {
+      console.log('✅ SSE 연결 성공! (onopen)');
+      console.log('📊 연결 성공 시 readyState:', this.eventSource?.readyState);
+      this.reconnectAttempts = 0;
+      this.isConnecting = false;
+
+      // 연결 성공 후 상태를 계속 모니터링
+      setTimeout(() => {
+        console.log('🔍 5초 후 readyState:', this.eventSource?.readyState);
+      }, 5000);
+    };
+
+    // 에러 처리
+    this.eventSource.onerror = (event: any) => {
+      console.error('❌ SSE 연결 오류:', event);
+      console.error('❌ SSE 에러 타입:', event.type);
+      console.error('❌ SSE readyState:', this.eventSource?.readyState);
+
+      // "Cannot open, already sending" 에러는 서버가 응답을 끝내고 연결을 종료한 것
+      // 이는 정상적인 SSE 동작이 아니므로 재연결 시도
+      if (event.error?.message?.includes('Cannot open')) {
+        console.warn('⚠️ 서버가 연결을 즉시 종료했습니다. 재연결 시도...');
+      }
+
+      this.isConnecting = false;
+
+      // readyState: 0 = CONNECTING, 1 = OPEN, 2 = CLOSED
+      // readyState가 0이면 연결이 끊긴 것이므로 재연결
+      if (this.eventSource?.readyState === 2 || this.eventSource?.readyState === 0) {
+        console.log('🔄 SSE 연결 끊김, 3초 후 재연결 시도...');
+        this.handleReconnect();
+      }
+    };
+
+    // message 이벤트 (기본 이벤트 타입)
+    this.eventSource.onmessage = (event: any) => {
+      console.log('💬 SSE message 이벤트:', event);
+      console.log('💬 SSE message data:', event.data);
+
+      // 만약 type 필드가 있다면 파싱
+      try {
+        const data = JSON.parse(event.data);
+        console.log('📦 파싱된 데이터:', data);
+
+        // 이벤트 타입에 따라 처리
+        if (data.type === 'new_post_reaction' || event.type === 'new_post_reaction') {
+          this.handlePostReactionEvent(data);
+        }
+      } catch (e) {
+        console.log('💬 일반 텍스트 메시지:', event.data);
+      }
+    };
+
+    // new_post_reaction 커스텀 이벤트
+    this.eventSource.addEventListener('new_post_reaction', (event: any) => {
+      console.log('📬 new_post_reaction 이벤트 수신:', event);
+      try {
+        const parsedData: SSEPostReactionEvent = JSON.parse(event.data);
+        this.handlePostReactionEvent(parsedData);
+      } catch (error) {
+        console.error('❌ SSE 이벤트 파싱 오류:', error);
+      }
+    });
+  }
+
+  private handlePostReactionEvent(data: SSEPostReactionEvent) {
+    console.log('📬 게시물 반응 이벤트 처리:', data);
+    this.eventHandlers.forEach(handler => handler(data));
   }
 
   /**
@@ -112,6 +178,7 @@ export class NotificationSSEService {
     if (this.eventSource) {
       this.eventSource.close();
       this.eventSource = null;
+      this.isConnecting = false;
       console.log('🔌 SSE 연결 종료');
     }
   }
@@ -120,7 +187,7 @@ export class NotificationSSEService {
    * 연결 상태 확인
    */
   isConnected(): boolean {
-    return this.eventSource?.readyState === EventSource.OPEN;
+    return this.eventSource !== null && this.eventSource.readyState === 1;
   }
 }
 

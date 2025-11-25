@@ -17,7 +17,7 @@ class ChatStore {
 
   setSelectedChatRoom = (chatRoom: ChatRoomResponse) => {
     this.selectedChatRoom = chatRoom;
-    console.log('✅ 채팅방 선택됨:', chatRoom.roomKey);
+    // console.log('✅ 채팅방 선택됨:', chatRoom.roomKey);
   };
 
   clearSelectedChatRoom = () => {
@@ -30,43 +30,43 @@ class ChatStore {
       runInAction(() => {
         this.currentUserId = userId;
       });
-      console.log('✅ Current userId:', userId);
+      // console.log('✅ Current userId:', userId);
     }
   };
 
   subscribeToMessages = () => {
     if (this.messageHandler) {
-      console.log('⚠️ Already subscribed');
+      // console.log('⚠️ Already subscribed');
       return;
     }
 
-    console.log('📬 Subscribing to messages...');
+    // console.log('📬 Subscribing to messages...');
 
     this.messageHandler = (data: any) => {
-      console.log('📩 chatStore received:', data);
+      // console.log('📩 chatStore received:', data);
       this.handleWebSocketMessage(data);
     };
 
     const {websocketStore} = require('@/stores/websocketStore');
     websocketStore.addMessageHandler(this.messageHandler);
 
-    console.log('✅ Subscribed to messages');
+    // console.log('✅ Subscribed to messages');
   };
 
   unsubscribeFromMessages = () => {
     if (this.messageHandler) {
-      console.log('📭 Unsubscribing from messages...');
+      // console.log('📭 Unsubscribing from messages...');
       const {websocketStore} = require('@/stores/websocketStore');
       websocketStore.removeMessageHandler(this.messageHandler);
       this.messageHandler = null;
-      console.log('✅ Unsubscribed');
+      // console.log('✅ Unsubscribed');
     }
   };
 
   handleWebSocketMessage = (data: any) => {
-    console.log('🎯 Handling message:', data.eventType);
-    console.log('📍 Current room:', this.selectedChatRoom?.roomKey);
-    console.log('📍 Message room:', data.roomKey);
+    // console.log('🎯 Handling message:', data.eventType);
+    // console.log('📍 Current room:', this.selectedChatRoom?.roomKey);
+    // console.log('📍 Message room:', data.roomKey);
 
     switch (data.eventType) {
       case 'SEND':
@@ -83,7 +83,7 @@ class ChatStore {
         this.handleTyping(data);
         break;
       default:
-        console.log('❓ Unknown event type:', data.eventType);
+        // console.log('❓ Unknown event type:', data.eventType);
     }
   };
 
@@ -92,7 +92,7 @@ class ChatStore {
 
     // 본인이 아닌 경우에만 처리
     if (userId && userId !== this.currentUserId) {
-      console.log('⌨️ User typing:', userId);
+      // console.log('⌨️ User typing:', userId);
 
       runInAction(() => {
         // 기존 타임아웃이 있으면 취소
@@ -109,7 +109,7 @@ class ChatStore {
           runInAction(() => {
             this.typingUsers.delete(userId);
             this.typingTimeouts.delete(userId);
-            console.log('⌨️ Typing timeout for user:', userId);
+            // console.log('⌨️ Typing timeout for user:', userId);
           });
         }, 3000);
 
@@ -130,9 +130,9 @@ class ChatStore {
   }
 
   private handleNewMessage = (messageData: any) => {
-    console.log('📩 Processing new message:', messageData);
-    console.log('📍 Current room:', this.selectedChatRoom?.roomKey);
-    console.log('📍 Message room:', messageData.roomKey);
+    // console.log('📩 Processing new message:', messageData);
+    // console.log('📍 Current room:', this.selectedChatRoom?.roomKey);
+    // console.log('📍 Message room:', messageData.roomKey);
 
     // roomKey 필터링 (있을 때만 체크)
     if (
@@ -140,7 +140,7 @@ class ChatStore {
       this.selectedChatRoom &&
       messageData.roomKey !== this.selectedChatRoom.roomKey
     ) {
-      console.log('⚠️ 다른 채팅방의 메시지 - 무시');
+      // console.log('⚠️ 다른 채팅방의 메시지 - 무시');
       return;
     }
 
@@ -149,13 +149,13 @@ class ChatStore {
     const userId = Number(messageData.userId || 0);
     const isMyMessage = userId === this.currentUserId;
 
-    console.log('🔍 Message check:', {
-      messageId,
-      userId,
-      currentUserId: this.currentUserId,
-      isMyMessage,
-      roomKey: messageData.roomKey,
-    });
+    // console.log('🔍 Message check:', {
+    //   messageId,
+    //   userId,
+    //   currentUserId: this.currentUserId,
+    //   isMyMessage,
+    //   roomKey: messageData.roomKey,
+    // });
 
     // 메시지가 오면 해당 사용자의 타이핑 상태 제거
     if (userId && this.typingUsers.has(userId)) {
@@ -166,7 +166,7 @@ class ChatStore {
           this.typingTimeouts.delete(userId);
         }
         this.typingUsers.delete(userId);
-        console.log('⌨️ Typing cleared for user:', userId);
+        // console.log('⌨️ Typing cleared for user:', userId);
       });
     }
 
@@ -189,48 +189,48 @@ class ChatStore {
         : new Date().toISOString(),
     };
 
-    console.log('🕐 새 메시지 타임스탬프:', {
-      content: message.content,
-      createdAt: messageData.createdAt,
-      formatted: message.createdAt,
-      parsed: new Date(message.createdAt).getTime(),
-    });
+    // console.log('🕐 새 메시지 타임스탬프:', {
+    //   content: message.content,
+    //   createdAt: messageData.createdAt,
+    //   formatted: message.createdAt,
+    //   parsed: new Date(message.createdAt).getTime(),
+    // });
 
-    console.log('✅ Transformed message:', message);
+    // console.log('✅ Transformed message:', message);
 
     const exists = this.messages.find(m => m.messageId === message.messageId);
     if (exists) {
-      console.log('⚠️ Message already exists:', messageId);
+      // console.log('⚠️ Message already exists:', messageId);
       return;
     }
 
     runInAction(() => {
       this.messages.push(message);
 
-      console.log(
-        '📝 정렬 전 마지막:',
-        this.messages[this.messages.length - 1]?.content,
-      );
+      // console.log(
+      //   '📝 정렬 전 마지막:',
+      //   this.messages[this.messages.length - 1]?.content,
+      // );
 
       this.messages.sort(
         (a, b) =>
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
 
-      console.log(
-        '📋 정렬 후 전체 메시지:',
-        this.messages.map(m => ({
-          content: m.content.substring(0, 10),
-          createdAt: m.createdAt,
-          timestamp: new Date(m.createdAt).getTime(),
-        })),
-      );
+      // console.log(
+      //   '📋 정렬 후 전체 메시지:',
+      //   this.messages.map(m => ({
+      //     content: m.content.substring(0, 10),
+      //     createdAt: m.createdAt,
+      //     timestamp: new Date(m.createdAt).getTime(),
+      //   })),
+      // );
 
-      console.log('📊 Total messages:', this.messages.length);
-      console.log(
-        '💬 Latest message:',
-        this.messages[this.messages.length - 1]?.content,
-      );
+      // console.log('📊 Total messages:', this.messages.length);
+      // console.log(
+      //   '💬 Latest message:',
+      //   this.messages[this.messages.length - 1]?.content,
+      // );
     });
   };
 
@@ -244,19 +244,19 @@ class ChatStore {
       const message = this.messages.find(m => m.messageId === messageId);
       if (message) {
         message.reaction = reactionType;
-        console.log('❤️ Reaction added:', messageId, '→', reactionType);
+        // console.log('❤️ Reaction added:', messageId, '→', reactionType);
       }
     });
   };
 
   private handleNotificationMessage = (data: any) => {
-    const {notificationStore} = require('@/stores/notificationStore');
+    const {chatToastStore} = require('@/stores/chatToastStore');
     const {friendsStore} = require('@/stores/friendsStore');
     const userId = Number(data.userId || 0);
 
     // 본인이 보낸 메시지는 알림 표시 안 함
     if (userId === this.currentUserId) {
-      console.log('⚠️ 본인 메시지 - 알림 표시 안 함');
+      // console.log('⚠️ 본인 메시지 - 알림 표시 안 함');
       return;
     }
 
@@ -269,20 +269,20 @@ class ChatStore {
     //   return;
     // }
 
-    console.log('📢 알림용 메시지 수신:', data);
+    // console.log('📢 알림용 메시지 수신:', data);
 
     // friendsStore에서 사용자 이름 가져오기
     const userName = friendsStore.getFriendName(userId);
     const profileUrl = friendsStore.getFriendImage(userId);
 
-    // 알림 표시
-    notificationStore.showNotification({
+    // 채팅 토스트 알림 표시
+    chatToastStore.showNotification({
       roomKey: data.roomKey,
       userId,
       userName,
       content: data.content,
       messageId: Number(data.messageId),
-      profileUrl, // 여기에 연결
+      profileUrl,
     });
   };
 
@@ -298,7 +298,7 @@ class ChatStore {
   clearMessages = () => {
     runInAction(() => {
       this.messages = [];
-      console.log('🧹 Messages cleared');
+      // console.log('🧹 Messages cleared');
     });
   };
 
@@ -308,7 +308,7 @@ class ChatStore {
       this.typingTimeouts.forEach(timeout => clearTimeout(timeout));
       this.typingTimeouts.clear();
       this.typingUsers.clear();
-      console.log('🧹 Typing state cleared');
+      // console.log('🧹 Typing state cleared');
     });
   };
 
@@ -321,19 +321,19 @@ class ChatStore {
           (a, b) =>
             new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
         );
-        console.log('➕ Message added:', message.messageId, message.content);
+        // console.log('➕ Message added:', message.messageId, message.content);
       }
     });
   };
 
   setReplyTarget = (message: Message | null) => {
     this.replyTarget = message;
-    console.log('📝 답글 대상 설정:', message?.content);
+    // console.log('📝 답글 대상 설정:', message?.content);
   };
 
   clearReplyTarget = () => {
     this.replyTarget = null;
-    console.log('🧹 답글 대상 초기화');
+    // console.log('🧹 답글 대상 초기화');
   };
 }
 

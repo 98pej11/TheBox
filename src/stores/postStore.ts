@@ -39,7 +39,12 @@ class PostStore {
         console.log('✅ 상태 업데이트 완료, error:', this.error);
       });
     } catch (error) {
-      console.log('❌ 이 부분이 실행되면 안 됨!', error);
+      console.log('❌ fetchMyPosts 에러 발생:', error);
+      runInAction(() => {
+        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
+        this.isLoading = false;
+        this.posts = [];
+      });
     }
   }
 
