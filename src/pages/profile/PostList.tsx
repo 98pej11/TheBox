@@ -26,15 +26,27 @@ interface Post {
   };
 }
 
-export default observer(function PostList() {
+interface PostListProps {
+  type: 'my' | 'friend';
+  userId?: number; // friend 타입일 때 필수
+}
+
+export default observer(function PostList({
+  type,
+  userId,
+}: PostListProps) {
   const [activeTab, setActiveTab] = useState('my_post');
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
   useEffect(() => {
-    if (accountStore.accessToken) {
+    if (!accountStore.accessToken) return;
+
+    if (type === 'my') {
       postStore.fetchMyPosts(activeTab);
+    } else if (type === 'friend' && userId) {
+      postStore.fetchFriendPosts(userId);
     }
-  }, [activeTab, accountStore.accessToken]);
+  }, [type, activeTab, userId, accountStore.accessToken]);
 
   const handleTabPress = (tab: string) => {
     if (tab !== activeTab) {
@@ -65,19 +77,21 @@ export default observer(function PostList() {
 
   return (
     <View style={styles.container}>
-      {/* 탭 네비게이션 */}
-      <View style={styles.tabContainer}>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'my_post' && styles.activeTab]}
-          onPress={() => handleTabPress('my_post')}>
-          <MyPostIcon width={20} height={20} />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'mentioned' && styles.activeTab]}
-          onPress={() => handleTabPress('mentioned')}>
-          <MentionPostIcon width={20} height={20} />
-        </TouchableOpacity>
-      </View>
+      {/* 탭 네비게이션: my 타입일 때만 표시 */}
+      {type === 'my' && (
+        <View style={styles.tabContainer}>
+          <TouchableOpacity
+            style={[styles.tab, activeTab === 'my_post' && styles.activeTab]}
+            onPress={() => handleTabPress('my_post')}>
+            <MyPostIcon width={20} height={20} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tab, activeTab === 'mentioned' && styles.activeTab]}
+            onPress={() => handleTabPress('mentioned')}>
+            <MentionPostIcon width={20} height={20} />
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* 포스트 목록 */}
       <View style={styles.content}>
@@ -122,30 +136,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#606060',
   },
-  tabText: {
-    fontSize: 16,
-    color: '#666666',
-  },
   content: {
     flex: 1,
-  },
-  postItem: {
-    flex: 1,
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-    marginBottom: 10,
-    marginRight: 10,
-  },
-  postText: {
-    fontSize: 16,
-    marginBottom: 6,
-  },
-  postContent: {
-    marginTop: 6,
-    padding: 8,
-    backgroundColor: '#f7f7f7',
-    borderRadius: 4,
   },
   errorText: {
     color: 'red',
@@ -160,12 +152,11 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     flex: 1,
-    aspectRatio: 1, // 정사각형
+    aspectRatio: 1,
     margin: 0.5,
   },
   image: {
     width: '100%',
     height: '100%',
-    // borderRadius: 4,
   },
 });

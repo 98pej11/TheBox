@@ -26,10 +26,9 @@ import Birthday from '@/pages/account/Birthday';
 import ChatRooms from '@/pages/chat/ChatRooms';
 import OneChat from '@/pages/chat/OneChat';
 
-import MyFeed from '@/pages/profile/MyFeed';
+import Feed from '@/pages/profile/Feed';
 import ProfileEdit from '@/pages/profile/ProfileEdit';
 import FriendList from '@/pages/profile/FriendList';
-import FriendFeed from '@/pages/profile/FriendFeed';
 import CameraScreen from '@/pages/camera/CameraScreen';
 import NewPost from '@/pages/camera/NewPost';
 import AllPosts from '@/pages/allposts/AllPosts';
@@ -155,7 +154,7 @@ function App(): React.JSX.Element {
           />
           <Stack.Screen
             name="MyFeed"
-            component={MyFeed}
+            component={Feed}
             options={{headerShown: false}}
           />
           <Stack.Screen
@@ -170,9 +169,9 @@ function App(): React.JSX.Element {
           />
           <Stack.Screen
             name="FriendFeed"
-            component={FriendFeed}
-            options={{headerShown: false}}
-          />
+            options={{headerShown: false}}>
+            {({route}) => <Feed userId={route.params.id} />}
+          </Stack.Screen>
           <Stack.Screen
             name="CameraScreen"
             component={CameraScreen}

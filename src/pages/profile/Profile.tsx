@@ -8,79 +8,75 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
+import {observer} from 'mobx-react-lite';
+import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
 import {createChatRoom} from '@/apis/createChatRoom';
+import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 
-interface FriendProfileProps {
-  friendId: number;
+interface ProfileProps {
+  isOwnProfile: boolean;
+  userId?: number;
 }
 
-const FriendProfile = ({friendId}: FriendProfileProps) => {
+export default observer(function Profile({
+  isOwnProfile,
+  userId,
+}: ProfileProps) {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
-
-  // 채팅방 생성 로딩 상태
   const [creatingRoom, setCreatingRoom] = useState(false);
 
+  const userInfo = isOwnProfile ? accountStore.userInfo : friendsStore.userInfo;
+  const userProfile = isOwnProfile
+    ? accountStore.userProfile
+    : friendsStore.userProfile;
+
+  const hasProfileImage = userProfile.profileImageUrl !== '';
+  const profileMessage = userProfile.profileMessage || '-';
+  const hasProfileLink = userProfile.profileLink !== '';
+
   const handleLinkPress = () => {
-    Linking.openURL(friendsStore.userProfile.profileLink);
+    if (hasProfileLink) {
+      Linking.openURL(userProfile.profileLink);
+    }
   };
 
-  // 채팅방 생성 및 이동
+  const handleFriendsButtonPress = () => {
+    navigation.navigate('FriendList');
+  };
+
   const handleCreateChatRoom = async () => {
+    if (!userId) return;
+
     try {
       setCreatingRoom(true);
-      console.log('새 채팅룸 생성 중...');
-
-      // props로 받은 friendId 사용
-      if (!friendId) {
-        console.error('Friend ID가 없습니다.');
-        return;
-      }
-
-      const newRoomData = await createChatRoom(friendId);
-      console.log('생성된 채팅룸:', newRoomData);
-
-      // 생성된 채팅룸으로 네비게이션
+      const newRoomData = await createChatRoom(userId);
       navigation.navigate('ChatRoom', {
         roomId: newRoomData.chatRoomId,
       });
-    } catch (err) {
-      console.error('채팅룸 생성 실패:', err);
-      // 에러 처리 - 사용자에게 알림 가능
-      // Alert.alert('오류', '채팅룸을 생성하는데 실패했습니다.');
+    } catch (error) {
+      console.error('채팅룸 생성 실패:', error);
     } finally {
       setCreatingRoom(false);
     }
   };
-  // 프로필 이미지가 있는지 확인
-  const hasProfileImage = friendsStore.userProfile.profileImageUrl !== '';
-
-  // 소개글이 없으면 하이픈 처리
-  const profileMessage =
-    friendsStore.userProfile.profileMessage !== ''
-      ? friendsStore.userProfile.profileMessage
-      : '-';
-
-  // 링크가 있는지 확인
-  const hasProfileLink = friendsStore.userProfile.profileLink !== '';
 
   return (
     <View style={styles.container}>
       <View style={[styles.totalBox, !hasProfileLink && styles.totalBoxNoLink]}>
         <View>
           <Text style={styles.nickname}>
-            {friendsStore.userInfo.lastName} {friendsStore.userInfo.firstName}
+            {userInfo.lastName} {userInfo.firstName}
           </Text>
           <Text style={styles.introduce}>{profileMessage}</Text>
         </View>
         <View style={styles.profileBox}>
           {hasProfileImage ? (
             <Image
-              source={{uri: friendsStore.userProfile.profileImageUrl}}
+              source={{uri: userProfile.profileImageUrl}}
               style={styles.profileImage}
             />
           ) : (
@@ -91,35 +87,54 @@ const FriendProfile = ({friendId}: FriendProfileProps) => {
         </View>
       </View>
 
-      {/* 링크가 있을 때만 링크 컨테이너 표시 */}
       {hasProfileLink && (
         <View style={styles.linkContainer}>
           <Text style={styles.linkText} onPress={handleLinkPress}>
-            {friendsStore.userProfile.profileLink}
+            {userProfile.profileLink}
           </Text>
         </View>
       )}
 
       <View style={styles.buttonContainer}>
-        <TouchableOpacity
-          style={[styles.button, creatingRoom && styles.buttonDisabled]}
-          onPress={handleCreateChatRoom}
-          disabled={creatingRoom}>
-          {creatingRoom ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="small" color="#333" />
-              <Text style={[styles.buttonText, {marginLeft: 8}]}>
-                생성 중...
-              </Text>
-            </View>
-          ) : (
-            <Text style={styles.buttonText}>메세지 보내기</Text>
-          )}
-        </TouchableOpacity>
+        {isOwnProfile ? (
+          <>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() => navigation.navigate('ProfileEdit')}>
+              <Text style={styles.buttonText}>프로필 관리</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={handleFriendsButtonPress}>
+              <Text style={styles.buttonText}>친구 관리</Text>
+            </TouchableOpacity>
+            <PlusFriendIcon />
+          </>
+        ) : (
+          <TouchableOpacity
+            style={[
+              styles.button,
+              styles.messageButton,
+              creatingRoom && styles.buttonDisabled,
+            ]}
+            onPress={handleCreateChatRoom}
+            disabled={creatingRoom}>
+            {creatingRoom ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="small" color="#333" />
+                <Text style={[styles.buttonText, {marginLeft: 8}]}>
+                  생성 중...
+                </Text>
+              </View>
+            ) : (
+              <Text style={styles.buttonText}>메세지 보내기</Text>
+            )}
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -133,14 +148,13 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   totalBox: {
-    paddingHorizontal: 40,
+    paddingHorizontal: 35,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 0, // 기본 마진
   },
   totalBoxNoLink: {
-    marginBottom: 10, // 링크가 없을 때 추가 마진
+    marginBottom: 10,
   },
   profileBox: {
     flexDirection: 'row',
@@ -149,7 +163,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     height: 100,
   },
-  introduceBox: {},
   profileImage: {
     width: 100,
     height: 100,
@@ -170,14 +183,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   introduce: {
-    marginTop: 5,
+    margin: 5,
     fontSize: 16,
     fontWeight: '500',
     color: '#333',
   },
   linkContainer: {
     paddingHorizontal: 40,
-    // marginTop: 20,
     marginBottom: 15,
   },
   linkText: {
@@ -185,7 +197,7 @@ const styles = StyleSheet.create({
     color: '#587fd3',
   },
   buttonContainer: {
-    paddingHorizontal: 30,
+    paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
@@ -194,11 +206,16 @@ const styles = StyleSheet.create({
   button: {
     paddingHorizontal: 40,
     paddingVertical: 7,
-    borderWidth: 1,
-    borderColor: '#DBDBDB',
+    backgroundColor: '#ebebeb',
     borderRadius: 5,
     alignItems: 'center',
+  },
+  messageButton: {
     flex: 1,
+    marginHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#DBDBDB',
+    backgroundColor: '#fff',
   },
   buttonDisabled: {
     opacity: 0.6,
@@ -206,11 +223,10 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 14,
     color: '#333',
+    fontWeight: '600',
   },
   loadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
   },
 });
-
-export default FriendProfile;

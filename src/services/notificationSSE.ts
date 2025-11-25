@@ -54,7 +54,10 @@ export class NotificationSSEService {
       heartbeatTimeout: 120000, // 2분
     });
 
-    console.log('📊 EventSource 생성 직후 readyState:', this.eventSource.readyState);
+    console.log(
+      '📊 EventSource 생성 직후 readyState:',
+      this.eventSource.readyState,
+    );
 
     // 연결 타임아웃 체크 (10초)
     setTimeout(() => {
@@ -93,7 +96,10 @@ export class NotificationSSEService {
 
       // readyState: 0 = CONNECTING, 1 = OPEN, 2 = CLOSED
       // readyState가 0이면 연결이 끊긴 것이므로 재연결
-      if (this.eventSource?.readyState === 2 || this.eventSource?.readyState === 0) {
+      if (
+        this.eventSource?.readyState === 2 ||
+        this.eventSource?.readyState === 0
+      ) {
         console.log('🔄 SSE 연결 끊김, 3초 후 재연결 시도...');
         this.handleReconnect();
       }
@@ -110,7 +116,10 @@ export class NotificationSSEService {
         console.log('📦 파싱된 데이터:', data);
 
         // 이벤트 타입에 따라 처리
-        if (data.type === 'new_post_reaction' || event.type === 'new_post_reaction') {
+        if (
+          data.type === 'new_post_reaction' ||
+          event.type === 'new_post_reaction'
+        ) {
           this.handlePostReactionEvent(data);
         }
       } catch (e) {

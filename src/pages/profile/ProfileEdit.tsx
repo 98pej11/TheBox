@@ -13,7 +13,6 @@ import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import {putMyProfile} from '@/apis/putMyProfile';
 import {postImgUpload} from '@/apis/postImgUpload';
 import {observer} from 'mobx-react-lite';
-import axios from 'axios'; // Axios를 사용하여 이미지 업로드 처리
 import {useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
 import {uploadImageToS3} from '@/utils/uploadUtils';
@@ -32,89 +31,52 @@ const ProfileEdit = observer(() => {
     accountStore.userProfile.profileImageUrl || '',
   );
 
-  // 갤러리 권한 요청 함수
   const requestGalleryPermission = async () => {
     try {
       const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
       if (result === RESULTS.GRANTED) {
         openGallery();
-      } else {
-        console.log('Permission denied');
       }
     } catch (error) {
-      console.error('Permission error: ', error);
+      console.error('Permission error:', error);
     }
   };
 
-  // 갤러리에서 이미지 선택 후 업로드
   const openGallery = () => {
     launchImageLibrary({mediaType: 'photo'}, async response => {
-      if (response.didCancel) {
-        console.log('User canceled image picker');
-        return;
-      }
-
-      if (response.errorCode) {
-        console.log('ImagePicker Error: ', response.errorMessage);
-        return;
-      }
-
-      if (!response.assets || response.assets.length === 0) {
-        console.log('No image selected');
-        return;
-      }
+      if (response.didCancel || response.errorCode) return;
+      if (!response.assets || response.assets.length === 0) return;
 
       const selectedAsset = response.assets[0];
       let {uri, fileName, fileSize, type} = selectedAsset;
 
-      console.log(
-        'uri, fileName, fileSize, type: ',
-        uri,
-        fileName,
-        fileSize,
-        type,
-      );
-      if (!fileName || !fileSize || !type) {
-        console.log('Invalid file data');
-        return;
-      }
+      if (!fileName || !fileSize || !type || !uri) return;
 
-      if (fileName && fileName.length > 50) {
+      if (fileName.length > 50) {
         const extension = fileName.split('.').pop();
         fileName = `profile_${Date.now()}.${extension}`;
       }
 
       try {
-        // 유틸 함수 사용해서 업로드
         const filePath = await uploadImageToS3(
-          uri || '',
+          uri,
           fileName,
           fileSize,
           'PROFILE_IMAGE',
           postImgUpload,
         );
-
-        // 업로드 성공 시 상태 업데이트
         setProfileImageUri(filePath);
-        console.log('프로필 이미지 업로드 성공:', filePath);
       } catch (error) {
         console.error('프로필 이미지 업로드 실패:', error);
-        // 에러 처리 (Alert 등)
       }
     });
   };
 
-  // 프로필 저장 함수
   const handleSave = async () => {
     try {
-      // 1. MobX 스토어 상태 업데이트
       accountStore.updateProfile(profileImageUri, profileMessage, profileLink);
-
-      // 2. 서버에 변경사항 저장
       await putMyProfile(profileImageUri, profileMessage, profileLink);
       navigation.goBack();
-      console.log(profileImageUri);
-      console.log('Profile saved successfully');
     } catch (error) {
       console.error('Failed to save profile:', error);
     }

@@ -63,38 +63,18 @@ export default function CameraScreen() {
     initialZoom: number | null;
   }>({initialDistance: null, initialZoom: null});
 
-  // 화면 방향 감지 (더 강력한 방법)
   useEffect(() => {
     const updateLayout = (result: any) => {
       const {width, height} = result.window;
       setScreenData(result.window);
       const newIsLandscape = width > height;
-
-      console.log('=== 방향 변화 감지 ===');
-      console.log('화면 크기:', `${width}x${height}`);
-      console.log(
-        '방향:',
-        newIsLandscape ? '가로 (LANDSCAPE)' : '세로 (PORTRAIT)',
-      );
-      console.log('이전 방향:', isLandscape ? '가로' : '세로');
-      console.log('==================');
-
       setIsLandscape(newIsLandscape);
     };
 
-    // 초기 방향 설정
     const initial = Dimensions.get('window');
     setScreenData(initial);
     const initialIsLandscape = initial.width > initial.height;
     setIsLandscape(initialIsLandscape);
-
-    console.log('=== 초기 방향 설정 ===');
-    console.log('초기 화면 크기:', `${initial.width}x${initial.height}`);
-    console.log(
-      '초기 방향:',
-      initialIsLandscape ? '가로 (LANDSCAPE)' : '세로 (PORTRAIT)',
-    );
-    console.log('==================');
 
     const subscription = Dimensions.addEventListener('change', updateLayout);
 
@@ -191,30 +171,22 @@ export default function CameraScreen() {
     }),
   ).current;
 
-  // 사진 촬영
   const takePhoto = async () => {
     if (camera.current == null) return;
     try {
-      console.log('=== 사진 촬영 ===');
-      console.log('현재 isLandscape:', isLandscape);
-      console.log('===============');
-
       const photo = await camera.current.takePhoto({
         flash: flashMode,
       });
       setCapturedPhoto(photo.path);
 
-      // 이미지 크기 확인
       Image.getSize(
         `file://${photo.path}`,
         (width, height) => {
-          console.log('Image.getSize 성공:', width, 'x', height);
           const imageOrientation = width > height ? 'landscape' : 'portrait';
           setActualImageOrientation(imageOrientation);
-          console.log('설정된 이미지 방향:', imageOrientation);
         },
         error => {
-          console.log('Image.getSize 실패:', error);
+          console.error('Image.getSize 실패:', error);
         },
       );
 
@@ -226,19 +198,13 @@ export default function CameraScreen() {
     }
   };
 
-  // 동영상 녹화 시작
   const startVideoRecording = async () => {
     if (camera.current == null) return;
 
     try {
-      console.log('=== 동영상 녹화 시작 ===');
-      console.log('현재 isLandscape:', isLandscape);
-      console.log('==================');
-
       setIsRecording(true);
       setRecordingTime(0);
 
-      // 녹화 시간 타이머 시작
       recordingTimerRef.current = setInterval(() => {
         setRecordingTime(prev => prev + 1);
       }, 1000);
@@ -246,7 +212,6 @@ export default function CameraScreen() {
       await camera.current.startRecording({
         flash: flashMode === 'auto' ? 'on' : flashMode,
         onRecordingFinished: video => {
-          console.log('🎥 동영상 녹화 완료:', video);
           setCapturedVideo(video.path);
           setTimeout(() => {
             setShowButtons(true);
@@ -267,7 +232,6 @@ export default function CameraScreen() {
     }
   };
 
-  // 동영상 녹화 중지
   const stopVideoRecording = async () => {
     if (camera.current == null) return;
 
@@ -282,7 +246,6 @@ export default function CameraScreen() {
     }
   };
 
-  // 촬영/녹화 버튼 핸들러
   const handleCapturePress = () => {
     if (recordingMode === 'photo') {
       takePhoto();
@@ -315,12 +278,6 @@ export default function CameraScreen() {
     });
   };
 
-  // 모드 전환
-  const toggleRecordingMode = () => {
-    if (!isRecording) {
-      setRecordingMode(prev => (prev === 'photo' ? 'video' : 'photo'));
-    }
-  };
 
   const handleRetake = () => {
     setCapturedPhoto(null);
@@ -343,7 +300,6 @@ export default function CameraScreen() {
     }
   };
 
-  // 녹화 시간을 분:초 형식으로 변환
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -414,27 +370,12 @@ export default function CameraScreen() {
               muted={false}
               paused={!isVideoPlaying}
               onLoad={() => {
-                console.log('Video loaded');
                 setIsVideoPlaying(true);
               }}
               onError={error => {
                 console.error('Video error:', error);
               }}
             />
-            {/* 비디오 재생/일시정지 버튼 */}
-            {/* <TouchableOpacity
-              style={[
-                styles.playButton,
-                {
-                  top: cameraLayout.height / 2 - 25,
-                },
-              ]}
-              onPress={() => setIsVideoPlaying(!isVideoPlaying)}>
-              <Text style={styles.playButtonText}>
-                {isVideoPlaying ? '⏸️' : '▶️'}
-              </Text>
-            </TouchableOpacity> */}
-            {/* 녹화 시간 표시 */}
             <View
               style={[
                 styles.videoDuration,
@@ -463,7 +404,6 @@ export default function CameraScreen() {
                 <Text style={styles.bottomText}>upload</Text>
               </View>
             </TouchableOpacity>
-            {/* </View> */}
           </View>
         )}
       </View>

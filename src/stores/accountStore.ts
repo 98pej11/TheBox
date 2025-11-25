@@ -104,7 +104,8 @@ class AccountStore {
 
         try {
           await postNotificationStore.fetchNotifications();
-          postNotificationStore.connectSSE();
+          // TODO: SSE 서버(포트 8001) 준비되면 활성화
+          // postNotificationStore.connectSSE();
         } catch (error) {
           console.error('⚠️ 알림 로드 실패 (무시):', error);
         }
@@ -133,7 +134,8 @@ class AccountStore {
 
         try {
           await postNotificationStore.fetchNotifications();
-          postNotificationStore.connectSSE();
+          // TODO: SSE 서버(포트 8001) 준비되면 활성화
+          // postNotificationStore.connectSSE();
         } catch (error) {
           console.error('⚠️ 알림 로드 실패 (무시):', error);
         }

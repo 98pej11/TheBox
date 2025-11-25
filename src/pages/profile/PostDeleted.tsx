@@ -60,17 +60,12 @@ const PostDeleted = () => {
     fetchDeletedPosts();
   }, []);
 
-  // 삭제된 게시물 불러오기
   const fetchDeletedPosts = async () => {
     try {
       const response: PostsResponse = await getPostDeleted();
-
-      // response.results가 배열인지 확인
-      const posts = Array.isArray(response?.results) ? response.results : []; // Post
-      console.log(posts);
+      const posts = Array.isArray(response?.results) ? response.results : [];
       setDeletedPosts(posts);
       setIsLoading(false);
-      console.log(deletedPosts);
       setNextUrl(response?.next || null);
     } catch (error) {
       console.error('삭제된 게시물 불러오기 실패:', error);
@@ -108,13 +103,10 @@ const PostDeleted = () => {
     }
   };
 
-  // 게시물 상세보기 또는 액션 모달 (선택 모드가 아닐 때)
   const handlePostPress = (item: Post) => {
     if (isSelectionMode) {
       togglePostSelection(item.id);
-      return;
     }
-    return;
   };
 
   // 선택된 게시물들 복구
@@ -133,8 +125,6 @@ const PostDeleted = () => {
           text: '복구',
           onPress: async () => {
             try {
-              console.log('selectedPosts', selectedPosts);
-              // selectedPosts가 이미 배열이므로 바로 사용
               await patchPostRestore(selectedPosts);
 
               Alert.alert('성공', '게시물이 복구되었습니다.');
@@ -184,12 +174,10 @@ const PostDeleted = () => {
     );
   };
 
-  // 그리드 아이템 렌더링
   const renderGridItem = ({item}: {item: Post}) => {
-    // 이미지가 있는 경우 이미지 표시, 없으면 텍스트 미리보기
     const hasImage = item.content?.contentUrl;
     const isSelected = selectedPosts.includes(item.id);
-    const selectionNumber = selectedPosts.indexOf(item.id) + 1; // 선택 순서 (1부터 시작)
+    const selectionNumber = isSelected ? selectedPosts.indexOf(item.id) + 1 : 0;
 
     return (
       <TouchableOpacity
@@ -210,7 +198,6 @@ const PostDeleted = () => {
           </View>
         )}
 
-        {/* 선택 표시 */}
         {isSelectionMode && (
           <View style={styles.selectionOverlay}>
             <View
@@ -260,7 +247,7 @@ const PostDeleted = () => {
         data={deletedPosts || []}
         renderItem={renderGridItem}
         keyExtractor={item => item?.id?.toString() || Math.random().toString()}
-        numColumns={3} // 3열 그리드
+        numColumns={3}
         refreshing={refreshing}
         onEndReachedThreshold={0.5}
         showsVerticalScrollIndicator={false}
@@ -273,7 +260,6 @@ const PostDeleted = () => {
         }
       />
 
-      {/* 선택 모드일 때 하단 액션 바 */}
       {isSelectionMode && (
         <View style={styles.bottomActionBar}>
           <TouchableOpacity

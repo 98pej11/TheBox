@@ -12,8 +12,8 @@ import {
 import Footer from '@/components/Footer';
 import SearchIcon from '@/statics/icons/search.svg';
 import XIcon from '@/statics/icons/x.svg';
-import SendIcon from '@/statics/icons/send_friend.svg'; // 전송 아이콘
-import DeleteIcon from '@/statics/icons/delete_friend.svg'; // 삭제 아이콘
+import SendIcon from '@/statics/icons/send_friend.svg';
+import DeleteIcon from '@/statics/icons/delete_friend.svg';
 import {friendsStore} from '@/stores/friendsStore';
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
@@ -22,10 +22,10 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {Friend} from '@/types/friendTypes';
 
 export default observer(function FriendList() {
-  const [searchText, setSearchText] = useState(''); // 입력값을 관리하는 상태
+  const [searchText, setSearchText] = useState('');
   const [filteredFriends, setFilteredFriends] = useState<Friend[]>(
     friendsStore.friendList,
-  ); // 필터링된 친구 목록
+  );
 
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
@@ -35,7 +35,7 @@ export default observer(function FriendList() {
 
   useEffect(() => {
     if (searchText === '') {
-      setFilteredFriends(friendsStore.friendList); // 검색 텍스트가 비어있으면 전체 목록 표시
+      setFilteredFriends(friendsStore.friendList);
     } else {
       setFilteredFriends(
         friendsStore.friendList.filter(friend =>
@@ -47,19 +47,32 @@ export default observer(function FriendList() {
     }
   }, [searchText, friendsStore.friendList]);
 
-  const handleClearText = () => {
-    setSearchText(''); // 입력값 초기화
+  const handleFriendPress = async (friend: Friend) => {
+    await friendsStore.fetchFriendProfile(friend.id);
+    navigation.navigate('FriendFeed', {id: friend.id});
+  };
+
+  const handleSend = (id: number) => {
+    console.log('Send to', id);
+  };
+
+  const handleDelete = (id: number) => {
+    Alert.alert(
+      '친구 삭제',
+      '정말 삭제하시겠습니까?',
+      [
+        {text: '취소', style: 'cancel'},
+        {text: '삭제', onPress: () => friendsStore.deleteFriend(id)},
+      ],
+      {cancelable: true},
+    );
   };
 
   const renderFriendItem = ({item}: {item: Friend}) => (
     <View style={styles.friendItem}>
       <TouchableOpacity
-        style={{flexDirection: 'row', alignItems: 'center'}}
-        onPress={() => {
-          friendsStore.fetchFriendProfile(item.id).then(() => {
-            navigation.navigate('FriendFeed', {id: item.id});
-          });
-        }}>
+        style={styles.friendInfo}
+        onPress={() => handleFriendPress(item)}>
         <Image source={{uri: item.imageUrl}} style={styles.profileImage} />
         <Text style={styles.friendName}>
           {item.lastName} {item.firstName}
@@ -80,36 +93,10 @@ export default observer(function FriendList() {
     </View>
   );
 
-  const handleSend = (id: any) => {
-    console.log('Send to', id);
-  };
-
-  const handleDelete = (id: number) => {
-    Alert.alert(
-      '친구 삭제',
-      '정말 삭제하시겠습니까?',
-      [
-        {
-          text: '취소',
-          style: 'cancel',
-        },
-        {
-          text: '삭제',
-          onPress: () => {
-            console.log('Delete friend:', id);
-            friendsStore.deleteFriend(id);
-          },
-        },
-      ],
-      {cancelable: true},
-    );
-  };
-
   return (
     <View style={styles.container}>
       <View style={styles.inputContainer}>
         <View style={styles.iconContainer}>
-          {/* 왼쪽에 search 아이콘 */}
           <SearchIcon width={20} height={20} color="#888" />
         </View>
         <TextInput
@@ -122,7 +109,7 @@ export default observer(function FriendList() {
         {searchText.length > 0 && (
           <TouchableOpacity
             style={styles.clearIconContainer}
-            onPress={handleClearText}>
+            onPress={() => setSearchText('')}>
             <XIcon width={15} height={15} color="#888" />
           </TouchableOpacity>
         )}
@@ -184,6 +171,10 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 20,
   },
+  friendInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   profileImage: {
     width: 40,
     height: 40,
@@ -198,7 +189,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     position: 'absolute',
-    right: 30, // 오른쪽 여백
+    right: 30,
   },
   iconButton: {
     marginLeft: 10,
