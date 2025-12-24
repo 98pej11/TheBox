@@ -31,10 +31,7 @@ interface PostListProps {
   userId?: number; // friend 타입일 때 필수
 }
 
-export default observer(function PostList({
-  type,
-  userId,
-}: PostListProps) {
+export default observer(function PostList({type, userId}: PostListProps) {
   const [activeTab, setActiveTab] = useState('my_post');
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
@@ -42,7 +39,7 @@ export default observer(function PostList({
     if (!accountStore.accessToken) return;
 
     if (type === 'my') {
-      postStore.fetchMyPosts(activeTab);
+      // postStore.fetchMyPosts(activeTab);
     } else if (type === 'friend' && userId) {
       postStore.fetchFriendPosts(userId);
     }

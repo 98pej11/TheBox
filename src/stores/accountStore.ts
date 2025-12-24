@@ -94,21 +94,21 @@ class AccountStore {
 
         await AsyncStorage.setItem('userId', this.myInfo.id.toString());
 
-        const {websocketStore} = require('@/stores/websocketStore');
-        websocketStore.connect(this.myInfo.id);
-        chatStore.subscribeToMessages();
+        // const {websocketStore} = require('@/stores/websocketStore');
+        // websocketStore.connect(this.myInfo.id);
+        // chatStore.subscribeToMessages();
 
-        const {
-          postNotificationStore,
-        } = require('@/stores/postNotificationStore');
+        // const {
+        //   postNotificationStore,
+        // } = require('@/stores/postNotificationStore');
 
-        try {
-          await postNotificationStore.fetchNotifications();
-          // TODO: SSE 서버(포트 8001) 준비되면 활성화
-          // postNotificationStore.connectSSE();
-        } catch (error) {
-          console.error('⚠️ 알림 로드 실패 (무시):', error);
-        }
+        // try {
+        //   await postNotificationStore.fetchNotifications();
+        //   // TODO: SSE 서버(포트 8001) 준비되면 활성화
+        //   // postNotificationStore.connectSSE();
+        // } catch (error) {
+        //   console.error('⚠️ 알림 로드 실패 (무시):', error);
+        // }
       }
     } catch (error) {
       console.error('❌ 로그인 실패:', error);
@@ -124,21 +124,21 @@ class AccountStore {
           this.userId = this.myInfo.id;
         });
 
-        const {websocketStore} = require('@/stores/websocketStore');
-        websocketStore.connect(this.myInfo.id);
-        chatStore.subscribeToMessages();
+        // const {websocketStore} = require('@/stores/websocketStore');
+        // websocketStore.connect(this.myInfo.id);
+        // chatStore.subscribeToMessages();
 
-        const {
-          postNotificationStore,
-        } = require('@/stores/postNotificationStore');
+        // const {
+        //   postNotificationStore,
+        // } = require('@/stores/postNotificationStore');
 
-        try {
-          await postNotificationStore.fetchNotifications();
-          // TODO: SSE 서버(포트 8001) 준비되면 활성화
-          // postNotificationStore.connectSSE();
-        } catch (error) {
-          console.error('⚠️ 알림 로드 실패 (무시):', error);
-        }
+        // try {
+        //   await postNotificationStore.fetchNotifications();
+        //   // TODO: SSE 서버(포트 8001) 준비되면 활성화
+        //   // postNotificationStore.connectSSE();
+        // } catch (error) {
+        //   console.error('⚠️ 알림 로드 실패 (무시):', error);
+        // }
 
         return true;
       } else {

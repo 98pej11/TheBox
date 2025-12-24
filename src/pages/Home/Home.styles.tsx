@@ -3,7 +3,6 @@ import {StyleSheet} from 'react-native';
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff', // 또는 원하는 배경색
   },
   logoContainer: {
     flex: 1,

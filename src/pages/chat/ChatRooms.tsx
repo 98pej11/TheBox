@@ -11,6 +11,7 @@ import {
   TextInput,
   ActivityIndicator,
   Animated,
+  useColorScheme,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -27,10 +28,13 @@ import DisableBellIcon from '@/statics/icons/Chat/disabled-bell.svg';
 import Footer from '@/components/Footer';
 import {ChatRoomResponse} from '@/types/chat';
 import {chatStore} from '@/stores/chatStore';
+import {Colors} from '@/styles/colors';
 
 export default observer(function ChatRooms() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [searchText, setSearchText] = useState('');
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   // API 관련 state
   const [chatRooms, setChatRooms] = useState<ChatRoomResponse[]>([]);
@@ -178,7 +182,7 @@ export default observer(function ChatRooms() {
         overshootRight={false}
         rightThreshold={40}>
         <TouchableOpacity
-          style={styles.chatRoomItem}
+          style={[styles.chatRoomItem, {backgroundColor: theme.background}]}
           onPress={() => handleChatRoomPress(item)}
           activeOpacity={0.7}>
           <View style={styles.profileContainer}>
@@ -239,12 +243,12 @@ export default observer(function ChatRooms() {
   );
 
   return (
-    <GestureHandlerRootView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} />
+    <GestureHandlerRootView style={[styles.container, {backgroundColor: theme.background}]}>
+      <SafeAreaView style={[styles.safeArea, {backgroundColor: theme.background}]} />
 
       {/* 헤더 */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>채팅</Text>
+        <Text style={[styles.headerTitle, {color: theme.text}]}>채팅</Text>
       </View>
 
       {/* 검색바 */}
@@ -295,11 +299,8 @@ export default observer(function ChatRooms() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
   },
-  safeArea: {
-    backgroundColor: '#fff',
-  },
+  safeArea: {},
 
   // 헤더 스타일
   header: {
@@ -355,7 +356,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 15,
-    backgroundColor: '#fff',
   },
   separator: {
     height: 1,

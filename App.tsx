@@ -8,6 +8,7 @@ import {
   StyleSheet,
   View,
   ActivityIndicator,
+  useColorScheme,
 } from 'react-native';
 import {RootStackParamList} from '@/types/navigationTypes';
 
@@ -34,6 +35,7 @@ import NewPost from '@/pages/camera/NewPost';
 import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
+import Notifications from '@/pages/notifications/Notifications';
 import {InAppNotification} from '@/components/InAppNotification';
 import {getChatRooms} from '@/apis/getChatRooms';
 
@@ -41,6 +43,7 @@ const Stack = createStackNavigator<RootStackParamList>();
 const DevSettings = NativeModules.DevSettings;
 
 function App(): React.JSX.Element {
+  const colorScheme = useColorScheme();
   const [isReady, setIsReady] = useState(false);
   const [initialRoute, setInitialRoute] =
     useState<keyof RootStackParamList>('Home');
@@ -74,8 +77,9 @@ function App(): React.JSX.Element {
   }, []);
 
   if (!isReady) {
+    const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
     return (
-      <View style={styles.loadingContainer}>
+      <View style={[styles.loadingContainer, {backgroundColor}]}>
         <ActivityIndicator size="large" color="#8426ee" />
       </View>
     );
@@ -99,12 +103,15 @@ function App(): React.JSX.Element {
     shadowColor: 'transparent',
     elevation: 0,
     borderBottomWidth: 0,
-    headerTintColor: '#000000',
+    headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+    backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
   };
 
+  const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
+
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.topSafeArea} />
+    <View style={[styles.container, {backgroundColor}]}>
+      <SafeAreaView style={[styles.topSafeArea, {backgroundColor}]} />
       <NavigationContainer ref={navigationRef}>
         <Stack.Navigator
           initialRouteName={initialRoute}
@@ -215,6 +222,18 @@ function App(): React.JSX.Element {
             component={OneChat}
             options={{headerShown: false}}
           />
+          <Stack.Screen
+            name="Notifications"
+            component={Notifications}
+            options={{
+              headerTitle: 'Notifications',
+              headerBackTitle: '',
+              headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+              headerStyle: {
+                backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
+              },
+            }}
+          />
         </Stack.Navigator>
       </NavigationContainer>
       <InAppNotification onPress={handleNotificationPress} />
@@ -225,16 +244,12 @@ function App(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
   },
-  topSafeArea: {
-    backgroundColor: '#fff',
-  },
+  topSafeArea: {},
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
   },
 });
 

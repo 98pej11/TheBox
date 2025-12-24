@@ -3,7 +3,7 @@ import {accountStore} from '../stores/accountStore';
 
 const axiosInstance2 = axios.create({
   baseURL:
-    'http://ec2-54-180-103-157.ap-northeast-2.compute.amazonaws.com:8080', // 서버 2
+    'http://ec2-16-184-17-55.ap-northeast-2.compute.amazonaws.com:8080', // 서버 2
   headers: {
     'Content-Type': 'application/json',
   },

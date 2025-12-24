@@ -1,16 +1,19 @@
-import {TouchableOpacity, View, Text} from 'react-native';
+import {TouchableOpacity, View, Text, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {styles as S} from './Home.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
+import {Colors} from '@/styles/colors';
 
 import Logo from '@/statics/icons/Feed/logo.svg';
 
 export default function Home() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   return (
-    <View style={S.container}>
+    <View style={[S.container, {backgroundColor: theme.background}]}>
       <View style={S.logoContainer}>
         <Logo />
       </View>

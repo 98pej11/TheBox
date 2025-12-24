@@ -10,7 +10,11 @@ import {
   SafeAreaView,
   Modal,
   TouchableWithoutFeedback,
+  useColorScheme,
 } from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
+import {RootStackParamList} from '@/types/navigationTypes';
 import postStore from '@/stores/postStore';
 import {Post} from '@/types/postTypes';
 import LogoIcon from '@/statics/icons/Feed/logo.svg';
@@ -21,6 +25,7 @@ import Footer from '@/components/Footer';
 import PostItem from './PostItem';
 import {useComments} from '@/hooks/useComments';
 import {useEmojiReactions} from '@/hooks/useEmojiReactions';
+import {Colors} from '@/styles/colors';
 
 // 이모지 옵션 배열 (상수로 분리 가능)
 const EMOJI_OPTIONS = [
@@ -33,8 +38,11 @@ const EMOJI_OPTIONS = [
 ];
 
 export default observer(function AllPosts() {
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [refreshing, setRefreshing] = useState(false);
   const flatListRef = useRef<FlatList>(null);
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   // 커스텀 훅들 사용
   const comments = useComments();
@@ -85,27 +93,29 @@ export default observer(function AllPosts() {
 
   if (postStore.isLoading && !postStore.posts.length) {
     return (
-      <View style={styles.topSafeArea}>
-        <SafeAreaView style={styles.topOnly} />
+      <View style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
+        <SafeAreaView style={[styles.topOnly, {backgroundColor: theme.background}]} />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#000" />
+          <ActivityIndicator size="large" color={theme.text} />
         </View>
       </View>
     );
   }
 
   return (
-    <View style={styles.topSafeArea}>
-      <SafeAreaView style={styles.topOnly} />
+    <View style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
+      <SafeAreaView style={[styles.topOnly, {backgroundColor: theme.background}]} />
       <KeyboardAvoidingWrapper>
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, {backgroundColor: theme.background}]}>
           <LogoIcon />
           <View style={styles.headerIcons}>
             <TouchableOpacity style={styles.iconButton}>
               <SearchIcon />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconButton}>
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => navigation.navigate('Notifications')}>
               <NoticeIcon />
             </TouchableOpacity>
           </View>
@@ -189,18 +199,14 @@ export default observer(function AllPosts() {
 const styles = StyleSheet.create({
   topSafeArea: {
     flex: 1,
-    backgroundColor: '#fff',
   },
-  topOnly: {
-    backgroundColor: '#fff',
-  },
+  topOnly: {},
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: '#fff',
     shadowColor: '#000',
     shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,

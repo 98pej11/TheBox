@@ -39,7 +39,7 @@
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>
 				<true/>
 			</dict>
-			<key>ec2-54-180-103-157.ap-northeast-2.compute.amazonaws.com</key>
+			<key>ec2-16-184-17-55.ap-northeast-2.compute.amazonaws.com</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>
 				<true/>

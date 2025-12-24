@@ -1,7 +1,7 @@
 import {makeAutoObservable} from 'mobx';
 
 const WS_URL =
-  'ws://ec2-54-180-103-157.ap-northeast-2.compute.amazonaws.com:8080/ws-raw';
+  'ws://ec2-16-184-17-55.ap-northeast-2.compute.amazonaws.com:8080/ws-raw';
 
 class WebSocketStore {
   ws: WebSocket | null = null;
