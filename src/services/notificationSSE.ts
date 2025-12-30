@@ -1,4 +1,4 @@
-import {SSEPostReactionEvent} from '../types/notificationTypes';
+import {SSENotification} from '../types/notificationTypes';
 import {accountStore} from '../stores/accountStore';
 // @ts-ignore
 import {EventSourcePolyfill} from 'event-source-polyfill';
@@ -13,7 +13,7 @@ import {EventSourcePolyfill} from 'event-source-polyfill';
 const SSE_BASE_URL = 'http://43.203.49.193:8001';
 const SSE_ENDPOINT = '/notifications/stream';
 
-export type SSEEventHandler = (event: SSEPostReactionEvent) => void;
+export type SSEEventHandler = (event: SSENotification) => void;
 
 export class NotificationSSEService {
   private eventSource: EventSourcePolyfill | null = null;
@@ -51,7 +51,7 @@ export class NotificationSSEService {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-      heartbeatTimeout: 120000, // 2분
+      heartbeatTimeout: 300000, // 5분 (서버 heartbeat 없을 때 타임아웃 방지)
     });
 
     console.log(
@@ -82,9 +82,13 @@ export class NotificationSSEService {
 
     // 에러 처리
     this.eventSource.onerror = (event: any) => {
-      console.error('❌ SSE 연결 오류:', event);
-      console.error('❌ SSE 에러 타입:', event.type);
-      console.error('❌ SSE readyState:', this.eventSource?.readyState);
+      // 타임아웃으로 인한 재연결은 정상 동작이므로 warn으로 처리
+      const isTimeout = event.error?.message?.includes('No activity');
+      if (isTimeout) {
+        console.log('🔄 SSE 타임아웃, 재연결 시도...');
+      } else {
+        console.warn('⚠️ SSE 연결 오류:', event.type);
+      }
 
       // "Cannot open, already sending" 에러는 서버가 응답을 끝내고 연결을 종료한 것
       // 이는 정상적인 SSE 동작이 아니므로 재연결 시도
@@ -131,7 +135,7 @@ export class NotificationSSEService {
     this.eventSource.addEventListener('new_post_reaction', (event: any) => {
       console.log('📬 new_post_reaction 이벤트 수신:', event);
       try {
-        const parsedData: SSEPostReactionEvent = JSON.parse(event.data);
+        const parsedData: SSENotification = JSON.parse(event.data);
         this.handlePostReactionEvent(parsedData);
       } catch (error) {
         console.error('❌ SSE 이벤트 파싱 오류:', error);
@@ -139,7 +143,7 @@ export class NotificationSSEService {
     });
   }
 
-  private handlePostReactionEvent(data: SSEPostReactionEvent) {
+  private handlePostReactionEvent(data: SSENotification) {
     console.log('📬 게시물 반응 이벤트 처리:', data);
     this.eventHandlers.forEach(handler => handler(data));
   }

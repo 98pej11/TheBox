@@ -4,15 +4,15 @@ import {MarkNotificationReadResponse} from '../types/notificationTypes';
 /**
  * 알림 읽음 처리 API
  * - 포트 8000 사용
- * - 특정 게시물(postId)과 관련된 읽지 않은 알림을 모두 읽음 처리
+ * - 특정 그룹(groupId)의 알림을 읽음 처리
  * - Authorization 헤더 필수
- * @param postId 게시물 ID
+ * @param groupId 알림 그룹 ID
  */
 export const patchNotificationRead = async (
-  postId: number,
+  groupId: string,
 ): Promise<MarkNotificationReadResponse> => {
   const response = await axiosInstance1.patch<MarkNotificationReadResponse>(
-    `/notifications/${postId}/read`,
+    `/notifications/${groupId}`,
   );
   return response.data;
 };

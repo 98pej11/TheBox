@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
 import {
   View,
@@ -7,16 +7,21 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  SafeAreaView,
   Image,
   useColorScheme,
+  Animated,
+  Alert,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {postNotificationStore} from '@/stores/postNotificationStore';
-import {PostReactionNotification} from '@/types/notificationTypes';
+import {friendsStore} from '@/stores/friendsStore';
+import {Notification} from '@/types/notificationTypes';
 import {Colors} from '@/styles/colors';
+import Swipeable from 'react-native-gesture-handler/Swipeable';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import TrashIcon from '@/statics/icons/Chat/trash.svg';
 
 // 이모지 매핑
 const EMOJI_MAP: {[key: number]: string} = {
@@ -28,197 +33,162 @@ const EMOJI_MAP: {[key: number]: string} = {
   6: '🥲',
 };
 
+// 날짜 포맷팅 함수
+const formatTime = (createdAt: string): string => {
+  const now = new Date();
+  const date = new Date(createdAt);
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffMins < 1) return 'just now';
+  if (diffMins < 60) return `${diffMins}m`;
+  if (diffHours < 24) return `${diffHours}h`;
+  if (diffDays < 7) return `${diffDays}d`;
+  return date.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+};
+
 export default observer(function Notifications() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
+  // 현재 열려있는 Swipeable ref 추적
+  const openSwipeableRef = useRef<Swipeable | null>(null);
+
   useEffect(() => {
     // 화면 진입 시 알림 목록 로드
-    // TODO: 백엔드 준비되면 주석 해제
-    // postNotificationStore.fetchNotifications();
-
-    // 임시 목데이터 (UI 확인용)
-    const mockNotifications = [
-      {
-        postId: 101,
-        totalCount: 5,
-        message: 'People reacted to your post.',
-        data: {
-          emojis: [1, 2, 1, 3, 1],
-          users: [
-            {
-              id: 1,
-              firstName: 'kangsamuel',
-              lastName: 'kang',
-              imageUrl: 'https://i.pravatar.cc/150?img=1',
-            },
-            {
-              id: 2,
-              firstName: 'duck',
-              lastName: 'ii',
-              imageUrl: 'https://i.pravatar.cc/150?img=2',
-            },
-          ],
-          postThumbnail: 'https://picsum.photos/200/200?random=1',
-        },
-        readStatus: false,
-        timeBetween: 'Dec 1',
-      },
-      {
-        postId: 102,
-        totalCount: 12,
-        message: 'People reacted to your post.',
-        data: {
-          emojis: [1, 1, 2, 2, 3, 4, 5, 5, 5, 6, 1, 2],
-          users: [
-            {
-              id: 3,
-              firstName: 'john',
-              lastName: 'doe',
-              imageUrl: 'https://i.pravatar.cc/150?img=3',
-            },
-            {
-              id: 4,
-              firstName: 'jane',
-              lastName: 'smith',
-              imageUrl: 'https://i.pravatar.cc/150?img=4',
-            },
-            {
-              id: 5,
-              firstName: 'alex',
-              lastName: 'kim',
-              imageUrl: 'https://i.pravatar.cc/150?img=5',
-            },
-          ],
-          postThumbnail: 'https://picsum.photos/200/200?random=2',
-        },
-        readStatus: false,
-        timeBetween: 'Nov 28',
-      },
-      {
-        postId: 103,
-        totalCount: 3,
-        message: 'People reacted to your post.',
-        data: {
-          emojis: [5, 5, 5],
-          users: [
-            {
-              id: 6,
-              firstName: 'sarah',
-              lastName: 'lee',
-              imageUrl: 'https://i.pravatar.cc/150?img=6',
-            },
-          ],
-          postThumbnail: 'https://picsum.photos/200/200?random=3',
-        },
-        readStatus: true,
-        timeBetween: 'Nov 25',
-      },
-    ];
-
-    // 목데이터를 store에 직접 설정
-    postNotificationStore.notifications = mockNotifications;
+    postNotificationStore.fetchNotifications();
   }, []);
 
-  const handleNotificationPress = async (item: PostReactionNotification) => {
+  // 삭제 핸들러
+  const handleDelete = (item: Notification) => {
+    Alert.alert('알림 삭제', '이 알림을 삭제하시겠습니까?', [
+      {
+        text: '취소',
+        style: 'cancel',
+        onPress: () => {
+          openSwipeableRef.current?.close();
+        },
+      },
+      {
+        text: '삭제',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await postNotificationStore.deleteNotification(item.groupId);
+            openSwipeableRef.current?.close();
+          } catch (error) {
+            console.error('❌ 알림 삭제 실패:', error);
+          }
+        },
+      },
+    ]);
+  };
+
+  // 오른쪽 스와이프 액션 렌더링
+  const renderRightActions = (
+    progress: Animated.AnimatedInterpolation<number>,
+    dragX: Animated.AnimatedInterpolation<number>,
+    item: Notification,
+  ) => {
+    return (
+      <TouchableOpacity
+        style={styles.deleteAction}
+        onPress={() => handleDelete(item)}>
+        <TrashIcon width={24} height={24} />
+      </TouchableOpacity>
+    );
+  };
+
+  const handleNotificationPress = async (item: Notification) => {
     try {
       // 읽음 처리
-      if (!item.readStatus) {
-        await postNotificationStore.markAsRead(item.postId);
+      if (!item.isRead) {
+        await postNotificationStore.markAsRead(item.groupId);
       }
 
       // 게시물 상세로 이동
-      navigation.navigate('PostDetail', {postId: item.postId});
+      navigation.navigate('PostDetail', {postId: item.payload.postId});
     } catch (error) {
       console.error('❌ 알림 처리 실패:', error);
     }
   };
 
-  const renderNotification = ({item}: {item: PostReactionNotification}) => {
-    const users = (item.data as any).users || [];
-    const postThumbnail = (item.data as any).postThumbnail;
-    const displayUsers = users.slice(0, 2);
-    const remainingCount = item.totalCount - displayUsers.length;
+  const renderNotification = ({item}: {item: Notification}) => {
+    // 첫 번째 이모지 사용
+    const firstEmoji = item.payload.emojis?.[0];
+    const emoji = EMOJI_MAP[firstEmoji] || '❤️';
 
-    // 사용자 이름 텍스트 생성
-    let userNamesText = '';
-    if (displayUsers.length > 0) {
-      userNamesText = displayUsers
-        .map((user: any) => `${user.firstName}${user.lastName}`)
-        .join(', ');
-    }
+    // 첫 번째 유저의 프로필 이미지 가져오기
+    const firstUser = item.fromUsers?.[0];
+    const profileImage = firstUser
+      ? friendsStore.getFriendImage(firstUser.id)
+      : undefined;
 
     return (
-      <TouchableOpacity
-        style={[
-          styles.notificationItem,
-          {backgroundColor: theme.background},
-          !item.readStatus && {backgroundColor: theme.unreadBackground},
-        ]}
-        onPress={() => handleNotificationPress(item)}>
-        {/* 왼쪽: 겹쳐진 프로필 이미지들 */}
-        <View style={styles.avatarsContainer}>
-          {displayUsers.map((user: any, index: number) => (
-            <Image
-              key={user.id}
-              source={{uri: user.imageUrl}}
-              style={[
-                styles.avatar,
-                index > 0 && {marginLeft: -12}, // 겹치기
-              ]}
-            />
-          ))}
-          {/* 하트 아이콘 */}
-          <View style={styles.heartBadge}>
-            <Text style={styles.heartIcon}>❤️</Text>
-          </View>
-        </View>
-
-        {/* 중앙: 텍스트 */}
-        <View style={styles.textContainer}>
-          <Text style={styles.notificationText}>
-            <Text style={[styles.userNames, {color: theme.text}]}>
-              {userNamesText}
-            </Text>
-            {remainingCount > 0 && (
-              <Text style={[styles.normalText, {color: theme.text}]}>
-                {' '}
-                and {remainingCount} {remainingCount === 1 ? 'other' : 'others'}
-              </Text>
+      <Swipeable
+        renderRightActions={(progress, dragX) =>
+          renderRightActions(progress, dragX, item)
+        }
+        onSwipeableOpen={() => {
+          if (openSwipeableRef.current && openSwipeableRef.current !== null) {
+            openSwipeableRef.current.close();
+          }
+        }}
+        ref={ref => {
+          if (ref) {
+            openSwipeableRef.current = ref;
+          }
+        }}
+        rightThreshold={40}>
+        <TouchableOpacity
+          style={[
+            styles.notificationItem,
+            {backgroundColor: theme.background},
+            !item.isRead && {backgroundColor: theme.unreadBackground},
+          ]}
+          onPress={() => handleNotificationPress(item)}>
+          {/* 왼쪽: 프로필 이미지 + 이모지 배지 */}
+          <View style={styles.avatarContainer}>
+            {profileImage ? (
+              <Image source={{uri: profileImage}} style={styles.avatar} />
+            ) : (
+              <View style={[styles.avatar, styles.avatarPlaceholder]} />
             )}
-            <Text style={[styles.normalText, {color: theme.text}]}>
-              {' '}
-              liked your story.{' '}
+            <View style={styles.emojiBadge}>
+              <Text style={styles.emojiBadgeText}>{emoji}</Text>
+            </View>
+          </View>
+
+          {/* 중앙: 텍스트 */}
+          <View style={styles.textContainer}>
+            <Text style={[styles.message, {color: theme.text}]}>
+              {item.message}
             </Text>
             <Text style={[styles.timeText, {color: theme.textSecondary}]}>
-              {item.timeBetween}
+              {formatTime(item.latestAt)}
             </Text>
-          </Text>
-        </View>
+          </View>
 
-        {/* 오른쪽: 게시물 썸네일 */}
-        {postThumbnail && (
-          <Image source={{uri: postThumbnail}} style={styles.postThumbnail} />
-        )}
-
-        {/* 읽지 않은 알림 표시 */}
-        {!item.readStatus && <View style={styles.unreadDot} />}
-      </TouchableOpacity>
+          {/* 읽지 않은 알림 표시 */}
+          {!item.isRead && <View style={styles.unreadDot} />}
+        </TouchableOpacity>
+      </Swipeable>
     );
   };
 
   if (postNotificationStore.isLoading && !postNotificationStore.notifications.length) {
     return (
-      <View style={[styles.container, {backgroundColor: theme.background}]}>
+      <GestureHandlerRootView style={[styles.container, {backgroundColor: theme.background}]}>
         <ActivityIndicator size="large" color={theme.text} />
-      </View>
+      </GestureHandlerRootView>
     );
   }
 
   return (
-    <View style={[styles.container, {backgroundColor: theme.background}]}>
-
+    <GestureHandlerRootView style={[styles.container, {backgroundColor: theme.background}]}>
       {postNotificationStore.error ? (
         <View style={styles.errorContainer}>
           <Text style={[styles.errorText, {color: theme.textSecondary}]}>
@@ -240,12 +210,12 @@ export default observer(function Notifications() {
         <FlatList
           data={postNotificationStore.notifications}
           renderItem={renderNotification}
-          keyExtractor={item => item.postId.toString()}
+          keyExtractor={item => item.groupId}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContainer}
         />
       )}
-    </View>
+    </GestureHandlerRootView>
   );
 });
 
@@ -292,52 +262,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  avatarsContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  avatarContainer: {
     position: 'relative',
     marginRight: 12,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: '#fff',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
-  heartBadge: {
+  avatarPlaceholder: {
+    backgroundColor: '#e0e0e0',
+  },
+  emojiBadge: {
     position: 'absolute',
     right: -4,
     bottom: -2,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     backgroundColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 2,
   },
-  heartIcon: {
+  emojiBadgeText: {
     fontSize: 12,
   },
   textContainer: {
     flex: 1,
     marginRight: 12,
   },
-  notificationText: {
+  message: {
     fontSize: 14,
     lineHeight: 18,
   },
-  userNames: {
-    fontWeight: 'bold',
-  },
-  normalText: {
-    fontWeight: 'normal',
-  },
-  timeText: {},
-  postThumbnail: {
-    width: 44,
-    height: 44,
-    borderRadius: 4,
+  timeText: {
+    fontSize: 12,
+    marginTop: 2,
   },
   unreadDot: {
     width: 8,
@@ -345,5 +311,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: '#0095f6',
     marginLeft: 8,
+  },
+  deleteAction: {
+    backgroundColor: '#FF3B30',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 80,
+    height: '100%',
   },
 });
