@@ -1,79 +1,198 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# TheBox
 
-# Getting Started
+React Native 기반 소셜 미디어 애플리케이션입니다. 실시간 채팅, 알림, 게시물 관리 기능을 제공합니다.
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+## 기술 스택
 
-## Step 1: Start the Metro Server
+- **프레임워크**: React Native 0.76.9
+- **언어**: TypeScript
+- **상태 관리**: MobX
+- **네비게이션**: React Navigation v7
+- **실시간 통신**:
+  - WebSocket (STOMP) - 채팅
+  - Server-Sent Events (SSE) - 알림
+- **HTTP 클라이언트**: Axios
+- **스타일링**: React Native StyleSheet
 
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
+## 프로젝트 구조
 
-To start Metro, run the following command from the _root_ of your React Native project:
+```
+src/
+├── apis/                 # API 호출 함수
+│   ├── axiosInstance1.ts # Axios 인스턴스 (인터셉터, 토큰 관리)
+│   ├── getAllPosts.ts    # 전체 게시물 조회
+│   ├── getPost.ts        # 내 게시물 조회
+│   ├── getFriendPost.ts  # 친구 게시물 조회
+│   ├── getReaction.ts    # 리액션 조회
+│   ├── patchReaction.ts  # 리액션 수정
+│   ├── postLogin.ts      # 로그인
+│   ├── postSignup.ts     # 회원가입
+│   └── ...
+│
+├── components/           # 재사용 가능한 컴포넌트
+│   ├── Footer.tsx        # 하단 네비게이션
+│   ├── KeyboardAvoidingWrapper.tsx
+│   └── ...
+│
+├── hooks/                # 커스텀 훅
+│   ├── useComments.ts    # 댓글 관련 로직
+│   ├── useEmojiReactions.ts # 이모지 리액션 로직
+│   └── ...
+│
+├── pages/                # 화면 컴포넌트
+│   ├── allposts/         # 전체 피드
+│   │   ├── AllPosts.tsx
+│   │   └── PostItem.tsx
+│   ├── chat/             # 채팅
+│   │   ├── ChatList.tsx
+│   │   └── ChatRoom.tsx
+│   ├── login/            # 로그인/회원가입
+│   │   ├── Login.tsx
+│   │   └── Signup.tsx
+│   ├── notifications/    # 알림
+│   │   └── Notifications.tsx
+│   ├── profile/          # 프로필
+│   │   ├── MyProfile.tsx
+│   │   ├── FriendProfile.tsx
+│   │   └── PostList.tsx
+│   └── ...
+│
+├── stores/               # MobX 스토어
+│   ├── accountStore.ts   # 계정/인증 상태
+│   ├── postStore.ts      # 게시물 상태
+│   ├── chatStore.ts      # 채팅 상태
+│   ├── postNotificationStore.ts # 알림 상태
+│   └── ...
+│
+├── types/                # TypeScript 타입 정의
+│   ├── navigationTypes.ts
+│   ├── postTypes.ts
+│   ├── notificationTypes.ts
+│   └── ...
+│
+├── styles/               # 스타일 관련
+│   └── colors.ts         # 테마 색상 (다크모드 지원)
+│
+├── statics/              # 정적 자원
+│   └── icons/            # SVG 아이콘
+│
+└── navigation/           # 네비게이션 설정
+    └── AppNavigator.tsx
+```
+
+## 주요 기능
+
+### 1. 인증
+- 로그인/회원가입
+- JWT 토큰 기반 인증
+- Axios 인터셉터를 통한 자동 토큰 첨부
+
+### 2. 게시물 (Posts)
+- 전체 피드 조회 (`AllPosts`)
+- 내 게시물/멘션된 게시물 탭 (`PostList`)
+- 친구 게시물 조회
+- 무한 스크롤 페이지네이션
+- 당겨서 새로고침 (Pull-to-refresh)
+
+### 3. 리액션
+- 이모지 리액션 지원 (❤️ 😊 🥳 😮 😍 🥲)
+- 리액션 통계 조회
+- 내 리액션 표시
+
+### 4. 댓글
+- 댓글 작성
+- 실시간 댓글 목록
+
+### 5. 채팅
+- WebSocket (STOMP) 기반 실시간 채팅
+- 채팅방 목록
+- 1:1 채팅
+
+### 6. 알림
+- SSE (Server-Sent Events) 기반 실시간 알림
+- 알림 목록 조회
+- 스와이프하여 삭제
+- 알림 그룹화
+
+### 7. 프로필
+- 내 프로필 조회/수정
+- 친구 프로필 조회
+- 팔로워/팔로잉 관리
+
+## 설치 및 실행
+
+### 사전 요구사항
+- Node.js 18 이상
+- React Native 개발 환경 설정 완료
+- iOS: Xcode, CocoaPods
+- Android: Android Studio, JDK
+
+### 설치
 
 ```bash
-# using npm
+# 의존성 설치
+npm install
+
+# iOS 전용: Pod 설치
+cd ios && pod install && cd ..
+```
+
+### 실행
+
+```bash
+# Metro 번들러 시작
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Start your Application
-
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
-
-### For Android
-
-```bash
-# using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### For iOS
-
-```bash
-# using npm
+# iOS 실행
 npm run ios
 
-# OR using Yarn
-yarn ios
+# Android 실행
+npm run android
 ```
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
+## API 엔드포인트
 
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
+| 메소드 | 엔드포인트 | 설명 |
+|--------|----------|------|
+| POST | `/auth/login` | 로그인 |
+| POST | `/auth/signup` | 회원가입 |
+| GET | `/posts/all` | 전체 게시물 조회 |
+| GET | `/posts/my` | 내 게시물 조회 |
+| GET | `/posts/{userId}` | 특정 사용자 게시물 조회 |
+| GET | `/reactions/{postId}` | 리액션 통계 조회 |
+| PATCH | `/reactions/{postId}` | 리액션 추가/수정 |
+| GET | `/notifications` | 알림 목록 조회 |
+| DELETE | `/notifications/{groupId}` | 알림 삭제 |
 
-## Step 3: Modifying your App
+## 상태 관리
 
-Now that you have successfully run the app, let's modify it.
+MobX를 사용한 상태 관리 구조:
 
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
+- **accountStore**: 사용자 인증 상태, 토큰 관리
+- **postStore**: 게시물 목록, 로딩 상태, 리액션 통계
+- **chatStore**: 채팅방 목록, 메시지, WebSocket 연결
+- **postNotificationStore**: 알림 목록, SSE 연결
 
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
+## 테마 지원
 
-## Congratulations! :tada:
+시스템 설정에 따른 다크모드 자동 전환을 지원합니다.
 
-You've successfully run and modified your React Native App. :partying_face:
+```typescript
+const colorScheme = useColorScheme();
+const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+```
 
-### Now what?
+## 문제 해결
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
+빌드나 실행 중 문제가 발생하면 다음을 시도해보세요:
 
-# Troubleshooting
+```bash
+# 캐시 초기화 후 재실행
+npm start -- --reset-cache
 
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+# iOS Pod 재설치
+cd ios && pod deintegrate && pod install && cd ..
 
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+# node_modules 재설치
+rm -rf node_modules && npm install
+```
