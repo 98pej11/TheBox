@@ -203,9 +203,9 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
             {/* 중앙 재생/일시정지 버튼 */}
             <TouchableOpacity onPress={togglePlayPause}>
               {isPlaying ? (
-                <PauseIcon width={30} height={30} />
+                <PauseIcon width={30} height={30} color="#fff" />
               ) : (
-                <PlayIcon width={30} height={30} />
+                <PlayIcon width={30} height={30} color="#fff" />
               )}
             </TouchableOpacity>
 
@@ -239,7 +239,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
                 style={styles.volumeButton}
                 onPress={toggleVolume}>
                 <Text style={styles.volumeText}>
-                  {volume > 0 ? <VolumeOnIcon /> : <VolumeOffIcon />}
+                  {volume > 0 ? <VolumeOnIcon color="#fff" /> : <VolumeOffIcon color="#fff" />}
                 </Text>
               </TouchableOpacity>
             </View>

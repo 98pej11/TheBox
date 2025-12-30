@@ -97,7 +97,7 @@ export default observer(function Notifications() {
       <TouchableOpacity
         style={styles.deleteAction}
         onPress={() => handleDelete(item)}>
-        <TrashIcon width={24} height={24} />
+        <TrashIcon width={24} height={24} color="#fff" />
       </TouchableOpacity>
     );
   };

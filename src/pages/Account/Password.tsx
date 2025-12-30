@@ -1,23 +1,27 @@
-import {TouchableOpacity, View, Text, TextInput, Alert} from 'react-native';
+import {TouchableOpacity, View, Text, TextInput, Alert, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
-import {styles as S} from './Create.styles';
+import {getStyles} from './Create.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import {useEffect, useState} from 'react';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
+import {Colors} from '@/styles/colors';
 
 export default observer(function Password() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const S = getStyles(colorScheme);
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [check, setCheck] = useState('');
   const [isError, setIsError] = useState(false);
 
   const isValid = accountStore.password === check;
 
   useEffect(() => {
-    setIsError(!isValid && check.length > 0); // ❗비밀번호 불일치 시 true
+    setIsError(!isValid && check.length > 0);
   }, [accountStore.password, check]);
 
   return (
@@ -28,17 +32,19 @@ export default observer(function Password() {
           <TextInput
             style={[S.inputField, isError && {borderColor: 'red'}]}
             placeholder="password"
-            secureTextEntry={true} // 비밀번호 입력 시 문자가 보이지 않게 처리
-            keyboardType="default" // 일반적인 키보드 타입
+            placeholderTextColor={theme.placeholder}
+            secureTextEntry={true}
+            keyboardType="default"
             onChangeText={text => accountStore.setPassword(text)}
           />
           <TextInput
             style={[S.inputField, isError && {borderColor: 'red'}]}
             placeholder="password check"
-            secureTextEntry={true} // 비밀번호 입력 시 문자가 보이지 않게 처리
-            keyboardType="default" // 일반적인 키보드 타입
-            value={check} // ✅ check 상태 적용
-            onChangeText={text => setCheck(text)} // ✅ check 상태 업데이트
+            placeholderTextColor={theme.placeholder}
+            secureTextEntry={true}
+            keyboardType="default"
+            value={check}
+            onChangeText={text => setCheck(text)}
           />
           {isError && (
             <Text style={{color: 'red', marginTop: 3}}>
@@ -48,7 +54,7 @@ export default observer(function Password() {
         </View>
         <View style={S.buttonBox}>
           <TouchableOpacity
-            style={isValid ? S.buttonA : S.buttonB} // ✅ 버튼 색상 변경
+            style={isValid ? S.buttonA : S.buttonB}
             disabled={!isValid}
             onPress={() => {
               if (accountStore.password.length < 8) {

@@ -25,18 +25,15 @@ class PostStore {
 
     this.isLoading = true;
     this.error = null;
-    console.log('🔄 에러 초기화됨:', this.error);
 
     try {
       const response = await getPost(tab);
-      console.log('🔍 실제 응답:', response);
       console.log('✅ API 성공, 데이터 길이:', response.results?.length);
 
       runInAction(() => {
         this.posts = response.results || [];
-        this.error = null; // 한번 더 명시적으로
+        this.error = null;
         this.isLoading = false;
-        console.log('✅ 상태 업데이트 완료, error:', this.error);
       });
     } catch (error) {
       console.log('❌ fetchMyPosts 에러 발생:', error);
@@ -50,20 +47,22 @@ class PostStore {
 
   // 친구 데이터를 불러오는 함수
   async fetchFriendPosts(userId: number) {
+    console.log('🔍 fetchFriendPosts 호출됨, userId:', userId);
     this.isLoading = true;
     this.error = null;
     try {
       const response = await getFriendPost(userId);
+      console.log('📦 친구 게시물 응답:', response);
 
-      // 응답 타입에 맞춰서 상태 업데이트
       runInAction(() => {
-        const {results, next, previous}: PostsResponse = response.data;
+        const {results, next, previous}: PostsResponse = response;
         this.posts = results;
         this.next = next;
         this.previous = previous;
         this.isLoading = false;
       });
     } catch (error) {
+      console.error('❌ fetchFriendPosts 에러:', error);
       runInAction(() => {
         this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
         this.isLoading = false;
@@ -74,22 +73,26 @@ class PostStore {
 
   // 전체 데이터를 불러오는 함수
   async fetchAllPosts() {
+    console.log('🚀 fetchAllPosts 시작');
     this.isLoading = true;
     this.error = null;
 
     try {
+      console.log('🔄 getAllPosts API 호출 전');
       const response = await getAllPosts();
+      console.log('✅ getAllPosts API 호출 후');
+      console.log('📦 fetchAllPosts 응답:', response);
 
-      // 응답 타입에 맞춰서 상태 업데이트
       runInAction(() => {
         const {results, next, previous}: PostsResponse = response.data;
-        console.log('이게 데이터야!!', results);
+        console.log('📦 fetchAllPosts results:', results?.length, '개');
         this.posts = results;
         this.next = next;
         this.previous = previous;
         this.isLoading = false;
       });
     } catch (error) {
+      console.error('❌ fetchAllPosts 에러:', error);
       runInAction(() => {
         this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
         this.isLoading = false;
@@ -100,7 +103,6 @@ class PostStore {
 
   // 무한스크롤: 더 많은 게시물 불러오기
   async fetchMoreAllPosts() {
-    // next URL이 없거나 이미 로딩 중이면 실행하지 않음
     if (!this.next || this.isLoadingMore) {
       return;
     }
@@ -109,13 +111,11 @@ class PostStore {
     this.error = null;
 
     try {
-      // next URL을 직접 호출 (axios 등의 http 클라이언트 사용)
       const response = await fetch(this.next);
       const data = await response.json();
 
       runInAction(() => {
         const {results, next, previous}: PostsResponse = data;
-        // 기존 posts에 새로운 결과 추가
         this.posts = [...this.posts, ...results];
         this.next = next;
         this.previous = previous;
@@ -196,7 +196,6 @@ class PostStore {
     try {
       const response = await getReaction(postId);
       console.log('반응:', response);
-      // 응답 타입에 맞춰서 상태 업데이트
       runInAction(() => {
         this.reactionStat = response;
       });

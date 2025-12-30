@@ -1,6 +1,7 @@
 import React from 'react';
-import {View, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import {View, TouchableOpacity, Text, StyleSheet, useColorScheme} from 'react-native';
 import {friendsStore} from '@/stores/friendsStore';
+import {Colors} from '@/styles/colors';
 import CategoryIcon from '@/statics/icons/NewPost/category.svg';
 import TagIcon from '@/statics/icons/NewPost/tag.svg';
 import LocationIcon from '@/statics/icons/NewPost/location.svg';
@@ -21,6 +22,9 @@ export const SelectionButtons: React.FC<SelectionButtonsProps> = ({
   selectedItems,
   onOpenModal,
 }) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
   // 선택된 친구 ID들을 이름으로 변환
   const getSelectedFriendNames = (friendIds: number[]): string => {
     if (!friendIds || friendIds.length === 0) {
@@ -50,9 +54,9 @@ export const SelectionButtons: React.FC<SelectionButtonsProps> = ({
         style={styles.iconButton}
         onPress={() => onOpenModal('category')}>
         {isCategorySelected ? (
-          <CategoryFillIcon width={18} height={18} fill="#888888" />
+          <CategoryFillIcon width={18} height={18} color={theme.text} />
         ) : (
-          <CategoryIcon width={18} height={18} />
+          <CategoryIcon width={18} height={18} color={theme.text} />
         )}
       </TouchableOpacity>
 
@@ -60,9 +64,9 @@ export const SelectionButtons: React.FC<SelectionButtonsProps> = ({
         style={styles.iconButton}
         onPress={() => onOpenModal('mention')}>
         {isMentionSelected ? (
-          <TagFillIcon width={18} height={18} />
+          <TagFillIcon width={18} height={18} color={theme.text} />
         ) : (
-          <TagIcon width={18} height={18} />
+          <TagIcon width={18} height={18} color={theme.text} />
         )}
       </TouchableOpacity>
 
@@ -70,9 +74,9 @@ export const SelectionButtons: React.FC<SelectionButtonsProps> = ({
         style={styles.iconButton}
         onPress={() => onOpenModal('location')}>
         {isLocationSelected ? (
-          <LocationFillIcon width={18} height={18} />
+          <LocationFillIcon width={18} height={18} color={theme.text} />
         ) : (
-          <LocationIcon width={18} height={18} />
+          <LocationIcon width={18} height={18} color={theme.text} />
         )}
       </TouchableOpacity>
     </View>

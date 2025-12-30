@@ -10,7 +10,9 @@ import {
   SafeAreaView,
   Dimensions,
   Alert,
+  useColorScheme,
 } from 'react-native';
+import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
 import {Post, PostsResponse} from '@/types/postTypes';
 import {getPostDeleted} from '@/apis/getPostDeleted';
@@ -28,10 +30,16 @@ const PostDeleted = () => {
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedPosts, setSelectedPosts] = useState<number[]>([]);
   const navigation = useNavigation();
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   // 헤더 버튼 설정
   useEffect(() => {
     navigation.setOptions({
+      headerStyle: {
+        backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
+      },
+      headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
       headerRight: () => (
         <View style={styles.headerButtons}>
           {!isSelectionMode ? (
@@ -54,7 +62,7 @@ const PostDeleted = () => {
         </View>
       ),
     });
-  }, [isSelectionMode, selectedPosts.length, deletedPosts.length]);
+  }, [isSelectionMode, selectedPosts.length, deletedPosts.length, colorScheme]);
 
   useEffect(() => {
     fetchDeletedPosts();
@@ -181,7 +189,7 @@ const PostDeleted = () => {
 
     return (
       <TouchableOpacity
-        style={[styles.gridItem, isSelected && styles.selectedGridItem]}
+        style={[styles.gridItem, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}, isSelected && styles.selectedGridItem]}
         onPress={() => handlePostPress(item)}
         activeOpacity={0.8}>
         {hasImage ? (
@@ -191,8 +199,8 @@ const PostDeleted = () => {
             resizeMode="cover"
           />
         ) : (
-          <View style={styles.textPreview}>
-            <Text style={styles.textPreviewContent} numberOfLines={4}>
+          <View style={[styles.textPreview, {backgroundColor: colorScheme === 'dark' ? '#1a1a1a' : '#f9f9f9'}]}>
+            <Text style={[styles.textPreviewContent, {color: theme.textSecondary}]} numberOfLines={4}>
               {item.text || '내용 없음'}
             </Text>
           </View>
@@ -217,7 +225,7 @@ const PostDeleted = () => {
 
   const renderEmptyList = () => (
     <View style={styles.emptyContainer}>
-      <Text style={styles.emptyText}>삭제된 게시물이 없습니다.</Text>
+      <Text style={[styles.emptyText, {color: theme.textSecondary}]}>삭제된 게시물이 없습니다.</Text>
     </View>
   );
 
@@ -232,16 +240,16 @@ const PostDeleted = () => {
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#000" />
-        <Text style={styles.loadingText}>삭제된 게시물을 불러오는 중...</Text>
+      <View style={[styles.loadingContainer, {backgroundColor: theme.background}]}>
+        <ActivityIndicator size="large" color={theme.text} />
+        <Text style={[styles.loadingText, {color: theme.textSecondary}]}>삭제된 게시물을 불러오는 중...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.safeArea} />
+    <View style={[styles.container, {backgroundColor: theme.background}]}>
+      <SafeAreaView style={[styles.safeArea, {backgroundColor: theme.background}]} />
 
       <FlatList
         data={deletedPosts || []}
@@ -261,7 +269,7 @@ const PostDeleted = () => {
       />
 
       {isSelectionMode && (
-        <View style={styles.bottomActionBar}>
+        <View style={[styles.bottomActionBar, {backgroundColor: theme.background, borderTopColor: theme.border}]}>
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={handleBulkRestore}>

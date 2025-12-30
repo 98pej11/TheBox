@@ -1,17 +1,21 @@
-import {TouchableOpacity, View, Text, TextInput, Alert} from 'react-native';
+import {TouchableOpacity, View, Text, Alert, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {Picker} from '@react-native-picker/picker';
 
-import {styles as S} from './Create.styles';
+import {getStyles} from './Create.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {useState} from 'react';
 import {accountStore} from '@/stores/accountStore';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
+import {Colors} from '@/styles/colors';
 
 export default observer(function Birthday() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const S = getStyles(colorScheme);
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [selectedYear, setSelectedYear] = useState('2000');
   const [selectedMonth, setSelectedMonth] = useState('1');
   const [selectedDay, setSelectedDay] = useState('1');
@@ -29,13 +33,13 @@ export default observer(function Birthday() {
             <Picker
               selectedValue={selectedYear}
               onValueChange={itemValue => setSelectedYear(itemValue)}
-              style={{width: '40%'}} // 각 Picker의 너비 설정
-            >
+              style={{width: '40%', color: theme.text}}>
               {years.map(year => (
                 <Picker.Item
                   key={year}
                   label={year.toString()}
                   value={year.toString()}
+                  color={theme.text}
                 />
               ))}
             </Picker>
@@ -43,13 +47,13 @@ export default observer(function Birthday() {
             <Picker
               selectedValue={selectedMonth}
               onValueChange={itemValue => setSelectedMonth(itemValue)}
-              style={{width: '30%'}} // 각 Picker의 너비 설정
-            >
+              style={{width: '30%', color: theme.text}}>
               {months.map(month => (
                 <Picker.Item
                   key={month}
                   label={month.toString()}
                   value={month.toString()}
+                  color={theme.text}
                 />
               ))}
             </Picker>
@@ -57,13 +61,13 @@ export default observer(function Birthday() {
             <Picker
               selectedValue={selectedDay}
               onValueChange={itemValue => setSelectedDay(itemValue)}
-              style={{width: '30%'}} // 각 Picker의 너비 설정
-            >
+              style={{width: '30%', color: theme.text}}>
               {days.map(day => (
                 <Picker.Item
                   key={day}
                   label={day.toString()}
                   value={day.toString()}
+                  color={theme.text}
                 />
               ))}
             </Picker>
@@ -77,8 +81,8 @@ export default observer(function Birthday() {
               accountStore.setSignUp();
               Alert.alert('Registration successful.');
               navigation.reset({
-                index: 0, // 새로운 스택의 첫 번째 화면으로 설정
-                routes: [{name: 'Home'}], // 이동할 화면 설정
+                index: 0,
+                routes: [{name: 'Home'}],
               });
             }}>
             <Text style={S.buttonTextA}>Continue</Text>

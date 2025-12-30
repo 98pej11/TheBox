@@ -7,7 +7,9 @@ import {
   Image,
   Dimensions,
   TextInput,
+  useColorScheme,
 } from 'react-native';
+import {Colors} from '@/styles/colors';
 import {Post} from '@/types/postTypes';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import MessageIcon from '@/statics/icons/Feed/message.svg';
@@ -35,13 +37,16 @@ const PostItem: React.FC<PostItemProps> = ({
   emojiButtonRef,
   inputRef,
 }) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
   const isVideoContent = (contentUrl: string): boolean => {
     const mimeType = getMimeTypeFromPath(contentUrl);
     return mimeType.startsWith('video/');
   };
 
   return (
-    <View style={styles.postContainer}>
+    <View style={[styles.postContainer, {backgroundColor: theme.background}]}>
       <View style={styles.postHeader}>
         <View style={styles.userInfo}>
           <View style={styles.avatar}>
@@ -50,8 +55,8 @@ const PostItem: React.FC<PostItemProps> = ({
             </Text>
           </View>
           <View style={styles.userDetails}>
-            <Text style={styles.username}>{item.userId}</Text>
-            <Text style={styles.postMeta}>
+            <Text style={[styles.username, {color: theme.text}]}>{item.userId}</Text>
+            <Text style={[styles.postMeta, {color: theme.textSecondary}]}>
               {item.content.date} {'>'} {item.content.time} {'>'}{' '}
               {item.categories.join(', ')}
             </Text>
@@ -59,7 +64,7 @@ const PostItem: React.FC<PostItemProps> = ({
         </View>
       </View>
 
-      {item.text && <Text style={styles.postText}>{item.text}</Text>}
+      {item.text && <Text style={[styles.postText, {color: theme.text}]}>{item.text}</Text>}
 
       {item.content.contentUrl && (
         <View style={styles.contentContainer}>
@@ -99,29 +104,29 @@ const PostItem: React.FC<PostItemProps> = ({
       )}
 
       {item.location.locationName && (
-        <Text style={styles.location}>📍 {item.location.locationName}</Text>
+        <Text style={[styles.location, {color: theme.textSecondary}]}>📍 {item.location.locationName}</Text>
       )}
 
-      <View style={styles.interactionContainer}>
+      <View style={[styles.interactionContainer, {borderTopColor: theme.border}]}>
         <TouchableOpacity
           ref={emojiButtonRef}
           onPress={onEmojiButtonPress}
           delayLongPress={200}>
           <View style={styles.messageIconContainer}>
             {item.hasReactions ? (
-              <MessageFilledIcon width={22} height={22} />
+              <MessageFilledIcon width={22} height={22} color={theme.text} />
             ) : (
-              <MessageIcon width={22} height={22} />
+              <MessageIcon width={22} height={22} color={theme.text} />
             )}
           </View>
         </TouchableOpacity>
 
-        <View style={styles.inputContainer}>
+        <View style={[styles.inputContainer, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}]}>
           <TextInput
             ref={inputRef}
-            style={styles.textInput}
+            style={[styles.textInput, {color: theme.text}]}
             placeholder="send message.."
-            placeholderTextColor="#999"
+            placeholderTextColor={theme.textSecondary}
             value={commentText}
             onChangeText={onCommentChange}
             multiline
@@ -130,7 +135,7 @@ const PostItem: React.FC<PostItemProps> = ({
             onSubmitEditing={onSendComment}
           />
           <TouchableOpacity style={styles.sendButton} onPress={onSendComment}>
-            <SendIcon width={20} height={20} />
+            <SendIcon width={20} height={20} color={theme.text} />
           </TouchableOpacity>
         </View>
       </View>

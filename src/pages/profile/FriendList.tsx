@@ -8,8 +8,10 @@ import {
   Image,
   FlatList,
   Alert,
+  useColorScheme,
 } from 'react-native';
 import Footer from '@/components/Footer';
+import {Colors} from '@/styles/colors';
 import SearchIcon from '@/statics/icons/search.svg';
 import XIcon from '@/statics/icons/x.svg';
 import SendIcon from '@/statics/icons/send_friend.svg';
@@ -23,9 +25,8 @@ import {Friend} from '@/types/friendTypes';
 
 export default observer(function FriendList() {
   const [searchText, setSearchText] = useState('');
-  const [filteredFriends, setFilteredFriends] = useState<Friend[]>(
-    friendsStore.friendList,
-  );
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
@@ -33,19 +34,14 @@ export default observer(function FriendList() {
     friendsStore.fetchFriendList();
   }, []);
 
-  useEffect(() => {
-    if (searchText === '') {
-      setFilteredFriends(friendsStore.friendList);
-    } else {
-      setFilteredFriends(
-        friendsStore.friendList.filter(friend =>
-          `${friend.lastName} ${friend.firstName}`
-            .toLowerCase()
-            .includes(searchText.toLowerCase()),
-        ),
+  // MobX observable에서 직접 계산 (useEffect 대신)
+  const filteredFriends = searchText === ''
+    ? friendsStore.friendList
+    : friendsStore.friendList.filter(friend =>
+        `${friend.lastName} ${friend.firstName}`
+          .toLowerCase()
+          .includes(searchText.toLowerCase()),
       );
-    }
-  }, [searchText, friendsStore.friendList]);
 
   const handleFriendPress = async (friend: Friend) => {
     await friendsStore.fetchFriendProfile(friend.id);
@@ -74,7 +70,7 @@ export default observer(function FriendList() {
         style={styles.friendInfo}
         onPress={() => handleFriendPress(item)}>
         <Image source={{uri: item.imageUrl}} style={styles.profileImage} />
-        <Text style={styles.friendName}>
+        <Text style={[styles.friendName, {color: theme.text}]}>
           {item.lastName} {item.firstName}
         </Text>
       </TouchableOpacity>
@@ -82,27 +78,27 @@ export default observer(function FriendList() {
         <TouchableOpacity
           onPress={() => handleSend(item.id)}
           style={styles.iconButton}>
-          <SendIcon width={22} height={22} />
+          <SendIcon width={22} height={22} color={theme.text} />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => handleDelete(item.id)}
           style={styles.iconButton}>
-          <DeleteIcon width={22} height={22} />
+          <DeleteIcon width={22} height={22} color={theme.text} />
         </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.inputContainer}>
         <View style={styles.iconContainer}>
-          <SearchIcon width={20} height={20} color="#888" />
+          <SearchIcon width={20} height={20} color={theme.textSecondary} />
         </View>
         <TextInput
-          style={styles.input}
+          style={[styles.input, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f0f0f0', borderColor: theme.border, color: theme.text}]}
           placeholder="search your friend"
-          placeholderTextColor="#888"
+          placeholderTextColor={theme.textSecondary}
           value={searchText}
           onChangeText={setSearchText}
         />
@@ -110,12 +106,12 @@ export default observer(function FriendList() {
           <TouchableOpacity
             style={styles.clearIconContainer}
             onPress={() => setSearchText('')}>
-            <XIcon width={15} height={15} color="#888" />
+            <XIcon width={15} height={15} color={theme.textSecondary} />
           </TouchableOpacity>
         )}
       </View>
       <View>
-        <Text style={styles.listTitle}>
+        <Text style={[styles.listTitle, {color: theme.text}]}>
           Your Friends ({filteredFriends.length}/{friendsStore.friendCount})
         </Text>
         <FlatList

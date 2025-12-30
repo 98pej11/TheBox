@@ -132,7 +132,7 @@ export default observer(function ChatRooms() {
           style={[styles.swipeAction, styles.pinAction]}
           onPress={() => handlePin(chatRoom)}>
           <Text style={styles.swipeActionIcon}>
-            <PinIcon />
+            <PinIcon color="#666" />
           </Text>
         </TouchableOpacity>
 
@@ -141,7 +141,7 @@ export default observer(function ChatRooms() {
           style={[styles.swipeAction, styles.muteAction]}
           onPress={() => handleMute(chatRoom)}>
           <Text style={styles.swipeActionIcon}>
-            <DisableBellIcon></DisableBellIcon>
+            <DisableBellIcon color="#666" />
           </Text>
         </TouchableOpacity>
 
@@ -150,7 +150,7 @@ export default observer(function ChatRooms() {
           style={[styles.swipeAction, styles.deleteAction]}
           onPress={() => handleDelete(chatRoom)}>
           <Text style={styles.swipeActionIcon}>
-            <TrashIcon />
+            <TrashIcon color="#fff" />
           </Text>
         </TouchableOpacity>
       </View>
@@ -199,15 +199,15 @@ export default observer(function ChatRooms() {
           </View>
 
           <View style={styles.chatRoomInfo}>
-            <Text style={styles.userName}>{fullName}</Text>
-            <Text style={styles.lastMessage}>
+            <Text style={[styles.userName, {color: theme.text}]}>{fullName}</Text>
+            <Text style={[styles.lastMessage, {color: theme.textSecondary}]}>
               {item.messageInfo.isMyMessage ? '나: ' : ''}
               {item.messageInfo.content}
             </Text>
           </View>
 
           <View style={styles.rightContainer}>
-            <Text style={styles.timeText}>
+            <Text style={[styles.timeText, {color: theme.textSecondary}]}>
               {formatTime(item.messageInfo.createdAt)}
             </Text>
           </View>
@@ -247,26 +247,26 @@ export default observer(function ChatRooms() {
       <SafeAreaView style={[styles.safeArea, {backgroundColor: theme.background}]} />
 
       {/* 헤더 */}
-      <View style={styles.header}>
+      <View style={[styles.header, {borderBottomColor: theme.border}]}>
         <Text style={[styles.headerTitle, {color: theme.text}]}>채팅</Text>
       </View>
 
       {/* 검색바 */}
       <View style={styles.searchContainer}>
-        <View style={styles.searchBox}>
-          <SearchIcon width={16} height={16} style={styles.searchIcon} />
+        <View style={[styles.searchBox, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#F5F5F5'}]}>
+          <SearchIcon width={16} height={16} style={styles.searchIcon} color={theme.textSecondary} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, {color: theme.text}]}
             placeholder="친구 검색..."
             value={searchText}
             onChangeText={setSearchText}
-            placeholderTextColor="#999"
+            placeholderTextColor={theme.textSecondary}
           />
           {searchText.length > 0 && (
             <TouchableOpacity
               style={styles.clearButton}
               onPress={() => setSearchText('')}>
-              <Text style={styles.clearText}>×</Text>
+              <Text style={[styles.clearText, {color: theme.textSecondary}]}>×</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -287,7 +287,7 @@ export default observer(function ChatRooms() {
           refreshing={loading}
           onRefresh={fetchChatRooms}
           ListEmptyComponent={renderEmpty}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ItemSeparatorComponent={() => <View style={[styles.separator, {backgroundColor: theme.border}]} />}
         />
       )}
 

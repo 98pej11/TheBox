@@ -120,7 +120,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
           onPress={() => handleItemPress(item)}>
           <View style={styles.modalItemContainer}>
             <Text style={styles.checkmark}>
-              {isSelected ? <CheckIcon /> : ''}
+              {isSelected ? <CheckIcon color="#8426ee" /> : ''}
             </Text>
             <Text style={styles.modalText}>{displayText}</Text>
           </View>

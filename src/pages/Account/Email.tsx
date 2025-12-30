@@ -1,15 +1,19 @@
-import {TouchableOpacity, View, Text, TextInput} from 'react-native';
+import {TouchableOpacity, View, Text, TextInput, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
-import {styles as S} from './Create.styles';
+import {getStyles} from './Create.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import {useState} from 'react';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
+import {Colors} from '@/styles/colors';
 
 export default function Email() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const S = getStyles(colorScheme);
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const [email, setEmail] = useState('');
   const [isValid, setIsValid] = useState(false);
@@ -31,12 +35,13 @@ export default function Email() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <Text style={S.textA}>what’s your email</Text>
+          <Text style={S.textA}>what's your email</Text>
           <TextInput
             style={S.inputField}
             placeholder="Email"
+            placeholderTextColor={theme.placeholder}
             keyboardType="email-address"
-            autoCapitalize="none" // 대문자 변경 방지
+            autoCapitalize="none"
             onChangeText={handleEmailChange}
           />
         </View>

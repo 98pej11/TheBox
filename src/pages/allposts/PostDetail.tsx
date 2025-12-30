@@ -12,7 +12,9 @@ import {
   Dimensions,
   SafeAreaView,
   Alert,
+  useColorScheme,
 } from 'react-native';
+import {Colors} from '@/styles/colors';
 import {useRoute, useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
@@ -48,6 +50,8 @@ export default observer(function PostDetail() {
   const route = useRoute();
   const navigation = useNavigation();
   const {postId} = route.params as RouteParams;
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const [post, setPost] = useState<Post | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -144,9 +148,9 @@ export default observer(function PostDetail() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.topSafeArea}>
+      <SafeAreaView style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#0000ff" />
+          <ActivityIndicator size="large" color={theme.text} />
         </View>
       </SafeAreaView>
     );
@@ -154,11 +158,11 @@ export default observer(function PostDetail() {
 
   if (error || !post) {
     return (
-      <SafeAreaView style={styles.topSafeArea}>
-        <View style={styles.container}>
-          <View style={styles.header}>
+      <SafeAreaView style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
+        <View style={[styles.container, {backgroundColor: theme.background}]}>
+          <View style={[styles.header, {backgroundColor: theme.background}]}>
             <TouchableOpacity onPress={handleBack}>
-              <Text style={styles.backButton}>← 뒤로</Text>
+              <Text style={[styles.backButton, {color: theme.text}]}>← 뒤로</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.loadingContainer}>
@@ -179,10 +183,10 @@ export default observer(function PostDetail() {
   };
 
   return (
-    <SafeAreaView style={styles.topSafeArea}>
-      <View style={styles.container}>
-        <ScrollView style={styles.container}>
-          <View style={styles.postContainer}>
+    <SafeAreaView style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
+      <View style={[styles.container, {backgroundColor: theme.background}]}>
+        <ScrollView style={[styles.container, {backgroundColor: theme.background}]}>
+          <View style={[styles.postContainer, {backgroundColor: theme.background}]}>
             <View style={styles.postHeader}>
               <View style={styles.userInfo}>
                 <View style={styles.avatar}>
@@ -191,8 +195,8 @@ export default observer(function PostDetail() {
                   </Text>
                 </View>
                 <View style={styles.userDetails}>
-                  <Text style={styles.username}>{post.userId}</Text>
-                  <Text style={styles.postMeta}>
+                  <Text style={[styles.username, {color: theme.text}]}>{post.userId}</Text>
+                  <Text style={[styles.postMeta, {color: theme.textSecondary}]}>
                     {date} {'>'} {time} {'>'} {post.categories.join(', ')}
                   </Text>
                 </View>
@@ -200,11 +204,11 @@ export default observer(function PostDetail() {
               <TouchableOpacity
                 style={styles.deleteButton}
                 onPress={() => handleDeletePost(post.id)}>
-                <TrashIcon width={20} height={20} color="#666" />
+                <TrashIcon width={20} height={20} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
 
-            {post.text && <Text style={styles.postText}>{post.text}</Text>}
+            {post.text && <Text style={[styles.postText, {color: theme.text}]}>{post.text}</Text>}
 
             {post.content.contentUrl && (
               <View style={styles.contentContainer}>
@@ -223,22 +227,22 @@ export default observer(function PostDetail() {
             )}
 
             {post.location.locationName && (
-              <Text style={styles.location}>
+              <Text style={[styles.location, {color: theme.textSecondary}]}>
                 📍 {post.location.locationName}
               </Text>
             )}
 
-            <View style={styles.interactionContainer}>
+            <View style={[styles.interactionContainer, {borderTopColor: theme.border}]}>
               <TouchableOpacity onPress={() => setIsOpen(true)}>
                 <Text style={styles.emojiButton}>{selectedEmoji || '❔'}</Text>
               </TouchableOpacity>
 
-              <View style={styles.inputContainer}>
+              <View style={[styles.inputContainer, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}]}>
                 <TextInput
                   ref={inputRef}
-                  style={styles.textInput}
+                  style={[styles.textInput, {color: theme.text}]}
                   placeholder="send message.."
-                  placeholderTextColor="#999"
+                  placeholderTextColor={theme.textSecondary}
                   value={commentText}
                   onChangeText={handleCommentChange}
                   multiline

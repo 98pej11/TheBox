@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <View style={[S.container, {backgroundColor: theme.background}]}>
       <View style={S.logoContainer}>
-        <Logo />
+        <Logo fill={theme.text} color={theme.text} />
       </View>
       <View style={S.buttonBox}>
         <TouchableOpacity
@@ -24,9 +24,17 @@ export default function Home() {
           <Text style={S.buttonTextA}>Sign In</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={S.buttonB}
+          style={[
+            S.buttonB,
+            {
+              backgroundColor: theme.buttonSecondary,
+              borderColor: theme.buttonSecondaryBorder,
+            },
+          ]}
           onPress={() => navigation.navigate('Email')}>
-          <Text style={S.buttonTextB}>Create on Account</Text>
+          <Text style={[S.buttonTextB, {color: theme.buttonTextSecondary}]}>
+            Create on Account
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

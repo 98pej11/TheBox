@@ -92,7 +92,7 @@ function App(): React.JSX.Element {
 
       if (targetChatRoom) {
         chatStore.setSelectedChatRoom(targetChatRoom);
-        navigationRef.current?.navigate('ChatRoom');
+        navigationRef.current?.navigate({name: 'ChatRoom'} as never);
       }
     } catch (error) {
       console.error('❌ 채팅방 이동 실패:', error);
@@ -103,9 +103,10 @@ function App(): React.JSX.Element {
     shadowColor: 'transparent',
     elevation: 0,
     borderBottomWidth: 0,
-    headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
     backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
   };
+
+  const globalHeaderTintColor = colorScheme === 'dark' ? '#ffffff' : '#000000';
 
   const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
 
@@ -118,6 +119,7 @@ function App(): React.JSX.Element {
           screenOptions={{
             headerStyle: globalHeaderStyle,
             headerShadowVisible: false,
+            headerTintColor: globalHeaderTintColor,
           }}>
           <Stack.Screen
             name="Home"
@@ -200,7 +202,6 @@ function App(): React.JSX.Element {
             options={{
               headerTitle: 'Post Detail',
               headerBackTitle: '',
-              headerTintColor: '#000000',
             }}
           />
           <Stack.Screen
@@ -209,7 +210,6 @@ function App(): React.JSX.Element {
             options={{
               headerTitle: '최근 삭제된 게시물',
               headerBackTitle: '',
-              headerTintColor: '#000000',
             }}
           />
           <Stack.Screen

@@ -1,5 +1,22 @@
 import axios from 'axios';
-import {accountStore} from '../stores/accountStore'; // accessToken을 가져오는 부분
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {accountStore} from '../stores/accountStore';
+import {postRefreshToken} from './postRefreshToken';
+import {runInAction} from 'mobx';
+
+let isRefreshing = false;
+let failedQueue: Array<{resolve: (value?: unknown) => void; reject: (reason?: any) => void}> = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach(prom => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
 
 const axiosInstance1 = axios.create({
   baseURL: 'http://43.203.49.193:8000',
@@ -41,35 +58,76 @@ axiosInstance1.interceptors.request.use(
 
 axiosInstance1.interceptors.response.use(
   response => {
-    // console.log('✅ [API 응답 성공]:', response);
     return response;
   },
   async error => {
-    // console.error('❌ [API 요청 오류]:', error);
-
     const originalRequest = error.config;
 
     // 401 에러이고, 아직 재시도하지 않은 경우
     if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        // 이미 토큰 갱신 중이면 큐에 추가
+        return new Promise((resolve, reject) => {
+          failedQueue.push({resolve, reject});
+        }).then(token => {
+          originalRequest.headers.Authorization = `Bearer ${token}`;
+          return axiosInstance1(originalRequest);
+        }).catch(err => {
+          return Promise.reject(err);
+        });
+      }
+
       originalRequest._retry = true;
+      isRefreshing = true;
 
-      // refreshToken 관련 코드 삭제
+      const refreshToken = accountStore.refreshToken;
 
-      // console.warn('⚠️ 401 에러 발생, refreshToken 사용 안 함');
+      if (!refreshToken) {
+        console.warn('⚠️ refreshToken 없음, 로그아웃 처리');
+        isRefreshing = false;
+        return Promise.reject(error);
+      }
 
-      // refreshToken이 없으면 그냥 에러 반환
-      return Promise.reject(error);
+      try {
+        console.log('🔄 토큰 갱신 시도...');
+        const response = await postRefreshToken(refreshToken);
+        const newAccessToken = response.accessToken;
+        const newRefreshToken = response.refreshToken || refreshToken;
+
+        // 토큰 업데이트
+        runInAction(() => {
+          accountStore.accessToken = newAccessToken;
+          accountStore.refreshToken = newRefreshToken;
+        });
+
+        await AsyncStorage.setItem('accessToken', newAccessToken);
+        await AsyncStorage.setItem('refreshToken', newRefreshToken);
+
+        console.log('✅ 토큰 갱신 성공');
+
+        // 대기 중인 요청들 처리
+        processQueue(null, newAccessToken);
+
+        // 원래 요청 재시도
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        return axiosInstance1(originalRequest);
+      } catch (refreshError) {
+        console.error('❌ 토큰 갱신 실패:', refreshError);
+        processQueue(refreshError, null);
+
+        // 토큰 갱신 실패 시 로그아웃 처리
+        runInAction(() => {
+          accountStore.accessToken = '';
+          accountStore.refreshToken = '';
+          accountStore.userId = null;
+        });
+        await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'userId']);
+
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
     }
-
-    // if (error.response) {
-    //   console.error('📌 서버 응답 상태:', error.response.status);
-    //   console.error('📌 서버 응답 데이터:', error.response.data);
-    //   console.error('📌 응답 헤더:', error.response.headers);
-    // } else if (error.request) {
-    //   console.error('📌 요청은 갔지만 응답 없음:', error.request);
-    // } else {
-    //   console.error('📌 요청 설정 오류:', error.message);
-    // }
 
     return Promise.reject(error);
   },

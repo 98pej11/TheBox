@@ -7,6 +7,7 @@ import {
   Image,
   StyleSheet,
   ScrollView,
+  useColorScheme,
 } from 'react-native';
 import {launchImageLibrary} from 'react-native-image-picker';
 import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
@@ -16,9 +17,12 @@ import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
 import {uploadImageToS3} from '@/utils/uploadUtils';
+import {Colors} from '@/styles/colors';
 
 const ProfileEdit = observer(() => {
   const navigation = useNavigation();
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const [nickname, setNickname] = useState(accountStore.loginId || '');
   const [profileMessage, setProfileMessage] = useState(
@@ -82,13 +86,13 @@ const ProfileEdit = observer(() => {
     }
   };
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.profileImageContainer}>
         <TouchableOpacity onPress={requestGalleryPermission}>
           {accountStore.userProfile.profileImageUrl ? (
             <Image
               source={{uri: accountStore.userProfile.profileImageUrl}}
-              style={styles.profileImage}
+              style={[styles.profileImage, {borderColor: theme.border}]}
             />
           ) : (
             <View style={styles.defaultProfileContainer}>
@@ -101,33 +105,36 @@ const ProfileEdit = observer(() => {
 
       <View style={styles.form}>
         <View style={styles.row}>
-          <Text style={styles.rowLabel}>닉네임</Text>
+          <Text style={[styles.rowLabel, {color: theme.text}]}>닉네임</Text>
           <TextInput
             value={nickname}
             onChangeText={setNickname}
-            style={styles.input}
+            style={[styles.input, {borderColor: theme.border, color: theme.text, backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff'}]}
             placeholder="닉네임을 입력하세요"
+            placeholderTextColor={theme.textSecondary}
           />
         </View>
 
         <View style={styles.row}>
-          <Text style={styles.rowLabel}>소개글</Text>
+          <Text style={[styles.rowLabel, {color: theme.text}]}>소개글</Text>
           <TextInput
             value={profileMessage}
             onChangeText={setProfileMessage}
-            style={[styles.input, {height: 100, textAlignVertical: 'top'}]}
+            style={[styles.input, {height: 100, textAlignVertical: 'top', borderColor: theme.border, color: theme.text, backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff'}]}
             placeholder="소개글을 입력하세요"
+            placeholderTextColor={theme.textSecondary}
             multiline
           />
         </View>
 
         <View style={styles.row}>
-          <Text style={styles.rowLabel}>링크</Text>
+          <Text style={[styles.rowLabel, {color: theme.text}]}>링크</Text>
           <TextInput
             value={profileLink}
             onChangeText={setProfileLink}
-            style={styles.input}
+            style={[styles.input, {borderColor: theme.border, color: theme.text, backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff'}]}
             placeholder="링크를 입력하세요"
+            placeholderTextColor={theme.textSecondary}
           />
         </View>
       </View>

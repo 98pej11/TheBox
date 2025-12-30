@@ -6,14 +6,14 @@ import PostList from '@/pages/profile/PostList';
 import Menu from '@/pages/profile/Menu';
 import {observer} from 'mobx-react-lite';
 import {accountStore} from '@/stores/accountStore';
-import {RouteProp, useRoute} from '@react-navigation/native';
+import {RouteProp} from '@react-navigation/native';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Colors} from '@/styles/colors';
 
 type FeedRouteProp = RouteProp<RootStackParamList, 'FriendFeed'>;
 
 interface FeedProps {
-  userId?: number; // undefined면 내 피드, 있으면 친구 피드
+  userId?: number;
 }
 
 export default observer(function Feed({userId}: FeedProps) {
@@ -28,7 +28,8 @@ export default observer(function Feed({userId}: FeedProps) {
   }, [accountStore.accessToken, isOwnProfile]);
 
   return (
-    <SafeAreaView style={[styles.container, {backgroundColor: theme.background}]}>
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: theme.background}]}>
       <Menu />
       <Profile isOwnProfile={isOwnProfile} userId={userId} />
       <PostList type={isOwnProfile ? 'my' : 'friend'} userId={userId} />

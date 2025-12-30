@@ -71,9 +71,13 @@ class AccountStore {
     }
   }
 
-  async setLogin() {
+  async setLogin(): Promise<boolean> {
     try {
       const res = await postLogin(this.loginId, this.password);
+
+      if (!res || !res.accessToken) {
+        throw new Error('로그인 응답이 올바르지 않습니다.');
+      }
 
       runInAction(() => {
         this.accessToken = res.accessToken;
@@ -94,24 +98,27 @@ class AccountStore {
 
         await AsyncStorage.setItem('userId', this.myInfo.id.toString());
 
-        // const {websocketStore} = require('@/stores/websocketStore');
-        // websocketStore.connect(this.myInfo.id);
-        // chatStore.subscribeToMessages();
+        const {websocketStore} = require('@/stores/websocketStore');
+        websocketStore.connect(this.myInfo.id);
+        chatStore.subscribeToMessages();
 
-        // const {
-        //   postNotificationStore,
-        // } = require('@/stores/postNotificationStore');
+        const {
+          postNotificationStore,
+        } = require('@/stores/postNotificationStore');
 
-        // try {
-        //   await postNotificationStore.fetchNotifications();
-        //   // TODO: SSE 서버(포트 8001) 준비되면 활성화
-        //   // postNotificationStore.connectSSE();
-        // } catch (error) {
-        //   console.error('⚠️ 알림 로드 실패 (무시):', error);
-        // }
+        try {
+          await postNotificationStore.fetchNotifications();
+        } catch (error) {
+          console.error('⚠️ 알림 로드 실패 (무시):', error);
+        }
+
+        return true;
       }
+
+      throw new Error('사용자 정보를 불러올 수 없습니다.');
     } catch (error) {
       console.error('❌ 로그인 실패:', error);
+      throw error;
     }
   }
 
@@ -124,21 +131,20 @@ class AccountStore {
           this.userId = this.myInfo.id;
         });
 
-        // const {websocketStore} = require('@/stores/websocketStore');
-        // websocketStore.connect(this.myInfo.id);
-        // chatStore.subscribeToMessages();
+        const {websocketStore} = require('@/stores/websocketStore');
+        websocketStore.connect(this.myInfo.id);
+        chatStore.subscribeToMessages();
 
-        // const {
-        //   postNotificationStore,
-        // } = require('@/stores/postNotificationStore');
+        const {
+          postNotificationStore,
+        } = require('@/stores/postNotificationStore');
 
-        // try {
-        //   await postNotificationStore.fetchNotifications();
-        //   // TODO: SSE 서버(포트 8001) 준비되면 활성화
-        //   // postNotificationStore.connectSSE();
-        // } catch (error) {
-        //   console.error('⚠️ 알림 로드 실패 (무시):', error);
-        // }
+        try {
+          await postNotificationStore.fetchNotifications();
+          // postNotificationStore.connectSSE(); // SSE 비활성화 (서버 heartbeat 미지원)
+        } catch (error) {
+          console.error('⚠️ 알림 로드 실패 (무시):', error);
+        }
 
         return true;
       } else {
@@ -239,7 +245,7 @@ class AccountStore {
         this.myInfo = response;
       });
     } catch (error) {
-      console.error('❌ 내 정보 조회 실패:', error);
+      console.warn('⚠️ 내 정보 조회 실패 (토큰 만료 가능):', error);
     }
   }
 

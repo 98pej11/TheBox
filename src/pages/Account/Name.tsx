@@ -1,15 +1,19 @@
-import {TouchableOpacity, View, Text, TextInput} from 'react-native';
+import {TouchableOpacity, View, Text, TextInput, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
-import {styles as S} from './Create.styles';
+import {getStyles} from './Create.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
+import {Colors} from '@/styles/colors';
 
 export default observer(function Name() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const S = getStyles(colorScheme);
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const isValid =
     accountStore.userInfo.firstName && accountStore.userInfo.lastName;
@@ -22,6 +26,7 @@ export default observer(function Name() {
           <TextInput
             style={S.inputField}
             placeholder="first name"
+            placeholderTextColor={theme.placeholder}
             keyboardType="default"
             value={accountStore.userInfo.firstName}
             onChangeText={text => (accountStore.userInfo.firstName = text)}
@@ -29,6 +34,7 @@ export default observer(function Name() {
           <TextInput
             style={S.inputField}
             placeholder="last name"
+            placeholderTextColor={theme.placeholder}
             keyboardType="default"
             value={accountStore.userInfo.lastName}
             onChangeText={text => (accountStore.userInfo.lastName = text)}

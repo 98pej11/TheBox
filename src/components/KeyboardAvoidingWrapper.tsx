@@ -5,7 +5,9 @@ import {
   Platform,
   StyleSheet,
   ViewStyle,
+  useColorScheme,
 } from 'react-native';
+import {Colors} from '@/styles/colors';
 
 interface KeyboardAvoidingWrapperProps {
   children: React.ReactNode;
@@ -18,9 +20,12 @@ const KeyboardAvoidingWrapper: React.FC<KeyboardAvoidingWrapperProps> = ({
   style,
   customOffset,
 }) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
   return (
     <KeyboardAvoidingView
-      style={[styles.container, style]}
+      style={[styles.container, {backgroundColor: theme.background}, style]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={
         customOffset ?? (Platform.OS === 'ios' ? 80 : 20)

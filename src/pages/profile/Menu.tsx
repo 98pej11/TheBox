@@ -6,7 +6,9 @@ import {
   StyleSheet,
   Modal,
   TouchableWithoutFeedback,
+  useColorScheme,
 } from 'react-native';
+import {Colors} from '@/styles/colors';
 import CameraIcon from '@/statics/icons/semi_camera.svg';
 import MenuIcon from '@/statics/icons/menu.svg';
 import UserIcon from '@/statics/icons/menu_user.svg';
@@ -21,6 +23,8 @@ import {postNotificationStore} from '@/stores/postNotificationStore';
 const Menu = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [modalVisible, setModalVisible] = useState(false);
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const openModal = () => {
     setModalVisible(true);
@@ -57,14 +61,14 @@ const Menu = () => {
   };
 
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, {backgroundColor: theme.background}]}>
       <View style={styles.leftContainer} />
       <View style={styles.rightContainer}>
         <TouchableOpacity style={styles.iconButton}>
-          <CameraIcon width={25} height={25} />
+          <CameraIcon width={25} height={25} color={theme.text} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconButton} onPress={openModal}>
-          <MenuIcon width={25} height={25} />
+          <MenuIcon width={25} height={25} color={theme.text} />
         </TouchableOpacity>
       </View>
       <Modal
@@ -73,25 +77,25 @@ const Menu = () => {
         onRequestClose={closeModal}>
         <TouchableWithoutFeedback onPress={closeModal}>
           <View style={styles.modalOverlay}>
-            <View style={styles.modalContent1}>
-              <TouchableOpacity style={styles.menuItem}>
-                <UserIcon width={20} height={20} style={styles.iconMargin} />
-                <Text style={styles.modalText}>계정 관리</Text>
+            <View style={[styles.modalContent1, {backgroundColor: colorScheme === 'dark' ? 'rgba(30, 30, 30, 0.95)' : 'rgba(255, 255, 255, 0.9)', borderTopColor: theme.border}]}>
+              <TouchableOpacity style={[styles.menuItem, {borderBottomColor: theme.border}]}>
+                <UserIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
+                <Text style={[styles.modalText, {color: theme.text}]}>계정 관리</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.menuItem}
+                style={[styles.menuItem, {borderBottomColor: theme.border}]}
                 onPress={handleDeletedPosts}>
-                <TrashIcon width={20} height={20} style={styles.iconMargin} />
-                <Text style={styles.modalText}>최근 삭제된 게시물</Text>
+                <TrashIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
+                <Text style={[styles.modalText, {color: theme.text}]}>최근 삭제된 게시물</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleLogout}
                 style={styles.lastMenuItem}>
-                <LogoutIcon width={20} height={20} style={styles.iconMargin} />
+                <LogoutIcon width={20} height={20} style={styles.iconMargin} color="#ff0000" />
                 <Text style={styles.logoutText}>로그아웃</Text>
               </TouchableOpacity>
             </View>
-            <View style={styles.modalContent2}>
+            <View style={[styles.modalContent2, {backgroundColor: colorScheme === 'dark' ? 'rgba(30, 30, 30, 0.95)' : 'rgba(255, 255, 255, 0.9)', borderTopColor: theme.border}]}>
               <TouchableOpacity onPress={closeModal}>
                 <Text style={styles.cancelText}>cancel</Text>
               </TouchableOpacity>

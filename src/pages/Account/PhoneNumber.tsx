@@ -1,42 +1,48 @@
-import {TouchableOpacity, View, Text, TextInput} from 'react-native';
+import {TouchableOpacity, View, Text, TextInput, useColorScheme} from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
-import {styles as S} from './Create.styles';
+import {getStyles} from './Create.styles';
 import React, {useState} from 'react';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
+import {Colors} from '@/styles/colors';
 
 export default function PhoneNumber() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const S = getStyles(colorScheme);
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [countryCode, setCountryCode] = useState('+82'); // 기본값을 +82로 설정
+  const [countryCode, setCountryCode] = useState('+82');
 
   return (
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <Text style={S.textA}>what’s your number</Text>
+          <Text style={S.textA}>what's your number</Text>
           <View style={S.countryCodeBox}>
             <RNPickerSelect
               onValueChange={value => setCountryCode(value)}
               items={[
-                {label: '+1', value: '+1'}, // 미국
-                {label: '+82', value: '+82'}, // 한국
-                {label: '+44', value: '+44'}, // 영국
+                {label: '+1', value: '+1'},
+                {label: '+82', value: '+82'},
+                {label: '+44', value: '+44'},
               ]}
               value={countryCode}
               style={{
-                inputIOS: S.picker,
-                inputAndroid: S.picker,
+                inputIOS: {...S.picker, color: theme.text},
+                inputAndroid: {...S.picker, color: theme.text},
               }}
             />
             <TextInput
               placeholder="Number or Email"
+              placeholderTextColor={theme.placeholder}
               keyboardType="email-address"
-              onChangeText={text => accountStore.setLoginId(text)} // store의 값 변경
+              style={{color: theme.text, flex: 1}}
+              onChangeText={text => accountStore.setLoginId(text)}
             />
           </View>
         </View>

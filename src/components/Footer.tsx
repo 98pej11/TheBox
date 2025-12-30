@@ -1,5 +1,6 @@
-import React, {useState} from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
+import React from 'react';
+import {View, Text, TouchableOpacity, StyleSheet, Image, useColorScheme} from 'react-native';
+import {Colors} from '@/styles/colors';
 import {useNavigation, useNavigationState} from '@react-navigation/native';
 
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
@@ -27,6 +28,8 @@ const icons = [
 const Footer = observer(() => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const hasProfileImage = accountStore.userProfile.profileImageUrl !== '';
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   // 현재 화면 이름 가져오기
   const currentRouteName = useNavigationState(state => {
@@ -52,7 +55,7 @@ const Footer = observer(() => {
   };
 
   return (
-    <View style={styles.footer}>
+    <View style={[styles.footer, {backgroundColor: theme.background, borderColor: theme.border}]}>
       {icons.map(({Icon, FillIcon, label}, index) => {
         const isActive = currentRouteName === label;
         const IconComponent = isActive ? FillIcon : Icon;
@@ -61,7 +64,7 @@ const Footer = observer(() => {
             key={index}
             style={styles.menuItem}
             onPress={() => handlePress(label)}>
-            <IconComponent width={26} height={26} />
+            <IconComponent width={26} height={26} color={theme.text} />
           </TouchableOpacity>
         );
       })}

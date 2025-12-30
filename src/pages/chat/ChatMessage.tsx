@@ -301,14 +301,14 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                     <TouchableOpacity
                       style={styles.optionItem}
                       onPress={handleReply}>
-                      <ReplyIcon width={18} height={18} />
+                      <ReplyIcon width={18} height={18} color="#000" />
                       <Text style={styles.optionText}>답글 달기</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
                       style={[styles.optionItem, styles.optionItemLast]}
                       onPress={handleCopy}>
-                      <CopyIcon width={18} height={18} />
+                      <CopyIcon width={18} height={18} color="#000" />
                       <Text style={styles.optionText}>복사</Text>
                     </TouchableOpacity>
                   </View>

@@ -4,20 +4,21 @@ import {
   Text,
   TextInput,
   StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
   Alert,
+  useColorScheme,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
-import {useState} from 'react';
 import {accountStore} from '@/stores/accountStore';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
+import {Colors} from '@/styles/colors';
 
 export default observer(function Login() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const handleIdChange = (value: string) => {
     accountStore.loginId = value;
@@ -28,12 +29,20 @@ export default observer(function Login() {
   };
 
   const handleLogin = async () => {
+    if (!accountStore.loginId || !accountStore.password) {
+      Alert.alert('입력 오류', '이메일과 비밀번호를 입력해주세요.');
+      return;
+    }
+
     try {
       await accountStore.setLogin();
       navigation.navigate('MyFeed');
     } catch (error) {
       console.log('로그인 오류:', error);
-      Alert.alert('오류', '로그인 중 오류가 발생했습니다.');
+      Alert.alert(
+        '로그인 실패',
+        '이메일 또는 비밀번호가 올바르지 않습니다.\n다시 입력해주세요.',
+      );
     }
   };
 
@@ -42,15 +51,31 @@ export default observer(function Login() {
       <View style={styles.content}>
         <View style={styles.inputBox}>
           <TextInput
-            style={styles.inputField}
+            style={[
+              styles.inputField,
+              {
+                backgroundColor: theme.inputBackground,
+                borderColor: theme.inputBorder,
+                color: theme.text,
+              },
+            ]}
             placeholder="Number or Email"
+            placeholderTextColor={theme.placeholder}
             keyboardType="email-address"
             value={accountStore.loginId}
             onChangeText={handleIdChange}
           />
           <TextInput
-            style={styles.inputField}
+            style={[
+              styles.inputField,
+              {
+                backgroundColor: theme.inputBackground,
+                borderColor: theme.inputBorder,
+                color: theme.text,
+              },
+            ]}
             placeholder="Password"
+            placeholderTextColor={theme.placeholder}
             secureTextEntry={true}
             value={accountStore.password}
             onChangeText={handlePasswordChange}
@@ -59,8 +84,18 @@ export default observer(function Login() {
       </View>
 
       <View style={styles.buttonBox}>
-        <TouchableOpacity style={styles.buttonB} onPress={handleLogin}>
-          <Text style={styles.buttonTextB}>Continue</Text>
+        <TouchableOpacity
+          style={[
+            styles.buttonB,
+            {
+              backgroundColor: theme.buttonSecondary,
+              borderColor: theme.buttonSecondaryBorder,
+            },
+          ]}
+          onPress={handleLogin}>
+          <Text style={[styles.buttonTextB, {color: theme.buttonTextSecondary}]}>
+            Continue
+          </Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingWrapper>
@@ -87,8 +122,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 70,
   },
   inputField: {
-    backgroundColor: '#F2F2F7',
-    borderColor: '#CDCCCC',
     borderWidth: 1,
     height: 50,
     padding: 15,
@@ -98,8 +131,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonB: {
-    backgroundColor: '#fff',
-    borderColor: '#cdcbcb',
     borderWidth: 1,
     height: 50,
     padding: 10,
@@ -113,7 +144,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   buttonTextB: {
-    color: '#797979',
     fontSize: 16,
   },
 });

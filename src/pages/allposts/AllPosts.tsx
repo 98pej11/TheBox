@@ -49,6 +49,7 @@ export default observer(function AllPosts() {
   const emojiReactions = useEmojiReactions();
 
   useEffect(() => {
+    console.log('요기');
     postStore.fetchAllPosts();
   }, []);
 
@@ -94,7 +95,9 @@ export default observer(function AllPosts() {
   if (postStore.isLoading && !postStore.posts.length) {
     return (
       <View style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
-        <SafeAreaView style={[styles.topOnly, {backgroundColor: theme.background}]} />
+        <SafeAreaView
+          style={[styles.topOnly, {backgroundColor: theme.background}]}
+        />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.text} />
         </View>
@@ -104,19 +107,21 @@ export default observer(function AllPosts() {
 
   return (
     <View style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
-      <SafeAreaView style={[styles.topOnly, {backgroundColor: theme.background}]} />
+      <SafeAreaView
+        style={[styles.topOnly, {backgroundColor: theme.background}]}
+      />
       <KeyboardAvoidingWrapper>
         {/* Header */}
         <View style={[styles.header, {backgroundColor: theme.background}]}>
-          <LogoIcon />
+          <LogoIcon fill={theme.text} color={theme.text} />
           <View style={styles.headerIcons}>
             <TouchableOpacity style={styles.iconButton}>
-              <SearchIcon />
+              <SearchIcon color={theme.text} />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.iconButton}
               onPress={() => navigation.navigate('Notifications')}>
-              <NoticeIcon />
+              <NoticeIcon color={theme.text} />
             </TouchableOpacity>
           </View>
         </View>

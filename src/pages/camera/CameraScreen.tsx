@@ -394,13 +394,13 @@ export default function CameraScreen() {
           <View style={[styles.buttonBox]}>
             <TouchableOpacity onPress={handleRetake}>
               <View style={{alignItems: 'center', gap: 3}}>
-                <CameraRevertIcon />
+                <CameraRevertIcon color="#fff" />
                 <Text style={styles.bottomText}>retake</Text>
               </View>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleConfirm}>
               <View style={{alignItems: 'center', gap: 3}}>
-                <CameraUploadIcon />
+                <CameraUploadIcon color="#fff" />
                 <Text style={styles.bottomText}>upload</Text>
               </View>
             </TouchableOpacity>
@@ -467,17 +467,17 @@ export default function CameraScreen() {
       <TouchableOpacity
         style={styles.closeButton}
         onPress={() => navigation.goBack()}>
-        <CameraCloseIcon />
+        <CameraCloseIcon color="#fff" />
       </TouchableOpacity>
 
       {/* 카메라 전환 버튼 */}
       <TouchableOpacity style={styles.switchButton} onPress={toggleCameraType}>
-        <CameraSwitchIcon />
+        <CameraSwitchIcon color="#fff" />
       </TouchableOpacity>
 
       {/* 플래시 버튼 */}
       <TouchableOpacity style={styles.flashButton} onPress={toggleFlashMode}>
-        <CameraFlashIcon />
+        <CameraFlashIcon color="#fff" />
         {flashMode !== 'off' && (
           <View style={styles.flashModeIndicator}>
             <Text style={styles.flashModeText}>
