@@ -112,7 +112,9 @@ export default observer(function Profile({
               onPress={handleFriendsButtonPress}>
               <Text style={[styles.buttonText, {color: theme.text}]}>친구 관리</Text>
             </TouchableOpacity>
-            <PlusFriendIcon color={theme.text} />
+            <TouchableOpacity onPress={() => navigation.navigate('AddFriend')}>
+              <PlusFriendIcon color={theme.text} />
+            </TouchableOpacity>
           </>
         ) : (
           <TouchableOpacity

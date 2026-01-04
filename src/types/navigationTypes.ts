@@ -22,4 +22,5 @@ export type RootStackParamList = {
   Chat: undefined;
   ChatRoom: {roomId?: number};
   Notifications: undefined;
+  AddFriend: undefined;
 };

@@ -35,6 +35,7 @@ import NewPost from '@/pages/camera/NewPost';
 import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
+import AddFriend from '@/pages/profile/AddFriend';
 import Notifications from '@/pages/notifications/Notifications';
 import {InAppNotification} from '@/components/InAppNotification';
 import {getChatRooms} from '@/apis/getChatRooms';
@@ -275,6 +276,18 @@ function App(): React.JSX.Element {
             component={Notifications}
             options={{
               headerTitle: 'Notifications',
+              headerBackTitle: '',
+              headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+              headerStyle: {
+                backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
+              },
+            }}
+          />
+          <Stack.Screen
+            name="AddFriend"
+            component={AddFriend}
+            options={{
+              headerTitle: 'Add Your Bestfriend',
               headerBackTitle: '',
               headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
               headerStyle: {
