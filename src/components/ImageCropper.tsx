@@ -7,7 +7,9 @@ import {
   Dimensions,
   PanResponder,
   Animated,
+  useColorScheme,
 } from 'react-native';
+import {Colors} from '@/styles/colors';
 
 interface ImageCropperProps {
   photo?: string;
@@ -22,11 +24,14 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
   onGestureStart,
   onGestureEnd,
 }) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
   if (!photo) {
     return (
       <View style={styles.cropContainer}>
-        <View style={styles.imageContainer}>
-          <Text style={styles.errorText}>이미지가 없습니다.</Text>
+        <View style={[styles.imageContainer, {backgroundColor: theme.background}]}>
+          <Text style={[styles.errorText, {color: theme.textSecondary}]}>이미지가 없습니다.</Text>
         </View>
       </View>
     );
@@ -285,6 +290,7 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
         style={[
           styles.imageContainer,
           containerStyle,
+          {backgroundColor: theme.background},
           imageOrientation === 'landscape' && styles.landscapeContainer,
         ]}
         {...panResponder.panHandlers}>

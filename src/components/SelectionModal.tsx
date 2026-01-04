@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {
   Modal,
   View,
@@ -7,9 +7,16 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   ScrollView,
+  useColorScheme,
+  Platform,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
-import {getModalData} from '@/statics/data/modalData';
+import Geolocation from 'react-native-geolocation-service';
+import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
+import {getModalData, LocationOption} from '@/statics/data/modalData';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
+import {Colors} from '@/styles/colors';
 interface SelectionModalProps {
   visible: boolean;
   modalType: 'category' | 'mention' | 'location' | null;
@@ -37,6 +44,56 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
   onCancel,
   onToggleItem,
 }) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+  const isDark = colorScheme === 'dark';
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
+
+  // 위치 권한 요청
+  const requestLocationPermission = async (): Promise<boolean> => {
+    try {
+      const permission = Platform.OS === 'ios'
+        ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+        : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+
+      const result = await request(permission);
+      return result === RESULTS.GRANTED;
+    } catch (error) {
+      console.error('위치 권한 요청 실패:', error);
+      return false;
+    }
+  };
+
+  // 현재 위치 가져오기
+  const getCurrentLocation = async (): Promise<{latitude: number; longitude: number} | null> => {
+    const hasPermission = await requestLocationPermission();
+    if (!hasPermission) {
+      Alert.alert('권한 필요', '위치 정보를 사용하려면 위치 권한이 필요합니다.');
+      return null;
+    }
+
+    return new Promise((resolve) => {
+      Geolocation.getCurrentPosition(
+        (position) => {
+          resolve({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+          });
+        },
+        (error) => {
+          console.error('위치 가져오기 실패:', error);
+          Alert.alert('오류', '현재 위치를 가져올 수 없습니다.');
+          resolve(null);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000,
+        }
+      );
+    });
+  };
+
   // 모달 타이틀 가져오기
   const getModalTitle = (): string => {
     switch (modalType) {
@@ -78,13 +135,31 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
   };
 
   // 아이템 클릭 핸들러
-  const handleItemPress = (item: any) => {
+  const handleItemPress = async (item: any) => {
     if (modalType === 'mention' && typeof item === 'object') {
       // mention인 경우 친구 ID를 전달
       onToggleItem(item.id);
     } else if (modalType === 'location' && typeof item === 'object') {
-      // location인 경우 전체 객체를 전달
-      onToggleItem(item);
+      // location인 경우
+      if (item.isCurrentLocation) {
+        // 현재 위치를 선택한 경우 GPS에서 좌표 가져오기
+        setIsLoadingLocation(true);
+        const coords = await getCurrentLocation();
+        setIsLoadingLocation(false);
+
+        if (coords) {
+          const locationData = {
+            locationName: '현재 위치',
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          };
+          console.log('📍 현재 위치:', locationData);
+          onToggleItem(locationData);
+        }
+      } else {
+        // 일반 위치를 선택한 경우 전체 객체를 전달
+        onToggleItem(item);
+      }
     } else {
       // category인 경우 아이템 자체를 전달
       onToggleItem(item);
@@ -116,13 +191,13 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
       return (
         <TouchableOpacity
           key={index}
-          style={[styles.modelItem, isLast && {borderBottomWidth: 0}]}
+          style={[styles.modelItem, {borderBottomColor: theme.border}, isLast && {borderBottomWidth: 0}]}
           onPress={() => handleItemPress(item)}>
           <View style={styles.modalItemContainer}>
             <Text style={styles.checkmark}>
               {isSelected ? <CheckIcon color="#8426ee" /> : ''}
             </Text>
-            <Text style={styles.modalText}>{displayText}</Text>
+            <Text style={[styles.modalText, {color: theme.text}]}>{displayText}</Text>
           </View>
         </TouchableOpacity>
       );
@@ -134,22 +209,29 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.modalOverlay}>
           <TouchableWithoutFeedback onPress={() => {}}>
-            <View style={styles.modalContent}>
+            <View style={[styles.modalContent, {backgroundColor: isDark ? 'rgba(38, 38, 38, 0.95)' : 'rgba(255, 255, 255, 0.95)'}]}>
               {/* 헤더 추가 */}
-              <View style={styles.header}>
-                <Text style={styles.headerText}>{getModalTitle()}</Text>
+              <View style={[styles.header, {borderBottomColor: theme.border}]}>
+                <Text style={[styles.headerText, {color: theme.text}]}>{getModalTitle()}</Text>
               </View>
 
               {/* 스크롤 뷰로 감싸기 */}
               <ScrollView style={styles.scrollView}>
-                {renderModalItems()}
+                {isLoadingLocation ? (
+                  <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" color="#8426ee" />
+                    <Text style={[styles.loadingText, {color: theme.text}]}>위치 가져오는 중...</Text>
+                  </View>
+                ) : (
+                  renderModalItems()
+                )}
               </ScrollView>
             </View>
           </TouchableWithoutFeedback>
 
           <TouchableWithoutFeedback onPress={() => {}}>
-            <View style={[styles.modalContent, {marginBottom: 100}]}>
-              <TouchableOpacity style={styles.actionButton} onPress={onConfirm}>
+            <View style={[styles.modalContent, {marginBottom: 100, backgroundColor: isDark ? 'rgba(38, 38, 38, 0.95)' : 'rgba(255, 255, 255, 0.95)'}]}>
+              <TouchableOpacity style={[styles.actionButton, {borderBottomColor: theme.border}]} onPress={onConfirm}>
                 <Text style={[styles.actionButtonText, {color: '#008000'}]}>
                   confirm
                 </Text>
@@ -227,5 +309,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
     fontWeight: '500',
+  },
+  loadingContainer: {
+    padding: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 14,
   },
 });

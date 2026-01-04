@@ -8,8 +8,10 @@ import {
   Text,
   PanResponder,
   Animated,
+  useColorScheme,
 } from 'react-native';
 import Video from 'react-native-video';
+import {Colors} from '@/styles/colors';
 import VolumeOnIcon from '@/statics/icons/NewPost/volume_on.svg';
 import VolumeOffIcon from '@/statics/icons/NewPost/volume_off.svg';
 import PlayIcon from '@/statics/icons/NewPost/play.svg';
@@ -22,6 +24,8 @@ const {width: screenWidth} = Dimensions.get('window');
 const CONTAINER_HEIGHT = (screenWidth * 4) / 3; // 4:3 비율
 
 export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [isPlaying, setIsPlaying] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);

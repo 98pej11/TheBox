@@ -6,8 +6,10 @@ import {
   TouchableOpacity,
   Text,
   Image,
+  useColorScheme,
 } from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import {Colors} from '@/styles/colors';
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -28,6 +30,8 @@ type NewPostRouteProp = RouteProp<RootStackParamList, 'NewPost'>;
 export default function NewPost() {
   const route = useRoute<NewPostRouteProp>();
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const {photo, video} = route.params;
   const mediaPath = photo || video;
   const isVideo = !!video;
@@ -57,8 +61,8 @@ export default function NewPost() {
 
   if (!mediaPath) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.errorText}>미디어 파일이 없습니다.</Text>
+      <View style={[styles.container, {backgroundColor: theme.background}]}>
+        <Text style={[styles.errorText, {color: theme.text}]}>미디어 파일이 없습니다.</Text>
       </View>
     );
   }
@@ -133,7 +137,7 @@ export default function NewPost() {
   return (
     <KeyboardAwareScrollView
       ref={scrollViewRef}
-      style={styles.container}
+      style={[styles.container, {backgroundColor: theme.background}]}
       contentContainerStyle={styles.scrollContainer}
       enableOnAndroid={true}
       enableAutomaticScroll={true}
@@ -150,9 +154,16 @@ export default function NewPost() {
       )}
 
       <TextInput
-        style={styles.textInput}
+        style={[
+          styles.textInput,
+          {
+            backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
+            borderColor: theme.border,
+            color: theme.text,
+          },
+        ]}
         placeholder="add the content..."
-        placeholderTextColor="#888"
+        placeholderTextColor={theme.textSecondary}
         multiline
         value={text}
         onChangeText={setText}

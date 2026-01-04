@@ -6,6 +6,14 @@ interface FriendOption {
   name: string;
 }
 
+// 위치 데이터 타입 정의
+export interface LocationOption {
+  locationName: string;
+  latitude: number;
+  longitude: number;
+  isCurrentLocation?: boolean;
+}
+
 export const getModalData = () => {
   // 친구 목록을 id와 name을 포함하는 객체 배열로 변환
   const friendOptions: FriendOption[] =
@@ -13,6 +21,15 @@ export const getModalData = () => {
       id: friend.id, // 친구의 실제 ID
       name: friend.lastName + friend.firstName, // 표시될 이름
     })) || [];
+
+  const locationOptions: LocationOption[] = [
+    {
+      locationName: '현재 위치',
+      latitude: 0,
+      longitude: 0,
+      isCurrentLocation: true,
+    },
+  ];
 
   return {
     category: [
@@ -29,6 +46,6 @@ export const getModalData = () => {
       '기타',
     ],
     mention: friendOptions, // 이제 {id, name} 객체 배열
-    location: ['서울', '부산', '제주'],
+    location: locationOptions,
   };
 };
