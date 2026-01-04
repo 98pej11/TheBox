@@ -1,6 +1,6 @@
 import React, {useEffect, useState, useRef} from 'react';
-import {NativeModules} from 'react-native';
-import {NavigationContainer} from '@react-navigation/native';
+import {NativeModules, Linking} from 'react-native';
+import {NavigationContainer, LinkingOptions} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {NavigationContainerRef} from '@react-navigation/native';
 import {
@@ -41,6 +41,54 @@ import {getChatRooms} from '@/apis/getChatRooms';
 
 const Stack = createStackNavigator<RootStackParamList>();
 const DevSettings = NativeModules.DevSettings;
+
+// 딥링크 설정
+const linking: LinkingOptions<RootStackParamList> = {
+  prefixes: ['thebox://'],
+  config: {
+    screens: {
+      // thebox://post/123 -> PostDetail
+      PostDetail: {
+        path: 'post/:id',
+        parse: {
+          id: (id: string) => Number(id),
+        },
+      },
+      // thebox://profile/456 -> FriendFeed
+      FriendFeed: {
+        path: 'profile/:id',
+        parse: {
+          id: (id: string) => Number(id),
+        },
+      },
+      // thebox://chat/roomKey -> ChatRoom (채팅방)
+      ChatRoom: 'chat/:roomKey',
+      // thebox://feed -> MyFeed
+      MyFeed: 'feed',
+      // thebox://posts -> AllPosts
+      AllPosts: 'posts',
+      // thebox://notifications -> Notifications
+      Notifications: 'notifications',
+    },
+  },
+  // 앱이 꺼져있다가 링크로 열릴 때
+  async getInitialURL() {
+    const url = await Linking.getInitialURL();
+    if (url != null) {
+      console.log('📱 Initial URL:', url);
+      return url;
+    }
+    return null;
+  },
+  // 앱이 백그라운드에 있다가 링크로 열릴 때
+  subscribe(listener) {
+    const subscription = Linking.addEventListener('url', ({url}) => {
+      console.log('📱 Deep Link received:', url);
+      listener(url);
+    });
+    return () => subscription.remove();
+  },
+};
 
 function App(): React.JSX.Element {
   const colorScheme = useColorScheme();
@@ -113,7 +161,7 @@ function App(): React.JSX.Element {
   return (
     <View style={[styles.container, {backgroundColor}]}>
       <SafeAreaView style={[styles.topSafeArea, {backgroundColor}]} />
-      <NavigationContainer ref={navigationRef}>
+      <NavigationContainer ref={navigationRef} linking={linking}>
         <Stack.Navigator
           initialRouteName={initialRoute}
           screenOptions={{
