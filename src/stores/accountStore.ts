@@ -141,10 +141,12 @@ class AccountStore {
 
         try {
           await postNotificationStore.fetchNotifications();
-          // postNotificationStore.connectSSE(); // SSE 비활성화 (서버 heartbeat 미지원)
         } catch (error) {
           console.error('⚠️ 알림 로드 실패 (무시):', error);
         }
+
+        // SSE는 알림 로드 실패와 관계없이 연결 시도
+        postNotificationStore.connectSSE();
 
         return true;
       } else {

@@ -49,8 +49,7 @@ const Footer = observer(() => {
     } else if (label === 'Chat') {
       navigation.navigate('Chat'); // Chat 화면으로 이동
     } else if (label === 'Map') {
-      // Map 화면 네비게이션 (아직 구현되지 않음)
-      console.log('Map navigation not implemented yet');
+      navigation.navigate('Map');
     }
   };
 

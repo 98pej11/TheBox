@@ -8,11 +8,11 @@ import {
   Alert,
 } from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
+import QRCode from 'react-native-qrcode-svg';
 import {Colors} from '@/styles/colors';
 import {accountStore} from '@/stores/accountStore';
-
-// 웹 랜딩페이지 기본 URL (실제 서버 URL로 변경 필요)
-const WEB_LANDING_BASE_URL = 'https://yourserver.com/landing';
+import RefreshIcon from '@/statics/icons/refresh.svg';
+import LinkIcon from '@/statics/icons/link.svg';
 
 export default function AddFriend() {
   const colorScheme = useColorScheme();
@@ -20,8 +20,8 @@ export default function AddFriend() {
   const [copied, setCopied] = useState(false);
   const [qrTimer, setQrTimer] = useState(300); // 5분 = 300초
 
-  // 내 프로필 딥링크 URL 생성
-  const myProfileUrl = `${WEB_LANDING_BASE_URL}/?path=profile&id=${accountStore.userId}`;
+  // 내 프로필 딥링크 URL (thebox://profile/{userId})
+  const myProfileUrl = `thebox://profile/${accountStore.userId}`;
 
   // QR 타이머 (백엔드 QR 구현 후 사용)
   useEffect(() => {
@@ -58,16 +58,15 @@ export default function AddFriend() {
 
   return (
     <View style={[styles.container, {backgroundColor: theme.background}]}>
-      <Text style={[styles.subtitle, {color: theme.text}]}>
-        Find a friend From other app
-      </Text>
-
       {/* Link 버튼 */}
       <TouchableOpacity
-        style={[styles.linkButton, {backgroundColor: colorScheme === 'dark' ? '#333' : '#f0f0f0'}]}
+        style={[
+          styles.linkButton,
+          {backgroundColor: colorScheme === 'dark' ? '#333' : '#f0f0f0'},
+        ]}
         onPress={handleCopyLink}>
         <View style={styles.linkIconContainer}>
-          <Text style={[styles.linkIcon, {color: theme.text}]}>🔗</Text>
+          <LinkIcon width={24} height={24} color={theme.text} />
         </View>
       </TouchableOpacity>
       <Text style={[styles.linkLabel, {color: theme.text}]}>
@@ -75,20 +74,26 @@ export default function AddFriend() {
       </Text>
 
       {/* QR 코드 영역 */}
-      <View style={[styles.qrContainer, {backgroundColor: colorScheme === 'dark' ? '#1a1a1a' : '#f5f5f5'}]}>
-        <View style={styles.qrPlaceholder}>
-          <Text style={styles.qrPlaceholderText}>QR Code</Text>
-          <Text style={styles.qrPlaceholderSubtext}>백엔드 연동 예정</Text>
-        </View>
+      <View
+        style={[
+          styles.qrContainer,
+          {backgroundColor: colorScheme === 'dark' ? '#1a1a1a' : '#fff'},
+        ]}>
+        <QRCode
+          value={myProfileUrl}
+          size={200}
+          backgroundColor={colorScheme === 'dark' ? '#1a1a1a' : '#fff'}
+          color={colorScheme === 'dark' ? '#fff' : '#000'}
+        />
       </View>
 
       {/* QR 타이머 */}
       <View style={styles.timerContainer}>
-        <Text style={[styles.timerText, {color: theme.text}]}>
+        <Text style={[styles.timerText, {color: qrTimer < 60 ? '#ff3b30' : theme.text}]}>
           {formatTime(qrTimer)}
         </Text>
         <TouchableOpacity onPress={handleRefreshQR}>
-          <Text style={[styles.refreshButton, {color: theme.text}]}>✕</Text>
+          <RefreshIcon width={20} height={20} color={qrTimer < 60 ? '#ff3b30' : theme.text} />
         </TouchableOpacity>
       </View>
     </View>
@@ -124,7 +129,7 @@ const styles = StyleSheet.create({
   linkLabel: {
     fontSize: 14,
     fontWeight: '500',
-    marginBottom: 40,
+    marginBottom: 60,
   },
   qrContainer: {
     width: 250,
@@ -134,25 +139,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
   },
-  qrPlaceholder: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  qrPlaceholderText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#999',
-    marginBottom: 8,
-  },
-  qrPlaceholderSubtext: {
-    fontSize: 14,
-    color: '#aaa',
-  },
   timerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 20,
-    gap: 12,
+    gap: 6,
   },
   timerText: {
     fontSize: 18,

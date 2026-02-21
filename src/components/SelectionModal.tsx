@@ -12,11 +12,13 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import {observer} from 'mobx-react-lite';
 import Geolocation from 'react-native-geolocation-service';
 import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 import {getModalData, LocationOption} from '@/statics/data/modalData';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors} from '@/styles/colors';
+import {friendsStore} from '@/stores/friendsStore';
 interface SelectionModalProps {
   visible: boolean;
   modalType: 'category' | 'mention' | 'location' | null;
@@ -35,7 +37,7 @@ interface SelectionModalProps {
   ) => void;
 }
 
-export const SelectionModal: React.FC<SelectionModalProps> = ({
+export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   visible,
   modalType,
   tempSelected,
@@ -44,6 +46,8 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
   onCancel,
   onToggleItem,
 }) => {
+  // friendsStore.friendList를 구독하여 변경 감지
+  const _friendList = friendsStore.friendList;
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const isDark = colorScheme === 'dark';
@@ -249,7 +253,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
       </TouchableWithoutFeedback>
     </Modal>
   );
-};
+});
 
 const styles = StyleSheet.create({
   modalOverlay: {

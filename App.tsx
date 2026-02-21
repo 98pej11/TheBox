@@ -36,6 +36,7 @@ import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
 import AddFriend from '@/pages/profile/AddFriend';
+import Map from '@/pages/map/Map';
 import Notifications from '@/pages/notifications/Notifications';
 import {InAppNotification} from '@/components/InAppNotification';
 import {getChatRooms} from '@/apis/getChatRooms';
@@ -294,6 +295,11 @@ function App(): React.JSX.Element {
                 backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
               },
             }}
+          />
+          <Stack.Screen
+            name="Map"
+            component={Map}
+            options={{headerShown: false}}
           />
         </Stack.Navigator>
       </NavigationContainer>

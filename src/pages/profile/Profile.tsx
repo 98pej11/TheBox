@@ -24,10 +24,7 @@ interface ProfileProps {
   userId?: number;
 }
 
-export default observer(function Profile({
-  isOwnProfile,
-  userId,
-}: ProfileProps) {
+export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [creatingRoom, setCreatingRoom] = useState(false);
   const colorScheme = useColorScheme();
@@ -75,7 +72,9 @@ export default observer(function Profile({
           <Text style={[styles.nickname, {color: theme.text}]}>
             {userInfo.lastName} {userInfo.firstName}
           </Text>
-          <Text style={[styles.introduce, {color: theme.text}]}>{profileMessage}</Text>
+          <Text style={[styles.introduce, {color: theme.text}]}>
+            {profileMessage}
+          </Text>
         </View>
         <View style={[styles.profileBox, {backgroundColor: theme.background}]}>
           {hasProfileImage ? (
@@ -103,17 +102,27 @@ export default observer(function Profile({
         {isOwnProfile ? (
           <>
             <TouchableOpacity
-              style={[styles.button, {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'}]}
+              style={[
+                styles.button,
+                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+              ]}
               onPress={() => navigation.navigate('ProfileEdit')}>
-              <Text style={[styles.buttonText, {color: theme.text}]}>프로필 관리</Text>
+              <Text style={[styles.buttonText, {color: theme.text}]}>
+                프로필 관리
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.button, {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'}]}
+              style={[
+                styles.button,
+                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+              ]}
               onPress={handleFriendsButtonPress}>
-              <Text style={[styles.buttonText, {color: theme.text}]}>친구 관리</Text>
+              <Text style={[styles.buttonText, {color: theme.text}]}>
+                친구 관리
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.navigate('AddFriend')}>
-              <PlusFriendIcon color={theme.text} />
+              <PlusFriendIcon color={theme.text} fontSize={12} />
             </TouchableOpacity>
           </>
         ) : (
@@ -129,12 +138,18 @@ export default observer(function Profile({
             {creatingRoom ? (
               <View style={styles.loadingContainer}>
                 <ActivityIndicator size="small" color={theme.text} />
-                <Text style={[styles.buttonText, {marginLeft: 8, color: theme.text}]}>
+                <Text
+                  style={[
+                    styles.buttonText,
+                    {marginLeft: 8, color: theme.text},
+                  ]}>
                   생성 중...
                 </Text>
               </View>
             ) : (
-              <Text style={[styles.buttonText, {color: theme.text}]}>메세지 보내기</Text>
+              <Text style={[styles.buttonText, {color: theme.text}]}>
+                메세지 보내기
+              </Text>
             )}
           </TouchableOpacity>
         )}

@@ -5,7 +5,10 @@ import {postRefreshToken} from './postRefreshToken';
 import {runInAction} from 'mobx';
 
 let isRefreshing = false;
-let failedQueue: Array<{resolve: (value?: unknown) => void; reject: (reason?: any) => void}> = [];
+let failedQueue: Array<{
+  resolve: (value?: unknown) => void;
+  reject: (reason?: any) => void;
+}> = [];
 
 const processQueue = (error: any, token: string | null = null) => {
   failedQueue.forEach(prom => {
@@ -19,7 +22,7 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 const axiosInstance1 = axios.create({
-  baseURL: 'http://43.203.49.193:8000',
+  baseURL: 'http://43.203.49.193:8080',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -56,25 +59,40 @@ axiosInstance1.interceptors.request.use(
   },
 );
 
+// 토큰 갱신을 건너뛸 URL 목록 (로그인, 회원가입 등)
+const skipRefreshUrls = [
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/refresh',
+  '/api/auth/send-code',
+  '/api/auth/verify-code',
+];
+
 axiosInstance1.interceptors.response.use(
   response => {
     return response;
   },
   async error => {
     const originalRequest = error.config;
+    const requestUrl = originalRequest?.url || '';
 
-    // 401 에러이고, 아직 재시도하지 않은 경우
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // 로그인/회원가입 관련 API는 토큰 갱신 건너뛰기
+    const shouldSkipRefresh = skipRefreshUrls.some(url => requestUrl.includes(url));
+
+    // 401 에러이고, 아직 재시도하지 않은 경우 (단, 로그인 관련 API 제외)
+    if (error.response?.status === 401 && !originalRequest._retry && !shouldSkipRefresh) {
       if (isRefreshing) {
         // 이미 토큰 갱신 중이면 큐에 추가
         return new Promise((resolve, reject) => {
           failedQueue.push({resolve, reject});
-        }).then(token => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          return axiosInstance1(originalRequest);
-        }).catch(err => {
-          return Promise.reject(err);
-        });
+        })
+          .then(token => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return axiosInstance1(originalRequest);
+          })
+          .catch(err => {
+            return Promise.reject(err);
+          });
       }
 
       originalRequest._retry = true;
@@ -121,7 +139,11 @@ axiosInstance1.interceptors.response.use(
           accountStore.refreshToken = '';
           accountStore.userId = null;
         });
-        await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'userId']);
+        await AsyncStorage.multiRemove([
+          'accessToken',
+          'refreshToken',
+          'userId',
+        ]);
 
         return Promise.reject(refreshError);
       } finally {

@@ -1,6 +1,7 @@
 // types.ts 또는 navigationTypes.ts
 export type RootStackParamList = {
   Home: undefined;
+  Map: undefined;
   // Details: {id: number};
   // Profile: {username: string};
   Verification: {from: string};

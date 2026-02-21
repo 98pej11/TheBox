@@ -64,7 +64,9 @@ const Menu = () => {
     <View style={[styles.header, {backgroundColor: theme.background}]}>
       <View style={styles.leftContainer} />
       <View style={styles.rightContainer}>
-        <TouchableOpacity style={styles.iconButton}>
+        <TouchableOpacity
+          style={styles.iconButton}
+          onPress={() => navigation.navigate('CameraScreen')}>
           <CameraIcon width={25} height={25} color={theme.text} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconButton} onPress={openModal}>

@@ -109,7 +109,14 @@ const ProfileEdit = observer(() => {
           <TextInput
             value={nickname}
             onChangeText={setNickname}
-            style={[styles.input, {borderColor: theme.border, color: theme.text, backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff'}]}
+            style={[
+              styles.input,
+              {
+                borderColor: theme.border,
+                color: theme.text,
+                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
+              },
+            ]}
             placeholder="닉네임을 입력하세요"
             placeholderTextColor={theme.textSecondary}
           />
@@ -120,7 +127,16 @@ const ProfileEdit = observer(() => {
           <TextInput
             value={profileMessage}
             onChangeText={setProfileMessage}
-            style={[styles.input, {height: 100, textAlignVertical: 'top', borderColor: theme.border, color: theme.text, backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff'}]}
+            style={[
+              styles.input,
+              {
+                height: 100,
+                textAlignVertical: 'top',
+                borderColor: theme.border,
+                color: theme.text,
+                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
+              },
+            ]}
             placeholder="소개글을 입력하세요"
             placeholderTextColor={theme.textSecondary}
             multiline
@@ -132,7 +148,14 @@ const ProfileEdit = observer(() => {
           <TextInput
             value={profileLink}
             onChangeText={setProfileLink}
-            style={[styles.input, {borderColor: theme.border, color: theme.text, backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff'}]}
+            style={[
+              styles.input,
+              {
+                borderColor: theme.border,
+                color: theme.text,
+                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
+              },
+            ]}
             placeholder="링크를 입력하세요"
             placeholderTextColor={theme.textSecondary}
           />
