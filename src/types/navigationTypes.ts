@@ -2,6 +2,7 @@
 export type RootStackParamList = {
   Home: undefined;
   Map: undefined;
+  Calendar: undefined;
   // Details: {id: number};
   // Profile: {username: string};
   Verification: {from: string};
@@ -24,4 +25,5 @@ export type RootStackParamList = {
   ChatRoom: {roomId?: number};
   Notifications: undefined;
   AddFriend: undefined;
+  QRScanner: undefined;
 };

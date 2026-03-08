@@ -18,8 +18,8 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {footerStore} from '@/stores/footerStore';
 
 const icons = [
-  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Map'},
-  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat'}, // Chat으로 다시 변경
+  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Calendar'}, // Calendar로 변경
+  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat'},
   {Icon: CameraIcon, FillIcon: CameraFillIcon, label: 'CameraScreen'},
   {Icon: UserIcon, FillIcon: UserFillIcon, label: 'AllPosts'},
 ];
@@ -48,8 +48,8 @@ const Footer = observer(() => {
       navigation.navigate('AllPosts');
     } else if (label === 'Chat') {
       navigation.navigate('Chat'); // Chat 화면으로 이동
-    } else if (label === 'Map') {
-      navigation.navigate('Map');
+    } else if (label === 'Calendar') {
+      navigation.navigate('Calendar');
     }
   };
 
