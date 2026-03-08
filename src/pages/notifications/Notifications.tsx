@@ -17,7 +17,7 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 import {friendsStore} from '@/stores/friendsStore';
-import {Notification} from '@/types/notificationTypes';
+import {Notification, PostReactionPayload} from '@/types/notificationTypes';
 import {Colors} from '@/styles/colors';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
@@ -104,21 +104,28 @@ export default observer(function Notifications() {
 
   const handleNotificationPress = async (item: Notification) => {
     try {
-      // 읽음 처리
       if (!item.isRead) {
         await postNotificationStore.markAsRead(item.groupId);
       }
 
-      // 게시물 상세로 이동
-      navigation.navigate('PostDetail', {postId: item.payload.postId});
+      if (item.eventType === 'FRIEND_ACCEPT') {
+        const friendId = item.fromUsers[0]?.id;
+        if (friendId) {
+          navigation.navigate('FriendFeed', {id: friendId});
+        }
+      } else {
+        const payload = item.payload as PostReactionPayload;
+        navigation.navigate('PostDetail', {postId: payload.postId});
+      }
     } catch (error) {
       console.error('❌ 알림 처리 실패:', error);
     }
   };
 
   const renderNotification = ({item}: {item: Notification}) => {
-    // 첫 번째 이모지 사용
-    const firstEmoji = item.payload.emojis?.[0];
+    const isFriendAccept = item.eventType === 'FRIEND_ACCEPT';
+    const reactionPayload = item.payload as PostReactionPayload;
+    const firstEmoji = reactionPayload.topReactionEmojis?.[0] ?? reactionPayload.reactionEmojis?.[0];
     const emoji = EMOJI_MAP[firstEmoji] || '❤️';
 
     // 첫 번째 유저의 프로필 이미지 가져오기
@@ -150,7 +157,7 @@ export default observer(function Notifications() {
             !item.isRead && {backgroundColor: theme.unreadBackground},
           ]}
           onPress={() => handleNotificationPress(item)}>
-          {/* 왼쪽: 프로필 이미지 + 이모지 배지 */}
+          {/* 왼쪽: 프로필 이미지 + 배지 */}
           <View style={styles.avatarContainer}>
             {profileImage ? (
               <Image source={{uri: profileImage}} style={styles.avatar} />
@@ -158,7 +165,9 @@ export default observer(function Notifications() {
               <View style={[styles.avatar, styles.avatarPlaceholder]} />
             )}
             <View style={styles.emojiBadge}>
-              <Text style={styles.emojiBadgeText}>{emoji}</Text>
+              <Text style={styles.emojiBadgeText}>
+                {isFriendAccept ? '👋' : emoji}
+              </Text>
             </View>
           </View>
 

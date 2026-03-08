@@ -1,46 +1,64 @@
-// 게시물 반응 알림 관련 타입 정의
-
 export interface NotificationFromUser {
   id: number;
   name: string;
 }
 
-// 알림 목록 조회용 타입 (GET /notifications)
-export interface NotificationListPayload {
+// 목록 조회 payload 타입
+export interface PostReactionPayload {
   postId: number;
-  emojis: number[];
+  reactionEmojis: number[];
+  topReactionEmojis: number[];
 }
 
+export interface PostTagPayload {
+  postId: number;
+}
+
+export interface FriendAcceptPayload {}
+
+export type NotificationPayload = PostReactionPayload | PostTagPayload | FriendAcceptPayload;
+
+// 알림 eventType 상수
+export type NotificationEventType = 'POST_REACTION' | 'POST_TAG' | 'FRIEND_ACCEPT';
+
+// 알림 목록 조회용 타입 (GET /notifications)
 export interface Notification {
   groupId: string;
-  category: string; // "INTERACTION"
-  eventType: string; // "POST_REACTION"
+  category: string;
+  eventType: NotificationEventType;
   isRead: boolean;
-  latestAt: string; // "2025-01-20T12:31:22Z"
+  latestAt: string;
   fromUsers: NotificationFromUser[];
-  message: string; // "minsu 외 1명이 회원님의 게시물을 좋아했습니다?"
-  payload: NotificationListPayload;
+  message: string;
+  payload: NotificationPayload;
 }
 
 export interface NotificationsResponse {
   data: Notification[];
 }
 
-// SSE 실시간 이벤트 타입 (단일 알림)
-export interface SSENotificationPayload {
+// SSE 실시간 이벤트 payload 타입
+export interface SSEPostReactionPayload {
   postId: number;
   emoji: number;
 }
 
+export interface SSEPostTagPayload {
+  postId: number;
+}
+
+export interface SSEFriendAcceptPayload {}
+
+// SSE 실시간 이벤트 타입 (event: notification)
 export interface SSENotification {
   notificationId: number;
   category: string;
-  eventType: string;
+  eventType: NotificationEventType;
   fromUser: NotificationFromUser;
   message: string;
   createdAt: string;
   isRead: boolean;
-  payload: SSENotificationPayload;
+  payload: SSEPostReactionPayload | SSEPostTagPayload | SSEFriendAcceptPayload;
 }
 
 // 알림 읽음 처리 응답 타입

@@ -109,42 +109,21 @@ export class NotificationSSEService {
       }
     };
 
-    // message 이벤트 (기본 이벤트 타입)
-    this.eventSource.onmessage = (event: any) => {
-      console.log('💬 SSE message 이벤트:', event);
-      console.log('💬 SSE message data:', event.data);
-
-      // 만약 type 필드가 있다면 파싱
-      try {
-        const data = JSON.parse(event.data);
-        console.log('📦 파싱된 데이터:', data);
-
-        // 이벤트 타입에 따라 처리
-        if (
-          data.type === 'new_post_reaction' ||
-          event.type === 'new_post_reaction'
-        ) {
-          this.handlePostReactionEvent(data);
-        }
-      } catch (e) {
-        console.log('💬 일반 텍스트 메시지:', event.data);
-      }
-    };
-
-    // new_post_reaction 커스텀 이벤트
-    this.eventSource.addEventListener('new_post_reaction', (event: any) => {
-      console.log('📬 new_post_reaction 이벤트 수신:', event);
+    // notification 커스텀 이벤트 (POST_REACTION, POST_TAG, FRIEND_ACCEPT 공통)
+    this.eventSource.addEventListener('notification', (event: any) => {
+      console.log('📬 notification 이벤트 수신:', event);
       try {
         const parsedData: SSENotification = JSON.parse(event.data);
-        this.handlePostReactionEvent(parsedData);
+        console.log('📦 eventType:', parsedData.eventType);
+        this.handleNotificationEvent(parsedData);
       } catch (error) {
         console.error('❌ SSE 이벤트 파싱 오류:', error);
       }
     });
   }
 
-  private handlePostReactionEvent(data: SSENotification) {
-    console.log('📬 게시물 반응 이벤트 처리:', data);
+  private handleNotificationEvent(data: SSENotification) {
+    console.log('📬 알림 이벤트 처리:', data.eventType, data);
     this.eventHandlers.forEach(handler => handler(data));
   }
 

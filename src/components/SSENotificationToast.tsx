@@ -1,0 +1,130 @@
+import React, {useEffect, useRef} from 'react';
+import {observer} from 'mobx-react-lite';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Animated,
+  Platform,
+} from 'react-native';
+import {sseNotificationToastStore} from '@/stores/sseNotificationToastStore';
+import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
+
+interface SSENotificationToastProps {
+  onPress?: (notification: SSEToastNotification) => void;
+}
+
+export const SSENotificationToast: React.FC<SSENotificationToastProps> =
+  observer(({onPress}) => {
+    const translateY = useRef(new Animated.Value(-120)).current;
+
+    useEffect(() => {
+      if (sseNotificationToastStore.visible) {
+        translateY.setValue(-120);
+        Animated.spring(translateY, {
+          toValue: 0,
+          useNativeDriver: true,
+          tension: 120,
+          friction: 10,
+        }).start();
+      } else {
+        Animated.timing(translateY, {
+          toValue: -120,
+          duration: 250,
+          useNativeDriver: true,
+        }).start();
+      }
+    }, [sseNotificationToastStore.visible]);
+
+    const current = sseNotificationToastStore.currentNotification;
+    if (!current) return null;
+
+    const handlePress = () => {
+      sseNotificationToastStore.hideNotification();
+      onPress?.(current);
+    };
+
+    const badge =
+      current.eventType === 'FRIEND_ACCEPT'
+        ? '👋'
+        : current.eventType === 'POST_TAG'
+        ? '🏷️'
+        : '❤️';
+
+    return (
+      <Animated.View style={[styles.container, {transform: [{translateY}]}]}>
+        <TouchableOpacity
+          style={styles.notification}
+          activeOpacity={0.9}
+          onPress={handlePress}>
+          <View style={styles.content}>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{badge}</Text>
+            </View>
+            <View style={styles.textContainer}>
+              <Text style={styles.userName} numberOfLines={1}>
+                {current.fromUserName}
+              </Text>
+              <Text style={styles.message} numberOfLines={2}>
+                {current.message}
+              </Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Animated.View>
+    );
+  });
+
+const styles = StyleSheet.create({
+  container: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 50 : 10,
+    left: 10,
+    right: 10,
+    zIndex: 9999,
+  },
+  notification: {
+    backgroundColor: '#fff',
+    borderRadius: 50,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowOffset: {width: 0, height: 3},
+    shadowRadius: 5,
+    elevation: 6,
+  },
+  content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  badge: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#f0f0f0',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  badgeText: {
+    fontSize: 20,
+  },
+  textContainer: {
+    flex: 1,
+  },
+  userName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111',
+    marginBottom: 2,
+  },
+  message: {
+    fontSize: 14,
+    color: '#555',
+    lineHeight: 18,
+  },
+});

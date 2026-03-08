@@ -31,18 +31,37 @@ import Feed from '@/pages/profile/Feed';
 import ProfileEdit from '@/pages/profile/ProfileEdit';
 import FriendList from '@/pages/profile/FriendList';
 import CameraScreen from '@/pages/camera/CameraScreen';
+import QRScanner from '@/pages/camera/QRScanner';
 import NewPost from '@/pages/camera/NewPost';
 import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
 import AddFriend from '@/pages/profile/AddFriend';
 import Map from '@/pages/map/Map';
+import Calendar from '@/pages/calendar/Calendar';
 import Notifications from '@/pages/notifications/Notifications';
 import {InAppNotification} from '@/components/InAppNotification';
+import {SSENotificationToast} from '@/components/SSENotificationToast';
+import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
 import {getChatRooms} from '@/apis/getChatRooms';
+import {postAddFriend} from '@/apis/postAddFriend';
 
 const Stack = createStackNavigator<RootStackParamList>();
 const DevSettings = NativeModules.DevSettings;
+
+// 딥링크에서 친구 추가 처리
+const handleProfileDeepLink = async (url: string) => {
+  const profileMatch = url.match(/thebox:\/\/profile\/(\d+)/);
+  if (profileMatch) {
+    try {
+      const result = await postAddFriend(url);
+      console.log('✅ 친구 추가 성공:', result);
+    } catch (error: any) {
+      // 이미 친구이거나 다른 에러인 경우 무시하고 프로필로 이동
+      console.log('⚠️ 친구 추가 실패 (무시):', error?.response?.data || error);
+    }
+  }
+};
 
 // 딥링크 설정
 const linking: LinkingOptions<RootStackParamList> = {
@@ -78,14 +97,16 @@ const linking: LinkingOptions<RootStackParamList> = {
     const url = await Linking.getInitialURL();
     if (url != null) {
       console.log('📱 Initial URL:', url);
+      await handleProfileDeepLink(url);
       return url;
     }
     return null;
   },
   // 앱이 백그라운드에 있다가 링크로 열릴 때
   subscribe(listener) {
-    const subscription = Linking.addEventListener('url', ({url}) => {
+    const subscription = Linking.addEventListener('url', async ({url}) => {
       console.log('📱 Deep Link received:', url);
+      await handleProfileDeepLink(url);
       listener(url);
     });
     return () => subscription.remove();
@@ -134,6 +155,14 @@ function App(): React.JSX.Element {
       </View>
     );
   }
+
+  const handleSSENotificationPress = (notification: SSEToastNotification) => {
+    if (notification.eventType === 'FRIEND_ACCEPT') {
+      navigationRef.current?.navigate({name: 'FriendFeed', params: {id: notification.fromUserId}} as never);
+    } else if (notification.postId != null) {
+      navigationRef.current?.navigate({name: 'PostDetail', params: {postId: notification.postId}} as never);
+    }
+  };
 
   const handleNotificationPress = async (roomKey: string) => {
     try {
@@ -301,9 +330,20 @@ function App(): React.JSX.Element {
             component={Map}
             options={{headerShown: false}}
           />
+          <Stack.Screen
+            name="Calendar"
+            component={Calendar}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="QRScanner"
+            component={QRScanner}
+            options={{headerShown: false}}
+          />
         </Stack.Navigator>
       </NavigationContainer>
       <InAppNotification onPress={handleNotificationPress} />
+      <SSENotificationToast onPress={handleSSENotificationPress} />
     </View>
   );
 }

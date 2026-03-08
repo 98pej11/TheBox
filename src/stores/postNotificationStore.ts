@@ -1,9 +1,10 @@
 import {makeAutoObservable, runInAction} from 'mobx';
-import {Notification, SSENotification} from '../types/notificationTypes';
+import {Notification, SSENotification, SSEPostReactionPayload, SSEPostTagPayload} from '../types/notificationTypes';
 import {getNotifications} from '../apis/getNotifications';
 import {patchNotificationRead} from '../apis/patchNotificationRead';
 import {deleteNotification as deleteNotificationAPI} from '../apis/deleteNotification';
 import {notificationSSE} from '../services/notificationSSE';
+import {sseNotificationToastStore} from './sseNotificationToastStore';
 
 /**
  * 알림 관리 Store
@@ -152,8 +153,23 @@ class PostNotificationStore {
   private handleSSEEvent = (event: SSENotification) => {
     console.log('📬 새 알림 수신:', event);
 
-    // SSE로 새 알림이 오면 목록을 다시 조회하거나, 로컬에 추가
-    // 현재는 목록 재조회 방식 사용
+    // 인앱 토스트 표시
+    const postId =
+      event.eventType === 'POST_REACTION'
+        ? (event.payload as SSEPostReactionPayload).postId
+        : event.eventType === 'POST_TAG'
+        ? (event.payload as SSEPostTagPayload).postId
+        : undefined;
+
+    sseNotificationToastStore.showNotification({
+      eventType: event.eventType,
+      fromUserId: event.fromUser.id,
+      fromUserName: event.fromUser.name,
+      message: event.message,
+      postId,
+    });
+
+    // 목록 재조회
     this.fetchNotifications();
   };
 
