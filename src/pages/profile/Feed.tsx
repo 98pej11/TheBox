@@ -6,6 +6,7 @@ import PostList from '@/pages/profile/PostList';
 import Menu from '@/pages/profile/Menu';
 import {observer} from 'mobx-react-lite';
 import {accountStore} from '@/stores/accountStore';
+import {friendsStore} from '@/stores/friendsStore';
 import {RouteProp} from '@react-navigation/native';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Colors} from '@/styles/colors';
@@ -22,10 +23,13 @@ export default observer(function Feed({userId}: FeedProps) {
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   useEffect(() => {
-    if (accountStore.accessToken && isOwnProfile) {
+    if (!accountStore.accessToken) return;
+    if (isOwnProfile) {
       accountStore.fetchMyProfile();
+    } else if (userId) {
+      friendsStore.fetchFriendProfile(userId);
     }
-  }, [accountStore.accessToken, isOwnProfile]);
+  }, [accountStore.accessToken, isOwnProfile, userId]);
 
   return (
     <SafeAreaView

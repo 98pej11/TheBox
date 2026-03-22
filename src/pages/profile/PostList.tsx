@@ -57,7 +57,8 @@ export default observer(function PostList({type, userId}: PostListProps) {
           const response = await getFriendPost(userId);
           setPosts(response.results || []);
         }
-      } catch (err) {
+      } catch (err: any) {
+        console.log('❌ [PostList] fetchPosts 실패:', err?.response?.status, err?.response?.data || err?.message);
         setError('데이터를 불러오는 중 오류가 발생했습니다.');
         setPosts([]);
       } finally {

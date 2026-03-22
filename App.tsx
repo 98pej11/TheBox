@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useRef} from 'react';
+import React, {useEffect, useState} from 'react';
 import {NativeModules, Linking} from 'react-native';
 import {NavigationContainer, LinkingOptions} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
@@ -39,6 +39,7 @@ import PostDeleted from '@/pages/profile/PostDeleted';
 import AddFriend from '@/pages/profile/AddFriend';
 import Map from '@/pages/map/Map';
 import Calendar from '@/pages/calendar/Calendar';
+import CalendarDay from '@/pages/calendar/CalendarDay';
 import Notifications from '@/pages/notifications/Notifications';
 import {InAppNotification} from '@/components/InAppNotification';
 import {SSENotificationToast} from '@/components/SSENotificationToast';
@@ -49,17 +50,34 @@ import {postAddFriend} from '@/apis/postAddFriend';
 const Stack = createStackNavigator<RootStackParamList>();
 const DevSettings = NativeModules.DevSettings;
 
+const navigationRef = React.createRef<NavigationContainerRef<RootStackParamList>>();
+
 // 딥링크에서 친구 추가 처리
 const handleProfileDeepLink = async (url: string) => {
-  const profileMatch = url.match(/thebox:\/\/profile\/(\d+)/);
-  if (profileMatch) {
-    try {
-      const result = await postAddFriend(url);
-      console.log('✅ 친구 추가 성공:', result);
-    } catch (error: any) {
-      // 이미 친구이거나 다른 에러인 경우 무시하고 프로필로 이동
-      console.log('⚠️ 친구 추가 실패 (무시):', error?.response?.data || error);
+  console.log('🔗 [DeepLink] handleProfileDeepLink 진입, url:', url);
+  const inviteMatch = url.match(/^thebox:\/\/invite\/(.+)$/);
+  console.log('🔗 [DeepLink] inviteMatch:', inviteMatch);
+  if (inviteMatch) {
+    const token = inviteMatch[1];
+    console.log('🔗 [DeepLink] token:', token);
+    // 인증 초기화 완료 대기
+    let waited = 0;
+    while (!accountStore.isInitialized) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      waited += 100;
     }
+    console.log('🔗 [DeepLink] accountStore.isInitialized 완료 (waited:', waited, 'ms), isLoggedIn:', accountStore.isLoggedIn);
+    try {
+      const result = await postAddFriend(token);
+      const friendId = result.data.friend.id;
+      console.log('✅ [DeepLink] 친구 추가 성공, friendId:', friendId);
+      console.log('🔗 [DeepLink] navigationRef.current:', !!navigationRef.current);
+      navigationRef.current?.navigate({name: 'FriendFeed', params: {id: friendId}} as never);
+    } catch (error: any) {
+      console.log('⚠️ [DeepLink] 친구 추가 실패:', error?.response?.status, error?.response?.data || error?.message);
+    }
+  } else {
+    console.log('🔗 [DeepLink] invite URL 아님, 패스');
   }
 };
 
@@ -97,8 +115,9 @@ const linking: LinkingOptions<RootStackParamList> = {
     const url = await Linking.getInitialURL();
     if (url != null) {
       console.log('📱 Initial URL:', url);
+      const isInvite = /^thebox:\/\/invite\//.test(url);
       await handleProfileDeepLink(url);
-      return url;
+      return isInvite ? null : url;
     }
     return null;
   },
@@ -106,8 +125,11 @@ const linking: LinkingOptions<RootStackParamList> = {
   subscribe(listener) {
     const subscription = Linking.addEventListener('url', async ({url}) => {
       console.log('📱 Deep Link received:', url);
+      const isInvite = /^thebox:\/\/invite\//.test(url);
       await handleProfileDeepLink(url);
-      listener(url);
+      if (!isInvite) {
+        listener(url);
+      }
     });
     return () => subscription.remove();
   },
@@ -118,8 +140,6 @@ function App(): React.JSX.Element {
   const [isReady, setIsReady] = useState(false);
   const [initialRoute, setInitialRoute] =
     useState<keyof RootStackParamList>('Home');
-  const navigationRef =
-    useRef<NavigationContainerRef<RootStackParamList>>(null);
 
   useEffect(() => {
     if (__DEV__ && DevSettings) {
@@ -339,6 +359,14 @@ function App(): React.JSX.Element {
             name="QRScanner"
             component={QRScanner}
             options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="CalendarDay"
+            component={CalendarDay}
+            options={({route}) => ({
+              headerTitle: route.params.date,
+              headerBackTitle: '',
+            })}
           />
         </Stack.Navigator>
       </NavigationContainer>

@@ -13,36 +13,46 @@ import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Colors} from '@/styles/colors';
-import {accountStore} from '@/stores/accountStore';
 import RefreshIcon from '@/statics/icons/refresh.svg';
 import LinkIcon from '@/statics/icons/link.svg';
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
+import {postInvite} from '@/apis/postInvite';
 
 export default function AddFriend() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [copied, setCopied] = useState(false);
-  const [qrTimer, setQrTimer] = useState(300); // 5분 = 300초
+  const [qrTimer, setQrTimer] = useState(300);
+  const [inviteToken, setInviteToken] = useState<string | null>(null);
 
-  // 공유용 웹 URL (앱이 없어도 스토어로 이동 가능)
-  // TODO: 실제 도메인으로 변경 필요
-  const shareUrl = `https://thebox.app/link?path=profile&id=${accountStore.userId}`;
+  const fetchInviteToken = async () => {
+    try {
+      const response = await postInvite();
+      setInviteToken(response.data.url);
+      setQrTimer(300);
+    } catch (e) {
+      Alert.alert('오류', '초대 코드를 불러오지 못했습니다.');
+    }
+  };
 
-  // QR 타이머 (백엔드 QR 구현 후 사용)
   useEffect(() => {
+    fetchInviteToken();
+  }, []);
+
+  useEffect(() => {
+    if (!inviteToken) return;
     const interval = setInterval(() => {
       setQrTimer(prev => {
-        if (prev <= 0) {
-          // TODO: QR 코드 갱신 API 호출
+        if (prev <= 1) {
+          fetchInviteToken();
           return 300;
         }
         return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(interval);
-  }, []);
+  }, [inviteToken]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -51,15 +61,15 @@ export default function AddFriend() {
   };
 
   const handleCopyLink = () => {
-    Clipboard.setString(shareUrl);
+    if (!inviteToken) return;
+    Clipboard.setString(`thebox://invite/${inviteToken}`);
     setCopied(true);
     Alert.alert('복사 완료', '링크가 클립보드에 복사되었습니다.');
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleRefreshQR = () => {
-    setQrTimer(300);
-    // TODO: QR 코드 갱신 API 호출
+    fetchInviteToken();
   };
 
   return (
@@ -106,7 +116,7 @@ export default function AddFriend() {
           {backgroundColor: colorScheme === 'dark' ? '#1a1a1a' : '#fff'},
         ]}>
         <QRCode
-          value={shareUrl}
+          value={inviteToken ? `thebox://invite/${inviteToken}` : ' '}
           size={200}
           backgroundColor={colorScheme === 'dark' ? '#1a1a1a' : '#fff'}
           color={colorScheme === 'dark' ? '#fff' : '#000'}

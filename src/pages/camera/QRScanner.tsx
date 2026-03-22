@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {
   View,
   Text,
@@ -25,6 +25,7 @@ export default function QRScanner() {
   const {hasPermission, requestPermission} = useCameraPermission();
   const [isProcessing, setIsProcessing] = useState(false);
   const [scanned, setScanned] = useState(false);
+  const scannedRef = useRef(false);
 
   useEffect(() => {
     if (!hasPermission) {
@@ -35,22 +36,28 @@ export default function QRScanner() {
   const codeScanner = useCodeScanner({
     codeTypes: ['qr'],
     onCodeScanned: async codes => {
-      if (scanned || isProcessing || codes.length === 0) return;
+      if (scannedRef.current || isProcessing || codes.length === 0) return;
 
       const qrValue = codes[0].value;
       if (!qrValue) return;
 
+      scannedRef.current = true;
       setScanned(true);
       setIsProcessing(true);
 
+      // thebox://invite/TOKEN 형식에서 토큰 추출, 아니면 그대로 사용
+      const inviteMatch = qrValue.match(/^thebox:\/\/invite\/(.+)$/);
+      const token = inviteMatch ? inviteMatch[1] : qrValue;
+
+      let friendId: number | undefined;
       try {
-        const result = await postAddFriend(qrValue);
-        const friendId = result.data.friend.id;
+        const result = await postAddFriend(token);
+        friendId = result.data.friend.id;
         console.log('✅ 친구 추가 성공:', result);
         Alert.alert('성공', '친구가 추가되었습니다!', [
           {
             text: '프로필 보기',
-            onPress: () => navigation.replace('FriendFeed', {id: friendId}),
+            onPress: () => navigation.replace('FriendFeed', {id: friendId!}),
           },
           {
             text: '확인',
@@ -62,15 +69,14 @@ export default function QRScanner() {
         const errorMessage =
           error?.response?.data?.message || '친구 추가에 실패했습니다.';
 
-        // 이미 친구인 경우에도 프로필로 이동 가능하게
         Alert.alert('알림', errorMessage, [
-          {
-            text: '프로필 보기',
-            onPress: () => navigation.replace('FriendFeed', {id: friendId}),
-          },
+          ...(friendId != null
+            ? [{text: '프로필 보기', onPress: () => navigation.replace('FriendFeed', {id: friendId!})}]
+            : []),
           {
             text: '확인',
             onPress: () => {
+              scannedRef.current = false;
               setScanned(false);
               setIsProcessing(false);
             },

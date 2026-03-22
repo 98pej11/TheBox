@@ -26,4 +26,5 @@ export type RootStackParamList = {
   Notifications: undefined;
   AddFriend: undefined;
   QRScanner: undefined;
+  CalendarDay: {date: string};
 };
