@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {formatTime, formatDate} from '@/utils/dateUtils';
 import {
   View,
   Text,
@@ -44,36 +45,6 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   const isReplyToPost =
     item.originTarget !== null && item.originTarget.originType === 'POST';
 
-  // ✅ 수정된 시간 포맷 함수
-  const formatTime = (createdAt: string) => {
-    try {
-      const date = new Date(createdAt);
-
-      // 로컬 시간으로 자동 변환하여 포맷팅
-      const hours = date.getHours().toString().padStart(2, '0');
-      const minutes = date.getMinutes().toString().padStart(2, '0');
-
-      return `${hours}:${minutes}`;
-    } catch (error) {
-      return '';
-    }
-  };
-
-  // ✅ 수정된 날짜 포맷 함수
-  const formatDate = (createdAt: string) => {
-    try {
-      const date = new Date(createdAt);
-
-      // 로컬 시간으로 자동 변환하여 날짜 포맷팅
-      return new Intl.DateTimeFormat('ko-KR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      }).format(date);
-    } catch (error) {
-      return '';
-    }
-  };
 
   const shouldShowDateSeparator = () => {
     if (index === 0) return true;

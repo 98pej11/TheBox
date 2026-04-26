@@ -2,9 +2,9 @@ import axiosInstance1 from './axiosInstance1';
 
 export interface CalendarPost {
   id: number;
-  user_id: number;
-  content_url: string;
-  created_at: string;
+  userId: number;
+  contentUrl: string;
+  createdAt: string;
 }
 
 export interface CalendarDayResponse {
@@ -15,11 +15,11 @@ export interface CalendarDayResponse {
   };
 }
 
-export const getCalendarDay = async (
-  date: string,
-): Promise<CalendarDayResponse> => {
+// date: "YYYY-MM-DD" 형식
+export const getCalendarDay = async (date: string): Promise<CalendarDayResponse> => {
+  const [year, month, day] = date.split('-').map(Number);
   const response = await axiosInstance1.get('/calendar/day', {
-    params: {date},
+    params: {year, month, day},
   });
   return response.data;
 };

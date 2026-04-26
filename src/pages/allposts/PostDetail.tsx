@@ -18,6 +18,7 @@ import {Colors} from '@/styles/colors';
 import {useRoute, useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
+import {formatPostDateTime} from '@/utils/dateUtils';
 import {getPostDetail} from '@/apis/getPostDetail';
 import TrashIcon from '@/statics/icons/trash.svg';
 import {deleteSoftPost} from '@/apis/deleteSoftPost';
@@ -103,20 +104,6 @@ export default observer(function PostDetail() {
     }
   };
 
-  const formatDateTime = (createdAt: string) => {
-    const date = new Date(createdAt);
-    const dateStr = date.toLocaleDateString('ko-KR', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-    const timeStr = date.toLocaleTimeString('ko-KR', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    return {date: dateStr, time: timeStr};
-  };
 
   const handleDeletePost = (postId: number) => {
     console.log(postId);
@@ -160,11 +147,6 @@ export default observer(function PostDetail() {
     return (
       <SafeAreaView style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
         <View style={[styles.container, {backgroundColor: theme.background}]}>
-          <View style={[styles.header, {backgroundColor: theme.background}]}>
-            <TouchableOpacity onPress={handleBack}>
-              <Text style={[styles.backButton, {color: theme.text}]}>← 뒤로</Text>
-            </TouchableOpacity>
-          </View>
           <View style={styles.loadingContainer}>
             <Text style={styles.errorText}>
               {error || '게시물을 찾을 수 없습니다.'}
@@ -175,7 +157,7 @@ export default observer(function PostDetail() {
     );
   }
 
-  const {date, time} = formatDateTime(post.content.createdAt);
+  const {date, time} = formatPostDateTime(post.content.createdAt);
 
   const isVideoContent = (contentUrl: string): boolean => {
     const mimeType = getMimeTypeFromPath(contentUrl);

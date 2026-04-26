@@ -1,4 +1,5 @@
 import React, {useState, useEffect, useRef} from 'react';
+import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
 import {
   View,
@@ -64,24 +65,9 @@ export default observer(function ChatRooms() {
     fetchChatRooms();
   }, []);
 
-  // 시간 포맷팅 함수
   const formatTime = (dateString?: string) => {
     if (!dateString) return '';
-
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffMinutes = Math.ceil(diffTime / (1000 * 60));
-
-    if (diffMinutes < 60) {
-      return `${diffMinutes}분 전`;
-    } else if (diffMinutes < 1440) {
-      const hours = Math.floor(diffMinutes / 60);
-      return `${hours}시간 전`;
-    } else {
-      const days = Math.floor(diffMinutes / 1440);
-      return `${days}일 전`;
-    }
+    return formatRelativeTimeKo(dateString);
   };
 
   const handleChatRoomPress = (chatRoom: ChatRoomResponse) => {

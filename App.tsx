@@ -1,3 +1,11 @@
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+import relativeTime from 'dayjs/plugin/relativeTime';
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.extend(relativeTime);
+
 import React, {useEffect, useState} from 'react';
 import {NativeModules, Linking} from 'react-native';
 import {NavigationContainer, LinkingOptions} from '@react-navigation/native';

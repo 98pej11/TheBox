@@ -9,8 +9,10 @@ import {
 } from 'react-native';
 import {Colors} from '@/styles/colors';
 import Footer from '@/components/Footer';
-import {getCalendarMonth} from '@/apis/getCalendarMonth';
+import ChevronLeft from '@/statics/icons/Calendar/chevron-left.svg';
+import ChevronRight from '@/statics/icons/Calendar/chevron-right.svg';
 import {useNavigation} from '@react-navigation/native';
+import {getCalendarMonth} from '@/apis/getCalendarMonth';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 
@@ -47,18 +49,33 @@ const Calendar = () => {
   const month = currentDate.getMonth();
 
   useEffect(() => {
+    // 더미 데이터 (주석 처리)
+    // const m = String(month + 1).padStart(2, '0');
+    // setPostCounts({
+    //   [`${year}-${m}-19`]: 3,
+    //   [`${year}-${m}-14`]: 1,
+    //   [`${year}-${m}-07`]: 5,
+    //   [`${year}-${m}-22`]: 2,
+    // });
+
     const fetchData = async () => {
       try {
         const response = await getCalendarMonth(year, month + 1);
-        console.log('📅 [Calendar] 월별 응답:', JSON.stringify(response, null, 2));
+        console.log(
+          '📅 [Calendar] 월별 응답:',
+          JSON.stringify(response, null, 2),
+        );
         const counts: {[key: string]: number} = {};
         for (const day of response.data.days) {
           counts[day.date] = day.count;
         }
-        console.log('📅 [Calendar] postCounts 매핑:', counts);
         setPostCounts(counts);
       } catch (e: any) {
-        console.log('❌ [Calendar] 월별 조회 실패:', e?.response?.status, e?.response?.data || e?.message);
+        console.log(
+          '❌ [Calendar] 월별 조회 실패:',
+          e?.response?.status,
+          e?.response?.data || e?.message,
+        );
         setPostCounts({});
       }
     };
@@ -116,13 +133,13 @@ const Calendar = () => {
         {/* 년/월 네비게이션 */}
         <View style={styles.monthNavigation}>
           <TouchableOpacity onPress={goToPrevMonth}>
-            <Text style={[styles.navArrow, {color: '#C0C0C0'}]}>{'<'}</Text>
+            <ChevronLeft width={20} height={20} color="#C0C0C0" />
           </TouchableOpacity>
           <Text style={[styles.monthTitle, {color: theme.text}]}>
             {year} {MONTHS[month]}
           </Text>
           <TouchableOpacity onPress={goToNextMonth}>
-            <Text style={[styles.navArrow, {color: '#C0C0C0'}]}>{'>'}</Text>
+            <ChevronRight width={20} height={20} color="#C0C0C0" />
           </TouchableOpacity>
         </View>
 
@@ -135,7 +152,9 @@ const Calendar = () => {
                 styles.weekdayText,
                 {
                   color:
-                    index === 0 || index === 6 ? theme.textSecondary : theme.text,
+                    index === 0 || index === 6
+                      ? theme.textSecondary
+                      : theme.text,
                 },
               ]}>
               {day}
@@ -155,7 +174,9 @@ const Calendar = () => {
                 {day && (
                   <TouchableOpacity
                     style={styles.dayContent}
-                    onPress={() => navigation.navigate('CalendarDay', {date: dateKey})}>
+                    onPress={() =>
+                      navigation.navigate('CalendarDay', {date: dateKey})
+                    }>
                     <Text
                       style={[
                         styles.dayText,
@@ -169,7 +190,9 @@ const Calendar = () => {
                           styles.badge,
                           {backgroundColor: getBadgeColor(postCount)},
                         ]}>
-                        <Text style={styles.badgeText}>+{postCount}</Text>
+                        <Text style={styles.badgeText}>
+                          {postCount >= 5 ? '5+' : postCount}
+                        </Text>
                       </View>
                     )}
                   </TouchableOpacity>
@@ -254,17 +277,22 @@ const styles = StyleSheet.create({
   dayContent: {
     alignItems: 'center',
     justifyContent: 'center',
+    width: '100%',
+    height: '100%',
   },
   dayText: {
     fontSize: 16,
     fontWeight: '400',
+    position: 'absolute',
+    top: '25%',
   },
   badge: {
-    marginTop: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
-    minWidth: 30,
+    position: 'absolute',
+    bottom: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 10,
+    minWidth: 28,
     alignItems: 'center',
   },
   badgeText: {
