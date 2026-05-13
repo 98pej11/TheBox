@@ -67,7 +67,7 @@ export default observer(function PostList({type, userId}: PostListProps) {
     };
 
     fetchPosts();
-  }, [type, activeTab, userId, accountStore.accessToken]);
+  }, [type, activeTab, userId]);
 
   const handleTabPress = (tab: string) => {
     setActiveTab(tab);
