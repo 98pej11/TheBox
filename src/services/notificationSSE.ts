@@ -1,16 +1,19 @@
 import {SSENotification} from '../types/notificationTypes';
 import {accountStore} from '../stores/accountStore';
+import {postRefreshToken} from '../apis/postRefreshToken';
+import {runInAction} from 'mobx';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 // @ts-ignore
 import {EventSourcePolyfill} from 'event-source-polyfill';
 
 /**
  * SSE 연결 관리 서비스
- * - 포트 8001 사용
+ * - 포트 8000 사용
  * - GET /notifications/stream
  * - Authorization 헤더 필수
  */
 
-const SSE_BASE_URL = 'http://43.203.49.193:8001';
+const SSE_BASE_URL = 'http://43.203.49.193:8080';
 const SSE_ENDPOINT = '/notifications/stream';
 
 export type SSEEventHandler = (event: SSENotification) => void;
@@ -81,25 +84,45 @@ export class NotificationSSEService {
     };
 
     // 에러 처리
-    this.eventSource.onerror = (event: any) => {
-      // 타임아웃으로 인한 재연결은 정상 동작이므로 warn으로 처리
-      const isTimeout = event.error?.message?.includes('No activity');
+    this.eventSource.onerror = async (event: any) => {
+      this.isConnecting = false;
+
+      const errorMessage = event.error?.message || '';
+      const is401 = errorMessage.includes('401');
+
+      if (is401) {
+        console.warn('⚠️ SSE 401 - 토큰 갱신 후 재연결...');
+        this.disconnect();
+
+        const refreshToken = accountStore.refreshToken;
+        if (!refreshToken) {
+          console.error('❌ SSE 재연결 실패: refreshToken 없음');
+          return;
+        }
+
+        try {
+          const res = await postRefreshToken(refreshToken);
+          runInAction(() => {
+            accountStore.accessToken = res.accessToken;
+            accountStore.refreshToken = res.refreshToken || refreshToken;
+          });
+          await AsyncStorage.setItem('accessToken', res.accessToken);
+          await AsyncStorage.setItem('refreshToken', res.refreshToken || refreshToken);
+          this.reconnectAttempts = 0;
+          this.connect();
+        } catch (e) {
+          console.error('❌ SSE 토큰 갱신 실패:', e);
+        }
+        return;
+      }
+
+      const isTimeout = errorMessage.includes('No activity');
       if (isTimeout) {
         console.log('🔄 SSE 타임아웃, 재연결 시도...');
       } else {
         console.warn('⚠️ SSE 연결 오류:', event.type);
       }
 
-      // "Cannot open, already sending" 에러는 서버가 응답을 끝내고 연결을 종료한 것
-      // 이는 정상적인 SSE 동작이 아니므로 재연결 시도
-      if (event.error?.message?.includes('Cannot open')) {
-        console.warn('⚠️ 서버가 연결을 즉시 종료했습니다. 재연결 시도...');
-      }
-
-      this.isConnecting = false;
-
-      // readyState: 0 = CONNECTING, 1 = OPEN, 2 = CLOSED
-      // readyState가 0이면 연결이 끊긴 것이므로 재연결
       if (
         this.eventSource?.readyState === 2 ||
         this.eventSource?.readyState === 0
