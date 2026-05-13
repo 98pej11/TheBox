@@ -98,10 +98,6 @@ class AccountStore {
 
         await AsyncStorage.setItem('userId', this.myInfo.id.toString());
 
-        const {websocketStore} = require('@/stores/websocketStore');
-        websocketStore.connect(this.myInfo.id);
-        chatStore.subscribeToMessages();
-
         const {
           postNotificationStore,
         } = require('@/stores/postNotificationStore');
@@ -130,10 +126,6 @@ class AccountStore {
         runInAction(() => {
           this.userId = this.myInfo.id;
         });
-
-        const {websocketStore} = require('@/stores/websocketStore');
-        websocketStore.connect(this.myInfo.id);
-        chatStore.subscribeToMessages();
 
         const {
           postNotificationStore,
@@ -243,11 +235,13 @@ class AccountStore {
   async fetchMyInfo() {
     try {
       const response: Friend = await getMyInfo();
+      console.log('✅ [fetchMyInfo] 결과:', JSON.stringify(response));
       runInAction(() => {
         this.myInfo = response;
       });
-    } catch (error) {
-      console.warn('⚠️ 내 정보 조회 실패 (토큰 만료 가능):', error);
+      console.log('✅ [fetchMyInfo] myInfo.id:', this.myInfo.id);
+    } catch (error: any) {
+      console.warn('⚠️ [fetchMyInfo] 실패:', error?.response?.status, error?.message);
     }
   }
 
@@ -261,12 +255,22 @@ class AccountStore {
 
   async fetchMyProfile() {
     try {
-      const response = await getMyProfile();
+      const data = await getMyProfile();
       runInAction(() => {
-        this.userId = response.userId || null;
-        this.loginId = response.loginId || '';
-        this.userInfo = {...response.userInfo};
-        this.userProfile = {...response.userProfile};
+        this.userId = data.userId || null;
+        this.loginId = data.loginId || '';
+        this.userInfo = {
+          firstName: data.firstName || '',
+          lastName: data.lastName || '',
+          email: data.loginId || '',
+          phoneNumber: data.phoneNumber || '',
+          birthday: data.birthDay || '',
+        };
+        this.userProfile = {
+          profileImageUrl: data.profileImageUrl || '',
+          profileMessage: data.profileMessage || '',
+          profileLink: data.profileLink || '',
+        };
       });
     } catch (error) {
       console.error('❌ 프로필 불러오기 실패:', error);
