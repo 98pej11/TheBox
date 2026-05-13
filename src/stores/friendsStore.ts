@@ -32,8 +32,8 @@ class FriendsStore {
       const response: FriendList = await getFriendList();
       console.log('친구목록을 불러옵니다', response);
       runInAction(() => {
-        this.friendList = response.friendList;
-        this.friendCount = response.friendCount;
+        this.friendList = response.friendList ?? [];
+        this.friendCount = response.friendCount ?? 0;
       });
     } catch (error) {
       runInAction(() => {});
