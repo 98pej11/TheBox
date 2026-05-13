@@ -1,15 +1,11 @@
 import axios from 'axios';
 
-const API_BASE_URL =
-  'http://ec2-16-184-17-55.ap-northeast-2.compute.amazonaws.com:8080';
+const plainAxios = axios.create({
+  baseURL: 'http://43.203.49.193:8080',
+  headers: {'Content-Type': 'application/json'},
+});
 
-/**
- * refreshToken으로 새로운 accessToken 요청
- * @param refreshToken 리프레시 토큰
- */
 export const postRefreshToken = async (refreshToken: string) => {
-  const response = await axios.post(`${API_BASE_URL}/users/refresh`, {
-    refreshToken,
-  });
+  const response = await plainAxios.post('/users/refresh', {refreshToken});
   return response.data.data;
 };

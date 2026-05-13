@@ -24,14 +24,14 @@ import {accountStore} from '@/stores/accountStore';
 import {chatStore} from '@/stores/chatStore';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 
-import Home from '@/pages/home/Home';
-import Login from '@/pages/account/Login';
-import PhoneNumber from '@/pages/account/PhoneNumber';
-import Verification from '@/pages/account/Verification';
-import Email from '@/pages/account/Email';
-import Password from '@/pages/account/Password';
-import Name from '@/pages/account/Name';
-import Birthday from '@/pages/account/Birthday';
+import Home from '@/pages/Home/Home';
+import Login from '@/pages/Account/Login';
+import PhoneNumber from '@/pages/Account/PhoneNumber';
+import Verification from '@/pages/Account/Verification';
+import Email from '@/pages/Account/Email';
+import Password from '@/pages/Account/Password';
+import Name from '@/pages/Account/Name';
+import Birthday from '@/pages/Account/Birthday';
 import ChatRooms from '@/pages/chat/ChatRooms';
 import OneChat from '@/pages/chat/OneChat';
 

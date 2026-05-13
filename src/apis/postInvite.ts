@@ -1,4 +1,4 @@
-import axiosInstance2 from './axiosInstance2';
+import axiosInstance1 from './axiosInstance1';
 
 interface InviteResponse {
   data: {
@@ -7,6 +7,6 @@ interface InviteResponse {
 }
 
 export const postInvite = async (): Promise<InviteResponse> => {
-  const response = await axiosInstance2.post('/invite');
+  const response = await axiosInstance1.post('/friends/invite');
   return response.data;
 };

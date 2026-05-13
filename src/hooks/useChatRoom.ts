@@ -2,6 +2,7 @@ import {useState, useEffect, useRef} from 'react';
 import {Alert} from 'react-native';
 import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
+import {accountStore} from '@/stores/accountStore';
 import {enterChatRoom} from '@/apis/enterChatRoom';
 import {leaveChatRoom} from '@/apis/leaveChatRoom';
 import {getOneChatRoom} from '@/apis/getOneChatRoom';
@@ -17,18 +18,16 @@ export const useChatRoom = () => {
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
-    console.log('🎬 useChatRoom mounted, room:', selectedChatRoom?.roomKey);
     chatStore.setCurrentUserId();
-    // 구독은 accountStore에서 전역으로 처리하므로 여기서는 제거
+    chatStore.subscribeToMessages();
 
     if (selectedChatRoom) {
       initializeChatRoom();
     }
 
     return () => {
-      console.log('🎬 useChatRoom unmounted');
       handleLeaveChatRoom();
-      // 구독 해제도 로그아웃 시에만 처리하므로 여기서는 제거
+      chatStore.unsubscribeFromMessages();
     };
   }, [selectedChatRoom]);
 
@@ -116,9 +115,8 @@ export const useChatRoom = () => {
         console.error('❌ 기존 메시지 불러오기 실패:', messageError);
       }
 
-      console.log('🚪 WebSocket 방 입장 시도...');
-      websocketStore.enterRoom(selectedChatRoom.roomKey);
-      console.log('✅ enterRoom 완료');
+      const token = accountStore.accessToken;
+      websocketStore.connect(selectedChatRoom.roomKey, token);
     } catch (error) {
       console.error('❌ 채팅방 초기화 실패:', error);
       setError('채팅방 입장에 실패했습니다.');
@@ -130,7 +128,7 @@ export const useChatRoom = () => {
   const handleLeaveChatRoom = async () => {
     if (selectedChatRoom) {
       try {
-        websocketStore.leaveRoom();
+        websocketStore.disconnect();
         await leaveChatRoom(selectedChatRoom.chatRoomId);
         console.log('✅ 채팅방 나가기 성공:', selectedChatRoom.chatRoomId);
         chatStore.clearMessages();

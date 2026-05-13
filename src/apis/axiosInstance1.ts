@@ -66,6 +66,8 @@ const skipRefreshUrls = [
   '/api/auth/refresh',
   '/api/auth/send-code',
   '/api/auth/verify-code',
+  '/users/sign-in',
+  '/users/refresh',
 ];
 
 axiosInstance1.interceptors.response.use(

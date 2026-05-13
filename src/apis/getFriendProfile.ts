@@ -1,6 +1,6 @@
-import axiosInstance2 from './axiosInstance2';
+import axiosInstance1 from './axiosInstance1';
 
 export const getFriendProfile = async (id: number) => {
-  const response = await axiosInstance2.get(`/friend-page/${id}`);
+  const response = await axiosInstance1.get(`/friends/${id}/profile`);
   return response.data.data;
 };

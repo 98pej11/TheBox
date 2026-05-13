@@ -19,8 +19,7 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 const axiosInstance2 = axios.create({
-  baseURL:
-    'http://ec2-16-184-17-55.ap-northeast-2.compute.amazonaws.com:8080', // 서버 2
+  baseURL: 'http://43.203.49.193:8080',
   headers: {
     'Content-Type': 'application/json',
   },

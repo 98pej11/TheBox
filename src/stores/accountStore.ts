@@ -9,6 +9,8 @@ import {getMyInfo} from '../apis/getMyInfo';
 import {friendsStore} from './friendsStore';
 import {Friend} from '../types/friendTypes';
 import {chatStore} from '@/stores/chatStore';
+import {postDeviceToken} from '../apis/postDeviceToken';
+import {deleteDeviceToken} from '../apis/deleteDeviceToken';
 
 class AccountStore {
   loginId: string = '';
@@ -71,6 +73,37 @@ class AccountStore {
     }
   }
 
+  async registerDeviceToken() {
+    try {
+      // TODO: Firebase 설정 완료 후 아래 주석 해제하고 임시 토큰 제거
+      // const authStatus = await messaging().requestPermission();
+      // const enabled =
+      //   authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+      //   authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+      // if (!enabled) return;
+      // const token = await messaging().getToken();
+      const token = 'test-device-token-12345';
+      await postDeviceToken(token);
+      await AsyncStorage.setItem('fcmToken', token);
+      console.log('✅ 디바이스 토큰 등록 완료:', token);
+    } catch (error) {
+      console.log('⚠️ 디바이스 토큰 등록 실패 (무시):', error);
+    }
+  }
+
+  async unregisterDeviceToken() {
+    try {
+      const token = await AsyncStorage.getItem('fcmToken');
+      if (token) {
+        await deleteDeviceToken(token);
+        await AsyncStorage.removeItem('fcmToken');
+        console.log('✅ FCM 토큰 해제 완료');
+      }
+    } catch (error) {
+      console.log('⚠️ FCM 토큰 해제 실패 (무시):', error);
+    }
+  }
+
   async setLogin(): Promise<boolean> {
     try {
       const res = await postLogin(this.loginId, this.password);
@@ -98,10 +131,6 @@ class AccountStore {
 
         await AsyncStorage.setItem('userId', this.myInfo.id.toString());
 
-        const {websocketStore} = require('@/stores/websocketStore');
-        websocketStore.connect(this.myInfo.id);
-        chatStore.subscribeToMessages();
-
         const {
           postNotificationStore,
         } = require('@/stores/postNotificationStore');
@@ -111,6 +140,8 @@ class AccountStore {
         } catch (error) {
           console.error('⚠️ 알림 로드 실패 (무시):', error);
         }
+
+        await this.registerDeviceToken();
 
         return true;
       }
@@ -131,10 +162,6 @@ class AccountStore {
           this.userId = this.myInfo.id;
         });
 
-        const {websocketStore} = require('@/stores/websocketStore');
-        websocketStore.connect(this.myInfo.id);
-        chatStore.subscribeToMessages();
-
         const {
           postNotificationStore,
         } = require('@/stores/postNotificationStore');
@@ -147,6 +174,8 @@ class AccountStore {
 
         // SSE는 알림 로드 실패와 관계없이 연결 시도
         postNotificationStore.connectSSE();
+
+        await this.registerDeviceToken();
 
         return true;
       } else {
@@ -176,6 +205,8 @@ class AccountStore {
 
   async logout() {
     try {
+      await this.unregisterDeviceToken();
+
       const {websocketStore} = require('@/stores/websocketStore');
       chatStore.unsubscribeFromMessages();
       websocketStore.disconnect();
@@ -246,8 +277,8 @@ class AccountStore {
       runInAction(() => {
         this.myInfo = response;
       });
-    } catch (error) {
-      console.warn('⚠️ 내 정보 조회 실패 (토큰 만료 가능):', error);
+    } catch (error: any) {
+      console.warn('⚠️ [fetchMyInfo] 실패:', error?.response?.status, error?.message);
     }
   }
 
@@ -261,12 +292,22 @@ class AccountStore {
 
   async fetchMyProfile() {
     try {
-      const response = await getMyProfile();
+      const data = await getMyProfile();
       runInAction(() => {
-        this.userId = response.userId || null;
-        this.loginId = response.loginId || '';
-        this.userInfo = {...response.userInfo};
-        this.userProfile = {...response.userProfile};
+        this.userId = data.userId || null;
+        this.loginId = data.loginId || '';
+        this.userInfo = {
+          firstName: data.firstName || '',
+          lastName: data.lastName || '',
+          email: data.loginId || '',
+          phoneNumber: data.phoneNumber || '',
+          birthday: data.birthDay || '',
+        };
+        this.userProfile = {
+          profileImageUrl: data.profileImageUrl || '',
+          profileMessage: data.profileMessage || '',
+          profileLink: data.profileLink || '',
+        };
       });
     } catch (error) {
       console.error('❌ 프로필 불러오기 실패:', error);
