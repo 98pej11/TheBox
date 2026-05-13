@@ -134,16 +134,6 @@ class ChatStore {
     // console.log('📍 Current room:', this.selectedChatRoom?.roomKey);
     // console.log('📍 Message room:', messageData.roomKey);
 
-    // roomKey 필터링 (있을 때만 체크)
-    if (
-      messageData.roomKey &&
-      this.selectedChatRoom &&
-      messageData.roomKey !== this.selectedChatRoom.roomKey
-    ) {
-      // console.log('⚠️ 다른 채팅방의 메시지 - 무시');
-      return;
-    }
-
     // userId로만 처리
     const messageId = Number(messageData.messageId || Date.now());
     const userId = Number(messageData.userId || 0);
