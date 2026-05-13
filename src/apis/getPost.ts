@@ -10,7 +10,7 @@ export const getPost = async (tab: string) => {
   });
 
   try {
-    const response = await axiosInstance1.get(`my-page/posts/?tab=${tab}`);
+    const response = await axiosInstance1.get(`/posts/my-page/?tab=${tab}`);
     console.log('✅ getPost 성공:', response.data);
     return response.data.data;
   } catch (error: any) {
