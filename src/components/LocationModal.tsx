@@ -10,9 +10,8 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-  PermissionsAndroid,
 } from 'react-native';
-import Geolocation from 'react-native-geolocation-service';
+import * as Location from 'expo-location';
 
 interface LocationData {
   locationName: string;
@@ -67,18 +66,18 @@ export const LocationModal: React.FC<LocationModalProps> = ({
     {locationName: '울산', latitude: 35.5384, longitude: 129.3114},
   ];
 
-  // 테스트용 가상 위치 사용 (실제 GPS 대신)
-  const getCurrentPosition = (): Promise<{lat: number; lng: number}> => {
-    return new Promise((resolve, reject) => {
-      // 임시로 서울 강남역 좌표 사용
-      setTimeout(() => {
-        console.log('가상 위치 사용: 강남역');
-        resolve({
-          lat: 37.4979, // 강남역 위도
-          lng: 127.0276, // 강남역 경도
-        });
-      }, 1000);
+  const getCurrentPosition = async (): Promise<{lat: number; lng: number}> => {
+    const {status} = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
+      throw new Error('Location permission not granted');
+    }
+    const location = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.High,
     });
+    return {
+      lat: location.coords.latitude,
+      lng: location.coords.longitude,
+    };
   };
 
   // 사용자 위치 기반 근처 장소 검색

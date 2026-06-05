@@ -1,4 +1,55 @@
 {
-  "name": "Project",
-  "displayName": "Project"
+  "expo": {
+    "name": "TheBox",
+    "slug": "thebox",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "thebox",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.thebox.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app uses the camera to take photos and scan QR codes.",
+        "NSPhotoLibraryUsageDescription": "This app accesses your photos to upload images.",
+        "NSLocationWhenInUseUsageDescription": "This app uses your location to show nearby content on the map."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.thebox.app",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow TheBox to access your camera."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow TheBox to use your location."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow TheBox to access your photos."
+        }
+      ],
+      "expo-notifications"
+    ]
+  }
 }

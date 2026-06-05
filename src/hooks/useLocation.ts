@@ -1,8 +1,7 @@
 // hooks/useLocation.ts
 import {useState, useCallback} from 'react';
-import {Alert, Platform} from 'react-native';
-import Geolocation from 'react-native-geolocation-service';
-import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
+import {Alert} from 'react-native';
+import * as Location from 'expo-location';
 
 interface LocationData {
   locationName: string;
@@ -32,39 +31,15 @@ export const useLocation = () => {
   // 위치 권한 요청
   const requestLocationPermission = async (): Promise<boolean> => {
     try {
-      const permission = Platform.select({
-        ios: PERMISSIONS.IOS.LOCATION_WHEN_IN_USE,
-        android: PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
-      });
-
-      if (!permission) return false;
-
-      const result = await request(permission);
-
-      switch (result) {
-        case RESULTS.GRANTED:
-          console.log('위치 권한 승인됨');
-          return true;
-        case RESULTS.DENIED:
-          Alert.alert(
-            '권한 필요',
-            '위치 서비스를 사용하려면 위치 권한이 필요합니다.',
-          );
-          return false;
-        case RESULTS.BLOCKED:
-          Alert.alert('권한 차단됨', '설정에서 위치 권한을 허용해주세요.', [
-            {text: '취소', style: 'cancel'},
-            {
-              text: '설정으로 이동',
-              onPress: () => {
-                /* 설정 앱으로 이동 로직 */
-              },
-            },
-          ]);
-          return false;
-        default:
-          return false;
+      const {status} = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        return true;
       }
+      Alert.alert(
+        '권한 필요',
+        '위치 서비스를 사용하려면 위치 권한이 필요합니다.',
+      );
+      return false;
     } catch (error) {
       console.error('위치 권한 요청 실패:', error);
       return false;
@@ -72,27 +47,17 @@ export const useLocation = () => {
   };
 
   // 현재 위치 가져오기
-  const getCurrentLocation = (): Promise<{
+  const getCurrentLocation = async (): Promise<{
     latitude: number;
     longitude: number;
   }> => {
-    return new Promise((resolve, reject) => {
-      Geolocation.getCurrentPosition(
-        position => {
-          const {latitude, longitude} = position.coords;
-          resolve({latitude, longitude});
-        },
-        error => {
-          console.error('위치 가져오기 실패:', error);
-          reject(error);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 10000,
-        },
-      );
+    const location = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.High,
     });
+    return {
+      latitude: location.coords.latitude,
+      longitude: location.coords.longitude,
+    };
   };
 
   // Google Places API로 근처 장소 검색
