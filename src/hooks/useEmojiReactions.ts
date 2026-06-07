@@ -1,7 +1,7 @@
 import {useState, useRef} from 'react';
 import {Alert} from 'react-native';
 import postStore from '@/stores/postStore';
-import {patchReaction} from '@/apis/patchReaction';
+import {patchReaction} from '@/apis';
 
 export const useEmojiReactions = () => {
   const [isLoadingStats, setIsLoadingStats] = useState(false);

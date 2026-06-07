@@ -1,4 +1,5 @@
 import axiosInstance1 from './axiosInstance1';
+import {API} from './apiEndpoints';
 
 export const putFileUpload = async (
   fileName: string = '', // 기본값을 빈 문자열로 설정
@@ -7,7 +8,7 @@ export const putFileUpload = async (
 ) => {
   console.log(fileName, fileSize, fileType);
 
-  const response = await axiosInstance1.post(`/posts/files/presigned-url`, {
+  const response = await axiosInstance1.post(API.POST_PRESIGNED_URL, {
     fileName,
     fileSize,
     fileType,

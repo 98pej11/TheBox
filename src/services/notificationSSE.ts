@@ -1,6 +1,6 @@
 import {SSENotification} from '../types/notificationTypes';
 import {accountStore} from '../stores/accountStore';
-import {postRefreshToken} from '../apis/postRefreshToken';
+import {postRefreshToken} from '@/apis';
 import {runInAction} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // @ts-ignore

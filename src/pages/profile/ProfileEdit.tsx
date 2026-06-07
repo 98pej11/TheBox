@@ -9,10 +9,8 @@ import {
   ScrollView,
   useColorScheme,
 } from 'react-native';
-import {launchImageLibrary} from 'react-native-image-picker';
-import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
-import {putMyProfile} from '@/apis/putMyProfile';
-import {postImgUpload} from '@/apis/postImgUpload';
+import * as ImagePicker from 'expo-image-picker';
+import {putMyProfile, postImgUpload} from '@/apis';
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
@@ -35,45 +33,36 @@ const ProfileEdit = observer(() => {
     accountStore.userProfile.profileImageUrl || '',
   );
 
-  const requestGalleryPermission = async () => {
-    try {
-      const result = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
-      if (result === RESULTS.GRANTED) {
-        openGallery();
-      }
-    } catch (error) {
-      console.error('Permission error:', error);
-    }
-  };
-
-  const openGallery = () => {
-    launchImageLibrary({mediaType: 'photo'}, async response => {
-      if (response.didCancel || response.errorCode) return;
-      if (!response.assets || response.assets.length === 0) return;
-
-      const selectedAsset = response.assets[0];
-      let {uri, fileName, fileSize, type} = selectedAsset;
-
-      if (!fileName || !fileSize || !type || !uri) return;
-
-      if (fileName.length > 50) {
-        const extension = fileName.split('.').pop();
-        fileName = `profile_${Date.now()}.${extension}`;
-      }
-
-      try {
-        const filePath = await uploadImageToS3(
-          uri,
-          fileName,
-          fileSize,
-          'PROFILE_IMAGE',
-          postImgUpload,
-        );
-        setProfileImageUri(filePath);
-      } catch (error) {
-        console.error('프로필 이미지 업로드 실패:', error);
-      }
+  const openGallery = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.8,
     });
+
+    if (result.canceled || result.assets.length === 0) return;
+
+    const selectedAsset = result.assets[0];
+    const uri = selectedAsset.uri;
+    const fileSize = selectedAsset.fileSize || 0;
+    let fileName = selectedAsset.fileName || `profile_${Date.now()}.jpg`;
+
+    if (fileName.length > 50) {
+      const extension = fileName.split('.').pop();
+      fileName = `profile_${Date.now()}.${extension}`;
+    }
+
+    try {
+      const filePath = await uploadImageToS3(
+        uri,
+        fileName,
+        fileSize,
+        'PROFILE_IMAGE',
+        postImgUpload,
+      );
+      setProfileImageUri(filePath);
+    } catch (error) {
+      console.error('Profile image upload failed:', error);
+    }
   };
 
   const handleSave = async () => {
@@ -88,7 +77,7 @@ const ProfileEdit = observer(() => {
   return (
     <ScrollView style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.profileImageContainer}>
-        <TouchableOpacity onPress={requestGalleryPermission}>
+        <TouchableOpacity onPress={openGallery}>
           {accountStore.userProfile.profileImageUrl ? (
             <Image
               source={{uri: accountStore.userProfile.profileImageUrl}}

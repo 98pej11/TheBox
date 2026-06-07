@@ -12,7 +12,7 @@ import Footer from '@/components/Footer';
 import ChevronLeft from '@/statics/icons/Calendar/chevron-left.svg';
 import ChevronRight from '@/statics/icons/Calendar/chevron-right.svg';
 import {useNavigation} from '@react-navigation/native';
-import {getCalendarMonth} from '@/apis/getCalendarMonth';
+import {getCalendarMonth} from '@/apis';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 

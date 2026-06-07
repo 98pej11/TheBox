@@ -3,9 +3,7 @@ import {Alert} from 'react-native';
 import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
 import {accountStore} from '@/stores/accountStore';
-import {enterChatRoom} from '@/apis/enterChatRoom';
-import {leaveChatRoom} from '@/apis/leaveChatRoom';
-import {getOneChatRoom} from '@/apis/getOneChatRoom';
+import {enterChatRoom, leaveChatRoom, getOneChatRoom} from '@/apis';
 import {Message} from '@/types/chat';
 
 export const useChatRoom = () => {

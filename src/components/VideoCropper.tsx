@@ -10,7 +10,7 @@ import {
   Animated,
   useColorScheme,
 } from 'react-native';
-import Video from 'react-native-video';
+import {Video, ResizeMode} from 'expo-av';
 import {Colors} from '@/styles/colors';
 import VolumeOnIcon from '@/statics/icons/NewPost/volume_on.svg';
 import VolumeOffIcon from '@/statics/icons/NewPost/volume_off.svg';
@@ -176,15 +176,24 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
             },
           ]}>
           <Video
-            source={{uri: `file://${video}`}}
+            source={{uri: video}}
             style={styles.video}
-            resizeMode="cover"
-            repeat={false}
-            paused={!isPlaying}
+            resizeMode={ResizeMode.COVER}
+            isLooping={false}
+            shouldPlay={isPlaying}
             volume={volume}
-            onLoad={onLoad}
-            onProgress={onProgress}
-            onEnd={() => setIsPlaying(false)}
+            onPlaybackStatusUpdate={(status) => {
+              if (status.isLoaded) {
+                if (status.durationMillis) {
+                  setDuration(status.durationMillis / 1000);
+                }
+                setCurrentTime((status.positionMillis || 0) / 1000);
+                if (status.didJustFinish) {
+                  setIsPlaying(false);
+                }
+              }
+            }}
+            onLoad={() => showControlsTemporarily()}
           />
         </Animated.View>
 

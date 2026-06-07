@@ -1,8 +1,6 @@
 import {makeAutoObservable, runInAction} from 'mobx';
 
-import {getFriendList} from '../apis/getFriendList';
-import {deleteFriend} from '../apis/deleteFriend';
-import {getFriendProfile} from '../apis/getFriendProfile';
+import {getFriendList, deleteFriend, getFriendProfile} from '@/apis';
 
 import {UserInfo, UserProfile} from '../types/accountTypes';
 import {Friend, FriendList} from '../types/friendTypes';

@@ -19,9 +19,8 @@ import {useRoute, useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {formatPostDateTime} from '@/utils/dateUtils';
-import {getPostDetail} from '@/apis/getPostDetail';
+import {getPostDetail, deleteSoftPost} from '@/apis';
 import TrashIcon from '@/statics/icons/trash.svg';
-import {deleteSoftPost} from '@/apis/deleteSoftPost';
 
 const {width} = Dimensions.get('window');
 

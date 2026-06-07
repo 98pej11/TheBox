@@ -15,9 +15,7 @@ import {
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
 import {Post, PostsResponse} from '@/types/postTypes';
-import {getPostDeleted} from '@/apis/getPostDeleted';
-import {patchPostRestore} from '@/apis/patchPostRestore';
-import {deleteHardPost} from '@/apis/deleteHardPost';
+import {getPostDeleted, patchPostRestore, deleteHardPost} from '@/apis';
 
 const {width} = Dimensions.get('window');
 
