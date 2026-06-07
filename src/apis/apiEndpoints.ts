@@ -1,0 +1,55 @@
+export const API = {
+  // 사용자
+  SIGN_IN: '/users/sign-in',
+  SIGN_UP: '/users/sign-up',
+  REFRESH_TOKEN: '/users/refresh',
+  GET_ME: '/users/me',
+  UPDATE_ME: '/users/me',
+  EMAIL_VERIFICATION_SEND: '/users/verifications/email',
+  EMAIL_VERIFICATION_CONFIRM: '/users/verifications/email/verify',
+
+  // 게시물
+  GET_MY_POSTS: (tab: string) => `/my-page/posts/?tab=${tab}`,
+  GET_ALL_POSTS: '/posts/all',
+  GET_POST_DETAIL: (postId: number) => `/posts/${postId}`,
+  GET_DELETED_POSTS: '/posts/deleted',
+  CREATE_POST: '/posts/create',
+  SOFT_DELETE_POST: (postId: number) => `/posts/${postId}/soft-delete`,
+  HARD_DELETE_POST: '/posts/hard-delete',
+  RESTORE_POST: '/posts/restore',
+  GET_FRIEND_POSTS: (id: number) => `/posts/my-page/friends/${id}`,
+
+  // 반응
+  GET_REACTIONS: (postId: number) => `posts/${postId}/reacts`,
+  PATCH_REACTION: (postId: number) => `posts/${postId}/reacts`,
+
+  // 파일 업로드
+  PRESIGNED_URL: '/files/presigned-url',
+  POST_PRESIGNED_URL: '/posts/files/presigned-url',
+
+  // 친구
+  GET_FRIENDS: '/friends/',
+  ADD_FRIEND: (inviteToken: string) => `/friends/add?invite_token=${inviteToken}`,
+  DELETE_FRIEND: (id: number) => `/friends/${id}`,
+  GET_FRIEND_PROFILE: (id: number) => `/friends/${id}/profile`,
+  POST_INVITE: '/friends/invite',
+
+  // 알림
+  GET_NOTIFICATIONS: '/notifications/',
+  DELETE_NOTIFICATION: (groupId: string) => `/notifications/${groupId}`,
+  PATCH_NOTIFICATION_READ: (groupId: string) => `/notifications/${groupId}`,
+  POST_DEVICE_TOKEN: '/notifications/device-token',
+  DELETE_DEVICE_TOKEN: '/notifications/device-token',
+
+  // 채팅
+  GET_CHAT_ROOMS: '/chat/rooms',
+  CREATE_CHAT_ROOM: '/chat/rooms/create',
+  ENTER_CHAT_ROOM: (roomId: number) => `/chat/rooms/${roomId}/enter`,
+  LEAVE_CHAT_ROOM: (roomId: number) => `/chat/rooms/${roomId}/leave`,
+  GET_CHAT_MESSAGES: (roomId: number, messageId: number) =>
+    `/chat/rooms/${roomId}/messages/${messageId}`,
+
+  // 캘린더
+  GET_CALENDAR_DAY: '/calendar/day',
+  GET_CALENDAR_MONTH: '/calendar/month',
+};

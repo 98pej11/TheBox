@@ -1,4 +1,5 @@
 import axios from 'axios';
+import {API} from './apiEndpoints';
 
 const plainAxios = axios.create({
   baseURL: 'http://43.203.49.193:8080',
@@ -6,6 +7,6 @@ const plainAxios = axios.create({
 });
 
 export const postRefreshToken = async (refreshToken: string) => {
-  const response = await plainAxios.post('/users/refresh', {refreshToken});
+  const response = await plainAxios.post(API.REFRESH_TOKEN, {refreshToken});
   return response.data.data;
 };

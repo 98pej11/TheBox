@@ -49,7 +49,10 @@
           "photosPermission": "Allow TheBox to access your photos."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "expo-asset",
+      "expo-font",
+      "expo-secure-store"
     ]
   }
 }

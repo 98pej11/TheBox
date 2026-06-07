@@ -1,3 +1,5 @@
+require File.join(File.dirname(`node --print "require.resolve('expo/package.json')"`.strip), "scripts/autolinking")
+
 # Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
@@ -16,6 +18,7 @@ end
 
 target 'Project' do
   config = use_native_modules!
+  use_expo_modules!
 
   pod 'GoogleUtilities', :modular_headers => true
   pod 'FirebaseCoreInternal', :modular_headers => true
@@ -26,15 +29,7 @@ target 'Project' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
  
-  require_relative '../node_modules/react-native-permissions/scripts/setup'
-
-  setup_permissions([
-    'PhotoLibrary',
-    # 'Camera',
-    # 'LocationWhenInUse',
-  ])
-
-  target 'ProjectTests' do
+target 'ProjectTests' do
     inherit! :complete
     # Pods for testing
   end
