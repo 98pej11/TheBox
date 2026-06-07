@@ -9,7 +9,7 @@ export const API = {
   EMAIL_VERIFICATION_CONFIRM: '/users/verifications/email/verify',
 
   // 게시물
-  GET_MY_POSTS: (tab: string) => `/my-page/posts/?tab=${tab}`,
+  GET_MY_POSTS: (tab: string) => `/posts/my-page?tab=${tab}`,
   GET_ALL_POSTS: '/posts/all',
   GET_POST_DETAIL: (postId: number) => `/posts/${postId}`,
   GET_DELETED_POSTS: '/posts/deleted',
@@ -29,7 +29,8 @@ export const API = {
 
   // 친구
   GET_FRIENDS: '/friends/',
-  ADD_FRIEND: (inviteToken: string) => `/friends/add?invite_token=${inviteToken}`,
+  ADD_FRIEND: (inviteToken: string) =>
+    `/friends/add?invite_token=${inviteToken}`,
   DELETE_FRIEND: (id: number) => `/friends/${id}`,
   GET_FRIEND_PROFILE: (id: number) => `/friends/${id}/profile`,
   POST_INVITE: '/friends/invite',
