@@ -11,7 +11,7 @@ import {CameraView, useCameraPermissions} from 'expo-camera';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
-import {postAddFriend} from '@/apis/postAddFriend';
+import {postAddFriend} from '@/apis';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 
 export default function QRScanner() {

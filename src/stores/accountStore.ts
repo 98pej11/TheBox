@@ -1,16 +1,10 @@
 import {action, runInAction, makeAutoObservable} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {postLogin} from '../apis/postLogin';
-import {postSignUp} from '../apis/postSignUp';
+import {postLogin, postSignUp, postEmailCode, getMyProfile, getMyInfo, postDeviceToken, deleteDeviceToken} from '@/apis';
 import {UserInfo, UserProfile} from '../types/accountTypes';
-import {postEmailCode} from '../apis/postEmailCode';
-import {getMyProfile} from '../apis/getMyProfile';
-import {getMyInfo} from '../apis/getMyInfo';
 import {friendsStore} from './friendsStore';
 import {Friend} from '../types/friendTypes';
 import {chatStore} from '@/stores/chatStore';
-import {postDeviceToken} from '../apis/postDeviceToken';
-import {deleteDeviceToken} from '../apis/deleteDeviceToken';
 
 class AccountStore {
   loginId: string = '';
