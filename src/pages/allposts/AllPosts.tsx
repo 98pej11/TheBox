@@ -49,7 +49,6 @@ export default observer(function AllPosts() {
   const emojiReactions = useEmojiReactions();
 
   useEffect(() => {
-    console.log('요기');
     postStore.fetchAllPosts();
   }, []);
 
@@ -287,133 +286,10 @@ const styles = StyleSheet.create({
     fontSize: 24,
     textAlign: 'center',
   },
-  emojiStatItem: {
-    padding: 10,
-    borderRadius: 25,
-    minWidth: 36,
-    minHeight: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-  },
   emojiCount: {
     fontSize: 10,
     color: '#666',
     textAlign: 'center',
     marginTop: 4,
-  },
-  statsModalOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  statsModalContent: {
-    backgroundColor: 'white',
-    borderRadius: 20,
-    marginHorizontal: 40,
-    maxWidth: 300,
-    width: '80%',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  statsModalHeader: {
-    paddingVertical: 20,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#cecece',
-  },
-  statsModalTitle: {
-    fontSize: 14,
-    fontWeight: 'regular',
-    textAlign: 'center',
-    color: '#000',
-  },
-  statsLoadingContainer: {
-    paddingVertical: 40,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-  },
-  statsLoadingText: {
-    marginTop: 10,
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-  },
-  statsListContainer: {
-    paddingHorizontal: 20,
-  },
-  reactionStatItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#cecece',
-    paddingVertical: 20,
-  },
-  reactionStatEmoji: {
-    fontSize: 20,
-    marginLeft: 20,
-  },
-  reactionStatText: {
-    fontSize: 14,
-    fontWeight: 'regular',
-    color: '#000',
-  },
-  noReactionsContainer: {
-    paddingVertical: 40,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-  },
-  noReactionsText: {
-    fontSize: 14,
-    color: '#999',
-    textAlign: 'center',
-  },
-  statsModalCancelContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderTopLeftRadius: 25,
-    borderTopRightRadius: 25,
-    borderTopWidth: 1,
-    borderTopColor: '#ddd',
-    borderBottomLeftRadius: 25,
-    borderBottomRightRadius: 25,
-    marginHorizontal: 20,
-    marginBottom: 100,
-  },
-  statsModalCancelText: {
-    fontSize: 14,
-    fontWeight: 'regular',
-    textAlign: 'center',
-    paddingVertical: 20,
-    color: '#ff0000',
-  },
-  closeButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#f0f0f0',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  closeButtonText: {
-    fontSize: 16,
-    color: '#666',
-  },
-  reactionStatHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minWidth: 80,
-  },
-  reactionStatCount: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#000',
   },
 });

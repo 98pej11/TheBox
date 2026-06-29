@@ -49,7 +49,6 @@ export default observer(function FriendList() {
   };
 
   const handleSend = (id: number) => {
-    console.log('Send to', id);
   };
 
   const handleDelete = (id: number) => {

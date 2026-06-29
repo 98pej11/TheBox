@@ -116,7 +116,6 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             allPlaces = [...allPlaces, ...places];
           }
         } catch (error) {
-          console.error(`카테고리 ${category} 검색 실패:`, error);
         }
       }
 
@@ -131,7 +130,6 @@ export const LocationModal: React.FC<LocationModalProps> = ({
 
       return uniquePlaces;
     } catch (error) {
-      console.error('근처 장소 검색 실패:', error);
       return [];
     }
   };
@@ -140,13 +138,9 @@ export const LocationModal: React.FC<LocationModalProps> = ({
   const fetchNearbyLocations = async () => {
     setIsLoading(true);
     try {
-      console.log('현재 위치 확인 중...');
-
       // 현재 위치 가져오기
       const position = await getCurrentPosition();
       setCurrentLocation(position);
-
-      console.log('현재 위치:', position);
 
       // 현재 위치 아이템
       const currentLocationItem: LocationData = {
@@ -156,23 +150,18 @@ export const LocationModal: React.FC<LocationModalProps> = ({
       };
 
       // 근처 장소 검색
-      console.log('근처 장소 검색 중...');
       const nearbyPlaces = await searchNearbyPlaces(position.lat, position.lng);
 
       if (nearbyPlaces.length > 0) {
-        console.log(`근처 장소 ${nearbyPlaces.length}개를 찾았습니다.`);
         setLocations([
           currentLocationItem,
           ...nearbyPlaces,
           ...defaultLocations,
         ]);
       } else {
-        console.log('근처 장소를 찾지 못했습니다.');
         setLocations([currentLocationItem, ...defaultLocations]);
       }
     } catch (error) {
-      console.error('위치 가져오기 실패:', error);
-
       // 위치 접근 실패 시 사용자에게 알림
       Alert.alert(
         '위치 접근 실패',
@@ -195,8 +184,6 @@ export const LocationModal: React.FC<LocationModalProps> = ({
   const fetchPopularPlaces = async () => {
     setIsLoading(true);
     try {
-      console.log('인기 장소 검색 중...');
-
       const keywords = ['강남역', '홍대', '이태원', '명동', '신촌', '건대'];
       let allPlaces: LocationData[] = [];
 
@@ -224,7 +211,6 @@ export const LocationModal: React.FC<LocationModalProps> = ({
             allPlaces = [...allPlaces, ...places];
           }
         } catch (error) {
-          console.error(`${keyword} 검색 실패:`, error);
         }
       }
 
@@ -238,7 +224,6 @@ export const LocationModal: React.FC<LocationModalProps> = ({
 
       setLocations([...uniquePlaces, ...defaultLocations]);
     } catch (error) {
-      console.error('인기 장소 검색 실패:', error);
       setLocations(defaultLocations);
     } finally {
       setIsLoading(false);

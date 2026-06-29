@@ -9,10 +9,8 @@ import {API} from './apiEndpoints';
  * - Authorization 헤더 필수
  */
 export const getNotifications = async (): Promise<NotificationsResponse> => {
-  console.log('들어옴?');
   const response = await axiosInstance1.get<NotificationsResponse>(
     API.GET_NOTIFICATIONS,
   );
-  console.log(response);
   return response.data;
 };

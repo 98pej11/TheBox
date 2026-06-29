@@ -58,7 +58,7 @@ class AccountStore {
         await this.autoLogin();
       }
     } catch (error) {
-      console.error('❌ 로그인 정보 불러오기 실패:', error);
+      // error handled silently
       await this.clearStorageOnly();
     } finally {
       runInAction(() => {
@@ -79,9 +79,7 @@ class AccountStore {
       const token = 'test-device-token-12345';
       await postDeviceToken(token);
       await AsyncStorage.setItem('fcmToken', token);
-      console.log('✅ 디바이스 토큰 등록 완료:', token);
     } catch (error) {
-      console.log('⚠️ 디바이스 토큰 등록 실패 (무시):', error);
     }
   }
 
@@ -91,10 +89,8 @@ class AccountStore {
       if (token) {
         await deleteDeviceToken(token);
         await AsyncStorage.removeItem('fcmToken');
-        console.log('✅ FCM 토큰 해제 완료');
       }
     } catch (error) {
-      console.log('⚠️ FCM 토큰 해제 실패 (무시):', error);
     }
   }
 
@@ -132,7 +128,7 @@ class AccountStore {
         try {
           await postNotificationStore.fetchNotifications();
         } catch (error) {
-          console.error('⚠️ 알림 로드 실패 (무시):', error);
+          // error handled silently
         }
 
         await this.registerDeviceToken();
@@ -142,7 +138,7 @@ class AccountStore {
 
       throw new Error('사용자 정보를 불러올 수 없습니다.');
     } catch (error) {
-      console.error('❌ 로그인 실패:', error);
+      // error handled silently
       throw error;
     }
   }
@@ -163,7 +159,7 @@ class AccountStore {
         try {
           await postNotificationStore.fetchNotifications();
         } catch (error) {
-          console.error('⚠️ 알림 로드 실패 (무시):', error);
+          // error handled silently
         }
 
         // SSE는 알림 로드 실패와 관계없이 연결 시도
@@ -177,7 +173,7 @@ class AccountStore {
         return false;
       }
     } catch (error) {
-      console.error('❌ 자동 로그인 실패:', error);
+      // error handled silently
       await this.clearStorageOnly();
       return false;
     }
@@ -193,7 +189,7 @@ class AccountStore {
         this.userId = null;
       });
     } catch (error) {
-      console.error('❌ 저장소 정리 실패:', error);
+      // error handled silently
     }
   }
 
@@ -233,7 +229,7 @@ class AccountStore {
         };
       });
     } catch (error) {
-      console.error('❌ 로그아웃 실패:', error);
+      // error handled silently
     }
   }
 
@@ -261,7 +257,7 @@ class AccountStore {
         this.digitCode = res.data;
       });
     } catch (error) {
-      console.error('❌ 이메일 코드 전송 실패:', error);
+      // error handled silently
     }
   }
 
@@ -272,7 +268,7 @@ class AccountStore {
         this.myInfo = response;
       });
     } catch (error: any) {
-      console.warn('⚠️ [fetchMyInfo] 실패:', error?.response?.status, error?.message);
+      // error handled silently
     }
   }
 
@@ -280,7 +276,7 @@ class AccountStore {
     try {
       await postSignUp(this.loginId, this.password, this.userInfo);
     } catch (error) {
-      console.error('❌ 회원가입 실패:', error);
+      // error handled silently
     }
   }
 
@@ -304,7 +300,7 @@ class AccountStore {
         };
       });
     } catch (error) {
-      console.error('❌ 프로필 불러오기 실패:', error);
+      // error handled silently
     }
   }
 

@@ -41,7 +41,6 @@ export default function QRScanner() {
     try {
       const result = await postAddFriend(token);
       friendId = result.data.friend.id;
-      console.log('Friend added:', result);
       Alert.alert('Success', 'Friend added!', [
         {
           text: 'View Profile',
@@ -53,7 +52,6 @@ export default function QRScanner() {
         },
       ]);
     } catch (error: any) {
-      console.log('Add friend failed:', error?.response?.data || error);
       const errorMessage =
         error?.response?.data?.message || 'Failed to add friend.';
 

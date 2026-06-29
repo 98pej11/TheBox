@@ -238,7 +238,7 @@ export default observer(function OneChat() {
             <TouchableWithoutFeedback>
               <View style={styles.centeredContent}>
                 <View style={styles.emojiBar}>
-                  <Text style={styles.emojiBarTitle}>공감 선택</Text>
+                  <Text style={styles.emojiBarTitle}>공감을 남기려면 길게 누르세요</Text>
                   <View style={styles.emojiRow}>
                     {EMOJI_OPTIONS.map((emoji, idx) => (
                       <TouchableOpacity

@@ -12,6 +12,5 @@ export const postImgUpload = async (
     fileType,
   });
 
-  console.log('📡 Pre-signed URL 응답:', response.data);
   return response.data.data;
 };

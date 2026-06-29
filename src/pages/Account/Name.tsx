@@ -45,11 +45,6 @@ export default observer(function Name() {
             style={isValid ? S.buttonA : S.buttonB}
             disabled={!isValid}
             onPress={() => {
-              console.log(
-                accountStore.userInfo.firstName +
-                  ' ' +
-                  accountStore.userInfo.lastName,
-              );
               navigation.navigate('Birthday');
             }}>
             <Text style={isValid ? S.buttonTextA : S.buttonTextB}>
