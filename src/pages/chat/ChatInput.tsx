@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     color: '#000',
     maxHeight: 80,
     textAlignVertical: 'center',
-    paddingTop: Platform.OS === 'ios' ? -2 : 0,
+    paddingTop: 0,
   },
   sendButton: {
     width: 40,

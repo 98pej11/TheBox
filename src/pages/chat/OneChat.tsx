@@ -1,9 +1,10 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState, useCallback} from 'react';
 import {observer} from 'mobx-react-lite';
 import {
   View,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   FlatList,
   SafeAreaView,
   KeyboardAvoidingView,
@@ -11,10 +12,14 @@ import {
   ActivityIndicator,
   StyleSheet,
   Keyboard,
+  Modal,
+  Dimensions,
 } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
+import {Message} from '@/types/chat';
 
 import {useChatRoom} from '@/hooks/useChatRoom';
 import {ChatHeader} from '@/pages/chat/ChatHeader';
@@ -22,16 +27,24 @@ import {ChatMessage} from '@/pages/chat/ChatMessage';
 import {ChatInput} from '@/pages/chat/ChatInput';
 import {ChatTypingIndicator} from '@/pages/chat/ChatTypingIndicator';
 import {chatStore} from '@/stores/chatStore';
+import {websocketStore} from '@/stores/websocketStore';
+import CopyIcon from '@/statics/icons/Chat/copy.svg';
+import ReplyIcon from '@/statics/icons/Chat/reply.svg';
+
+const {width: SCREEN_WIDTH} = Dimensions.get('window');
+const EMOJI_OPTIONS = ['❤️', '😊', '🥳', '😮', '😍', '🥲'];
 
 export default observer(function OneChat() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const flatListRef = useRef<FlatList>(null);
 
+  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
+  const [showReactionModal, setShowReactionModal] = useState(false);
+
   const {
     messageText,
     loading,
     error,
-    setMessageText,
     handleSendMessage,
     handleMessageTextChange,
     initializeChatRoom,
@@ -39,7 +52,6 @@ export default observer(function OneChat() {
 
   useEffect(() => {
     if (!chatStore.selectedChatRoom) {
-      console.log('⚠️ No chat room selected, going back');
       navigation.goBack();
     }
   }, [chatStore.selectedChatRoom]);
@@ -52,7 +64,6 @@ export default observer(function OneChat() {
     }
   }, [chatStore.currentRoomMessages.length]);
 
-  // 타이핑 상태가 변경될 때 스크롤
   useEffect(() => {
     if (
       chatStore.isOtherUserTyping &&
@@ -64,7 +75,6 @@ export default observer(function OneChat() {
     }
   }, [chatStore.isOtherUserTyping]);
 
-  // 👇 수정: 키보드가 나타날 때 즉시 스크롤
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
       'keyboardDidShow',
@@ -80,6 +90,47 @@ export default observer(function OneChat() {
     };
   }, []);
 
+  const handleMessageLongPress = useCallback((message: Message) => {
+    setSelectedMessage(message);
+    setShowReactionModal(true);
+  }, []);
+
+  const handleEmojiSelect = (emojiIndex: number) => {
+    if (!chatStore.selectedChatRoom || !selectedMessage) return;
+
+    websocketStore.send({
+      eventType: 'REACTION',
+      roomKey: chatStore.selectedChatRoom.roomKey,
+      userId: chatStore.currentUserId,
+      originId: selectedMessage.messageId,
+      reactionType: emojiIndex,
+    });
+
+    setShowReactionModal(false);
+    setSelectedMessage(null);
+  };
+
+  const handleCopy = () => {
+    if (selectedMessage) {
+      Clipboard.setString(selectedMessage.content);
+    }
+    setShowReactionModal(false);
+    setSelectedMessage(null);
+  };
+
+  const handleReply = () => {
+    if (selectedMessage) {
+      chatStore.setReplyTarget(selectedMessage);
+    }
+    setShowReactionModal(false);
+    setSelectedMessage(null);
+  };
+
+  const closeModal = () => {
+    setShowReactionModal(false);
+    setSelectedMessage(null);
+  };
+
   const renderEmpty = () => (
     <View style={styles.emptyChatContainer}>
       <Text style={styles.emptyChatText}>
@@ -94,6 +145,10 @@ export default observer(function OneChat() {
     return (
       <View style={styles.container}>
         <SafeAreaView style={styles.safeArea} />
+        <ChatHeader
+          chatRoom={chatStore.selectedChatRoom}
+          onBackPress={() => navigation.goBack()}
+        />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#8426ee" />
           <Text style={styles.loadingText}>채팅방을 불러오는 중...</Text>
@@ -106,6 +161,10 @@ export default observer(function OneChat() {
     return (
       <View style={styles.container}>
         <SafeAreaView style={styles.safeArea} />
+        <ChatHeader
+          chatRoom={chatStore.selectedChatRoom}
+          onBackPress={() => navigation.goBack()}
+        />
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity
@@ -124,7 +183,6 @@ export default observer(function OneChat() {
 
       <ChatHeader
         chatRoom={chatStore.selectedChatRoom}
-        isConnected={chatStore.isConnected}
         onBackPress={() => navigation.goBack()}
       />
 
@@ -142,6 +200,7 @@ export default observer(function OneChat() {
                 index={index}
                 messages={chatStore.currentRoomMessages}
                 chatRoom={chatStore.selectedChatRoom}
+                onLongPress={handleMessageLongPress}
               />
             )}
             keyExtractor={item => item.messageId.toString()}
@@ -167,6 +226,81 @@ export default observer(function OneChat() {
           onSend={handleSendMessage}
         />
       </KeyboardAvoidingView>
+
+      {/* 공유 리액션 모달 (1개만 렌더) */}
+      <Modal
+        visible={showReactionModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={closeModal}>
+        <TouchableWithoutFeedback onPress={closeModal}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.centeredContent}>
+                <View style={styles.emojiBar}>
+                  <Text style={styles.emojiBarTitle}>공감 선택</Text>
+                  <View style={styles.emojiRow}>
+                    {EMOJI_OPTIONS.map((emoji, idx) => (
+                      <TouchableOpacity
+                        key={idx}
+                        style={styles.emojiButton}
+                        onPress={() => handleEmojiSelect(idx)}>
+                        <Text style={styles.emojiText}>{emoji}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                {selectedMessage && (
+                  <View
+                    style={[
+                      styles.messageAndOptionsWrapper,
+                      selectedMessage.isMyMessage
+                        ? styles.messageAndOptionsRight
+                        : styles.messageAndOptionsLeft,
+                    ]}>
+                    <View style={styles.messagePreviewContainer}>
+                      <View
+                        style={[
+                          styles.messageBubblePreview,
+                          selectedMessage.isMyMessage
+                            ? styles.myMessageBubble
+                            : styles.otherMessageBubble,
+                        ]}>
+                        <Text
+                          style={[
+                            styles.messageTextPreview,
+                            selectedMessage.isMyMessage
+                              ? styles.myMessageText
+                              : styles.otherMessageText,
+                          ]}>
+                          {selectedMessage.content}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View style={[styles.optionsMenu, {maxWidth: 150}]}>
+                      <TouchableOpacity
+                        style={styles.optionItem}
+                        onPress={handleReply}>
+                        <ReplyIcon width={18} height={18} color="#000" />
+                        <Text style={styles.optionText}>답글 달기</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[styles.optionItem, styles.optionItemLast]}
+                        onPress={handleCopy}>
+                        <CopyIcon width={18} height={18} color="#000" />
+                        <Text style={styles.optionText}>복사</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </View>
   );
 });
@@ -240,5 +374,99 @@ const styles = StyleSheet.create({
   retryText: {
     color: '#fff',
     fontWeight: 'bold',
+  },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  centeredContent: {
+    width: SCREEN_WIDTH * 0.85,
+    alignItems: 'center',
+  },
+  emojiBar: {
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 30,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    marginBottom: 12,
+    width: '100%',
+  },
+  emojiBarTitle: {
+    fontSize: 10,
+    color: '#666',
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  emojiRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  emojiButton: {
+    padding: 3,
+  },
+  emojiText: {
+    fontSize: 28,
+  },
+  messageAndOptionsWrapper: {
+    width: '100%',
+  },
+  messageAndOptionsLeft: {
+    alignItems: 'flex-start',
+  },
+  messageAndOptionsRight: {
+    alignItems: 'flex-end',
+  },
+  messagePreviewContainer: {
+    marginBottom: 12,
+  },
+  messageBubblePreview: {
+    maxWidth: '70%',
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+  myMessageBubble: {
+    backgroundColor: '#8426ee',
+    borderBottomRightRadius: 5,
+  },
+  otherMessageBubble: {
+    backgroundColor: '#E5E5EA',
+    borderBottomLeftRadius: 5,
+  },
+  messageTextPreview: {
+    fontSize: 16,
+    lineHeight: 20,
+  },
+  myMessageText: {
+    color: '#fff',
+  },
+  otherMessageText: {
+    color: '#000',
+  },
+  optionsMenu: {
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 16,
+    overflow: 'hidden',
+    minWidth: 140,
+  },
+  optionItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+    gap: 12,
+  },
+  optionItemLast: {
+    borderBottomWidth: 0,
+  },
+  optionText: {
+    fontSize: 15,
+    color: '#000',
   },
 });
