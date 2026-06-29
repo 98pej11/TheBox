@@ -15,7 +15,7 @@ import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {observer} from 'mobx-react-lite';
 import {Colors} from '@/styles/colors';
-import {getCalendarDay, CalendarPost} from '@/apis/getCalendarDay';
+import {getCalendarDay, CalendarPost} from '@/apis';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';

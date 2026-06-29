@@ -17,7 +17,7 @@ import {
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
-import {getChatRooms} from '@/apis/getChatRooms';
+import {getChatRooms} from '@/apis';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 

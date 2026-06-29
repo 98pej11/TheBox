@@ -10,8 +10,7 @@ import {
   useColorScheme,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import {putMyProfile} from '@/apis/putMyProfile';
-import {postImgUpload} from '@/apis/postImgUpload';
+import {putMyProfile, postImgUpload} from '@/apis';
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';

@@ -12,8 +12,7 @@ import {
 } from 'react-native';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
-import {getPost} from '@/apis/getPost';
-import {getFriendPost} from '@/apis/getFriendPost';
+import {getPost, getFriendPost} from '@/apis';
 import MyPostIcon from '@/statics/icons/my_post.svg';
 import MentionPostIcon from '@/statics/icons/mention_post.svg';
 import {accountStore} from '@/stores/accountStore';
@@ -44,7 +43,7 @@ export default observer(function PostList({type, userId}: PostListProps) {
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   useEffect(() => {
-    if (!accountStore.accessToken) return;
+    if (!accountStore.isInitialized || !accountStore.accessToken) return;
 
     const fetchPosts = async () => {
       setIsLoading(true);
@@ -67,7 +66,7 @@ export default observer(function PostList({type, userId}: PostListProps) {
     };
 
     fetchPosts();
-  }, [type, activeTab, userId]);
+  }, [type, activeTab, userId, accountStore.isInitialized]);
 
   const handleTabPress = (tab: string) => {
     setActiveTab(tab);

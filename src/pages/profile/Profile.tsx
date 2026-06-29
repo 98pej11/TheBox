@@ -16,7 +16,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {observer} from 'mobx-react-lite';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
-import {createChatRoom} from '@/apis/createChatRoom';
+import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 
 interface ProfileProps {

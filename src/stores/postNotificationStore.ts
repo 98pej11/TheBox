@@ -1,8 +1,6 @@
 import {makeAutoObservable, runInAction} from 'mobx';
 import {Notification, SSENotification, SSEPostReactionPayload, SSEPostTagPayload} from '../types/notificationTypes';
-import {getNotifications} from '../apis/getNotifications';
-import {patchNotificationRead} from '../apis/patchNotificationRead';
-import {deleteNotification as deleteNotificationAPI} from '../apis/deleteNotification';
+import {getNotifications, patchNotificationRead, deleteNotification as deleteNotificationAPI} from '@/apis';
 import {notificationSSE} from '../services/notificationSSE';
 import {sseNotificationToastStore} from './sseNotificationToastStore';
 

@@ -1,5 +1,5 @@
 import axiosInstance1 from './axiosInstance1';
-import axios from 'axios';
+import {API} from './apiEndpoints';
 
 interface PostData {
   content: {
@@ -18,7 +18,7 @@ interface PostData {
 }
 
 export const postUpload = async (request: PostData) => {
-  const response = await axiosInstance1.post(`/posts/create`, {
+  const response = await axiosInstance1.post(API.CREATE_POST, {
     data: request,
   });
 

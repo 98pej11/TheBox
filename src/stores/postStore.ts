@@ -1,10 +1,6 @@
 import {makeAutoObservable, runInAction} from 'mobx';
-import {getPost} from '@/apis/getPost';
-import {getFriendPost} from '@/apis/getFriendPost';
+import {getPost, getFriendPost, getAllPosts, getReaction, patchReaction} from '@/apis';
 import {Post, PostsResponse, ReactionStat} from '@/types/postTypes';
-import {getAllPosts} from '@/apis/getAllPosts';
-import {getReaction} from '@/apis/getReaction';
-import {patchReaction} from '@/apis/patchReaction';
 
 // 응답 데이터의 타입 정의
 class PostStore {
