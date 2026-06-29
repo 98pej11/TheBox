@@ -6,9 +6,9 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(relativeTime);
 
-import React, {useEffect, useState} from 'react';
-import {NativeModules, Linking} from 'react-native';
-import {NavigationContainer, LinkingOptions} from '@react-navigation/native';
+import React, {useEffect} from 'react';
+import {observer} from 'mobx-react-lite';
+import {NavigationContainer} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {NavigationContainerRef} from '@react-navigation/native';
 import {
@@ -24,6 +24,10 @@ import {accountStore} from '@/stores/accountStore';
 import {chatStore} from '@/stores/chatStore';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 
+import {linking, setNavigationRef} from '@/navigation/linking';
+import {getChatRooms} from '@/apis/getChatRooms';
+import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
+
 import Home from '@/pages/Home/Home';
 import Login from '@/pages/Account/Login';
 import PhoneNumber from '@/pages/Account/PhoneNumber';
@@ -34,7 +38,6 @@ import Name from '@/pages/Account/Name';
 import Birthday from '@/pages/Account/Birthday';
 import ChatRooms from '@/pages/chat/ChatRooms';
 import OneChat from '@/pages/chat/OneChat';
-
 import Feed from '@/pages/profile/Feed';
 import ProfileEdit from '@/pages/profile/ProfileEdit';
 import FriendList from '@/pages/profile/FriendList';
@@ -51,132 +54,23 @@ import CalendarDay from '@/pages/calendar/CalendarDay';
 import Notifications from '@/pages/notifications/Notifications';
 import {InAppNotification} from '@/components/InAppNotification';
 import {SSENotificationToast} from '@/components/SSENotificationToast';
-import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
-import {getChatRooms} from '@/apis/getChatRooms';
-import {postAddFriend} from '@/apis/postAddFriend';
 
 const Stack = createStackNavigator<RootStackParamList>();
-const DevSettings = NativeModules.DevSettings;
-
 const navigationRef = React.createRef<NavigationContainerRef<RootStackParamList>>();
+setNavigationRef(navigationRef);
 
-// 딥링크에서 친구 추가 처리
-const handleProfileDeepLink = async (url: string) => {
-  console.log('🔗 [DeepLink] handleProfileDeepLink 진입, url:', url);
-  const inviteMatch = url.match(/^thebox:\/\/invite\/(.+)$/);
-  console.log('🔗 [DeepLink] inviteMatch:', inviteMatch);
-  if (inviteMatch) {
-    const token = inviteMatch[1];
-    console.log('🔗 [DeepLink] token:', token);
-    // 인증 초기화 완료 대기
-    let waited = 0;
-    while (!accountStore.isInitialized) {
-      await new Promise(resolve => setTimeout(resolve, 100));
-      waited += 100;
-    }
-    console.log('🔗 [DeepLink] accountStore.isInitialized 완료 (waited:', waited, 'ms), isLoggedIn:', accountStore.isLoggedIn);
-    try {
-      const result = await postAddFriend(token);
-      const friendId = result.data.friend.id;
-      console.log('✅ [DeepLink] 친구 추가 성공, friendId:', friendId);
-      console.log('🔗 [DeepLink] navigationRef.current:', !!navigationRef.current);
-      navigationRef.current?.navigate({name: 'FriendFeed', params: {id: friendId}} as never);
-    } catch (error: any) {
-      console.log('⚠️ [DeepLink] 친구 추가 실패:', error?.response?.status, error?.response?.data || error?.message);
-    }
-  } else {
-    console.log('🔗 [DeepLink] invite URL 아님, 패스');
-  }
-};
-
-// 딥링크 설정
-const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ['thebox://'],
-  config: {
-    screens: {
-      // thebox://post/123 -> PostDetail
-      PostDetail: {
-        path: 'post/:id',
-        parse: {
-          id: (id: string) => Number(id),
-        },
-      },
-      // thebox://profile/456 -> FriendFeed
-      FriendFeed: {
-        path: 'profile/:id',
-        parse: {
-          id: (id: string) => Number(id),
-        },
-      },
-      // thebox://chat/roomKey -> ChatRoom (채팅방)
-      ChatRoom: 'chat/:roomKey',
-      // thebox://feed -> MyFeed
-      MyFeed: 'feed',
-      // thebox://posts -> AllPosts
-      AllPosts: 'posts',
-      // thebox://notifications -> Notifications
-      Notifications: 'notifications',
-    },
-  },
-  // 앱이 꺼져있다가 링크로 열릴 때
-  async getInitialURL() {
-    const url = await Linking.getInitialURL();
-    if (url != null) {
-      console.log('📱 Initial URL:', url);
-      const isInvite = /^thebox:\/\/invite\//.test(url);
-      await handleProfileDeepLink(url);
-      return isInvite ? null : url;
-    }
-    return null;
-  },
-  // 앱이 백그라운드에 있다가 링크로 열릴 때
-  subscribe(listener) {
-    const subscription = Linking.addEventListener('url', async ({url}) => {
-      console.log('📱 Deep Link received:', url);
-      const isInvite = /^thebox:\/\/invite\//.test(url);
-      await handleProfileDeepLink(url);
-      if (!isInvite) {
-        listener(url);
-      }
-    });
-    return () => subscription.remove();
-  },
-};
-
-function App(): React.JSX.Element {
+const App = observer(() => {
   const colorScheme = useColorScheme();
-  const [isReady, setIsReady] = useState(false);
-  const [initialRoute, setInitialRoute] =
-    useState<keyof RootStackParamList>('Home');
+  const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
 
   useEffect(() => {
-    if (__DEV__ && DevSettings) {
-      DevSettings.setIsDebuggingRemotely(true);
-    }
-
-    const initializeApp = async () => {
-      while (!accountStore.isInitialized) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }
-
-      if (accountStore.userId && accountStore.isLoggedIn && accountStore.accessToken) {
-        setInitialRoute('MyFeed');
-      } else {
-        setInitialRoute('Home');
-      }
-
-      setIsReady(true);
-    };
-
-    initializeApp();
-
     return () => {
       postNotificationStore.disconnectSSE();
     };
   }, []);
 
-  if (!isReady) {
-    const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
+  // accountStore 초기화 대기 (observer가 자동 반응)
+  if (!accountStore.isInitialized) {
     return (
       <View style={[styles.loadingContainer, {backgroundColor}]}>
         <ActivityIndicator size="large" color="#8426ee" />
@@ -184,11 +78,19 @@ function App(): React.JSX.Element {
     );
   }
 
+  const initialRoute = accountStore.isLoggedIn ? 'MyFeed' : 'Home';
+
   const handleSSENotificationPress = (notification: SSEToastNotification) => {
     if (notification.eventType === 'FRIEND_ACCEPT') {
-      navigationRef.current?.navigate({name: 'FriendFeed', params: {id: notification.fromUserId}} as never);
+      navigationRef.current?.navigate({
+        name: 'FriendFeed',
+        params: {id: notification.fromUserId},
+      } as never);
     } else if (notification.postId != null) {
-      navigationRef.current?.navigate({name: 'PostDetail', params: {postId: notification.postId}} as never);
+      navigationRef.current?.navigate({
+        name: 'PostDetail',
+        params: {postId: notification.postId},
+      } as never);
     }
   };
 
@@ -196,13 +98,11 @@ function App(): React.JSX.Element {
     try {
       const chatRooms = await getChatRooms();
       const targetChatRoom = chatRooms.find(room => room.roomKey === roomKey);
-
       if (targetChatRoom) {
         chatStore.setSelectedChatRoom(targetChatRoom);
         navigationRef.current?.navigate({name: 'ChatRoom'} as never);
       }
     } catch (error) {
-      console.error('❌ 채팅방 이동 실패:', error);
     }
   };
 
@@ -210,12 +110,10 @@ function App(): React.JSX.Element {
     shadowColor: 'transparent',
     elevation: 0,
     borderBottomWidth: 0,
-    backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
+    backgroundColor,
   };
 
   const globalHeaderTintColor = colorScheme === 'dark' ? '#ffffff' : '#000000';
-
-  const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
 
   return (
     <View style={[styles.container, {backgroundColor}]}>
@@ -306,18 +204,12 @@ function App(): React.JSX.Element {
           <Stack.Screen
             name="PostDetail"
             component={PostDetail}
-            options={{
-              headerTitle: 'Post Detail',
-              headerBackTitle: '',
-            }}
+            options={{headerTitle: 'Post Detail', headerBackTitle: ''}}
           />
           <Stack.Screen
             name="PostDeleted"
             component={PostDeleted}
-            options={{
-              headerTitle: '최근 삭제된 게시물',
-              headerBackTitle: '',
-            }}
+            options={{headerTitle: '최근 삭제된 게시물', headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Chat"
@@ -335,10 +227,8 @@ function App(): React.JSX.Element {
             options={{
               headerTitle: 'Notifications',
               headerBackTitle: '',
-              headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
-              headerStyle: {
-                backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
-              },
+              headerTintColor: globalHeaderTintColor,
+              headerStyle: {backgroundColor},
             }}
           />
           <Stack.Screen
@@ -347,10 +237,8 @@ function App(): React.JSX.Element {
             options={{
               headerTitle: 'Add Your Bestfriend',
               headerBackTitle: '',
-              headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
-              headerStyle: {
-                backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
-              },
+              headerTintColor: globalHeaderTintColor,
+              headerStyle: {backgroundColor},
             }}
           />
           <Stack.Screen
@@ -382,7 +270,7 @@ function App(): React.JSX.Element {
       <SSENotificationToast onPress={handleSSENotificationPress} />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {
