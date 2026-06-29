@@ -49,7 +49,6 @@ export default observer(function FriendList() {
   };
 
   const handleSend = (id: number) => {
-    console.log('Send to', id);
   };
 
   const handleDelete = (id: number) => {
@@ -115,8 +114,9 @@ export default observer(function FriendList() {
           Your Friends ({filteredFriends.length}/{friendsStore.friendCount})
         </Text>
         <FlatList
-          data={filteredFriends} // 필터링된 목록을 FlatList에 전달
+          data={filteredFriends}
           renderItem={renderFriendItem}
+          keyExtractor={item => item.id.toString()}
         />
       </View>
       <Footer />

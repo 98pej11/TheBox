@@ -41,14 +41,11 @@ export default observer(function Verification() {
           <TouchableOpacity
             style={isValid ? S.buttonA : S.buttonB}
             onPress={() => {
-              console.log(accountStore.userInfo.email, accountStore.digitCode);
               postEmailVerification(
                 accountStore.userInfo.email,
                 accountStore.digitCode,
               ).then((res: any) => {
-                console.log('성공', res);
                 runInAction(() => {
-                  console.log(res);
                 });
               });
               if (from === 'email') {

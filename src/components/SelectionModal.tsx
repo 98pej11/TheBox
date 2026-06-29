@@ -134,7 +134,6 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
             latitude: coords.latitude,
             longitude: coords.longitude,
           };
-          console.log('📍 현재 위치:', locationData);
           onToggleItem(locationData);
         }
       } else {

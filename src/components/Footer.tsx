@@ -1,10 +1,9 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Image, useColorScheme} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, useColorScheme} from 'react-native';
 import {Colors} from '@/styles/colors';
 import {useNavigation, useNavigationState} from '@react-navigation/native';
 
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
-import CameraFillIcon from '@/statics/icons/Footer/camera_fill.svg';
 import MapIcon from '@/statics/icons/Footer/map.svg';
 import MapFillIcon from '@/statics/icons/Footer/map_fill.svg';
 import ChatIcon from '@/statics/icons/Footer/chat.svg';
@@ -12,26 +11,25 @@ import ChatFillIcon from '@/statics/icons/Footer/chat_fill.svg';
 import UserIcon from '@/statics/icons/Footer/user.svg';
 import UserFillIcon from '@/statics/icons/Footer/user_fill.svg';
 import {observer} from 'mobx-react-lite';
-import {accountStore} from '@/stores/accountStore';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {footerStore} from '@/stores/footerStore';
 
-const icons = [
-  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Calendar'}, // Calendar로 변경
-  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat'},
-  {Icon: CameraIcon, FillIcon: CameraFillIcon, label: 'CameraScreen'},
-  {Icon: UserIcon, FillIcon: UserFillIcon, label: 'AllPosts'},
+const leftTabs = [
+  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Calendar', displayName: '오늘'},
+  {Icon: UserIcon, FillIcon: UserFillIcon, label: 'AllPosts', displayName: '기억'},
 ];
 
-// Footer 컴포넌트 내에서 상태 확인
+const rightTabs = [
+  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Map', displayName: '장소'},
+  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat', displayName: '메시지'},
+];
+
 const Footer = observer(() => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
-  const hasProfileImage = accountStore.userProfile.profileImageUrl !== '';
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
-  // 현재 화면 이름 가져오기
   const currentRouteName = useNavigationState(state => {
     if (state?.routes && state.index !== undefined) {
       return state.routes[state.index].name;
@@ -41,48 +39,59 @@ const Footer = observer(() => {
 
   const handlePress = (label: string) => {
     footerStore.setActiveTab(label);
-
     if (label === 'CameraScreen') {
       navigation.navigate('CameraScreen');
     } else if (label === 'AllPosts') {
       navigation.navigate('AllPosts');
     } else if (label === 'Chat') {
-      navigation.navigate('Chat'); // Chat 화면으로 이동
+      navigation.navigate('Chat');
     } else if (label === 'Calendar') {
       navigation.navigate('Calendar');
+    } else if (label === 'Map') {
+      navigation.navigate('Map');
     }
   };
 
-  return (
-    <View style={[styles.footer, {backgroundColor: theme.background, borderColor: theme.border}]}>
-      {icons.map(({Icon, FillIcon, label}, index) => {
-        const isActive = currentRouteName === label;
-        const IconComponent = isActive ? FillIcon : Icon;
-        return (
-          <TouchableOpacity
-            key={index}
-            style={styles.menuItem}
-            onPress={() => handlePress(label)}>
-            <IconComponent width={26} height={26} color={theme.text} />
-          </TouchableOpacity>
-        );
-      })}
+  const renderTab = (
+    tab: {Icon: any; FillIcon: any; label: string; displayName: string},
+  ) => {
+    const isActive = currentRouteName === tab.label;
+    const IconComponent = isActive ? tab.FillIcon : tab.Icon;
+    return (
       <TouchableOpacity
-        onPress={() => {
-          footerStore.setActiveTab('MyFeed');
-          navigation.navigate('MyFeed');
-        }}>
-        {hasProfileImage ? (
-          <Image
-            source={{uri: accountStore.userProfile.profileImageUrl}}
-            style={styles.profileImage}
-          />
-        ) : (
-          <View style={styles.defaultProfileContainer}>
-            <Text style={styles.defaultProfileText}>no profile</Text>
-          </View>
-        )}
+        key={tab.label}
+        style={styles.tabItem}
+        onPress={() => handlePress(tab.label)}>
+        <IconComponent
+          width={24}
+          height={24}
+          color={isActive ? theme.text : '#999'}
+        />
+        <Text
+          style={[
+            styles.tabLabel,
+            {color: isActive ? theme.text : '#999'},
+          ]}>
+          {tab.displayName}
+        </Text>
       </TouchableOpacity>
+    );
+  };
+
+  return (
+    <View style={[styles.footer, {backgroundColor: theme.background}]}>
+      {leftTabs.map(tab => renderTab(tab))}
+
+      <View style={styles.cameraContainer}>
+        <TouchableOpacity
+          style={styles.cameraButton}
+          onPress={() => handlePress('CameraScreen')}
+          activeOpacity={0.8}>
+          <CameraIcon width={28} height={28} color="#fff" />
+        </TouchableOpacity>
+      </View>
+
+      {rightTabs.map(tab => renderTab(tab))}
     </View>
   );
 });
@@ -91,43 +100,44 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderColor: '#c6c6c6',
-    paddingVertical: 15,
-    paddingBottom: 34, // SafeArea까지 고려한 하단 패딩
+    paddingTop: 10,
+    paddingBottom: 34,
     position: 'absolute',
-    bottom: 0, // bottom: 20 -> bottom: 0으로 변경
+    bottom: 0,
     width: '100%',
     zIndex: 1000,
   },
-  menuItem: {
+  tabItem: {
     alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    gap: 4,
   },
-  menuText: {
-    color: 'white',
-    fontSize: 12,
-    marginTop: 4,
+  tabLabel: {
+    fontSize: 10,
+    fontWeight: '500',
+    marginTop: 2,
   },
-  profileImage: {
-    width: 30,
-    height: 30,
-    borderRadius: 20,
+  cameraContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -28,
   },
-  defaultProfileContainer: {
-    width: 30,
-    height: 30,
-    borderRadius: 20,
-    backgroundColor: '#EFEFEF',
+  cameraButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#000',
     justifyContent: 'center',
     alignItems: 'center',
-    overflow: 'hidden',
-  },
-  defaultProfileText: {
-    fontSize: 5,
-    color: '#777',
-    fontWeight: '500',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 5,
   },
 });
 

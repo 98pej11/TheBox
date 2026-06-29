@@ -1,4 +1,4 @@
-import {useState, useEffect, useRef} from 'react';
+import {useState, useEffect, useRef, useCallback} from 'react';
 import {Alert} from 'react-native';
 import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
@@ -14,20 +14,35 @@ export const useChatRoom = () => {
   const [error, setError] = useState<string | null>(null);
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const chatRoomIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     chatStore.setCurrentUserId();
     chatStore.subscribeToMessages();
 
     if (selectedChatRoom) {
+      chatRoomIdRef.current = selectedChatRoom.chatRoomId;
       initializeChatRoom();
     }
 
     return () => {
       handleLeaveChatRoom();
       chatStore.unsubscribeFromMessages();
+      chatStore.clearTypingState();
+
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
     };
   }, [selectedChatRoom]);
+
+  const normalizeTimestamp = (createdAt: string | undefined): string => {
+    if (!createdAt) return new Date().toISOString();
+    if (createdAt.includes('T')) {
+      return createdAt.endsWith('Z') ? createdAt : createdAt + 'Z';
+    }
+    return createdAt.replace(' ', 'T') + 'Z';
+  };
 
   const initializeChatRoom = async () => {
     if (!selectedChatRoom) return;
@@ -38,7 +53,6 @@ export const useChatRoom = () => {
       chatStore.clearMessages();
 
       await enterChatRoom(selectedChatRoom.chatRoomId);
-      console.log('✅ 채팅방 입장 성공:', selectedChatRoom.chatRoomId);
 
       try {
         const lastMessageId = selectedChatRoom.messageInfo.messageId;
@@ -48,11 +62,6 @@ export const useChatRoom = () => {
           20,
         );
 
-        console.log(
-          '📦 받아온 전체 messagesData:',
-          JSON.stringify(messagesData, null, 2),
-        );
-
         if (messagesData && Array.isArray(messagesData)) {
           const transformedMessages: Message[] = messagesData.map(
             (messageData: any) => ({
@@ -60,33 +69,24 @@ export const useChatRoom = () => {
               userId: Number(messageData.userId),
               isMyMessage: Boolean(messageData.isMyMessage),
               messageType: messageData.messageType || 'TEXT',
-              // 👇 수정: originTarget이 실제로 있을 때만 객체 생성, 없으면 null
               originTarget: messageData.originTarget
                 ? {
                     originId: Number(messageData.originTarget.originId || 0),
-                    originType: messageData.originTarget.originType || 'POST',
+                    originType: (messageData.originTarget.originType === 'TEXT' ? 'TEXT' : 'POST') as 'TEXT' | 'POST',
                     originContent: messageData.originTarget.originContent || '',
                   }
                 : null,
               content: messageData.content || '',
               reaction: messageData.reaction,
-              // ✅ UTC 변환 로직 추가
-              createdAt: messageData.createdAt
-                ? messageData.createdAt.includes('T')
-                  ? messageData.createdAt.endsWith('Z')
-                    ? messageData.createdAt
-                    : messageData.createdAt + 'Z'
-                  : messageData.createdAt.replace(' ', 'T') + 'Z'
-                : new Date().toISOString(),
+              createdAt: normalizeTimestamp(messageData.createdAt),
             }),
           );
 
           transformedMessages.forEach(message => {
             chatStore.addMessage(message);
           });
-          console.log('✅ 메시지 로드 완료:', transformedMessages.length);
 
-          // 👇 추가: 마지막 메시지(messageInfo)도 함께 추가
+          // 마지막 메시지도 추가 (addMessage가 중복 체크함)
           if (selectedChatRoom.messageInfo) {
             const lastMessage: Message = {
               messageId: Number(selectedChatRoom.messageInfo.messageId),
@@ -96,27 +96,18 @@ export const useChatRoom = () => {
               originTarget: null,
               content: selectedChatRoom.messageInfo.content || '',
               reaction: undefined,
-              createdAt: selectedChatRoom.messageInfo.createdAt
-                ? selectedChatRoom.messageInfo.createdAt.includes('T')
-                  ? selectedChatRoom.messageInfo.createdAt.endsWith('Z')
-                    ? selectedChatRoom.messageInfo.createdAt
-                    : selectedChatRoom.messageInfo.createdAt + 'Z'
-                  : selectedChatRoom.messageInfo.createdAt.replace(' ', 'T') +
-                    'Z'
-                : new Date().toISOString(),
+              createdAt: normalizeTimestamp(selectedChatRoom.messageInfo.createdAt),
             };
             chatStore.addMessage(lastMessage);
-            console.log('✅ 마지막 메시지 추가:', lastMessage.messageId);
           }
         }
       } catch (messageError) {
-        console.error('❌ 기존 메시지 불러오기 실패:', messageError);
+        console.error('Failed to load messages:', messageError);
       }
 
       const token = accountStore.accessToken;
       websocketStore.connect(selectedChatRoom.roomKey, token);
-    } catch (error) {
-      console.error('❌ 채팅방 초기화 실패:', error);
+    } catch (err) {
       setError('채팅방 입장에 실패했습니다.');
     } finally {
       setLoading(false);
@@ -124,15 +115,16 @@ export const useChatRoom = () => {
   };
 
   const handleLeaveChatRoom = async () => {
-    if (selectedChatRoom) {
+    const roomId = chatRoomIdRef.current;
+    if (roomId) {
       try {
         websocketStore.disconnect();
-        await leaveChatRoom(selectedChatRoom.chatRoomId);
-        console.log('✅ 채팅방 나가기 성공:', selectedChatRoom.chatRoomId);
+        await leaveChatRoom(roomId);
         chatStore.clearMessages();
-      } catch (error) {
-        console.error('❌ 채팅방 나가기 실패:', error);
+      } catch (err) {
+        console.error('Failed to leave chat room:', err);
       }
+      chatRoomIdRef.current = null;
     }
   };
 
@@ -147,9 +139,6 @@ export const useChatRoom = () => {
     }
 
     try {
-      console.log('💬 메시지 전송 시도:', messageText);
-
-      // 답글이 있는 경우
       if (chatStore.replyTarget) {
         const originType = chatStore.replyTarget.originTarget
           ? chatStore.replyTarget.originTarget.originType
@@ -159,29 +148,6 @@ export const useChatRoom = () => {
           ? chatStore.replyTarget.originTarget.originId
           : chatStore.replyTarget.messageId;
 
-        console.log('📝 답글 전송:', {
-          originId,
-          originType,
-        });
-
-        // 👇 추가: 서버 전송 전에 즉시 화면에 표시
-        const tempMessage: Message = {
-          messageId: Date.now(), // 임시 ID
-          userId: chatStore.currentUserId!,
-          isMyMessage: true,
-          messageType: 'TEXT',
-          originTarget: {
-            originId: originId,
-            originType: originType,
-            originContent: chatStore.replyTarget.content,
-          },
-          content: messageText.trim(),
-          reaction: undefined,
-          createdAt: new Date().toISOString(),
-        };
-
-        chatStore.addMessage(tempMessage);
-
         websocketStore.sendMessage(
           selectedChatRoom.roomKey,
           messageText.trim(),
@@ -189,10 +155,8 @@ export const useChatRoom = () => {
           originType,
         );
 
-        // 답글 대상 초기화
         chatStore.clearReplyTarget();
       } else {
-        // 일반 메시지
         websocketStore.sendMessage(
           selectedChatRoom.roomKey,
           messageText.trim(),
@@ -200,68 +164,12 @@ export const useChatRoom = () => {
       }
 
       setMessageText('');
-      console.log('✅ 메시지 전송 완료');
-    } catch (error) {
-      console.error('❌ 메시지 전송 실패:', error);
+    } catch (err) {
       Alert.alert('오류', '메시지 처리에 실패했습니다.');
     }
   };
 
-  // const handleSendMessage = () => {
-  //   if (!websocketStore.isConnected || !selectedChatRoom) {
-  //     Alert.alert('알림', '연결 중입니다...');
-  //     return;
-  //   }
-
-  //   if (!messageText.trim()) {
-  //     return;
-  //   }
-
-  //   try {
-  //     console.log('💬 메시지 전송 시도:', messageText);
-
-  //     // 답글이 있는 경우
-  //     if (chatStore.replyTarget) {
-  //       // 👇 수정: 답글 대상의 originType 사용
-  //       const originType = chatStore.replyTarget.originTarget
-  //         ? chatStore.replyTarget.originTarget.originType
-  //         : 'TEXT';
-
-  //       const originId = chatStore.replyTarget.originTarget
-  //         ? chatStore.replyTarget.originTarget.originId
-  //         : chatStore.replyTarget.messageId;
-
-  //       console.log('📝 답글 전송:', {
-  //         originId,
-  //         originType,
-  //       });
-
-  //       websocketStore.sendMessage(
-  //         selectedChatRoom.roomKey,
-  //         messageText.trim(),
-  //         originId,
-  //         originType,
-  //       );
-
-  //       // 답글 대상 초기화
-  //       chatStore.clearReplyTarget();
-  //     } else {
-  //       // 일반 메시지
-  //       websocketStore.sendMessage(
-  //         selectedChatRoom.roomKey,
-  //         messageText.trim(),
-  //       );
-  //     }
-
-  //     setMessageText('');
-  //     console.log('✅ 메시지 전송 완료');
-  //   } catch (error) {
-  //     console.error('❌ 메시지 전송 실패:', error);
-  //     Alert.alert('오류', '메시지 처리에 실패했습니다.');
-  //   }
-  // };
-
-  const handleTyping = () => {
+  const handleTyping = useCallback(() => {
     if (!selectedChatRoom) return;
 
     if (typingTimeoutRef.current) {
@@ -269,8 +177,12 @@ export const useChatRoom = () => {
     }
 
     websocketStore.sendTyping(selectedChatRoom.roomKey);
-    typingTimeoutRef.current = setTimeout(() => {}, 2000);
-  };
+
+    // 2초 내 추가 입력 없으면 타이핑 신호 중단
+    typingTimeoutRef.current = setTimeout(() => {
+      typingTimeoutRef.current = null;
+    }, 2000);
+  }, [selectedChatRoom]);
 
   const handleMessageTextChange = (text: string) => {
     setMessageText(text);

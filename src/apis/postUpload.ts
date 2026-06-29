@@ -22,6 +22,5 @@ export const postUpload = async (request: PostData) => {
     data: request,
   });
 
-  console.log('이게 올리는놈이야!!', request);
   return response.data;
 };

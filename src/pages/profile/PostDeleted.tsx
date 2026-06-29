@@ -77,6 +77,7 @@ const PostDeleted = () => {
       console.error('삭제된 게시물 불러오기 실패:', error);
       Alert.alert('오류', '삭제된 게시물을 불러오는데 실패했습니다.');
       setDeletedPosts([]);
+      setIsLoading(false);
     }
   };
 
@@ -252,7 +253,7 @@ const PostDeleted = () => {
       <FlatList
         data={deletedPosts || []}
         renderItem={renderGridItem}
-        keyExtractor={item => item?.id?.toString() || Math.random().toString()}
+        keyExtractor={(item, index) => item?.id?.toString() || `deleted-${index}`}
         numColumns={3}
         refreshing={refreshing}
         onEndReachedThreshold={0.5}
@@ -437,23 +438,7 @@ const styles = StyleSheet.create({
   selectionNumber: {
     color: '#fff',
     fontSize: 14,
-    fontWeight: 'semibold',
-  },
-  userBadge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  userBadgeText: {
-    fontSize: 10,
-    fontWeight: 'bold',
-    color: '#666',
+    fontWeight: '600',
   },
   loadMoreContainer: {
     paddingVertical: 20,

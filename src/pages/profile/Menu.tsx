@@ -35,14 +35,11 @@ const Menu = () => {
   };
 
   const handleLogout = async () => {
-    console.log('🚪 로그아웃 시작...');
     closeModal();
 
     try {
       postNotificationStore.disconnectSSE();
       await accountStore.logout();
-
-      console.log('✅ 로그아웃 완료 - Home으로 이동');
 
       navigation.dispatch(
         CommonActions.reset({
@@ -51,7 +48,6 @@ const Menu = () => {
         }),
       );
     } catch (error) {
-      console.error('❌ 로그아웃 실패:', error);
     }
   };
 
@@ -175,20 +171,20 @@ const styles = StyleSheet.create({
   },
   modalText: {
     fontSize: 14,
-    fontWeight: 'regular',
+    fontWeight: 'normal',
     textAlign: 'center',
     paddingVertical: 20,
   },
   logoutText: {
     fontSize: 14,
-    fontWeight: 'regular',
+    fontWeight: 'normal',
     textAlign: 'center',
     paddingVertical: 20,
     color: '#ff0000',
   },
   cancelText: {
     fontSize: 14,
-    fontWeight: 'regular',
+    fontWeight: 'normal',
     textAlign: 'center',
     paddingVertical: 20,
     color: '#ff0000',

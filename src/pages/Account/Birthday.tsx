@@ -77,7 +77,6 @@ export default observer(function Birthday() {
           <TouchableOpacity
             style={S.buttonA}
             onPress={() => {
-              console.log(accountStore.userInfo);
               accountStore.setSignUp();
               Alert.alert('Registration successful.');
               navigation.reset({

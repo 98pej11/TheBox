@@ -51,7 +51,6 @@ export default function Email() {
             style={isValid ? S.buttonA : S.buttonB}
             disabled={!isValid}
             onPress={() => {
-              console.log(accountStore.loginId);
               accountStore.sendEmailCode();
               navigation.navigate('Verification', {from: 'email'});
             }}>

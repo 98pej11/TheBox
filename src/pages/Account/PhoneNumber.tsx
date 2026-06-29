@@ -51,7 +51,6 @@ export default function PhoneNumber() {
           <TouchableOpacity
             style={S.buttonB}
             onPress={() => {
-              console.log(accountStore.loginId);
               navigation.navigate('Verification', {from: 'number'});
             }}>
             <Text style={S.buttonTextB}>Continue</Text>

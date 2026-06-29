@@ -13,54 +13,70 @@ class ChatToastStore {
   visible: boolean = false;
   currentNotification: InAppNotification | null = null;
   private hideTimeout: NodeJS.Timeout | null = null;
+  private cleanupTimeout: NodeJS.Timeout | null = null;
 
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this, {
+      hideTimeout: false,
+      cleanupTimeout: false,
+    } as any);
   }
 
   showNotification = (notification: InAppNotification) => {
-    runInAction(() => {
-      // 기존 타이머 취소
-      if (this.hideTimeout) {
-        clearTimeout(this.hideTimeout);
-      }
+    // 기존 타이머 모두 취소
+    if (this.hideTimeout) {
+      clearTimeout(this.hideTimeout);
+      this.hideTimeout = null;
+    }
+    if (this.cleanupTimeout) {
+      clearTimeout(this.cleanupTimeout);
+      this.cleanupTimeout = null;
+    }
 
+    runInAction(() => {
       this.currentNotification = notification;
       this.visible = true;
-
-      // 3초 후 자동 숨김
-      this.hideTimeout = setTimeout(() => {
-        this.hideNotification();
-      }, 3000);
-
-      console.log('📢 채팅 토스트 알림 표시:', notification);
     });
+
+    // 3초 후 자동 숨김
+    this.hideTimeout = setTimeout(() => {
+      this.hideNotification();
+    }, 3000);
   };
 
   hideNotification = () => {
+    if (this.hideTimeout) {
+      clearTimeout(this.hideTimeout);
+      this.hideTimeout = null;
+    }
+    if (this.cleanupTimeout) {
+      clearTimeout(this.cleanupTimeout);
+      this.cleanupTimeout = null;
+    }
+
     runInAction(() => {
       this.visible = false;
-
-      // 300ms 후 데이터 초기화
-      setTimeout(() => {
-        runInAction(() => {
-          this.currentNotification = null;
-        });
-      }, 300);
-
-      if (this.hideTimeout) {
-        clearTimeout(this.hideTimeout);
-        this.hideTimeout = null;
-      }
-
-      console.log('📢 채팅 토스트 알림 숨김');
     });
+
+    // 300ms 후 데이터 초기화 (애니메이션 완료 대기)
+    this.cleanupTimeout = setTimeout(() => {
+      runInAction(() => {
+        if (!this.visible) {
+          this.currentNotification = null;
+        }
+      });
+      this.cleanupTimeout = null;
+    }, 300);
   };
 
   clearAll = () => {
     if (this.hideTimeout) {
       clearTimeout(this.hideTimeout);
       this.hideTimeout = null;
+    }
+    if (this.cleanupTimeout) {
+      clearTimeout(this.cleanupTimeout);
+      this.cleanupTimeout = null;
     }
     this.visible = false;
     this.currentNotification = null;

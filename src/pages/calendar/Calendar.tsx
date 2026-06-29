@@ -61,21 +61,12 @@ const Calendar = () => {
     const fetchData = async () => {
       try {
         const response = await getCalendarMonth(year, month + 1);
-        console.log(
-          '📅 [Calendar] 월별 응답:',
-          JSON.stringify(response, null, 2),
-        );
         const counts: {[key: string]: number} = {};
         for (const day of response.data.days) {
           counts[day.date] = day.count;
         }
         setPostCounts(counts);
       } catch (e: any) {
-        console.log(
-          '❌ [Calendar] 월별 조회 실패:',
-          e?.response?.status,
-          e?.response?.data || e?.message,
-        );
         setPostCounts({});
       }
     };

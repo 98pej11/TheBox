@@ -33,21 +33,16 @@ export class NotificationSSEService {
     const token = accountStore.accessToken;
 
     if (!token) {
-      console.error('❌ SSE 연결 실패: Authorization 토큰 없음');
       return;
     }
 
     if (this.isConnecting) {
-      console.log('⚠️ SSE 연결 진행 중...');
       return;
     }
 
     this.isConnecting = true;
 
     const url = `${SSE_BASE_URL}${SSE_ENDPOINT}`;
-    console.log('🔌 SSE 연결 시작...');
-    console.log('📡 URL:', url);
-    console.log('🔑 Authorization:', `Bearer ${token.substring(0, 20)}...`);
 
     // @ts-ignore
     this.eventSource = new EventSourcePolyfill(url, {
@@ -57,30 +52,10 @@ export class NotificationSSEService {
       heartbeatTimeout: 300000, // 5분 (서버 heartbeat 없을 때 타임아웃 방지)
     });
 
-    console.log(
-      '📊 EventSource 생성 직후 readyState:',
-      this.eventSource.readyState,
-    );
-
-    // 연결 타임아웃 체크 (10초)
-    setTimeout(() => {
-      if (this.eventSource && this.eventSource.readyState === 0) {
-        console.warn('⚠️ SSE 연결이 10초 동안 CONNECTING 상태입니다.');
-        console.warn('⚠️ 서버가 응답하지 않거나 CORS 문제일 수 있습니다.');
-      }
-    }, 10000);
-
     // 연결 성공
     this.eventSource.onopen = () => {
-      console.log('✅ SSE 연결 성공! (onopen)');
-      console.log('📊 연결 성공 시 readyState:', this.eventSource?.readyState);
       this.reconnectAttempts = 0;
       this.isConnecting = false;
-
-      // 연결 성공 후 상태를 계속 모니터링
-      setTimeout(() => {
-        console.log('🔍 5초 후 readyState:', this.eventSource?.readyState);
-      }, 5000);
     };
 
     // 에러 처리
@@ -91,12 +66,10 @@ export class NotificationSSEService {
       const is401 = errorMessage.includes('401');
 
       if (is401) {
-        console.warn('⚠️ SSE 401 - 토큰 갱신 후 재연결...');
         this.disconnect();
 
         const refreshToken = accountStore.refreshToken;
         if (!refreshToken) {
-          console.error('❌ SSE 재연결 실패: refreshToken 없음');
           return;
         }
 
@@ -111,42 +84,29 @@ export class NotificationSSEService {
           this.reconnectAttempts = 0;
           this.connect();
         } catch (e) {
-          console.error('❌ SSE 토큰 갱신 실패:', e);
         }
         return;
-      }
-
-      const isTimeout = errorMessage.includes('No activity');
-      if (isTimeout) {
-        console.log('🔄 SSE 타임아웃, 재연결 시도...');
-      } else {
-        console.warn('⚠️ SSE 연결 오류:', event.type);
       }
 
       if (
         this.eventSource?.readyState === 2 ||
         this.eventSource?.readyState === 0
       ) {
-        console.log('🔄 SSE 연결 끊김, 3초 후 재연결 시도...');
         this.handleReconnect();
       }
     };
 
     // notification 커스텀 이벤트 (POST_REACTION, POST_TAG, FRIEND_ACCEPT 공통)
     this.eventSource.addEventListener('notification', (event: any) => {
-      console.log('📬 notification 이벤트 수신:', event);
       try {
         const parsedData: SSENotification = JSON.parse(event.data);
-        console.log('📦 eventType:', parsedData.eventType);
         this.handleNotificationEvent(parsedData);
       } catch (error) {
-        console.error('❌ SSE 이벤트 파싱 오류:', error);
       }
     });
   }
 
   private handleNotificationEvent(data: SSENotification) {
-    console.log('📬 알림 이벤트 처리:', data.eventType, data);
     this.eventHandlers.forEach(handler => handler(data));
   }
 
@@ -155,14 +115,10 @@ export class NotificationSSEService {
    */
   private handleReconnect() {
     if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.error('❌ SSE 최대 재연결 시도 횟수 초과');
       return;
     }
 
     this.reconnectAttempts++;
-    console.log(
-      `🔄 SSE 재연결 시도 (${this.reconnectAttempts}/${this.maxReconnectAttempts})...`,
-    );
 
     setTimeout(() => {
       this.disconnect();
@@ -175,7 +131,6 @@ export class NotificationSSEService {
    */
   addEventListener(handler: SSEEventHandler) {
     this.eventHandlers.push(handler);
-    console.log('➕ SSE 이벤트 핸들러 등록');
   }
 
   /**
@@ -183,7 +138,6 @@ export class NotificationSSEService {
    */
   removeEventListener(handler: SSEEventHandler) {
     this.eventHandlers = this.eventHandlers.filter(h => h !== handler);
-    console.log('➖ SSE 이벤트 핸들러 제거');
   }
 
   /**
@@ -194,7 +148,6 @@ export class NotificationSSEService {
       this.eventSource.close();
       this.eventSource = null;
       this.isConnecting = false;
-      console.log('🔌 SSE 연결 종료');
     }
   }
 

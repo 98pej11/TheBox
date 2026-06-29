@@ -51,11 +51,9 @@ export default observer(function ChatRooms() {
       setLoading(true);
       setError(null);
       const data = await getChatRooms();
-      console.log('받은 채팅룸 데이터:', data);
       setChatRooms(data);
     } catch (err) {
       setError('채팅룸을 불러오는데 실패했습니다.');
-      console.error('Failed to fetch chat rooms:', err);
     } finally {
       setLoading(false);
     }
@@ -76,13 +74,11 @@ export default observer(function ChatRooms() {
       openSwipeableRef.current.close();
     }
     chatStore.setSelectedChatRoom(chatRoom);
-    console.log(chatRoom.roomKey);
     navigation.navigate('ChatRoom');
   };
 
   // 스와이프 액션 핸들러
   const handlePin = (chatRoom: ChatRoomResponse) => {
-    console.log('고정:', chatRoom.chatRoomId);
     // 고정 로직 구현
     if (openSwipeableRef.current) {
       openSwipeableRef.current.close();
@@ -90,7 +86,6 @@ export default observer(function ChatRooms() {
   };
 
   const handleMute = (chatRoom: ChatRoomResponse) => {
-    console.log('알림 끄기:', chatRoom.chatRoomId);
     // 알림 끄기 로직 구현
     if (openSwipeableRef.current) {
       openSwipeableRef.current.close();
@@ -98,7 +93,6 @@ export default observer(function ChatRooms() {
   };
 
   const handleDelete = (chatRoom: ChatRoomResponse) => {
-    console.log('삭제:', chatRoom.chatRoomId);
     // 삭제 확인 Alert 표시 후 삭제 로직 구현
     if (openSwipeableRef.current) {
       openSwipeableRef.current.close();

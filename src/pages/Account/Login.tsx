@@ -38,7 +38,6 @@ export default observer(function Login() {
       await accountStore.setLogin();
       navigation.navigate('MyFeed');
     } catch (error) {
-      console.log('로그인 오류:', error);
       Alert.alert(
         '로그인 실패',
         '이메일 또는 비밀번호가 올바르지 않습니다.\n다시 입력해주세요.',

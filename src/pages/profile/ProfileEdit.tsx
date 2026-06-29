@@ -7,6 +7,7 @@ import {
   Image,
   StyleSheet,
   ScrollView,
+  Alert,
   useColorScheme,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
@@ -67,20 +68,21 @@ const ProfileEdit = observer(() => {
 
   const handleSave = async () => {
     try {
-      accountStore.updateProfile(profileImageUri, profileMessage, profileLink);
       await putMyProfile(profileImageUri, profileMessage, profileLink);
+      accountStore.updateProfile(profileImageUri, profileMessage, profileLink);
       navigation.goBack();
     } catch (error) {
       console.error('Failed to save profile:', error);
+      Alert.alert('오류', '프로필 저장에 실패했습니다.');
     }
   };
   return (
     <ScrollView style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.profileImageContainer}>
         <TouchableOpacity onPress={openGallery}>
-          {accountStore.userProfile.profileImageUrl ? (
+          {profileImageUri ? (
             <Image
-              source={{uri: accountStore.userProfile.profileImageUrl}}
+              source={{uri: profileImageUri}}
               style={[styles.profileImage, {borderColor: theme.border}]}
             />
           ) : (
