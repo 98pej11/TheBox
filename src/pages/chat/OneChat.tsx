@@ -15,7 +15,7 @@ import {
   Modal,
   Dimensions,
 } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
+import * as Clipboard from 'expo-clipboard';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -112,7 +112,7 @@ export default observer(function OneChat() {
 
   const handleCopy = () => {
     if (selectedMessage) {
-      Clipboard.setString(selectedMessage.content);
+      Clipboard.setStringAsync(selectedMessage.content);
     }
     setShowReactionModal(false);
     setSelectedMessage(null);

@@ -7,7 +7,7 @@ import {
   useColorScheme,
   Alert,
 } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
+import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -62,7 +62,7 @@ export default function AddFriend() {
 
   const handleCopyLink = () => {
     if (!inviteToken) return;
-    Clipboard.setString(`thebox://invite/${inviteToken}`);
+    Clipboard.setStringAsync(`thebox://invite/${inviteToken}`);
     setCopied(true);
     Alert.alert('복사 완료', '링크가 클립보드에 복사되었습니다.');
     setTimeout(() => setCopied(false), 2000);

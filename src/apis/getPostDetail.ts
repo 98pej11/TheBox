@@ -1,7 +1,15 @@
 import axiosInstance1 from './axiosInstance1';
 import {API} from './apiEndpoints';
+import {USE_DUMMY_DATA, getDummyPostDetail} from './dummyData';
 
 export const getPostDetail = async (postId: number) => {
+  try {
     const response = await axiosInstance1.get(API.GET_POST_DETAIL(postId));
-    return response.data.data; // API 응답의 data 필드 반환
+    const data = response.data.data;
+    if (USE_DUMMY_DATA && !data) return getDummyPostDetail(postId);
+    return data;
+  } catch {
+    if (USE_DUMMY_DATA) return getDummyPostDetail(postId);
+    throw new Error('getPostDetail failed');
+  }
 };

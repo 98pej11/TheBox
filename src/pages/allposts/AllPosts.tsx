@@ -11,6 +11,7 @@ import {
   Modal,
   TouchableWithoutFeedback,
   useColorScheme,
+  Keyboard,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -20,7 +21,6 @@ import {Post} from '@/types/postTypes';
 import LogoIcon from '@/statics/icons/Feed/logo.svg';
 import NoticeIcon from '@/statics/icons/Feed/notice.svg';
 import SearchIcon from '@/statics/icons/Feed/search.svg';
-import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import Footer from '@/components/Footer';
 import PostItem from './PostItem';
 import {useComments} from '@/hooks/useComments';
@@ -47,6 +47,18 @@ export default observer(function AllPosts() {
   // 커스텀 훅들 사용
   const comments = useComments();
   const emojiReactions = useEmojiReactions();
+  const scrollOffsetRef = useRef(0);
+
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardWillShow', (e) => {
+      const keyboardHeight = e.endCoordinates.height;
+      flatListRef.current?.scrollToOffset({
+        offset: scrollOffsetRef.current + keyboardHeight,
+        animated: true,
+      });
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     postStore.fetchAllPosts();
@@ -109,39 +121,45 @@ export default observer(function AllPosts() {
       <SafeAreaView
         style={[styles.topOnly, {backgroundColor: theme.background}]}
       />
-      <KeyboardAvoidingWrapper>
-        {/* Header */}
-        <View style={[styles.header, {backgroundColor: theme.background}]}>
-          <LogoIcon fill={theme.text} color={theme.text} />
-          <View style={styles.headerIcons}>
-            <TouchableOpacity style={styles.iconButton}>
-              <SearchIcon color={theme.text} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.iconButton}
-              onPress={() => navigation.navigate('Notifications')}>
-              <NoticeIcon color={theme.text} />
-            </TouchableOpacity>
-          </View>
+      {/* Header */}
+      <View style={[styles.header, {backgroundColor: theme.background}]}>
+        <LogoIcon fill={theme.text} color={theme.text} />
+        <View style={styles.headerIcons}>
+          <TouchableOpacity style={styles.iconButton}>
+            <SearchIcon color={theme.text} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={() => navigation.navigate('Notifications')}>
+            <NoticeIcon color={theme.text} />
+          </TouchableOpacity>
         </View>
+      </View>
 
-        {/* Posts List */}
-        <FlatList
-          ref={flatListRef}
-          data={postStore.posts}
-          renderItem={renderPost}
-          keyExtractor={item => item.id.toString()}
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={renderFooter}
-          showsVerticalScrollIndicator={false}
-        />
+      {/* Posts List */}
+      <FlatList
+        ref={flatListRef}
+        data={postStore.posts}
+        renderItem={renderPost}
+        keyExtractor={item => item.id.toString()}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={renderFooter}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{paddingBottom: 100}}
+        keyboardShouldPersistTaps="handled"
+        onScroll={e => {
+          scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={16}
+        keyboardDismissMode="interactive"
+      />
 
-        <Footer />
+      <Footer />
 
-        {/* 통합된 이모지 반응 모달 (반응 보내기 + 통계) */}
+      {/* 통합된 이모지 반응 모달 (반응 보내기 + 통계) */}
         <Modal
           visible={emojiReactions.isReactionStatsOpen}
           transparent={true}
@@ -195,7 +213,6 @@ export default observer(function AllPosts() {
             )}
           </TouchableOpacity>
         </Modal>
-      </KeyboardAvoidingWrapper>
     </View>
   );
 });
