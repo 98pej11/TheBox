@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, useColorScheme} from 'react-native';
+import {View, Text, TouchableOpacity, StyleSheet, Image, useColorScheme} from 'react-native';
 import {Colors} from '@/styles/colors';
 import {useNavigation, useNavigationState} from '@react-navigation/native';
 
@@ -14,21 +14,22 @@ import {observer} from 'mobx-react-lite';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {footerStore} from '@/stores/footerStore';
+import {accountStore} from '@/stores/accountStore';
 
 const leftTabs = [
-  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Calendar', displayName: '오늘'},
-  {Icon: UserIcon, FillIcon: UserFillIcon, label: 'AllPosts', displayName: '기억'},
+  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Calendar', displayName: '캘린더'},
+  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat', displayName: '메시지'},
 ];
 
 const rightTabs = [
-  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Map', displayName: '장소'},
-  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat', displayName: '메시지'},
+  {Icon: UserIcon, FillIcon: UserFillIcon, label: 'AllPosts', displayName: '전체피드'},
 ];
 
 const Footer = observer(() => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+  const hasProfileImage = accountStore.userProfile.profileImageUrl !== '';
 
   const currentRouteName = useNavigationState(state => {
     if (state?.routes && state.index !== undefined) {
@@ -47,8 +48,8 @@ const Footer = observer(() => {
       navigation.navigate('Chat');
     } else if (label === 'Calendar') {
       navigation.navigate('Calendar');
-    } else if (label === 'Map') {
-      navigation.navigate('Map');
+    } else if (label === 'MyFeed') {
+      navigation.navigate('MyFeed');
     }
   };
 
@@ -92,6 +93,28 @@ const Footer = observer(() => {
       </View>
 
       {rightTabs.map(tab => renderTab(tab))}
+
+      <TouchableOpacity
+        style={styles.tabItem}
+        onPress={() => handlePress('MyFeed')}>
+        {hasProfileImage ? (
+          <Image
+            source={{uri: accountStore.userProfile.profileImageUrl}}
+            style={styles.profileImage}
+          />
+        ) : (
+          <View style={styles.defaultProfileContainer}>
+            <UserIcon width={18} height={18} color="#999" />
+          </View>
+        )}
+        <Text
+          style={[
+            styles.tabLabel,
+            {color: currentRouteName === 'MyFeed' ? theme.text : '#999'},
+          ]}>
+          마이
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 });
@@ -138,6 +161,19 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 5,
+  },
+  profileImage: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+  },
+  defaultProfileContainer: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#EFEFEF',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 
