@@ -7,6 +7,7 @@
     "scheme": "thebox",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
+    "jsEngine": "hermes",
     "splash": {
       "backgroundColor": "#ffffff"
     },

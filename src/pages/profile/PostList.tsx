@@ -139,40 +139,42 @@ const styles = StyleSheet.create({
   },
   tabContainer: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#e0e0e0',
   },
   tab: {
     flex: 1,
-    paddingVertical: 15,
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   activeTab: {
-    borderBottomWidth: 1,
+    borderBottomWidth: 2,
     borderBottomColor: '#606060',
   },
   content: {
     flex: 1,
   },
   errorText: {
-    color: 'red',
+    color: '#FF3B30',
     textAlign: 'center',
     marginTop: 20,
+    fontSize: 14,
   },
   emptyMessage: {
     textAlign: 'center',
-    marginTop: 40,
-    fontSize: 16,
-    color: '#666666',
+    marginTop: 48,
+    fontSize: 14,
+    color: '#999',
   },
   imageContainer: {
     flex: 1,
     aspectRatio: 1,
-    margin: 0.5,
+    margin: 1,
   },
   image: {
     width: '100%',
     height: '100%',
+    borderRadius: 2,
   },
 });

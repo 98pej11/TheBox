@@ -86,18 +86,17 @@ export const SelectionButtons: React.FC<SelectionButtonsProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    justifyContent: 'center', // 가운데 정렬로 변경
+    justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
+    gap: 24,
   },
   iconButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 30,
-    paddingBottom: 20,
+    justifyContent: 'center',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
-  // iconLabel: {
-  //   fontSize: 13,
-  //   color: '#4b4b4b',
-  // },
 });

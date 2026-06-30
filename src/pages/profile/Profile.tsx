@@ -121,8 +121,13 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
                 친구 관리
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('AddFriend')}>
-              <PlusFriendIcon color={theme.text} fontSize={12} />
+            <TouchableOpacity
+              style={[
+                styles.iconButton,
+                {backgroundColor: colorScheme === 'dark' ? '#333' : '#F2F2F2'},
+              ]}
+              onPress={() => navigation.navigate('AddFriend')}>
+              <PlusFriendIcon width={18} height={18} color={theme.text} />
             </TouchableOpacity>
           </>
         ) : (
@@ -161,16 +166,15 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'column',
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   nickname: {
     fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 5,
+    fontWeight: '700',
+    marginBottom: 6,
   },
   totalBox: {
-    paddingHorizontal: 35,
+    paddingHorizontal: 24,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -182,73 +186,77 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    height: 100,
+    height: 88,
   },
   profileImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: 88,
+    height: 88,
+    borderRadius: 44,
   },
   defaultProfileContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: '#EFEFEF',
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: '#F5F5F5',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
   },
   defaultProfileText: {
-    fontSize: 14,
-    color: '#777',
-    fontWeight: '500',
+    fontSize: 11,
+    color: '#bbb',
+    fontWeight: '400',
   },
   introduce: {
-    margin: 5,
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#333',
+    fontSize: 14,
+    fontWeight: '400',
+    marginTop: 2,
   },
   linkContainer: {
-    paddingHorizontal: 40,
-    marginBottom: 15,
+    paddingHorizontal: 28,
+    marginBottom: 14,
   },
   linkText: {
-    fontSize: 16,
-    color: '#587fd3',
+    fontSize: 13,
+    color: '#5B8DEF',
   },
   buttonContainer: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    marginTop: 10,
+    gap: 8,
+    marginTop: 14,
   },
   button: {
-    paddingHorizontal: 40,
-    paddingVertical: 7,
-    backgroundColor: '#ebebeb',
-    borderRadius: 5,
+    flex: 1,
+    paddingVertical: 9,
+    backgroundColor: '#F2F2F2',
+    borderRadius: 10,
     alignItems: 'center',
   },
   messageButton: {
     flex: 1,
-    marginHorizontal: 10,
+    marginHorizontal: 0,
     borderWidth: 1,
-    borderColor: '#DBDBDB',
+    borderColor: '#E5E5E5',
     backgroundColor: '#fff',
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   buttonText: {
-    fontSize: 14,
-    color: '#333',
+    fontSize: 13,
     fontWeight: '600',
   },
   loadingContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconButton: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    justifyContent: 'center',
     alignItems: 'center',
   },
 });
