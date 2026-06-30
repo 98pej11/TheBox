@@ -19,9 +19,8 @@ import {useRoute, useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {formatPostDateTime} from '@/utils/dateUtils';
-import {getPostDetail} from '@/apis/getPostDetail';
+import {getPostDetail, deleteSoftPost} from '@/apis';
 import TrashIcon from '@/statics/icons/trash.svg';
-import {deleteSoftPost} from '@/apis/deleteSoftPost';
 
 const {width} = Dimensions.get('window');
 
@@ -77,7 +76,6 @@ export default observer(function PostDetail() {
       setPost(postData);
     } catch (err) {
       setError('게시물을 불러오는데 실패했습니다.');
-      console.error('Error fetching post detail:', err);
     } finally {
       setIsLoading(false);
     }
@@ -99,14 +97,12 @@ export default observer(function PostDetail() {
   const handleSendComment = () => {
     if (commentText.trim()) {
       // 댓글 전송 로직 구현
-      console.log('Sending comment:', commentText);
       setCommentText('');
     }
   };
 
 
   const handleDeletePost = (postId: number) => {
-    console.log(postId);
     Alert.alert('게시물 삭제', '정말로 이 게시물을 삭제하시겠습니까?', [
       {text: '취소', style: 'cancel'},
       {
@@ -122,7 +118,6 @@ export default observer(function PostDetail() {
               },
             ]);
           } catch (error) {
-            console.error('Error deleting post:', error);
             Alert.alert(
               '삭제 실패',
               '게시물 삭제에 실패했습니다. 다시 시도해주세요.',

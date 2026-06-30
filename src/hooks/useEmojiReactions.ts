@@ -1,7 +1,7 @@
 import {useState, useRef} from 'react';
 import {Alert} from 'react-native';
 import postStore from '@/stores/postStore';
-import {patchReaction} from '@/apis/patchReaction';
+import {patchReaction} from '@/apis';
 
 export const useEmojiReactions = () => {
   const [isLoadingStats, setIsLoadingStats] = useState(false);
@@ -51,14 +51,9 @@ export const useEmojiReactions = () => {
   ): Promise<void> => {
     if (currentPostId !== null) {
       try {
-        console.log(`선택된 이모지: ${emoji} (iconType: ${iconType})`);
-
         // store 메서드 사용 - patchReaction 응답으로 reactionStat 바로 업데이트됨
         await postStore.updateReaction(currentPostId, iconType);
-
-        console.log('✅ 반응 추가 성공');
       } catch (error) {
-        console.error('❌ 반응 추가 실패:', error);
         Alert.alert('오류', '반응 추가에 실패했습니다.');
       }
     }

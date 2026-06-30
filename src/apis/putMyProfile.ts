@@ -1,11 +1,12 @@
-import axiosInstance2 from './axiosInstance2';
+import axiosInstance1 from './axiosInstance1';
+import {API} from './apiEndpoints';
 
 export const putMyProfile = async (
   profileImageUrl: string,
   profileMessage: string,
   profileLink: string,
 ) => {
-  const response = await axiosInstance2.put(`/my-page`, {
+  const response = await axiosInstance1.patch(API.UPDATE_ME, {
     profileImageUrl,
     profileMessage,
     profileLink,

@@ -108,7 +108,7 @@ export const ChatTypingIndicator: React.FC = observer(() => {
               ]}
             />
           </View>
-          <Text style={styles.typingText}>{userName} is typing</Text>
+          <Text style={styles.typingText}>{userName}님이 입력 중</Text>
         </View>
       </View>
     </View>

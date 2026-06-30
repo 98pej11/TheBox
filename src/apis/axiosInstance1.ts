@@ -28,33 +28,17 @@ const axiosInstance1 = axios.create({
   },
 });
 
-// 🛠️ 요청 인터셉터 (API 요청 로그 출력)
 axiosInstance1.interceptors.request.use(
   config => {
     const token = accountStore.accessToken;
 
-    console.log('🔍 [인터셉터] URL:', config.url);
-    console.log('🔍 [인터셉터] Method:', config.method);
-    console.log('🔍 [인터셉터] Token 존재:', !!token);
-    console.log('🔍 [인터셉터] Token 길이:', token?.length);
-
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      console.log(
-        '✅ Authorization 헤더 설정 완료:',
-        config.headers.Authorization.substring(0, 50) + '...',
-      );
-      console.log('📡 최종 Authorization 헤더:', config.headers.Authorization);
-    } else {
-      console.warn('⚠️ Authorization 토큰 없음! 헤더에 추가하지 않음');
     }
-
-    console.log('📡 모든 헤더:', JSON.stringify(config.headers, null, 2));
 
     return config;
   },
   error => {
-    console.error('❌ 요청 인터셉터 오류:', error);
     return Promise.reject(error);
   },
 );
@@ -66,6 +50,8 @@ const skipRefreshUrls = [
   '/api/auth/refresh',
   '/api/auth/send-code',
   '/api/auth/verify-code',
+  '/users/sign-in',
+  '/users/refresh',
 ];
 
 axiosInstance1.interceptors.response.use(
@@ -101,13 +87,11 @@ axiosInstance1.interceptors.response.use(
       const refreshToken = accountStore.refreshToken;
 
       if (!refreshToken) {
-        console.warn('⚠️ refreshToken 없음, 로그아웃 처리');
         isRefreshing = false;
         return Promise.reject(error);
       }
 
       try {
-        console.log('🔄 토큰 갱신 시도...');
         const response = await postRefreshToken(refreshToken);
         const newAccessToken = response.accessToken;
         const newRefreshToken = response.refreshToken || refreshToken;
@@ -121,8 +105,6 @@ axiosInstance1.interceptors.response.use(
         await AsyncStorage.setItem('accessToken', newAccessToken);
         await AsyncStorage.setItem('refreshToken', newRefreshToken);
 
-        console.log('✅ 토큰 갱신 성공');
-
         // 대기 중인 요청들 처리
         processQueue(null, newAccessToken);
 
@@ -130,7 +112,6 @@ axiosInstance1.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return axiosInstance1(originalRequest);
       } catch (refreshError) {
-        console.error('❌ 토큰 갱신 실패:', refreshError);
         processQueue(refreshError, null);
 
         // 토큰 갱신 실패 시 로그아웃 처리

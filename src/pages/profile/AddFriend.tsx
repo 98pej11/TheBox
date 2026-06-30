@@ -16,7 +16,7 @@ import {Colors} from '@/styles/colors';
 import RefreshIcon from '@/statics/icons/refresh.svg';
 import LinkIcon from '@/statics/icons/link.svg';
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
-import {postInvite} from '@/apis/postInvite';
+import {postInvite} from '@/apis';
 
 export default function AddFriend() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();

@@ -4,13 +4,11 @@ import {ChatRoomResponse} from '@/types/chat';
 
 interface ChatHeaderProps {
   chatRoom: ChatRoomResponse | null;
-  isConnected: boolean;
   onBackPress: () => void;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   chatRoom,
-  isConnected,
   onBackPress,
 }) => {
   return (
@@ -91,9 +89,5 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#000',
-  },
-  connectionStatus: {
-    fontSize: 11,
-    marginTop: 2,
   },
 });

@@ -1,5 +1,5 @@
 // components/VideoCropper.tsx
-import React, {useState, useRef} from 'react';
+import React, {useState, useRef, useCallback} from 'react';
 import {
   View,
   StyleSheet,
@@ -10,7 +10,7 @@ import {
   Animated,
   useColorScheme,
 } from 'react-native';
-import Video from 'react-native-video';
+import {Video, ResizeMode} from 'expo-av';
 import {Colors} from '@/styles/colors';
 import VolumeOnIcon from '@/statics/icons/NewPost/volume_on.svg';
 import VolumeOffIcon from '@/statics/icons/NewPost/volume_off.svg';
@@ -34,64 +34,177 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
 
   // 애니메이션 값들
   const fadeAnim = useRef(new Animated.Value(1)).current;
-  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const animatedValues = useRef({
+    scale: new Animated.Value(1),
+    translateX: new Animated.Value(0),
+    translateY: new Animated.Value(0),
+  }).current;
 
-  // 제스처 관련 - 현재 스케일 값 추적
+  // 제스처 관련 - ref로 관리하여 stale closure 방지
   const [isGesturing, setIsGesturing] = useState(false);
   const [currentScale, setCurrentScale] = useState(1);
-  const gestureState = useRef({
+  const scaleUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const gesture = useRef({
+    scale: 1,
+    lastScale: 1,
+    translateX: 0,
+    translateY: 0,
+    lastTranslateX: 0,
+    lastTranslateY: 0,
     initialDistance: 0,
     initialScale: 1,
+    initialCenter: {x: 0, y: 0},
+    isGesturing: false,
+    isPinching: false,
+    isDragging: false,
   });
 
   // 컨트롤 자동 숨김 타이머
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 핀치 줌 제스처 처리
+  const getDistance = useCallback((touch1: any, touch2: any) => {
+    const dx = touch1.pageX - touch2.pageX;
+    const dy = touch1.pageY - touch2.pageY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }, []);
+
+  const getCenter = useCallback((touch1: any, touch2: any) => ({
+    x: (touch1.pageX + touch2.pageX) / 2,
+    y: (touch1.pageY + touch2.pageY) / 2,
+  }), []);
+
+  const clampTranslate = useCallback((x: number, y: number, scale: number) => {
+    const maxX = ((scale - 1) * screenWidth) / 2;
+    const maxY = ((scale - 1) * CONTAINER_HEIGHT) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+  }, []);
+
+  const updateAnimatedValues = useCallback(
+    (newScale: number, newX: number, newY: number) => {
+      animatedValues.scale.setValue(newScale);
+      animatedValues.translateX.setValue(newX);
+      animatedValues.translateY.setValue(newY);
+
+      gesture.current.scale = newScale;
+      gesture.current.translateX = newX;
+      gesture.current.translateY = newY;
+
+      if (scaleUpdateTimeoutRef.current) {
+        clearTimeout(scaleUpdateTimeoutRef.current);
+      }
+      scaleUpdateTimeoutRef.current = setTimeout(() => {
+        setCurrentScale(newScale);
+      }, 50);
+    },
+    [animatedValues],
+  );
+
   const panResponder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: evt => evt.nativeEvent.touches.length === 2,
-      onMoveShouldSetPanResponder: evt => evt.nativeEvent.touches.length === 2,
+      onStartShouldSetPanResponder: evt =>
+        evt.nativeEvent.touches.length === 2,
+      onMoveShouldSetPanResponder: (evt) =>
+        gesture.current.isGesturing || evt.nativeEvent.touches.length === 2,
+      onStartShouldSetPanResponderCapture: evt =>
+        evt.nativeEvent.touches.length === 2,
+      onMoveShouldSetPanResponderCapture: evt =>
+        gesture.current.isGesturing || evt.nativeEvent.touches.length === 2,
 
       onPanResponderGrant: evt => {
-        if (evt.nativeEvent.touches.length === 2) {
+        const touches = evt.nativeEvent.touches;
+
+        if (touches.length === 2) {
+          gesture.current.isGesturing = true;
+          gesture.current.isPinching = true;
+          gesture.current.isDragging = false;
           setIsGesturing(true);
-          const touch1 = evt.nativeEvent.touches[0];
-          const touch2 = evt.nativeEvent.touches[1];
 
-          const distance = Math.sqrt(
-            Math.pow(touch2.pageX - touch1.pageX, 2) +
-              Math.pow(touch2.pageY - touch1.pageY, 2),
-          );
-
-          gestureState.current.initialDistance = distance;
-          gestureState.current.initialScale = currentScale;
+          gesture.current.initialDistance = getDistance(touches[0], touches[1]);
+          gesture.current.initialScale = gesture.current.lastScale;
+          gesture.current.initialCenter = getCenter(touches[0], touches[1]);
+        } else if (touches.length === 1 && gesture.current.lastScale > 1) {
+          gesture.current.isGesturing = true;
+          gesture.current.isDragging = true;
+          gesture.current.isPinching = false;
+          setIsGesturing(true);
         }
       },
 
-      onPanResponderMove: evt => {
-        if (evt.nativeEvent.touches.length === 2) {
-          const touch1 = evt.nativeEvent.touches[0];
-          const touch2 = evt.nativeEvent.touches[1];
+      onPanResponderMove: (evt, gestureState_) => {
+        const touches = evt.nativeEvent.touches;
 
-          const distance = Math.sqrt(
-            Math.pow(touch2.pageX - touch1.pageX, 2) +
-              Math.pow(touch2.pageY - touch1.pageY, 2),
+        if (touches.length === 2 && gesture.current.isPinching) {
+          evt.preventDefault?.();
+
+          const distance = getDistance(touches[0], touches[1]);
+          const center = getCenter(touches[0], touches[1]);
+
+          const scaleRatio = distance / gesture.current.initialDistance;
+          const newScale = Math.max(
+            1.0,
+            Math.min(3.0, gesture.current.initialScale * scaleRatio),
           );
 
-          const scale =
-            (distance / gestureState.current.initialDistance) *
-            gestureState.current.initialScale;
-          const clampedScale = Math.max(0.5, Math.min(3, scale));
+          const centerDeltaX =
+            (center.x - gesture.current.initialCenter.x) * 0.6;
+          const centerDeltaY =
+            (center.y - gesture.current.initialCenter.y) * 0.6;
 
-          setCurrentScale(clampedScale);
-          scaleAnim.setValue(clampedScale);
+          const newTranslateX = gesture.current.lastTranslateX + centerDeltaX;
+          const newTranslateY = gesture.current.lastTranslateY + centerDeltaY;
+
+          const clamped = clampTranslate(newTranslateX, newTranslateY, newScale);
+          updateAnimatedValues(newScale, clamped.x, clamped.y);
+        } else if (touches.length === 1 && gesture.current.isDragging) {
+          const newTranslateX =
+            gesture.current.lastTranslateX + gestureState_.dx;
+          const newTranslateY =
+            gesture.current.lastTranslateY + gestureState_.dy;
+
+          const clamped = clampTranslate(
+            newTranslateX,
+            newTranslateY,
+            gesture.current.lastScale,
+          );
+          updateAnimatedValues(gesture.current.lastScale, clamped.x, clamped.y);
         }
       },
 
       onPanResponderRelease: () => {
-        setIsGesturing(false);
+        if (gesture.current.isGesturing) {
+          gesture.current.lastScale = gesture.current.scale;
+          gesture.current.lastTranslateX = gesture.current.translateX;
+          gesture.current.lastTranslateY = gesture.current.translateY;
+
+          gesture.current.isGesturing = false;
+          gesture.current.isPinching = false;
+          gesture.current.isDragging = false;
+
+          setCurrentScale(gesture.current.scale);
+          setIsGesturing(false);
+        }
       },
+
+      onPanResponderTerminate: () => {
+        if (gesture.current.isGesturing) {
+          gesture.current.lastScale = gesture.current.scale;
+          gesture.current.lastTranslateX = gesture.current.translateX;
+          gesture.current.lastTranslateY = gesture.current.translateY;
+
+          gesture.current.isGesturing = false;
+          gesture.current.isPinching = false;
+          gesture.current.isDragging = false;
+
+          setCurrentScale(gesture.current.scale);
+          setIsGesturing(false);
+        }
+      },
+
+      onShouldBlockNativeResponder: () => gesture.current.isGesturing,
     }),
   ).current;
 
@@ -141,25 +254,15 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
     setVolume(volume > 0 ? 0 : 1);
   };
 
-  // 비디오 로드 완료
-  const onLoad = (data: any) => {
-    setDuration(data.duration);
-    showControlsTemporarily();
-  };
-
-  // 재생 시간 업데이트
-  const onProgress = (data: any) => {
-    setCurrentTime(data.currentTime);
-  };
-
-  // 진행바 터치 핸들러 (간단한 버전)
+  // 진행바 터치 핸들러
   const handleProgressBarPress = (evt: any) => {
     const x = evt.nativeEvent.locationX;
-    const progressBarWidth = screenWidth - 120; // 여백 제외
+    const progressBarWidth = screenWidth - 120;
     const newTime = (x / progressBarWidth) * duration;
-    // 실제로는 video ref를 통해 seek 기능 구현 필요
-    console.log('Seek to:', newTime);
+    videoRef.current?.setPositionAsync(newTime * 1000);
   };
+
+  const videoRef = useRef<Video>(null);
 
   return (
     <View style={styles.container}>
@@ -172,24 +275,38 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
           style={[
             styles.videoWrapper,
             {
-              transform: [{scale: scaleAnim}],
+              transform: [
+                {translateX: animatedValues.translateX},
+                {translateY: animatedValues.translateY},
+                {scale: animatedValues.scale},
+              ],
             },
           ]}>
           <Video
-            source={{uri: `file://${video}`}}
+            ref={videoRef}
+            source={{uri: video}}
             style={styles.video}
-            resizeMode="cover"
-            repeat={false}
-            paused={!isPlaying}
+            resizeMode={ResizeMode.COVER}
+            isLooping={false}
+            shouldPlay={isPlaying}
             volume={volume}
-            onLoad={onLoad}
-            onProgress={onProgress}
-            onEnd={() => setIsPlaying(false)}
+            onPlaybackStatusUpdate={(status) => {
+              if (status.isLoaded) {
+                if (status.durationMillis) {
+                  setDuration(status.durationMillis / 1000);
+                }
+                setCurrentTime((status.positionMillis || 0) / 1000);
+                if (status.didJustFinish) {
+                  setIsPlaying(false);
+                }
+              }
+            }}
+            onLoad={() => showControlsTemporarily()}
           />
         </Animated.View>
 
-        {/* 제스처 중 스케일 표시 */}
-        {isGesturing && (
+        {/* 줌 레벨 표시 */}
+        {currentScale > 1.05 && (
           <View style={styles.scaleIndicator}>
             <Text style={styles.scaleText}>{currentScale.toFixed(1)}x</Text>
           </View>
@@ -251,13 +368,6 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
         )}
       </TouchableOpacity>
 
-      {/* 비디오 정보 */}
-      {/* <View style={styles.infoContainer}>
-        <Text style={styles.infoText}>📹 Video • {formatTime(duration)}</Text>
-        <Text style={styles.infoSubtext}>
-          Tap to show/hide controls • Pinch to zoom
-        </Text>
-      </View> */}
     </View>
   );
 };
@@ -356,19 +466,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 
-  // 정보 영역
-  infoContainer: {
-    padding: 16,
-    backgroundColor: '#f8f8f8',
-  },
-  infoText: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
-  },
-  infoSubtext: {
-    fontSize: 12,
-    color: '#666',
-  },
 });

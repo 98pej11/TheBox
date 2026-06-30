@@ -1,5 +1,6 @@
 import axiosInstance1 from './axiosInstance1';
 import {DeleteNotificationResponse} from '../types/notificationTypes';
+import {API} from './apiEndpoints';
 
 /**
  * 알림 삭제 API
@@ -12,7 +13,7 @@ export const deleteNotification = async (
   groupId: string,
 ): Promise<DeleteNotificationResponse> => {
   const response = await axiosInstance1.delete<DeleteNotificationResponse>(
-    `/notifications/${groupId}`,
+    API.DELETE_NOTIFICATION(groupId),
   );
   return response.data;
 };

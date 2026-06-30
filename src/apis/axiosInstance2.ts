@@ -19,8 +19,7 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 const axiosInstance2 = axios.create({
-  baseURL:
-    'http://ec2-16-184-17-55.ap-northeast-2.compute.amazonaws.com:8080', // 서버 2
+  baseURL: 'http://43.203.49.193:8080',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -55,13 +54,11 @@ axiosInstance2.interceptors.response.use(
       const refreshToken = accountStore.refreshToken;
 
       if (!refreshToken) {
-        console.warn('⚠️ refreshToken 없음');
         isRefreshing = false;
         return Promise.reject(error);
       }
 
       try {
-        console.log('🔄 토큰 갱신 시도 (서버2)...');
         const response = await postRefreshToken(refreshToken);
         const newAccessToken = response.accessToken;
         const newRefreshToken = response.refreshToken || refreshToken;
@@ -74,13 +71,11 @@ axiosInstance2.interceptors.response.use(
         await AsyncStorage.setItem('accessToken', newAccessToken);
         await AsyncStorage.setItem('refreshToken', newRefreshToken);
 
-        console.log('✅ 토큰 갱신 성공 (서버2)');
         processQueue(null, newAccessToken);
 
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return axiosInstance2(originalRequest);
       } catch (refreshError) {
-        console.error('❌ 토큰 갱신 실패 (서버2):', refreshError);
         processQueue(refreshError, null);
 
         runInAction(() => {

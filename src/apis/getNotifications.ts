@@ -1,5 +1,6 @@
 import axiosInstance1 from './axiosInstance1';
 import {NotificationsResponse} from '../types/notificationTypes';
+import {API} from './apiEndpoints';
 
 /**
  * 알림 목록 조회 API
@@ -8,10 +9,8 @@ import {NotificationsResponse} from '../types/notificationTypes';
  * - Authorization 헤더 필수
  */
 export const getNotifications = async (): Promise<NotificationsResponse> => {
-  console.log('들어옴?');
   const response = await axiosInstance1.get<NotificationsResponse>(
-    '/notifications/',
+    API.GET_NOTIFICATIONS,
   );
-  console.log(response);
   return response.data;
 };

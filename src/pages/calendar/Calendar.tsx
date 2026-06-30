@@ -12,7 +12,7 @@ import Footer from '@/components/Footer';
 import ChevronLeft from '@/statics/icons/Calendar/chevron-left.svg';
 import ChevronRight from '@/statics/icons/Calendar/chevron-right.svg';
 import {useNavigation} from '@react-navigation/native';
-import {getCalendarMonth} from '@/apis/getCalendarMonth';
+import {getCalendarMonth} from '@/apis';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 
@@ -61,21 +61,12 @@ const Calendar = () => {
     const fetchData = async () => {
       try {
         const response = await getCalendarMonth(year, month + 1);
-        console.log(
-          '📅 [Calendar] 월별 응답:',
-          JSON.stringify(response, null, 2),
-        );
         const counts: {[key: string]: number} = {};
         for (const day of response.data.days) {
           counts[day.date] = day.count;
         }
         setPostCounts(counts);
       } catch (e: any) {
-        console.log(
-          '❌ [Calendar] 월별 조회 실패:',
-          e?.response?.status,
-          e?.response?.data || e?.message,
-        );
         setPostCounts({});
       }
     };

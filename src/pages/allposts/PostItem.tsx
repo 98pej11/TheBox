@@ -75,24 +75,7 @@ const PostItem: React.FC<PostItemProps> = ({
                   uri: item.content.contentUrl,
                 }}
                 style={styles.contentImage}
-                resizeMode="cover" // 🔥 주석 해제해보세요
-                onLoad={() =>
-                  console.log('✅ 이미지 로드 성공:', item.content.contentUrl)
-                }
-                onError={error => {
-                  console.log('❌ 이미지 로드 실패 상세 정보:');
-                  console.log('URL:', item.content.contentUrl);
-                  console.log(
-                    'Error:',
-                    JSON.stringify(error.nativeEvent, null, 2),
-                  );
-                  console.log('Error code:', error.nativeEvent?.error);
-                  // console.log('Error message:', error.nativeEvent?.message);
-                }}
-                onLoadStart={() =>
-                  console.log('🔄 이미지 로드 시작:', item.content.contentUrl)
-                }
-                onLoadEnd={() => console.log('🏁 이미지 로드 완료')}
+                resizeMode="cover"
               />
             </>
           ) : (

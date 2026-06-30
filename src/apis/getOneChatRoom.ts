@@ -1,12 +1,13 @@
-import axiosInstance2 from './axiosInstance2';
+import axiosInstance1 from './axiosInstance1';
+import {API} from './apiEndpoints';
 
 export const getOneChatRoom = async (
   roomId: number,
   messageId: number,
   size: number,
 ) => {
-  const response = await axiosInstance2.get(
-    `/chat-room/${roomId}/message/${messageId}`,
+  const response = await axiosInstance1.get(
+    API.GET_CHAT_MESSAGES(roomId, messageId),
     {
       params: {size}, // ← 여기
     },

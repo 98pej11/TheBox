@@ -1,173 +1,165 @@
-import {makeAutoObservable} from 'mobx';
+import {makeAutoObservable, runInAction} from 'mobx';
 
-const WS_URL =
-  'ws://ec2-16-184-17-55.ap-northeast-2.compute.amazonaws.com:8080/ws-raw';
+const WS_BASE_URL = 'ws://43.203.49.193:8080';
+const MAX_RECONNECT_ATTEMPTS = 5;
+const RECONNECT_INTERVAL_MS = 3000;
 
 class WebSocketStore {
   ws: WebSocket | null = null;
   isConnected: boolean = false;
-  currentUserId: number | null = null;
   messageHandlers: ((data: any) => void)[] = [];
 
+  private currentRoomKey: string | null = null;
+  private currentToken: string | null = null;
+  private reconnectAttempts: number = 0;
+  private reconnectTimeout: NodeJS.Timeout | null = null;
+  private isManualDisconnect: boolean = false;
+
   constructor() {
-    makeAutoObservable(this);
+    makeAutoObservable(this, {
+      messageHandlers: false,
+      ws: false,
+    });
   }
 
-  connect(userId: number) {
-    if (this.ws?.readyState === WebSocket.OPEN) {
-      // console.log('✅ WebSocket already connected');
-      return;
+  connect(roomKey: string, token: string) {
+    this.isManualDisconnect = false;
+    this.currentRoomKey = roomKey;
+    this.currentToken = token;
+    this.reconnectAttempts = 0;
+
+    this.clearReconnectTimeout();
+    this.createConnection();
+  }
+
+  private createConnection() {
+    // 기존 연결 정리 (핸들러는 유지)
+    if (this.ws) {
+      this.ws.onopen = null;
+      this.ws.onmessage = null;
+      this.ws.onclose = null;
+      this.ws.onerror = null;
+      this.ws.close(1000);
+      this.ws = null;
     }
 
-    // console.log('🚀 Connecting WebSocket...', userId);
-    this.currentUserId = userId;
-    this.ws = new WebSocket(WS_URL);
+    const url = `${WS_BASE_URL}/ws/chat/${this.currentRoomKey}/?token=${this.currentToken}`;
+    this.ws = new WebSocket(url);
 
     this.ws.onopen = () => {
-      // console.log('✅ WebSocket connected');
-      this.isConnected = true;
-
-      this.ws?.send(
-        JSON.stringify({
-          eventType: 'REGISTER',
-          userId: userId,
-        }),
-      );
-      // console.log('📤 REGISTER sent:', userId);
+      runInAction(() => {
+        this.isConnected = true;
+        this.reconnectAttempts = 0;
+      });
     };
 
     this.ws.onmessage = event => {
-      // console.log('🎉🎉🎉 RAW MESSAGE RECEIVED:', event.data);
       try {
         const data = JSON.parse(event.data);
-        // console.log('📨 WebSocket received:', data);
-        // console.log('📊 Handler count:', this.messageHandlers.length);
-
-        this.messageHandlers.forEach((handler, index) => {
-          // console.log(`🔔 Calling handler ${index}...`);
-          handler(data);
-        });
+        this.messageHandlers.forEach(handler => handler(data));
       } catch (error) {
-        console.error('❌ Failed to parse message:', error);
+        console.error('Failed to parse message:', error);
       }
     };
 
-    this.ws.onclose = event => {
-      // console.log('❌ WebSocket closed:', event.code);
-      this.isConnected = false;
-      this.ws = null;
+    this.ws.onclose = () => {
+      runInAction(() => {
+        this.isConnected = false;
+        this.ws = null;
+      });
 
-      if (event.code !== 1000 && this.currentUserId) {
-        setTimeout(() => {
-          // console.log('🔄 Reconnecting...');
-          this.connect(this.currentUserId!);
-        }, 3000);
+      if (!this.isManualDisconnect) {
+        this.attemptReconnect();
       }
     };
 
-    this.ws.onerror = error => {
-      console.error('⚠️ WebSocket error:', error);
+    this.ws.onerror = () => {
+      runInAction(() => {
+        this.isConnected = false;
+      });
     };
+  }
+
+  private attemptReconnect() {
+    if (
+      this.isManualDisconnect ||
+      !this.currentRoomKey ||
+      !this.currentToken ||
+      this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS
+    ) {
+      return;
+    }
+
+    this.reconnectAttempts++;
+
+    this.reconnectTimeout = setTimeout(() => {
+      if (!this.isManualDisconnect && this.currentRoomKey && this.currentToken) {
+        this.createConnection();
+      }
+    }, RECONNECT_INTERVAL_MS);
+  }
+
+  private clearReconnectTimeout() {
+    if (this.reconnectTimeout) {
+      clearTimeout(this.reconnectTimeout);
+      this.reconnectTimeout = null;
+    }
   }
 
   addMessageHandler(handler: (data: any) => void) {
-    // console.log('➕ Adding message handler');
     this.messageHandlers.push(handler);
-    // console.log('📊 Total handlers:', this.messageHandlers.length);
   }
 
   removeMessageHandler(handler: (data: any) => void) {
-    // console.log('➖ Removing message handler');
     this.messageHandlers = this.messageHandlers.filter(h => h !== handler);
-    // console.log('📊 Total handlers:', this.messageHandlers.length);
   }
 
   send(payload: any) {
     if (this.ws?.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(payload));
-      // console.log('✅ Sent:', payload.eventType);
       return true;
-    } else {
-      console.error(
-        '❌ WebSocket not connected, readyState:',
-        this.ws?.readyState,
-      );
-      return false;
     }
+    return false;
   }
 
-  enterRoom(roomKey: string) {
-    // console.log('🚪 Entering room:', roomKey);
-    return this.send({
-      eventType: 'ENTER_ROOM',
-      userId: this.currentUserId,
-      roomKey,
-    });
-  }
-
-  leaveRoom() {
-    // console.log('🚪 Leaving room');
-    return this.send({
-      eventType: 'LEAVE_ROOM',
-      userId: this.currentUserId,
-    });
-  }
-
-  sendMessage(
-    roomKey: string,
-    content: string,
-    originId?: number,
-    originType?: string,
-  ) {
-    // console.log('💬 Sending message:', content);
-    // console.log('🔌 WebSocket 상태:', this.ws?.readyState);
-    // console.log('🔌 연결 상태:', this.isConnected);
-    const payload: any = {
-      eventType: 'CHAT',
-      userId: this.currentUserId,
-      roomKey,
-      content,
-    };
-
+  sendMessage(roomKey: string, content: string, originId?: number, originType?: string) {
+    const payload: any = {eventType: 'CHAT', roomKey, content};
     if (originId && originType) {
       payload.originId = originId;
       payload.originType = originType;
     }
-
-    // console.log('📤 전송 페이로드:', JSON.stringify(payload, null, 2));
-
     return this.send(payload);
   }
 
   sendTyping(roomKey: string) {
-    return this.send({
-      eventType: 'TYPING',
-      userId: this.currentUserId,
-      roomKey,
-    });
+    return this.send({eventType: 'TYPING', roomKey});
   }
 
-  // 👇 추가: 리액션 전송
   sendReaction(roomKey: string, originId: number, reactionType: number) {
-    // console.log('❤️ Sending reaction:', reactionType, 'to message:', originId);
-    return this.send({
-      eventType: 'REACTION',
-      userId: this.currentUserId,
-      roomKey,
-      originId,
-      reactionType,
-    });
+    return this.send({eventType: 'REACTION', roomKey, originId, reactionType});
   }
 
   disconnect() {
-    // console.log('🔌 Disconnecting WebSocket');
+    this.isManualDisconnect = true;
+    this.clearReconnectTimeout();
+    this.currentRoomKey = null;
+    this.currentToken = null;
+    this.reconnectAttempts = 0;
+
     if (this.ws) {
-      this.ws.close(1000, 'User logout');
+      this.ws.onopen = null;
+      this.ws.onmessage = null;
+      this.ws.onclose = null;
+      this.ws.onerror = null;
+      this.ws.close(1000);
       this.ws = null;
-      this.isConnected = false;
-      this.currentUserId = null;
-      this.messageHandlers = [];
     }
+
+    runInAction(() => {
+      this.isConnected = false;
+    });
+
+    this.messageHandlers = [];
   }
 }
 

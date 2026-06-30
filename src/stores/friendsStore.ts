@@ -1,8 +1,6 @@
 import {makeAutoObservable, runInAction} from 'mobx';
 
-import {getFriendList} from '../apis/getFriendList';
-import {deleteFriend} from '../apis/deleteFriend';
-import {getFriendProfile} from '../apis/getFriendProfile';
+import {getFriendList, deleteFriend, getFriendProfile} from '@/apis';
 
 import {UserInfo, UserProfile} from '../types/accountTypes';
 import {Friend, FriendList} from '../types/friendTypes';
@@ -30,10 +28,9 @@ class FriendsStore {
   async fetchFriendList() {
     try {
       const response: FriendList = await getFriendList();
-      console.log('친구목록을 불러옵니다', response);
       runInAction(() => {
-        this.friendList = response.friendList;
-        this.friendCount = response.friendCount;
+        this.friendList = response.friendList ?? [];
+        this.friendCount = response.friendCount ?? 0;
       });
     } catch (error) {
       runInAction(() => {});
@@ -43,7 +40,6 @@ class FriendsStore {
   async fetchFriendProfile(id: number) {
     try {
       const response = await getFriendProfile(id);
-      console.log('👤 [friendsStore] fetchFriendProfile 응답:', JSON.stringify(response, null, 2));
       runInAction(() => {
         if (response?.userInfo) {
           this.userInfo = {...response.userInfo};
@@ -53,20 +49,17 @@ class FriendsStore {
         }
       });
     } catch (error: any) {
-      console.log('❌ [friendsStore] fetchFriendProfile 실패:', error?.response?.status, error?.response?.data || error?.message);
     }
   }
 
   async deleteFriend(id: number) {
     try {
       const response = await deleteFriend(id);
-      console.log(response);
       runInAction(() => {
         this.friendList = this.friendList.filter(f => f.id !== id);
         this.friendCount = this.friendList.length;
       });
     } catch (error) {
-      console.error('친구 삭제 실패:', error);
     }
   }
 

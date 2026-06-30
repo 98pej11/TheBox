@@ -1,11 +1,7 @@
 import {action, runInAction, makeAutoObservable} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {postLogin} from '../apis/postLogin';
-import {postSignUp} from '../apis/postSignUp';
+import {postLogin, postSignUp, postEmailCode, getMyProfile, getMyInfo, postDeviceToken, deleteDeviceToken} from '@/apis';
 import {UserInfo, UserProfile} from '../types/accountTypes';
-import {postEmailCode} from '../apis/postEmailCode';
-import {getMyProfile} from '../apis/getMyProfile';
-import {getMyInfo} from '../apis/getMyInfo';
 import {friendsStore} from './friendsStore';
 import {Friend} from '../types/friendTypes';
 import {chatStore} from '@/stores/chatStore';
@@ -62,12 +58,39 @@ class AccountStore {
         await this.autoLogin();
       }
     } catch (error) {
-      console.error('❌ 로그인 정보 불러오기 실패:', error);
+      // error handled silently
       await this.clearStorageOnly();
     } finally {
       runInAction(() => {
         this.isInitialized = true;
       });
+    }
+  }
+
+  async registerDeviceToken() {
+    try {
+      // TODO: Firebase 설정 완료 후 아래 주석 해제하고 임시 토큰 제거
+      // const authStatus = await messaging().requestPermission();
+      // const enabled =
+      //   authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+      //   authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+      // if (!enabled) return;
+      // const token = await messaging().getToken();
+      const token = 'test-device-token-12345';
+      await postDeviceToken(token);
+      await AsyncStorage.setItem('fcmToken', token);
+    } catch (error) {
+    }
+  }
+
+  async unregisterDeviceToken() {
+    try {
+      const token = await AsyncStorage.getItem('fcmToken');
+      if (token) {
+        await deleteDeviceToken(token);
+        await AsyncStorage.removeItem('fcmToken');
+      }
+    } catch (error) {
     }
   }
 
@@ -98,10 +121,6 @@ class AccountStore {
 
         await AsyncStorage.setItem('userId', this.myInfo.id.toString());
 
-        const {websocketStore} = require('@/stores/websocketStore');
-        websocketStore.connect(this.myInfo.id);
-        chatStore.subscribeToMessages();
-
         const {
           postNotificationStore,
         } = require('@/stores/postNotificationStore');
@@ -109,15 +128,17 @@ class AccountStore {
         try {
           await postNotificationStore.fetchNotifications();
         } catch (error) {
-          console.error('⚠️ 알림 로드 실패 (무시):', error);
+          // error handled silently
         }
+
+        await this.registerDeviceToken();
 
         return true;
       }
 
       throw new Error('사용자 정보를 불러올 수 없습니다.');
     } catch (error) {
-      console.error('❌ 로그인 실패:', error);
+      // error handled silently
       throw error;
     }
   }
@@ -131,10 +152,6 @@ class AccountStore {
           this.userId = this.myInfo.id;
         });
 
-        const {websocketStore} = require('@/stores/websocketStore');
-        websocketStore.connect(this.myInfo.id);
-        chatStore.subscribeToMessages();
-
         const {
           postNotificationStore,
         } = require('@/stores/postNotificationStore');
@@ -142,11 +159,13 @@ class AccountStore {
         try {
           await postNotificationStore.fetchNotifications();
         } catch (error) {
-          console.error('⚠️ 알림 로드 실패 (무시):', error);
+          // error handled silently
         }
 
         // SSE는 알림 로드 실패와 관계없이 연결 시도
         postNotificationStore.connectSSE();
+
+        await this.registerDeviceToken();
 
         return true;
       } else {
@@ -154,7 +173,7 @@ class AccountStore {
         return false;
       }
     } catch (error) {
-      console.error('❌ 자동 로그인 실패:', error);
+      // error handled silently
       await this.clearStorageOnly();
       return false;
     }
@@ -170,12 +189,14 @@ class AccountStore {
         this.userId = null;
       });
     } catch (error) {
-      console.error('❌ 저장소 정리 실패:', error);
+      // error handled silently
     }
   }
 
   async logout() {
     try {
+      await this.unregisterDeviceToken();
+
       const {websocketStore} = require('@/stores/websocketStore');
       chatStore.unsubscribeFromMessages();
       websocketStore.disconnect();
@@ -208,7 +229,7 @@ class AccountStore {
         };
       });
     } catch (error) {
-      console.error('❌ 로그아웃 실패:', error);
+      // error handled silently
     }
   }
 
@@ -236,7 +257,7 @@ class AccountStore {
         this.digitCode = res.data;
       });
     } catch (error) {
-      console.error('❌ 이메일 코드 전송 실패:', error);
+      // error handled silently
     }
   }
 
@@ -246,8 +267,8 @@ class AccountStore {
       runInAction(() => {
         this.myInfo = response;
       });
-    } catch (error) {
-      console.warn('⚠️ 내 정보 조회 실패 (토큰 만료 가능):', error);
+    } catch (error: any) {
+      // error handled silently
     }
   }
 
@@ -255,21 +276,31 @@ class AccountStore {
     try {
       await postSignUp(this.loginId, this.password, this.userInfo);
     } catch (error) {
-      console.error('❌ 회원가입 실패:', error);
+      // error handled silently
     }
   }
 
   async fetchMyProfile() {
     try {
-      const response = await getMyProfile();
+      const data = await getMyProfile();
       runInAction(() => {
-        this.userId = response.userId || null;
-        this.loginId = response.loginId || '';
-        this.userInfo = {...response.userInfo};
-        this.userProfile = {...response.userProfile};
+        this.userId = data.userId || null;
+        this.loginId = data.loginId || '';
+        this.userInfo = {
+          firstName: data.firstName || '',
+          lastName: data.lastName || '',
+          email: data.loginId || '',
+          phoneNumber: data.phoneNumber || '',
+          birthday: data.birthDay || '',
+        };
+        this.userProfile = {
+          profileImageUrl: data.profileImageUrl || '',
+          profileMessage: data.profileMessage || '',
+          profileLink: data.profileLink || '',
+        };
       });
     } catch (error) {
-      console.error('❌ 프로필 불러오기 실패:', error);
+      // error handled silently
     }
   }
 

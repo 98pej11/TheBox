@@ -1,7 +1,7 @@
-import axiosInstance2 from './axiosInstance2';
+import axiosInstance1 from './axiosInstance1';
+import {API} from './apiEndpoints';
 
 export const getMyProfile = async () => {
-  const response = await axiosInstance2.get(`/my-page`);
-  console.log(response);
+  const response = await axiosInstance1.get(API.GET_ME);
   return response.data.data;
 };

@@ -15,7 +15,7 @@ import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {observer} from 'mobx-react-lite';
 import {Colors} from '@/styles/colors';
-import {getCalendarDay, CalendarPost} from '@/apis/getCalendarDay';
+import {getCalendarDay, CalendarPost} from '@/apis';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
@@ -99,11 +99,8 @@ export default observer(function CalendarDay() {
     const fetchData = async () => {
       try {
         const response = await getCalendarDay(date);
-        console.log('📷 [CalendarDay] 날짜:', date);
-        console.log('📷 [CalendarDay] 응답:', JSON.stringify(response, null, 2));
         setPosts(response.data.posts);
       } catch (e: any) {
-        console.log('❌ [CalendarDay] 날짜별 조회 실패:', e?.response?.status, e?.response?.data || e?.message);
         setPosts([]);
       } finally {
         setLoading(false);

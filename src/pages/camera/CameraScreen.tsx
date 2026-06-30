@@ -9,13 +9,8 @@ import {
   Dimensions,
   PanResponder,
 } from 'react-native';
-import {
-  Camera,
-  useCameraDevice,
-  useCameraPermission,
-  useCameraFormat,
-} from 'react-native-vision-camera';
-import Video from 'react-native-video';
+import {CameraView, CameraType, useCameraPermissions} from 'expo-camera';
+import {Video, ResizeMode} from 'expo-av';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -26,22 +21,19 @@ import CameraRevertIcon from '@/statics/icons/Camera/camera_revert.svg';
 import CameraFlashIcon from '@/statics/icons/Camera/camera_flash.svg';
 
 export default function CameraScreen() {
-  const [cameraType, setCameraType] = useState<'front' | 'back'>('back');
+  const [cameraType, setCameraType] = useState<CameraType>('back');
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
   const [capturedVideo, setCapturedVideo] = useState<string | null>(null);
   const [showButtons, setShowButtons] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(0);
   const [isZooming, setIsZooming] = useState(false);
   const [flashMode, setFlashMode] = useState<'off' | 'on' | 'auto'>('off');
 
-  // 화면 방향 감지
   const [screenData, setScreenData] = useState(Dimensions.get('window'));
-  const [isLandscape, setIsLandscape] = useState(false);
   const [actualImageOrientation, setActualImageOrientation] = useState<
     'portrait' | 'landscape'
   >('portrait');
 
-  // 동영상 관련 상태
   const [recordingMode, setRecordingMode] = useState<'photo' | 'video'>(
     'photo',
   );
@@ -49,15 +41,12 @@ export default function CameraScreen() {
   const [recordingTime, setRecordingTime] = useState(0);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
 
-  const camera = useRef<Camera>(null);
-  const device = useCameraDevice(cameraType);
-  const {hasPermission, requestPermission} = useCameraPermission();
+  const camera = useRef<CameraView>(null);
+  const [permission, requestPermission] = useCameraPermissions();
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
-  // 녹화 타이머를 위한 ref
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 핀치 줌을 위한 ref들
   const pinchState = useRef<{
     initialDistance: number | null;
     initialZoom: number | null;
@@ -67,27 +56,22 @@ export default function CameraScreen() {
     const updateLayout = (result: any) => {
       const {width, height} = result.window;
       setScreenData(result.window);
-      const newIsLandscape = width > height;
-      setIsLandscape(newIsLandscape);
     };
 
     const initial = Dimensions.get('window');
     setScreenData(initial);
-    const initialIsLandscape = initial.width > initial.height;
-    setIsLandscape(initialIsLandscape);
 
     const subscription = Dimensions.addEventListener('change', updateLayout);
 
     return () => subscription?.remove();
-  }, [isLandscape]);
+  }, []);
 
   useEffect(() => {
-    if (!hasPermission) {
+    if (!permission?.granted) {
       requestPermission();
     }
-  }, [hasPermission]);
+  }, [permission]);
 
-  // 녹화 시간 정리
   useEffect(() => {
     return () => {
       if (recordingTimerRef.current) {
@@ -96,7 +80,6 @@ export default function CameraScreen() {
     };
   }, []);
 
-  // 카메라 크기 및 위치 계산
   const getCameraLayout = () => {
     const width = screenData.width;
     const height = (width * 4) / 3;
@@ -104,7 +87,6 @@ export default function CameraScreen() {
     return {width, height, marginTop};
   };
 
-  // 핀치 제스처 처리를 위한 PanResponder
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: event => {
@@ -148,12 +130,8 @@ export default function CameraScreen() {
           const scale = distance / pinchState.current.initialDistance;
           let newZoom = initialZoom * scale;
 
-          const minZoom = 1;
-          const maxZoom = device?.neutralZoom
-            ? Math.min(device.neutralZoom * 4, 10)
-            : 5;
-
-          newZoom = Math.max(minZoom, Math.min(maxZoom, newZoom));
+          // expo-camera zoom is 0-1
+          newZoom = Math.max(0, Math.min(1, newZoom));
           setZoom(newZoom);
         }
       },
@@ -174,19 +152,20 @@ export default function CameraScreen() {
   const takePhoto = async () => {
     if (camera.current == null) return;
     try {
-      const photo = await camera.current.takePhoto({
-        flash: flashMode,
+      const photo = await camera.current.takePictureAsync({
+        quality: 0.8,
       });
-      setCapturedPhoto(photo.path);
+      if (!photo) return;
+      setCapturedPhoto(photo.uri);
 
       Image.getSize(
-        `file://${photo.path}`,
+        photo.uri,
         (width, height) => {
           const imageOrientation = width > height ? 'landscape' : 'portrait';
           setActualImageOrientation(imageOrientation);
         },
         error => {
-          console.error('Image.getSize 실패:', error);
+          console.error('Image.getSize error:', error);
         },
       );
 
@@ -194,7 +173,7 @@ export default function CameraScreen() {
         setShowButtons(true);
       }, 500);
     } catch (error) {
-      console.error('📸 사진 촬영 실패:', error);
+      console.error('Photo capture failed:', error);
     }
   };
 
@@ -209,40 +188,34 @@ export default function CameraScreen() {
         setRecordingTime(prev => prev + 1);
       }, 1000);
 
-      await camera.current.startRecording({
-        flash: flashMode === 'auto' ? 'on' : flashMode,
-        onRecordingFinished: video => {
-          setCapturedVideo(video.path);
-          setTimeout(() => {
-            setShowButtons(true);
-          }, 500);
-        },
-        onRecordingError: error => {
-          console.error('🎥 동영상 녹화 실패:', error);
-          setIsRecording(false);
-          setRecordingTime(0);
-          if (recordingTimerRef.current) {
-            clearInterval(recordingTimerRef.current);
-          }
-        },
-      });
+      const video = await camera.current.recordAsync();
+      if (video) {
+        setCapturedVideo(video.uri);
+        setTimeout(() => {
+          setShowButtons(true);
+        }, 500);
+      }
     } catch (error) {
-      console.error('🎥 동영상 녹화 시작 실패:', error);
+      console.error('Video recording failed:', error);
       setIsRecording(false);
+      setRecordingTime(0);
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+      }
     }
   };
 
-  const stopVideoRecording = async () => {
+  const stopVideoRecording = () => {
     if (camera.current == null) return;
 
     try {
-      await camera.current.stopRecording();
+      camera.current.stopRecording();
       setIsRecording(false);
       if (recordingTimerRef.current) {
         clearInterval(recordingTimerRef.current);
       }
     } catch (error) {
-      console.error('🎥 동영상 녹화 중지 실패:', error);
+      console.error('Stop recording failed:', error);
     }
   };
 
@@ -260,7 +233,7 @@ export default function CameraScreen() {
 
   const toggleCameraType = () => {
     setCameraType(prev => (prev === 'back' ? 'front' : 'back'));
-    setZoom(1);
+    setZoom(0);
   };
 
   const toggleFlashMode = () => {
@@ -278,25 +251,21 @@ export default function CameraScreen() {
     });
   };
 
-
   const handleRetake = () => {
     setCapturedPhoto(null);
     setCapturedVideo(null);
     setShowButtons(false);
-    setZoom(1);
+    setZoom(0);
     setRecordingTime(0);
     setIsVideoPlaying(false);
     setActualImageOrientation('portrait');
   };
 
   const handleConfirm = () => {
-    const mediaPath = capturedPhoto || capturedVideo;
-    if (mediaPath) {
-      if (capturedPhoto) {
-        navigation.navigate('NewPost', {photo: capturedPhoto});
-      } else if (capturedVideo) {
-        navigation.navigate('NewPost', {video: capturedVideo});
-      }
+    if (capturedPhoto) {
+      navigation.navigate('NewPost', {photo: capturedPhoto});
+    } else if (capturedVideo) {
+      navigation.navigate('NewPost', {video: capturedVideo});
     }
   };
 
@@ -308,44 +277,33 @@ export default function CameraScreen() {
       .padStart(2, '0')}`;
   };
 
-  if (!hasPermission) {
+  if (!permission?.granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.message}>📷 카메라 권한이 필요합니다.</Text>
+        <Text style={styles.message}>Camera permission is required.</Text>
       </View>
     );
   }
 
-  if (device == null) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.message}>📷 카메라를 찾는 중입니다...</Text>
-      </View>
-    );
-  }
-
-  // 사진/동영상이 찍힌 상태
+  // Preview captured photo/video
   if (capturedPhoto || capturedVideo) {
     const cameraLayout = getCameraLayout();
 
     return (
       <View style={styles.container}>
-        {/* 미리보기 */}
         {capturedPhoto ? (
           <Image
-            source={{uri: `file://${capturedPhoto}`}}
+            source={{uri: capturedPhoto}}
             style={[
               styles.previewImage,
               actualImageOrientation === 'landscape'
                 ? {
-                    // 실제 가로 이미지일 때: 3:4 비율 컨테이너
                     width: cameraLayout.width,
                     height: (cameraLayout.width * 3) / 4,
                     marginTop:
                       (cameraLayout.height - (cameraLayout.width * 3) / 4) / 2,
                   }
                 : {
-                    // 실제 세로 이미지일 때: 4:3 비율 컨테이너
                     width: cameraLayout.width,
                     height: cameraLayout.height,
                     marginTop: cameraLayout.marginTop,
@@ -355,7 +313,7 @@ export default function CameraScreen() {
         ) : capturedVideo ? (
           <View>
             <Video
-              source={{uri: `file://${capturedVideo}`}}
+              source={{uri: capturedVideo}}
               style={[
                 styles.previewImage,
                 {
@@ -365,15 +323,11 @@ export default function CameraScreen() {
                   alignSelf: 'center',
                 },
               ]}
-              resizeMode="cover"
-              repeat={true}
-              muted={false}
-              paused={!isVideoPlaying}
+              resizeMode={ResizeMode.COVER}
+              isLooping
+              shouldPlay={isVideoPlaying}
               onLoad={() => {
                 setIsVideoPlaying(true);
-              }}
-              onError={error => {
-                console.error('Video error:', error);
               }}
             />
             <View
@@ -410,13 +364,13 @@ export default function CameraScreen() {
     );
   }
 
-  // 카메라 화면
+  // Camera view
   const cameraLayout = getCameraLayout();
 
   return (
     <View style={styles.container}>
       <View style={[styles.cameraContainer]} {...panResponder.panHandlers}>
-        <Camera
+        <CameraView
           ref={camera}
           style={[
             styles.camera,
@@ -426,15 +380,13 @@ export default function CameraScreen() {
               alignSelf: 'center',
             },
           ]}
-          device={device}
-          isActive={true}
-          photo={recordingMode === 'photo'}
-          video={recordingMode === 'video'}
+          facing={cameraType}
+          flash={flashMode}
           zoom={zoom}
+          mode={recordingMode === 'video' ? 'video' : 'picture'}
         />
       </View>
 
-      {/* 녹화 중 표시 */}
       {isRecording && (
         <View
           style={[
@@ -450,7 +402,6 @@ export default function CameraScreen() {
         </View>
       )}
 
-      {/* 줌 표시 */}
       {isZooming && (
         <View
           style={[
@@ -459,23 +410,20 @@ export default function CameraScreen() {
               top: cameraLayout.marginTop + cameraLayout.height / 2 - 20,
             },
           ]}>
-          <Text style={styles.zoomText}>{zoom.toFixed(1)}x</Text>
+          <Text style={styles.zoomText}>{(zoom * 10).toFixed(1)}x</Text>
         </View>
       )}
 
-      {/* 상단 X 버튼 */}
       <TouchableOpacity
         style={styles.closeButton}
         onPress={() => navigation.goBack()}>
         <CameraCloseIcon color="#fff" />
       </TouchableOpacity>
 
-      {/* 카메라 전환 버튼 */}
       <TouchableOpacity style={styles.switchButton} onPress={toggleCameraType}>
         <CameraSwitchIcon color="#fff" />
       </TouchableOpacity>
 
-      {/* 플래시 버튼 */}
       <TouchableOpacity style={styles.flashButton} onPress={toggleFlashMode}>
         <CameraFlashIcon color="#fff" />
         {flashMode !== 'off' && (
@@ -487,12 +435,11 @@ export default function CameraScreen() {
         )}
       </TouchableOpacity>
 
-      {/* 모드 전환 버튼 (사진/동영상) */}
       <View
         style={[
           styles.modeSelector,
           {
-            top: cameraLayout.height + 10, // 카메라 아래 10px
+            top: cameraLayout.height + 10,
           },
         ]}>
         <TouchableOpacity
@@ -525,7 +472,6 @@ export default function CameraScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* 셔터/녹화 버튼 */}
       <TouchableOpacity
         style={[styles.shutterButton, isRecording && styles.recordingButton]}
         onPress={handleCapturePress}>
@@ -555,11 +501,8 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
-  camera: {
-    // 동적으로 스타일이 적용됨
-  },
+  camera: {},
 
-  // 녹화 중 표시
   recordingIndicator: {
     position: 'absolute',
     left: 20,
@@ -597,7 +540,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
-  // 모드 선택기
   modeSelector: {
     position: 'absolute',
     alignSelf: 'center',
@@ -623,7 +565,6 @@ const styles = StyleSheet.create({
     color: 'black',
   },
 
-  // 셔터/녹화 버튼
   shutterButton: {
     position: 'absolute',
     bottom: 80,
@@ -651,7 +592,7 @@ const styles = StyleSheet.create({
   },
   recordingInner: {
     backgroundColor: '#ff4444',
-    borderRadius: 8, // 사각형 모양으로 변경
+    borderRadius: 8,
   },
   closeButton: {
     position: 'absolute',
@@ -670,7 +611,7 @@ const styles = StyleSheet.create({
   },
   flashButton: {
     position: 'absolute',
-    top: 60, // switchButton 아래 60px
+    top: 60,
     right: 20,
     padding: 10,
     borderRadius: 25,
@@ -698,7 +639,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
-  // 미리보기
   previewImage: {
     backgroundColor: '#000',
     position: 'relative',

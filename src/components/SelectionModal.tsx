@@ -13,8 +13,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import {observer} from 'mobx-react-lite';
-import Geolocation from 'react-native-geolocation-service';
-import {request, PERMISSIONS, RESULTS} from 'react-native-permissions';
+import * as Location from 'expo-location';
 import {getModalData, LocationOption} from '@/statics/data/modalData';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors} from '@/styles/colors';
@@ -53,49 +52,27 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   const isDark = colorScheme === 'dark';
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
 
-  // 위치 권한 요청
-  const requestLocationPermission = async (): Promise<boolean> => {
-    try {
-      const permission = Platform.OS === 'ios'
-        ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
-        : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
-
-      const result = await request(permission);
-      return result === RESULTS.GRANTED;
-    } catch (error) {
-      console.error('위치 권한 요청 실패:', error);
-      return false;
-    }
-  };
-
   // 현재 위치 가져오기
   const getCurrentLocation = async (): Promise<{latitude: number; longitude: number} | null> => {
-    const hasPermission = await requestLocationPermission();
-    if (!hasPermission) {
+    const {status} = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') {
       Alert.alert('권한 필요', '위치 정보를 사용하려면 위치 권한이 필요합니다.');
       return null;
     }
 
-    return new Promise((resolve) => {
-      Geolocation.getCurrentPosition(
-        (position) => {
-          resolve({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-          });
-        },
-        (error) => {
-          console.error('위치 가져오기 실패:', error);
-          Alert.alert('오류', '현재 위치를 가져올 수 없습니다.');
-          resolve(null);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 10000,
-        }
-      );
-    });
+    try {
+      const location = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+      return {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+      };
+    } catch (error) {
+      console.error('위치 가져오기 실패:', error);
+      Alert.alert('오류', '현재 위치를 가져올 수 없습니다.');
+      return null;
+    }
   };
 
   // 모달 타이틀 가져오기
@@ -157,7 +134,6 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
             latitude: coords.latitude,
             longitude: coords.longitude,
           };
-          console.log('📍 현재 위치:', locationData);
           onToggleItem(locationData);
         }
       } else {
