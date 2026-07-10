@@ -182,11 +182,10 @@ export default observer(function AllPosts() {
                 <Text style={styles.emojiTitle}>Send Reaction</Text>
                 <View style={styles.emojiRow}>
                   {EMOJI_OPTIONS.map((item, index) => {
-                    // 통계 데이터 가져오기
+                    // 서버는 리액션 카운트를 노출하지 않는다 — isMine 여부만 표시
                     const reactionData = postStore.reactionStat?.reactions.find(
                       reaction => reaction.iconType === item.iconType,
                     );
-                    const count = reactionData?.count || 0;
                     const isMine = reactionData?.isMine || false;
 
                     return (
@@ -204,7 +203,6 @@ export default observer(function AllPosts() {
                           }}>
                           <Text style={styles.emojiText}>{item.emoji}</Text>
                         </TouchableOpacity>
-                        <Text style={styles.emojiCount}>{count}</Text>
                       </View>
                     );
                   })}

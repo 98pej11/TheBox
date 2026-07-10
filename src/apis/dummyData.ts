@@ -43,8 +43,7 @@ export const DUMMY_POSTS = {
       content: {
         contentType: 'image',
         contentUrl: DUMMY_CONTENT_IMAGES[0],
-        date: '2026-06-30',
-        time: '14:30',
+        createdAt: '2026-06-30T14:30:00Z',
       },
       location: {
         locationName: '서울 강남구 역삼동',
@@ -62,8 +61,7 @@ export const DUMMY_POSTS = {
       content: {
         contentType: 'image',
         contentUrl: DUMMY_CONTENT_IMAGES[1],
-        date: '2026-06-29',
-        time: '18:45',
+        createdAt: '2026-06-29T18:45:00Z',
       },
       location: {
         locationName: '서울 마포구 연남동',
@@ -81,8 +79,7 @@ export const DUMMY_POSTS = {
       content: {
         contentType: 'video',
         contentUrl: DUMMY_VIDEO_URLS[0],
-        date: '2026-06-28',
-        time: '12:00',
+        createdAt: '2026-06-28T12:00:00Z',
       },
       location: {
         locationName: '서울 종로구 북촌',
@@ -100,8 +97,7 @@ export const DUMMY_POSTS = {
       content: {
         contentType: 'image',
         contentUrl: DUMMY_CONTENT_IMAGES[2],
-        date: '2026-06-27',
-        time: '09:15',
+        createdAt: '2026-06-27T09:15:00Z',
       },
       location: {
         locationName: '서울 성동구 성수동',
@@ -119,8 +115,7 @@ export const DUMMY_POSTS = {
       content: {
         contentType: 'image',
         contentUrl: DUMMY_CONTENT_IMAGES[3],
-        date: '2026-06-26',
-        time: '20:30',
+        createdAt: '2026-06-26T20:30:00Z',
       },
       location: {
         locationName: '서울 용산구 이태원동',
@@ -138,8 +133,7 @@ export const DUMMY_POSTS = {
       content: {
         contentType: 'image',
         contentUrl: DUMMY_CONTENT_IMAGES[4],
-        date: '2026-06-25',
-        time: '16:00',
+        createdAt: '2026-06-25T16:00:00Z',
       },
       location: {
         locationName: '서울 송파구 잠실동',
@@ -157,8 +151,7 @@ export const DUMMY_POSTS = {
       content: {
         contentType: 'image',
         contentUrl: DUMMY_CONTENT_IMAGES[5],
-        date: '2026-06-24',
-        time: '11:30',
+        createdAt: '2026-06-24T11:30:00Z',
       },
       location: {
         locationName: '서울 서초구 반포동',
@@ -176,8 +169,7 @@ export const DUMMY_POSTS = {
       content: {
         contentType: 'image',
         contentUrl: DUMMY_CONTENT_IMAGES[6],
-        date: '2026-06-23',
-        time: '13:45',
+        createdAt: '2026-06-23T13:45:00Z',
       },
       location: {
         locationName: '제주 서귀포시',
@@ -536,13 +528,17 @@ export const getDummyCalendarDay = (date: string) => ({
 
 // ─── 반응 (Reactions) ───
 
+// 스펙: iconType 1~6, 카운트는 노출하지 않고 isMine만 반환
 export const getDummyReaction = (postId: number) => ({
   postId,
   hasReactions: true,
   reactions: [
-    {iconType: 0, count: 3, isMine: false},
-    {iconType: 1, count: 2, isMine: true},
-    {iconType: 2, count: 1, isMine: false},
+    {iconType: 1, isMine: true},
+    {iconType: 2, isMine: false},
+    {iconType: 3, isMine: false},
+    {iconType: 4, isMine: false},
+    {iconType: 5, isMine: false},
+    {iconType: 6, isMine: false},
   ],
 });
 
@@ -602,8 +598,7 @@ export const DUMMY_DELETED_POSTS = [
     content: {
       contentType: 'image',
       contentUrl: DUMMY_CONTENT_IMAGES[9],
-      date: '2026-06-20',
-      time: '10:00',
+      createdAt: '2026-06-20T10:00:00Z',
     },
     location: {
       locationName: '서울 강남구 청담동',
@@ -621,8 +616,7 @@ export const DUMMY_DELETED_POSTS = [
     content: {
       contentType: 'image',
       contentUrl: DUMMY_CONTENT_IMAGES[7],
-      date: '2026-06-18',
-      time: '14:20',
+      createdAt: '2026-06-18T14:20:00Z',
     },
     location: {
       locationName: '서울 중구 명동',

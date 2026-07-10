@@ -25,7 +25,7 @@ export const API = {
 
   // 파일 업로드
   PRESIGNED_URL: '/files/presigned-url',
-  POST_PRESIGNED_URL: '/posts/files/presigned-url',
+  POST_PRESIGNED_URL: '/posts/presigned-url',
   CHAT_FILE_PRESIGNED_URL: '/chat/files/presigned-url',
 
   // 친구

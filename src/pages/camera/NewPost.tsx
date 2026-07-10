@@ -14,15 +14,15 @@ import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {friendsStore} from '@/stores/friendsStore';
-import {putFileUpload, postUpload} from '@/apis';
+import {postUpload} from '@/apis';
 import {ImageCropper} from '@/components/ImageCropper';
 import {VideoCropper} from '@/components/VideoCropper';
 import {SelectionButtons} from '@/components/SelectionButtons';
 import {SelectionModal} from '@/components/SelectionModal';
 import {useModal} from '@/hooks/useModal';
 import {useImageCrop} from '@/hooks/useImageCrop';
-import {getMimeTypeFromPath, generateFileName} from '@/utils/fileUtils';
-import {uploadImageToS3} from '@/utils/uploadUtils';
+import {getMimeTypeFromPath} from '@/utils/fileUtils';
+import {uploadPostMediaToS3} from '@/utils/uploadUtils';
 
 type NewPostRouteProp = RouteProp<RootStackParamList, 'NewPost'>;
 
@@ -39,6 +39,7 @@ export default function NewPost() {
     'portrait' | 'landscape'
   >('portrait');
   const [text, setText] = useState('');
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const scrollViewRef = useRef<any>(null);
 
   const {isDragging} = useImageCrop();
@@ -86,32 +87,18 @@ export default function NewPost() {
   const handleConfirm = async () => {
     try {
       const mimeType = getMimeTypeFromPath(mediaPath!);
-      const fileName = generateFileName(mimeType);
 
-      const fileUri = mediaPath;
-      const response = await fetch(fileUri);
-      const blob = await response.blob();
-      const fileSize = blob.size;
-
-      const filePath = await uploadImageToS3(
-        fileUri,
-        fileName,
-        fileSize,
-        mimeType,
-        putFileUpload,
-      );
-
-      if (!filePath) {
-        throw new Error('파일 업로드 실패');
-      }
-
-      const contentData = {
-        contentType: mimeType,
-        contentUrl: filePath,
-      };
+      // 서버가 mediaKey 소유자/재사용 여부를 검증하므로 contentUrl에는 mediaKey를 그대로 넣는다
+      const mediaKey = await uploadPostMediaToS3(mediaPath!, mimeType);
 
       const postData: any = {
-        content: contentData,
+        content: {
+          contentType: mimeType,
+          contentUrl: mediaKey,
+        },
+        shotAt: new Date().toISOString(),
+        mediaDuration: isVideo ? videoDuration : null,
+        frameCount: 1,
       };
 
       if (text && text.trim() !== '') {
@@ -124,6 +111,10 @@ export default function NewPost() {
 
       if (selectedItems.category && selectedItems.category.length > 0) {
         postData.categories = selectedItems.category;
+      }
+
+      if (selectedItems.location && selectedItems.location.length > 0) {
+        postData.location = selectedItems.location[0];
       }
 
       await postUpload(postData);
@@ -147,7 +138,7 @@ export default function NewPost() {
       <SelectionButtons selectedItems={selectedItems} onOpenModal={openModal} />
 
       {isVideo ? (
-        <VideoCropper video={mediaPath!} />
+        <VideoCropper video={mediaPath!} onDurationChange={setVideoDuration} />
       ) : (
         <ImageCropper photo={mediaPath!} imageOrientation={imageOrientation} />
       )}

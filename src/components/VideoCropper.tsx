@@ -18,12 +18,16 @@ import PlayIcon from '@/statics/icons/NewPost/play.svg';
 import PauseIcon from '@/statics/icons/NewPost/pause.svg';
 interface VideoCropperProps {
   video: string;
+  onDurationChange?: (durationSeconds: number) => void;
 }
 
 const {width: screenWidth} = Dimensions.get('window');
 const CONTAINER_HEIGHT = (screenWidth * 4) / 3; // 4:3 비율
 
-export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
+export const VideoCropper: React.FC<VideoCropperProps> = ({
+  video,
+  onDurationChange,
+}) => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [isPlaying, setIsPlaying] = useState(true);
@@ -294,6 +298,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
               if (status.isLoaded) {
                 if (status.durationMillis) {
                   setDuration(status.durationMillis / 1000);
+                  onDurationChange?.(status.durationMillis / 1000);
                 }
                 setCurrentTime((status.positionMillis || 0) / 1000);
                 if (status.didJustFinish) {
