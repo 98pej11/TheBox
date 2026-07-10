@@ -22,15 +22,18 @@ export default function AddFriend() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+  // 서버 초대 토큰 만료 시간이 3분이므로 그에 맞춰 갱신한다
+  const INVITE_TOKEN_TTL_SECONDS = 180;
+
   const [copied, setCopied] = useState(false);
-  const [qrTimer, setQrTimer] = useState(300);
+  const [qrTimer, setQrTimer] = useState(INVITE_TOKEN_TTL_SECONDS);
   const [inviteToken, setInviteToken] = useState<string | null>(null);
 
   const fetchInviteToken = async () => {
     try {
       const response = await postInvite();
-      setInviteToken(response.data.url);
-      setQrTimer(300);
+      setInviteToken(response.data.token);
+      setQrTimer(INVITE_TOKEN_TTL_SECONDS);
     } catch (e) {
       Alert.alert('오류', '초대 코드를 불러오지 못했습니다.');
     }
@@ -46,7 +49,7 @@ export default function AddFriend() {
       setQrTimer(prev => {
         if (prev <= 1) {
           fetchInviteToken();
-          return 300;
+          return INVITE_TOKEN_TTL_SECONDS;
         }
         return prev - 1;
       });

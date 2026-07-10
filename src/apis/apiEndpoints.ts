@@ -24,7 +24,7 @@ export const API = {
   PATCH_REACTION: (postId: number) => `posts/${postId}/reacts`,
 
   // 파일 업로드
-  PRESIGNED_URL: '/files/presigned-url',
+  PROFILE_IMAGE_PRESIGNED_URL: '/users/profile-image/presigned-url',
   POST_PRESIGNED_URL: '/posts/presigned-url',
   CHAT_FILE_PRESIGNED_URL: '/chat/files/presigned-url',
 
