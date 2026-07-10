@@ -243,7 +243,7 @@ export const DUMMY_CHAT_ROOMS = [
       lastName: '김',
       profileImageUrl: DUMMY_PROFILE_IMAGES[1],
     },
-    messageInfo: {
+    lastMessage: {
       messageId: 101,
       isRead: false,
       isMyMessage: false,
@@ -262,7 +262,7 @@ export const DUMMY_CHAT_ROOMS = [
       lastName: '이',
       profileImageUrl: DUMMY_PROFILE_IMAGES[2],
     },
-    messageInfo: {
+    lastMessage: {
       messageId: 102,
       isRead: true,
       isMyMessage: true,
@@ -281,7 +281,7 @@ export const DUMMY_CHAT_ROOMS = [
       lastName: '최',
       profileImageUrl: DUMMY_PROFILE_IMAGES[3],
     },
-    messageInfo: {
+    lastMessage: {
       messageId: 103,
       isRead: false,
       isMyMessage: false,
@@ -300,7 +300,7 @@ export const DUMMY_CHAT_ROOMS = [
       lastName: '정',
       profileImageUrl: DUMMY_PROFILE_IMAGES[4],
     },
-    messageInfo: {
+    lastMessage: {
       messageId: 104,
       isRead: true,
       isMyMessage: false,

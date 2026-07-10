@@ -26,6 +26,7 @@ export const API = {
   // 파일 업로드
   PRESIGNED_URL: '/files/presigned-url',
   POST_PRESIGNED_URL: '/posts/files/presigned-url',
+  CHAT_FILE_PRESIGNED_URL: '/chat/files/presigned-url',
 
   // 친구
   GET_FRIENDS: '/friends/',
@@ -47,7 +48,7 @@ export const API = {
   CREATE_CHAT_ROOM: '/chat/rooms/create',
   ENTER_CHAT_ROOM: (roomId: number) => `/chat/rooms/${roomId}/enter`,
   LEAVE_CHAT_ROOM: (roomId: number) => `/chat/rooms/${roomId}/leave`,
-  GET_CHAT_MESSAGES: (roomId: number, messageId: number) =>
+  GET_CHAT_MESSAGES: (roomId: number, messageId: number | string) =>
     `/chat/rooms/${roomId}/messages/${messageId}`,
 
   // 캘린더

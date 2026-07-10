@@ -181,15 +181,18 @@ export default observer(function ChatRooms() {
           <View style={styles.chatRoomInfo}>
             <Text style={[styles.userName, {color: theme.text}]}>{fullName}</Text>
             <Text style={[styles.lastMessage, {color: theme.textSecondary}]}>
-              {item.messageInfo.isMyMessage ? '나: ' : ''}
-              {item.messageInfo.content}
+              {item.lastMessage
+                ? `${item.lastMessage.isMyMessage ? '나: ' : ''}${item.lastMessage.content ?? ''}`
+                : '대화를 시작해보세요'}
             </Text>
           </View>
 
           <View style={styles.rightContainer}>
-            <Text style={[styles.timeText, {color: theme.textSecondary}]}>
-              {formatTime(item.messageInfo.createdAt)}
-            </Text>
+            {item.lastMessage && (
+              <Text style={[styles.timeText, {color: theme.textSecondary}]}>
+                {formatTime(item.lastMessage.createdAt)}
+              </Text>
+            )}
           </View>
         </TouchableOpacity>
       </Swipeable>

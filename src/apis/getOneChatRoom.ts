@@ -4,7 +4,7 @@ import {USE_DUMMY_DATA, DUMMY_CHAT_MESSAGES} from './dummyData';
 
 export const getOneChatRoom = async (
   roomId: number,
-  messageId: number,
+  messageId: number | string,
   size: number,
 ) => {
   try {

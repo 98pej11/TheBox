@@ -165,7 +165,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               {item.reaction !== undefined && item.reaction !== null && (
                 <View style={styles.reactionContainer}>
                   <Text style={styles.reactionEmoji}>
-                    {EMOJI_OPTIONS[item.reaction] || '❤️'}
+                    {EMOJI_OPTIONS[item.reaction - 1] || '❤️'}
                   </Text>
                 </View>
               )}
