@@ -9,7 +9,7 @@ export const API = {
   EMAIL_VERIFICATION_CONFIRM: '/users/verifications/email/verify',
 
   // 게시물
-  GET_MY_POSTS: (tab: string) => `/posts/my-page?tab=${tab}`,
+  GET_MY_POSTS: (tab: string) => `/posts/my-page/?tab=${tab}`,
   GET_ALL_POSTS: '/posts/all',
   GET_POST_DETAIL: (postId: number) => `/posts/${postId}`,
   GET_DELETED_POSTS: '/posts/deleted',
@@ -17,11 +17,11 @@ export const API = {
   SOFT_DELETE_POST: (postId: number) => `/posts/${postId}/soft-delete`,
   HARD_DELETE_POST: '/posts/hard-delete',
   RESTORE_POST: '/posts/restore',
-  GET_FRIEND_POSTS: (id: number) => `/posts/my-page/friends/${id}`,
+  GET_FRIEND_POSTS: (id: number) => `/posts/my-page/friends/${id}/`,
 
   // 반응
-  GET_REACTIONS: (postId: number) => `posts/${postId}/reacts`,
-  PATCH_REACTION: (postId: number) => `posts/${postId}/reacts`,
+  GET_REACTIONS: (postId: number) => `/posts/${postId}/reacts`,
+  PATCH_REACTION: (postId: number) => `/posts/${postId}/reacts`,
 
   // 파일 업로드
   PROFILE_IMAGE_PRESIGNED_URL: '/users/profile-image/presigned-url',
