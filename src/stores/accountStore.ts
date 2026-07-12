@@ -252,10 +252,7 @@ class AccountStore {
 
   async sendEmailCode() {
     try {
-      const res = await postEmailCode(this.userInfo.email);
-      runInAction(() => {
-        this.digitCode = res.data;
-      });
+      await postEmailCode(this.userInfo.email);
     } catch (error) {
       // error handled silently
     }
