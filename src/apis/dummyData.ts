@@ -591,41 +591,45 @@ export const getDummyFriendPosts = (friendId: number) => ({
 
 // ─── 삭제된 게시물 (Deleted Posts) ───
 
-export const DUMMY_DELETED_POSTS = [
-  {
-    id: 100,
-    userId: 1,
-    content: {
-      contentType: 'image',
-      contentUrl: DUMMY_CONTENT_IMAGES[9],
-      createdAt: '2026-06-20T10:00:00Z',
+export const DUMMY_DELETED_POSTS = {
+  next: null,
+  previous: null,
+  results: [
+    {
+      id: 100,
+      userId: 1,
+      content: {
+        contentType: 'image',
+        contentUrl: DUMMY_CONTENT_IMAGES[9],
+        createdAt: '2026-06-20T10:00:00Z',
+      },
+      location: {
+        locationName: '서울 강남구 청담동',
+        latitude: 37.5247,
+        longitude: 127.0474,
+      },
+      text: '삭제한 게시물 1',
+      tagIds: [],
+      categories: ['daily'],
+      hasReactions: false,
     },
-    location: {
-      locationName: '서울 강남구 청담동',
-      latitude: 37.5247,
-      longitude: 127.0474,
+    {
+      id: 101,
+      userId: 1,
+      content: {
+        contentType: 'image',
+        contentUrl: DUMMY_CONTENT_IMAGES[7],
+        createdAt: '2026-06-18T14:20:00Z',
+      },
+      location: {
+        locationName: '서울 중구 명동',
+        latitude: 37.5636,
+        longitude: 126.9869,
+      },
+      text: '삭제한 게시물 2',
+      tagIds: [],
+      categories: ['daily'],
+      hasReactions: false,
     },
-    text: '삭제한 게시물 1',
-    tagIds: [],
-    categories: ['daily'],
-    hasReactions: false,
-  },
-  {
-    id: 101,
-    userId: 1,
-    content: {
-      contentType: 'image',
-      contentUrl: DUMMY_CONTENT_IMAGES[7],
-      createdAt: '2026-06-18T14:20:00Z',
-    },
-    location: {
-      locationName: '서울 중구 명동',
-      latitude: 37.5636,
-      longitude: 126.9869,
-    },
-    text: '삭제한 게시물 2',
-    tagIds: [],
-    categories: ['daily'],
-    hasReactions: false,
-  },
-];
+  ],
+};
