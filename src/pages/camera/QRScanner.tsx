@@ -53,7 +53,7 @@ export default function QRScanner() {
       ]);
     } catch (error: any) {
       const errorMessage =
-        error?.response?.data?.message || 'Failed to add friend.';
+        error?.response?.data?.error || 'Failed to add friend.';
 
       Alert.alert('Notice', errorMessage, [
         ...(friendId != null
