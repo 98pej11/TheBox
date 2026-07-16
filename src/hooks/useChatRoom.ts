@@ -55,10 +55,12 @@ export const useChatRoom = () => {
       await enterChatRoom(selectedChatRoom.chatRoomId);
 
       try {
-        const lastMessageId = selectedChatRoom.messageInfo.messageId;
+        // 첫 로드는 BIGINT 최댓값 커서로 최신 메시지부터 조회 (message_id보다 작은 id를 반환)
+        // JS number로는 정밀 표현이 안 되므로 문자열로 전달
+        const INITIAL_MESSAGE_CURSOR = '9223372036854775807';
         const messagesData = await getOneChatRoom(
           selectedChatRoom.chatRoomId,
-          lastMessageId,
+          INITIAL_MESSAGE_CURSOR,
           20,
         );
 
@@ -77,7 +79,13 @@ export const useChatRoom = () => {
                   }
                 : null,
               content: messageData.content || '',
-              reaction: messageData.reaction,
+              // 서버는 reactions 배열로 준다 — UI는 메시지당 반응 1개만 표시
+              reaction:
+                Array.isArray(messageData.reactions) &&
+                messageData.reactions.length > 0
+                  ? Number(messageData.reactions[0].reaction)
+                  : undefined,
+              isRead: Boolean(messageData.isRead),
               createdAt: normalizeTimestamp(messageData.createdAt),
             }),
           );
@@ -85,21 +93,6 @@ export const useChatRoom = () => {
           transformedMessages.forEach(message => {
             chatStore.addMessage(message);
           });
-
-          // 마지막 메시지도 추가 (addMessage가 중복 체크함)
-          if (selectedChatRoom.messageInfo) {
-            const lastMessage: Message = {
-              messageId: Number(selectedChatRoom.messageInfo.messageId),
-              userId: chatStore.currentUserId || 0,
-              isMyMessage: Boolean(selectedChatRoom.messageInfo.isMyMessage),
-              messageType: selectedChatRoom.messageInfo.messageType || 'TEXT',
-              originTarget: null,
-              content: selectedChatRoom.messageInfo.content || '',
-              reaction: undefined,
-              createdAt: normalizeTimestamp(selectedChatRoom.messageInfo.createdAt),
-            };
-            chatStore.addMessage(lastMessage);
-          }
         }
       } catch (messageError) {
         console.error('Failed to load messages:', messageError);
@@ -148,19 +141,11 @@ export const useChatRoom = () => {
           ? chatStore.replyTarget.originTarget.originId
           : chatStore.replyTarget.messageId;
 
-        websocketStore.sendMessage(
-          selectedChatRoom.roomKey,
-          messageText.trim(),
-          originId,
-          originType,
-        );
+        websocketStore.sendMessage(messageText.trim(), originId, originType);
 
         chatStore.clearReplyTarget();
       } else {
-        websocketStore.sendMessage(
-          selectedChatRoom.roomKey,
-          messageText.trim(),
-        );
+        websocketStore.sendMessage(messageText.trim());
       }
 
       setMessageText('');
@@ -176,7 +161,7 @@ export const useChatRoom = () => {
       clearTimeout(typingTimeoutRef.current);
     }
 
-    websocketStore.sendTyping(selectedChatRoom.roomKey);
+    websocketStore.sendTyping();
 
     // 2초 내 추가 입력 없으면 타이핑 신호 중단
     typingTimeoutRef.current = setTimeout(() => {

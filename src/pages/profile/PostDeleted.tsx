@@ -81,6 +81,29 @@ const PostDeleted = () => {
     }
   };
 
+  const fetchMoreDeletedPosts = async () => {
+    if (!nextUrl || isLoadingMore) return;
+
+    setIsLoadingMore(true);
+    try {
+      const response: PostsResponse = await getPostDeleted(nextUrl);
+      const posts = Array.isArray(response?.results) ? response.results : [];
+      setDeletedPosts(prev => [...prev, ...posts]);
+      setNextUrl(response?.next || null);
+    } catch (error) {
+      console.error('삭제된 게시물 추가 불러오기 실패:', error);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
+
+  /** 무한스크롤 */
+  const loadMore = () => {
+    if (nextUrl && !isLoadingMore) {
+      fetchMoreDeletedPosts();
+    }
+  };
+
   // 선택 모드 토글
   const toggleSelectionMode = () => {
     setIsSelectionMode(!isSelectionMode);
@@ -256,6 +279,7 @@ const PostDeleted = () => {
         keyExtractor={(item, index) => item?.id?.toString() || `deleted-${index}`}
         numColumns={3}
         refreshing={refreshing}
+        onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={renderEmptyList}

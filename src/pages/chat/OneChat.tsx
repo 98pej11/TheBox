@@ -98,13 +98,8 @@ export default observer(function OneChat() {
   const handleEmojiSelect = (emojiIndex: number) => {
     if (!chatStore.selectedChatRoom || !selectedMessage) return;
 
-    websocketStore.send({
-      eventType: 'REACTION',
-      roomKey: chatStore.selectedChatRoom.roomKey,
-      userId: chatStore.currentUserId,
-      originId: selectedMessage.messageId,
-      reactionType: emojiIndex,
-    });
+    // 서버 reaction 값은 1부터 시작 (EMOJI_OPTIONS 배열 인덱스는 0부터)
+    websocketStore.sendReaction(selectedMessage.messageId, emojiIndex + 1);
 
     setShowReactionModal(false);
     setSelectedMessage(null);

@@ -56,15 +56,24 @@ class ChatStore {
   };
 
   handleWebSocketMessage = (data: any) => {
+    // 처리 실패 시 서버는 eventType 없이 {"error": "..."} 프레임만 보낸다
+    if (!data?.eventType) {
+      if (data?.error) {
+        console.warn('WebSocket error frame:', data.error);
+      }
+      return;
+    }
+
     switch (data.eventType) {
       case 'SEND':
-      case 'CHAT_MESSAGE':
-      case 'MESSAGE':
         this.handleNewMessage(data);
         this.handleNotificationMessage(data);
         break;
       case 'REACTION':
         this.handleMessageReaction(data);
+        break;
+      case 'READ':
+        this.handleReadEvent(data);
         break;
       case 'TYPING':
         this.handleTyping(data);
@@ -142,32 +151,55 @@ class ChatStore {
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
     });
+
+    // 방을 보고 있는 상태에서 받은 상대 메시지는 즉시 읽음 처리
+    if (!isMyMessage && this.selectedChatRoom) {
+      const {websocketStore} = require('@/stores/websocketStore');
+      websocketStore.sendRead([messageId]);
+    }
   };
 
   private handleMessageReaction = (eventData: any) => {
-    const messageId = Number(eventData.originId || eventData.messageId);
-    const reactionType = Number(eventData.reactionType);
+    const messageId = Number(eventData.messageId);
+    const reaction = Number(eventData.reaction);
 
     if (!messageId) return;
 
     runInAction(() => {
       const message = this.messages.find(m => m.messageId === messageId);
       if (message) {
-        message.reaction = reactionType;
+        // 서버 토글 규칙: isDelete=true면 기존 반응이 꺼진 것
+        message.reaction = eventData.isDelete ? undefined : reaction;
       }
+    });
+  };
+
+  private handleReadEvent = (eventData: any) => {
+    const messageIds: number[] = Array.isArray(eventData.messageIds)
+      ? eventData.messageIds.map(Number)
+      : [];
+
+    if (messageIds.length === 0) return;
+
+    runInAction(() => {
+      this.messages.forEach(message => {
+        if (messageIds.includes(message.messageId)) {
+          message.isRead = true;
+        }
+      });
     });
   };
 
   private handleNotificationMessage = (data: any) => {
     const userId = Number(data.userId || 0);
 
-    // 본인이 보낸 메시지는 알림 표시 안 함
+    // 본인이 보낸 메시지는 알림 표시 안 함 (서버는 보낸 사람에게도 브로드캐스트를 돌려준다)
     if (userId === this.currentUserId) {
       return;
     }
 
-    // 현재 열려있는 채팅방의 메시지는 알림 표시 안 함
-    if (this.selectedChatRoom && data.roomKey === this.selectedChatRoom.roomKey) {
+    // WebSocket은 현재 열려 있는 방에만 연결되므로, 방이 열려 있으면 그 방의 메시지다
+    if (this.selectedChatRoom) {
       return;
     }
 

@@ -63,7 +63,10 @@ export interface SSENotification {
 
 // 알림 읽음 처리 응답 타입
 export interface MarkNotificationReadResponse {
-  message: string;
+  data: {
+    groupId: string;
+    isRead: boolean;
+  };
 }
 
 // 알림 삭제 응답 타입

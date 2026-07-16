@@ -122,21 +122,32 @@ class WebSocketStore {
     return false;
   }
 
-  sendMessage(roomKey: string, content: string, originId?: number, originType?: string) {
-    const payload: any = {eventType: 'CHAT', roomKey, content};
-    if (originId && originType) {
-      payload.originId = originId;
-      payload.originType = originType;
-    }
-    return this.send(payload);
+  // 방은 WebSocket URL의 room_key로 식별되므로 payload에 roomKey를 넣지 않는다
+  sendMessage(
+    content: string,
+    originId?: number,
+    originType?: string,
+    messageType: 'TEXT' | 'IMAGE' | 'VIDEO' = 'TEXT',
+  ) {
+    return this.send({
+      eventType: 'SEND',
+      messageType,
+      content,
+      originId: originId ?? null,
+      originType: originType ?? null,
+    });
   }
 
-  sendTyping(roomKey: string) {
-    return this.send({eventType: 'TYPING', roomKey});
+  sendTyping() {
+    return this.send({eventType: 'TYPING'});
   }
 
-  sendReaction(roomKey: string, originId: number, reactionType: number) {
-    return this.send({eventType: 'REACTION', roomKey, originId, reactionType});
+  sendReaction(messageId: number, reaction: number) {
+    return this.send({eventType: 'REACTION', messageId, reaction});
+  }
+
+  sendRead(messageIds: number[]) {
+    return this.send({eventType: 'READ', messageIds});
   }
 
   disconnect() {

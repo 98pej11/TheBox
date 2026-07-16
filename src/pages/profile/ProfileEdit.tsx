@@ -11,11 +11,12 @@ import {
   useColorScheme,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import {putMyProfile, postImgUpload} from '@/apis';
+import {putMyProfile} from '@/apis';
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
-import {uploadImageToS3} from '@/utils/uploadUtils';
+import {uploadProfileImageToS3} from '@/utils/uploadUtils';
+import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {Colors} from '@/styles/colors';
 
 const ProfileEdit = observer(() => {
@@ -44,23 +45,13 @@ const ProfileEdit = observer(() => {
 
     const selectedAsset = result.assets[0];
     const uri = selectedAsset.uri;
-    const fileSize = selectedAsset.fileSize || 0;
-    let fileName = selectedAsset.fileName || `profile_${Date.now()}.jpg`;
-
-    if (fileName.length > 50) {
-      const extension = fileName.split('.').pop();
-      fileName = `profile_${Date.now()}.${extension}`;
-    }
+    const fileName = selectedAsset.fileName || `profile_${Date.now()}.jpg`;
+    const contentType = selectedAsset.mimeType || getMimeTypeFromPath(fileName);
 
     try {
-      const filePath = await uploadImageToS3(
-        uri,
-        fileName,
-        fileSize,
-        'PROFILE_IMAGE',
-        postImgUpload,
-      );
-      setProfileImageUri(filePath);
+      // 업로드 후 받은 CDN imageUrl을 PATCH /users/me의 profileImageUrl로 저장한다
+      const imageUrl = await uploadProfileImageToS3(uri, contentType);
+      setProfileImageUri(imageUrl);
     } catch (error) {
       console.error('Profile image upload failed:', error);
     }

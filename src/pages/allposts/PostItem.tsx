@@ -12,6 +12,7 @@ import {
 import {Colors} from '@/styles/colors';
 import {Post} from '@/types/postTypes';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
+import {formatPostDateTime} from '@/utils/dateUtils';
 import MessageIcon from '@/statics/icons/Feed/message.svg';
 import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
 import SendIcon from '@/statics/icons/Feed/send.svg';
@@ -57,7 +58,8 @@ const PostItem: React.FC<PostItemProps> = ({
           <View style={styles.userDetails}>
             <Text style={[styles.username, {color: theme.text}]}>{item.userId}</Text>
             <Text style={[styles.postMeta, {color: theme.textSecondary}]}>
-              {item.content.date} {'>'} {item.content.time} {'>'}{' '}
+              {formatPostDateTime(item.content.createdAt).date} {'>'}{' '}
+              {formatPostDateTime(item.content.createdAt).time} {'>'}{' '}
               {item.categories.join(', ')}
             </Text>
           </View>

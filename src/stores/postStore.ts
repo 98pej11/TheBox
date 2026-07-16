@@ -69,7 +69,7 @@ class PostStore {
       const response = await getAllPosts();
 
       runInAction(() => {
-        const {results, next, previous}: PostsResponse = response.data;
+        const {results, next, previous}: PostsResponse = response;
         this.posts = results;
         this.next = next;
         this.previous = previous;
@@ -94,11 +94,10 @@ class PostStore {
     this.error = null;
 
     try {
-      const response = await fetch(this.next);
-      const data = await response.json();
+      const response = await getAllPosts(this.next);
 
       runInAction(() => {
-        const {results, next, previous}: PostsResponse = data;
+        const {results, next, previous}: PostsResponse = response;
         this.posts = [...this.posts, ...results];
         this.next = next;
         this.previous = previous;
@@ -122,11 +121,10 @@ class PostStore {
     this.error = null;
 
     try {
-      const response = await fetch(this.next);
-      const data = await response.json();
+      const response = await getPost(tab, this.next);
 
       runInAction(() => {
-        const {results, next, previous}: PostsResponse = data;
+        const {results, next, previous}: PostsResponse = response;
         this.posts = [...this.posts, ...results];
         this.next = next;
         this.previous = previous;
@@ -149,11 +147,10 @@ class PostStore {
     this.error = null;
 
     try {
-      const response = await fetch(this.next);
-      const data = await response.json();
+      const response = await getFriendPost(userId, this.next);
 
       runInAction(() => {
-        const {results, next, previous}: PostsResponse = data;
+        const {results, next, previous}: PostsResponse = response;
         this.posts = [...this.posts, ...results];
         this.next = next;
         this.previous = previous;
