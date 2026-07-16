@@ -7,6 +7,7 @@ import {
   useColorScheme,
 } from 'react-native';
 import {Colors} from '@/styles/colors';
+import Footer from '@/components/Footer';
 import ChevronLeft from '@/statics/icons/Calendar/chevron-left.svg';
 import ChevronRight from '@/statics/icons/Calendar/chevron-right.svg';
 import {useNavigation} from '@react-navigation/native';
@@ -42,6 +43,7 @@ const Calendar = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [currentDate, setCurrentDate] = useState(new Date()); // 현재 날짜
   const [postCounts, setPostCounts] = useState<{[key: string]: number}>({});
+  const [viewMode, setViewMode] = useState<'calendar' | 'map'>('calendar');
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -116,7 +118,8 @@ const Calendar = () => {
   };
 
   return (
-    <View style={[styles.container, {backgroundColor: theme.background}]}>
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.calendarWrapper}>
         {/* 년/월 네비게이션 */}
         <View style={styles.monthNavigation}>
@@ -190,13 +193,36 @@ const Calendar = () => {
           })}
         </View>
       </View>
-    </View>
+
+      <Footer />
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  toggleRow: {
+    alignItems: 'center',
+    paddingTop: 8,
+  },
+  toggle: {
+    flexDirection: 'row',
+    borderRadius: 20,
+    padding: 3,
+  },
+  toggleButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 7,
+    borderRadius: 17,
+  },
+  toggleButtonActive: {
+    backgroundColor: '#1a1a1a',
+  },
+  toggleText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   calendarWrapper: {
     flex: 1,
