@@ -1,17 +1,15 @@
-import React, {useState, useEffect, useRef} from 'react';
+import React, {useState, useEffect, useRef, useMemo} from 'react';
 import {observer} from 'mobx-react-lite';
 import {
   View,
   Text,
-  ActivityIndicator,
   TouchableOpacity,
   StyleSheet,
   FlatList,
   SafeAreaView,
   Modal,
-  TouchableWithoutFeedback,
+  ScrollView,
   useColorScheme,
-  Keyboard,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -26,8 +24,8 @@ import PostItem from './PostItem';
 import {useComments} from '@/hooks/useComments';
 import {useEmojiReactions} from '@/hooks/useEmojiReactions';
 import {Colors} from '@/styles/colors';
+import {DUMMY_POSTS, DUMMY_FRIEND_LIST, DUMMY_MY_INFO} from '@/apis/dummyData';
 
-// 이모지 옵션 배열 (상수로 분리 가능)
 const EMOJI_OPTIONS = [
   {emoji: '❤️', iconType: 1},
   {emoji: '😊', iconType: 2},
@@ -37,50 +35,78 @@ const EMOJI_OPTIONS = [
   {emoji: '🥲', iconType: 6},
 ];
 
+const PIN_COLORS = [
+  {bg: '#A8D8B9', text: '#2E5339'},
+  {bg: '#A8C8E8', text: '#28425E'},
+  {bg: '#C5B3E6', text: '#463263'},
+  {bg: '#F5D5A8', text: '#6B4E1E'},
+  {bg: '#F2B8C6', text: '#6E2B3D'},
+  {bg: '#B8DEDE', text: '#2C5454'},
+];
+
+// userId → 이름 (나 + 친구)
+const USER_NAME_MAP: Record<number, string> = {
+  [DUMMY_MY_INFO.id]: DUMMY_MY_INFO.firstName,
+  ...Object.fromEntries(DUMMY_FRIEND_LIST.friendList.map(f => [f.id, f.firstName])),
+};
+
 export default observer(function AllPosts() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
-  const [refreshing, setRefreshing] = useState(false);
-  const flatListRef = useRef<FlatList>(null);
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+  const flatListRef = useRef<FlatList>(null);
 
-  // 커스텀 훅들 사용
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [pageHeight, setPageHeight] = useState(0);
+
   const comments = useComments();
   const emojiReactions = useEmojiReactions();
-  const scrollOffsetRef = useRef(0);
 
-  useEffect(() => {
-    const sub = Keyboard.addListener('keyboardWillShow', (e) => {
-      const keyboardHeight = e.endCoordinates.height;
-      flatListRef.current?.scrollToOffset({
-        offset: scrollOffsetRef.current + keyboardHeight,
-        animated: true,
-      });
-    });
-    return () => sub.remove();
-  }, []);
+  const allPosts = DUMMY_POSTS.results as Post[];
 
-  useEffect(() => {
-    postStore.fetchAllPosts();
-  }, []);
-
-  /** 새로고침 */
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await postStore.fetchAllPosts();
-    setRefreshing(false);
-  };
-
-  /** 무한스크롤 */
-  const loadMore = () => {
-    if (postStore.next && !postStore.isLoadingMore) {
-      postStore.fetchMoreAllPosts();
+  // 게시물에 등장하는 사용자 (노출 순서 유지)
+  const users = useMemo(() => {
+    const seen = new Map<number, string>();
+    for (const post of allPosts) {
+      if (!seen.has(post.userId)) {
+        seen.set(post.userId, USER_NAME_MAP[post.userId] ?? `사용자${post.userId}`);
+      }
     }
-  };
+    return Array.from(seen.entries()).map(([userId, firstName]) => ({
+      userId,
+      firstName,
+    }));
+  }, [allPosts]);
+
+  // userId → 색상
+  const colorByUserId = useMemo(() => {
+    const map = new Map<number, (typeof PIN_COLORS)[0]>();
+    users.forEach((user, i) => map.set(user.userId, PIN_COLORS[i % PIN_COLORS.length]));
+    return map;
+  }, [users]);
+
+  // 필터링된 게시물
+  const filteredPosts = useMemo(
+    () =>
+      selectedUserId === null
+        ? allPosts
+        : allPosts.filter(p => p.userId === selectedUserId),
+    [allPosts, selectedUserId],
+  );
+
+  // 필터 변경 시 맨 처음으로
+  useEffect(() => {
+    if (filteredPosts.length > 0 && pageHeight > 0) {
+      flatListRef.current?.scrollToIndex({index: 0, animated: false});
+    }
+  }, [selectedUserId]);
 
   const renderPost = ({item}: {item: Post}) => (
     <PostItem
       item={item}
+      pageHeight={pageHeight}
+      userColor={colorByUserId.get(item.userId) ?? PIN_COLORS[0]}
+      userName={USER_NAME_MAP[item.userId] ?? `사용자${item.userId}`}
       commentText={comments.commentTexts[item.id] || ''}
       onCommentChange={text => comments.handleCommentChange(item.id, text)}
       onSendComment={() => comments.handleSendComment(item.id)}
@@ -94,34 +120,11 @@ export default observer(function AllPosts() {
     />
   );
 
-  const renderFooter = () => {
-    if (!postStore.isLoadingMore) return null;
-    return (
-      <View style={styles.footer}>
-        <ActivityIndicator size="small" color="#666" />
-      </View>
-    );
-  };
-
-  if (postStore.isLoading && !postStore.posts.length) {
-    return (
-      <View style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
-        <SafeAreaView
-          style={[styles.topOnly, {backgroundColor: theme.background}]}
-        />
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme.text} />
-        </View>
-      </View>
-    );
-  }
-
   return (
-    <View style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
-      <SafeAreaView
-        style={[styles.topOnly, {backgroundColor: theme.background}]}
-      />
-      {/* Header */}
+    <View style={[styles.container, {backgroundColor: theme.background}]}>
+      <SafeAreaView style={{backgroundColor: theme.background}} />
+
+      {/* 헤더 */}
       <View style={[styles.header, {backgroundColor: theme.background}]}>
         <LogoIcon fill={theme.text} color={theme.text} />
         <View style={styles.headerIcons}>
@@ -136,90 +139,137 @@ export default observer(function AllPosts() {
         </View>
       </View>
 
-      {/* Posts List */}
-      <FlatList
-        ref={flatListRef}
-        data={postStore.posts}
-        renderItem={renderPost}
-        keyExtractor={item => item.id.toString()}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={renderFooter}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{paddingBottom: 100}}
-        keyboardShouldPersistTaps="handled"
-        onScroll={e => {
-          scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
-        }}
-        scrollEventThrottle={16}
-        keyboardDismissMode="interactive"
-      />
+      {/* 사용자 필터 칩 */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipWrapper}
+        contentContainerStyle={styles.chipRow}>
+        <TouchableOpacity
+          style={[
+            styles.chip,
+            selectedUserId === null
+              ? styles.chipActive
+              : {backgroundColor: theme.inputBackground},
+          ]}
+          onPress={() => setSelectedUserId(null)}>
+          <Text
+            style={[
+              styles.chipText,
+              selectedUserId === null
+                ? styles.chipTextActive
+                : {color: theme.text},
+            ]}>
+            전체
+          </Text>
+        </TouchableOpacity>
+        {users.map(user => {
+          const isActive = selectedUserId === user.userId;
+          const color = colorByUserId.get(user.userId) ?? PIN_COLORS[0];
+          return (
+            <TouchableOpacity
+              key={user.userId}
+              style={[
+                styles.chip,
+                {backgroundColor: isActive ? color.bg : theme.inputBackground},
+              ]}
+              onPress={() => setSelectedUserId(user.userId)}>
+              <Text
+                style={[
+                  styles.chipText,
+                  {
+                    color: isActive ? color.text : theme.text,
+                    fontWeight: isActive ? '600' : '500',
+                  },
+                ]}>
+                {user.firstName}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+
+      {/* 페이징 피드 */}
+      <View
+        style={{flex: 1}}
+        onLayout={e => {
+          const h = e.nativeEvent.layout.height;
+          if (h > 0) setPageHeight(h);
+        }}>
+        {pageHeight > 0 && (
+          <FlatList
+            ref={flatListRef}
+            data={filteredPosts}
+            renderItem={renderPost}
+            keyExtractor={item => item.id.toString()}
+            pagingEnabled
+            showsVerticalScrollIndicator={false}
+            getItemLayout={(_, index) => ({
+              length: pageHeight,
+              offset: pageHeight * index,
+              index,
+            })}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            style={{flex: 1}}
+          />
+        )}
+      </View>
 
       <Footer />
 
-      {/* 통합된 이모지 반응 모달 (반응 보내기 + 통계) */}
-        <Modal
-          visible={emojiReactions.isReactionStatsOpen}
-          transparent={true}
-          animationType="fade"
-          onRequestClose={emojiReactions.closeReactionStatsModal}>
-          <TouchableOpacity
-            style={styles.modalOverlay}
-            activeOpacity={1}
-            onPress={emojiReactions.closeReactionStatsModal}>
-            {emojiReactions.emojiButtonLayout && (
-              <View
-                style={[
-                  styles.emojiPickerContainer,
-                  {
-                    position: 'absolute',
-                    left: Math.max(10, emojiReactions.emojiButtonLayout.x - 80),
-                    top: Math.max(50, emojiReactions.emojiButtonLayout.y - 110),
-                  },
-                ]}>
-                <Text style={styles.emojiTitle}>Send Reaction</Text>
-                <View style={styles.emojiRow}>
-                  {EMOJI_OPTIONS.map((item, index) => {
-                    // 서버는 리액션 카운트를 노출하지 않는다 — isMine 여부만 표시
-                    const reactionData = postStore.reactionStat?.reactions.find(
-                      reaction => reaction.iconType === item.iconType,
-                    );
-                    const isMine = reactionData?.isMine || false;
-
-                    return (
-                      <View key={index} style={styles.emojiContainer}>
-                        <TouchableOpacity
-                          style={[
-                            styles.emojiItem,
-                            isMine && styles.emojiItemSelected, // isMine이 true일 때만 선택 표시
-                          ]}
-                          onPress={() => {
-                            emojiReactions.handleEmojiPick(
-                              item.emoji,
-                              item.iconType,
-                            );
-                          }}>
-                          <Text style={styles.emojiText}>{item.emoji}</Text>
-                        </TouchableOpacity>
-                      </View>
-                    );
-                  })}
-                </View>
+      {/* 이모지 모달 */}
+      <Modal
+        visible={emojiReactions.isReactionStatsOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={emojiReactions.closeReactionStatsModal}>
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={emojiReactions.closeReactionStatsModal}>
+          {emojiReactions.emojiButtonLayout && (
+            <View
+              style={[
+                styles.emojiPickerContainer,
+                {
+                  position: 'absolute',
+                  left: Math.max(10, emojiReactions.emojiButtonLayout.x - 80),
+                  top: Math.max(50, emojiReactions.emojiButtonLayout.y - 110),
+                },
+              ]}>
+              <Text style={styles.emojiTitle}>Send Reaction</Text>
+              <View style={styles.emojiRow}>
+                {EMOJI_OPTIONS.map((opt, index) => {
+                  const reactionData = postStore.reactionStat?.reactions.find(
+                    r => r.iconType === opt.iconType,
+                  );
+                  const isMine = reactionData?.isMine || false;
+                  return (
+                    <View key={index} style={styles.emojiContainer}>
+                      <TouchableOpacity
+                        style={[styles.emojiItem, isMine && styles.emojiItemSelected]}
+                        onPress={() =>
+                          emojiReactions.handleEmojiPick(opt.emoji, opt.iconType)
+                        }>
+                        <Text style={styles.emojiText}>{opt.emoji}</Text>
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })}
               </View>
-            )}
-          </TouchableOpacity>
-        </Modal>
+            </View>
+          )}
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
-  topSafeArea: {
+  container: {
     flex: 1,
   },
-  topOnly: {},
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -240,18 +290,33 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     padding: 6,
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+  chipWrapper: {
+    marginTop: 12,
   },
-  footer: {
-    paddingVertical: 20,
-    alignItems: 'center',
+  chipRow: {
+    paddingHorizontal: 20,
+    paddingBottom: 12,
+    gap: 8,
+  },
+  chip: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  chipActive: {
+    backgroundColor: '#1a1a1a',
+  },
+  chipText: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  chipTextActive: {
+    color: '#ffffff',
+    fontWeight: '600',
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    backgroundColor: 'rgba(0,0,0,0.3)',
   },
   emojiPickerContainer: {
     backgroundColor: 'white',
@@ -260,10 +325,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 16,
     shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -300,11 +362,5 @@ const styles = StyleSheet.create({
   emojiText: {
     fontSize: 24,
     textAlign: 'center',
-  },
-  emojiCount: {
-    fontSize: 10,
-    color: '#666',
-    textAlign: 'center',
-    marginTop: 4,
   },
 });

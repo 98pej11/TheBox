@@ -5,22 +5,28 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  Dimensions,
   TextInput,
   useColorScheme,
 } from 'react-native';
 import {Colors} from '@/styles/colors';
 import {Post} from '@/types/postTypes';
-import {getMimeTypeFromPath} from '@/utils/fileUtils';
-import {formatPostDateTime} from '@/utils/dateUtils';
+import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import MessageIcon from '@/statics/icons/Feed/message.svg';
 import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
 import SendIcon from '@/statics/icons/Feed/send.svg';
 
-const {width} = Dimensions.get('window');
+const INTERACTION_HEIGHT = 64;
+
+interface UserColor {
+  bg: string;
+  text: string;
+}
 
 interface PostItemProps {
   item: Post;
+  pageHeight: number;
+  userColor: UserColor;
+  userName: string;
   commentText: string;
   onCommentChange: (text: string) => void;
   onSendComment: () => void;
@@ -31,6 +37,9 @@ interface PostItemProps {
 
 const PostItem: React.FC<PostItemProps> = ({
   item,
+  pageHeight,
+  userColor,
+  userName,
   commentText,
   onCommentChange,
   onSendComment,
@@ -40,73 +49,80 @@ const PostItem: React.FC<PostItemProps> = ({
 }) => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-
-  const isVideoContent = (contentUrl: string): boolean => {
-    const mimeType = getMimeTypeFromPath(contentUrl);
-    return mimeType.startsWith('video/');
-  };
+  const imageHeight = pageHeight - INTERACTION_HEIGHT;
+  const hasText = Boolean(item.text);
+  const hasLocation = Boolean(item.location?.locationName);
+  const {date} = formatPostDateTime(item.content.createdAt);
 
   return (
-    <View style={[styles.postContainer, {backgroundColor: theme.background}]}>
-      <View style={styles.postHeader}>
-        <View style={styles.userInfo}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {item.userId.toString().charAt(0)}
+    <View style={{height: pageHeight}}>
+      {/* 이미지 영역 */}
+      <View style={[styles.imageArea, {height: imageHeight}]}>
+        {item.content.contentUrl ? (
+          <Image
+            source={{uri: normalizeImageUrl(item.content.contentUrl)}}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={[styles.image, {backgroundColor: theme.inputBackground}]} />
+        )}
+
+        {/* 사용자 정보 오버레이 — 좌상단 */}
+        <View style={styles.userOverlay}>
+          <View style={[styles.avatar, {backgroundColor: userColor.bg}]}>
+            <Text style={[styles.avatarText, {color: userColor.text}]}>
+              {userName.charAt(0)}
             </Text>
           </View>
-          <View style={styles.userDetails}>
-            <Text style={[styles.username, {color: theme.text}]}>{item.userId}</Text>
-            <Text style={[styles.postMeta, {color: theme.textSecondary}]}>
-              {formatPostDateTime(item.content.createdAt).date} {'>'}{' '}
-              {formatPostDateTime(item.content.createdAt).time} {'>'}{' '}
-              {item.categories.join(', ')}
-            </Text>
+          <View>
+            <Text style={styles.overlayName}>{userName}</Text>
+            <Text style={styles.overlayDate}>{date}</Text>
           </View>
         </View>
+
+        {/* 텍스트 + 위치 오버레이 — 하단 */}
+        {(hasText || hasLocation) && (
+          <View style={styles.bottomOverlay}>
+            {hasText && (
+              <Text style={styles.postText} numberOfLines={2}>
+                {item.text}
+              </Text>
+            )}
+            {hasLocation && (
+              <Text style={styles.locationText}>
+                📍 {item.location.locationName}
+              </Text>
+            )}
+          </View>
+        )}
       </View>
 
-      {item.text && <Text style={[styles.postText, {color: theme.text}]}>{item.text}</Text>}
-
-      {item.content.contentUrl && (
-        <View style={styles.contentContainer}>
-          {!isVideoContent(item.content.contentUrl) ? (
-            <>
-              <Image
-                source={{
-                  uri: item.content.contentUrl,
-                }}
-                style={styles.contentImage}
-                resizeMode="cover"
-              />
-            </>
-          ) : (
-            <View style={styles.videoPlaceholder}>
-              <Text style={styles.videoText}>Video Content</Text>
-            </View>
-          )}
-        </View>
-      )}
-
-      {item.location.locationName && (
-        <Text style={[styles.location, {color: theme.textSecondary}]}>📍 {item.location.locationName}</Text>
-      )}
-
-      <View style={[styles.interactionContainer, {borderTopColor: theme.border}]}>
+      {/* 인터랙션 바 */}
+      <View
+        style={[
+          styles.interactionRow,
+          {
+            height: INTERACTION_HEIGHT,
+            backgroundColor: theme.background,
+            borderTopColor: theme.border,
+          },
+        ]}>
         <TouchableOpacity
           ref={emojiButtonRef}
           onPress={onEmojiButtonPress}
-          delayLongPress={200}>
-          <View style={styles.messageIconContainer}>
-            {item.hasReactions ? (
-              <MessageFilledIcon width={22} height={22} color={theme.text} />
-            ) : (
-              <MessageIcon width={22} height={22} color={theme.text} />
-            )}
-          </View>
+          style={styles.emojiButton}>
+          {item.hasReactions ? (
+            <MessageFilledIcon width={22} height={22} color={theme.text} />
+          ) : (
+            <MessageIcon width={22} height={22} color={theme.text} />
+          )}
         </TouchableOpacity>
-
-        <View style={[styles.inputContainer, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}]}>
+        <View
+          style={[
+            styles.inputContainer,
+            {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'},
+          ]}>
           <TextInput
             ref={inputRef}
             style={[styles.textInput, {color: theme.text}]}
@@ -114,13 +130,11 @@ const PostItem: React.FC<PostItemProps> = ({
             placeholderTextColor={theme.textSecondary}
             value={commentText}
             onChangeText={onCommentChange}
-            multiline
-            maxLength={500}
             returnKeyType="send"
             onSubmitEditing={onSendComment}
           />
-          <TouchableOpacity style={styles.sendButton} onPress={onSendComment}>
-            <SendIcon width={20} height={20} color={theme.text} />
+          <TouchableOpacity onPress={onSendComment} style={styles.sendButton}>
+            <SendIcon width={18} height={18} color={theme.text} />
           </TouchableOpacity>
         </View>
       </View>
@@ -129,115 +143,93 @@ const PostItem: React.FC<PostItemProps> = ({
 };
 
 const styles = StyleSheet.create({
-  postContainer: {
-    backgroundColor: '#fff',
-    paddingVertical: 20,
-    paddingHorizontal: 16,
+  imageArea: {
+    width: '100%',
+    position: 'relative',
   },
-  postHeader: {
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  userOverlay: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-  },
-  userInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.38)',
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    gap: 8,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#E1E1E1',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
   },
   avatarText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#666',
+    fontSize: 13,
+    fontWeight: '700',
   },
-  userDetails: {
-    flex: 1,
+  overlayName: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#fff',
   },
-  username: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#000',
+  overlayDate: {
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.8)',
+    marginTop: 1,
   },
-  postMeta: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 2,
+  bottomOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0,0,0,0.42)',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 4,
   },
   postText: {
     fontSize: 14,
-    color: '#000',
-    marginBottom: 12,
+    fontWeight: '500',
+    color: '#fff',
     lineHeight: 20,
   },
-  contentContainer: {
-    marginBottom: 12,
-  },
-  contentImage: {
-    width: width - 32,
-    height: ((width - 32) * 4) / 3,
-    borderRadius: 8,
-  },
-  videoPlaceholder: {
-    width: width - 32,
-    height: ((width - 32) * 4) / 3,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  videoText: {
-    fontSize: 16,
-    color: '#666',
-  },
-  location: {
+  locationText: {
     fontSize: 12,
-    color: '#666',
-    marginBottom: 12,
+    color: 'rgba(255,255,255,0.85)',
   },
-  interactionContainer: {
+  interactionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    paddingHorizontal: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 10,
+  },
+  emojiButton: {
+    padding: 4,
   },
   inputContainer: {
-    flexDirection: 'row',
     flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
     borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    minHeight: 40,
-    borderWidth: 1,
-    borderColor: 'transparent',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    gap: 8,
   },
   textInput: {
     flex: 1,
-    color: '#000',
     fontSize: 14,
     paddingVertical: 0,
-    maxHeight: 100,
   },
   sendButton: {
-    marginLeft: 8,
-    padding: 4,
-  },
-  messageIconContainer: {
-    paddingLeft: 4,
-    marginRight: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    minWidth: 28,
-    minHeight: 28,
+    padding: 2,
   },
 });
 
