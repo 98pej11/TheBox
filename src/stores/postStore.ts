@@ -1,6 +1,14 @@
 import {makeAutoObservable, runInAction} from 'mobx';
-import {getPost, getFriendPost, getAllPosts, getReaction, patchReaction} from '@/apis';
+import {
+  getPost,
+  getFriendPost,
+  getAllPosts,
+  getPostsFeed,
+  getReaction,
+  patchReaction,
+} from '@/apis';
 import {Post, PostsResponse, ReactionStat} from '@/types/postTypes';
+import {FeedResponse} from '@/types/feedTypes';
 
 // 응답 데이터의 타입 정의
 class PostStore {
@@ -12,8 +20,32 @@ class PostStore {
   error: string | null = null;
   reactionStat: ReactionStat | null = null;
 
+  // 24시간 롤링 피드 (사람별 그룹핑)
+  feed: FeedResponse | null = null;
+  isFeedLoading: boolean = false;
+
   constructor() {
     makeAutoObservable(this);
+  }
+
+  // 24시간 롤링 피드 조회 (호출 시점 기준 지난 24시간)
+  async fetchFeed() {
+    this.isFeedLoading = true;
+    this.error = null;
+
+    try {
+      const response = await getPostsFeed();
+
+      runInAction(() => {
+        this.feed = response;
+        this.isFeedLoading = false;
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.error = '피드를 불러오는 중 오류가 발생했습니다.';
+        this.isFeedLoading = false;
+      });
+    }
   }
 
   async fetchMyPosts(tab: string) {
@@ -195,6 +227,13 @@ class PostStore {
         const post = this.posts.find(p => p.id === postId);
         if (post) {
           post.hasReactions = response.hasReactions;
+        }
+        // 피드 카드도 함께 동기화 (피드 카드는 this.posts에 없음)
+        const card = this.feed?.members
+          .flatMap(m => m.cards)
+          .find(c => c.id === postId);
+        if (card) {
+          card.hasReactions = response.hasReactions;
         }
       });
     } catch (error) {

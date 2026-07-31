@@ -5,12 +5,15 @@ export const API = {
   REFRESH_TOKEN: '/users/refresh',
   GET_ME: '/users/me',
   UPDATE_ME: '/users/me',
+  DELETE_ME: '/users/me',
+  UPDATE_PASSWORD: '/users/me/password',
   EMAIL_VERIFICATION_SEND: '/users/verifications/email',
   EMAIL_VERIFICATION_CONFIRM: '/users/verifications/email/verify',
 
   // 게시물
   GET_MY_POSTS: (tab: string) => `/posts/my-page?tab=${tab}`,
   GET_ALL_POSTS: '/posts/all',
+  GET_POSTS_FEED: '/posts/feed',
   GET_POST_DETAIL: (postId: number) => `/posts/${postId}`,
   GET_DELETED_POSTS: '/posts/deleted',
   CREATE_POST: '/posts/create',
@@ -38,6 +41,7 @@ export const API = {
 
   // 알림
   GET_NOTIFICATIONS: '/notifications/',
+  NOTIFICATION_SETTINGS: '/notifications/settings',
   DELETE_NOTIFICATION: (groupId: string) => `/notifications/${groupId}`,
   PATCH_NOTIFICATION_READ: (groupId: string) => `/notifications/${groupId}`,
   POST_DEVICE_TOKEN: '/notifications/device-token',

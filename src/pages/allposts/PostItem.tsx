@@ -8,8 +8,9 @@ import {
   TextInput,
   useColorScheme,
 } from 'react-native';
+import {observer} from 'mobx-react-lite';
 import {Colors} from '@/styles/colors';
-import {Post} from '@/types/postTypes';
+import {FeedCard} from '@/types/feedTypes';
 import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import MessageIcon from '@/statics/icons/Feed/message.svg';
 import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
@@ -23,10 +24,14 @@ interface UserColor {
 }
 
 interface PostItemProps {
-  item: Post;
+  card: FeedCard;
   pageHeight: number;
   userColor: UserColor;
   userName: string;
+  profileImageUrl?: string | null;
+  // BeReal식 게이팅 — 뷰어가 24시간 내 미게시 시 친구 카드를 가림
+  locked?: boolean;
+  onLockedPress?: () => void;
   commentText: string;
   onCommentChange: (text: string) => void;
   onSendComment: () => void;
@@ -36,10 +41,13 @@ interface PostItemProps {
 }
 
 const PostItem: React.FC<PostItemProps> = ({
-  item,
+  card,
   pageHeight,
   userColor,
   userName,
+  profileImageUrl,
+  locked = false,
+  onLockedPress,
   commentText,
   onCommentChange,
   onSendComment,
@@ -50,19 +58,21 @@ const PostItem: React.FC<PostItemProps> = ({
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const imageHeight = pageHeight - INTERACTION_HEIGHT;
-  const hasText = Boolean(item.text);
-  const hasLocation = Boolean(item.location?.locationName);
-  const {date} = formatPostDateTime(item.content.createdAt);
+  const hasText = Boolean(card.text);
+  const hasLocation = Boolean(card.locationName);
+  const {date} = formatPostDateTime(card.createdAt);
 
   return (
     <View style={{height: pageHeight}}>
       {/* 이미지 영역 */}
       <View style={[styles.imageArea, {height: imageHeight}]}>
-        {item.content.contentUrl ? (
+        {card.contentUrl ? (
           <Image
-            source={{uri: normalizeImageUrl(item.content.contentUrl)}}
+            source={{uri: normalizeImageUrl(card.contentUrl)}}
             style={styles.image}
             resizeMode="cover"
+            // 게이팅 시 이미지를 강하게 축소·흐릿하게 (expo-blur 미사용 → blurRadius)
+            blurRadius={locked ? 25 : 0}
           />
         ) : (
           <View style={[styles.image, {backgroundColor: theme.inputBackground}]} />
@@ -70,35 +80,54 @@ const PostItem: React.FC<PostItemProps> = ({
 
         {/* 사용자 정보 오버레이 — 좌상단 */}
         <View style={styles.userOverlay}>
-          <View style={[styles.avatar, {backgroundColor: userColor.bg}]}>
-            <Text style={[styles.avatarText, {color: userColor.text}]}>
-              {userName.charAt(0)}
-            </Text>
-          </View>
+          {profileImageUrl ? (
+            <Image
+              source={{uri: normalizeImageUrl(profileImageUrl)}}
+              style={styles.avatar}
+            />
+          ) : (
+            <View style={[styles.avatar, {backgroundColor: userColor.bg}]}>
+              <Text style={[styles.avatarText, {color: userColor.text}]}>
+                {userName.charAt(0)}
+              </Text>
+            </View>
+          )}
           <View>
             <Text style={styles.overlayName}>{userName}</Text>
             <Text style={styles.overlayDate}>{date}</Text>
           </View>
         </View>
 
-        {/* 텍스트 + 위치 오버레이 — 하단 */}
-        {(hasText || hasLocation) && (
+        {/* 텍스트 + 위치 오버레이 — 하단 (게이팅 시 숨김) */}
+        {!locked && (hasText || hasLocation) && (
           <View style={styles.bottomOverlay}>
             {hasText && (
               <Text style={styles.postText} numberOfLines={2}>
-                {item.text}
+                {card.text}
               </Text>
             )}
             {hasLocation && (
-              <Text style={styles.locationText}>
-                📍 {item.location.locationName}
-              </Text>
+              <Text style={styles.locationText}>📍 {card.locationName}</Text>
             )}
           </View>
         )}
+
+        {/* 게이팅 스크림 — 게시물을 올려야 친구 소식이 보임 */}
+        {locked && (
+          <TouchableOpacity
+            style={styles.lockOverlay}
+            activeOpacity={0.9}
+            onPress={onLockedPress}>
+            <Text style={styles.lockEmoji}>🔒</Text>
+            <Text style={styles.lockTitle}>게시물을 올리면 볼 수 있어요</Text>
+            <Text style={styles.lockSubtitle}>
+              나도 오늘의 순간을 올리고 친구 소식을 확인하세요
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
-      {/* 인터랙션 바 */}
+      {/* 인터랙션 바 (게이팅 시 비활성) */}
       <View
         style={[
           styles.interactionRow,
@@ -106,13 +135,15 @@ const PostItem: React.FC<PostItemProps> = ({
             height: INTERACTION_HEIGHT,
             backgroundColor: theme.background,
             borderTopColor: theme.border,
+            opacity: locked ? 0.4 : 1,
           },
-        ]}>
+        ]}
+        pointerEvents={locked ? 'none' : 'auto'}>
         <TouchableOpacity
           ref={emojiButtonRef}
           onPress={onEmojiButtonPress}
           style={styles.emojiButton}>
-          {item.hasReactions ? (
+          {card.hasReactions ? (
             <MessageFilledIcon width={22} height={22} color={theme.text} />
           ) : (
             <MessageIcon width={22} height={22} color={theme.text} />
@@ -162,6 +193,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     gap: 8,
+    zIndex: 2,
   },
   avatar: {
     width: 28,
@@ -204,6 +236,30 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'rgba(255,255,255,0.85)',
   },
+  lockOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+    gap: 8,
+  },
+  lockEmoji: {
+    fontSize: 40,
+    marginBottom: 4,
+  },
+  lockTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#fff',
+    textAlign: 'center',
+  },
+  lockSubtitle: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.85)',
+    textAlign: 'center',
+    lineHeight: 18,
+  },
   interactionRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -233,4 +289,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PostItem;
+export default observer(PostItem);

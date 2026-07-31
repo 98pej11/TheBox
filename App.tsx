@@ -52,6 +52,10 @@ import Wishlist from '@/pages/wishlist/Wishlist';
 import RecordHub from '@/pages/record/RecordHub';
 import CalendarDay from '@/pages/calendar/CalendarDay';
 import Notifications from '@/pages/notifications/Notifications';
+import AccountSettings from '@/pages/settings/AccountSettings';
+import NotificationSettings from '@/pages/settings/NotificationSettings';
+import PasswordChange from '@/pages/settings/PasswordChange';
+import DeleteAccount from '@/pages/settings/DeleteAccount';
 import {InAppNotification} from '@/components/InAppNotification';
 import {SSENotificationToast} from '@/components/SSENotificationToast';
 
@@ -263,6 +267,26 @@ const App = observer(() => {
               headerTitle: route.params.date,
               headerBackTitle: '',
             })}
+          />
+          <Stack.Screen
+            name="AccountSettings"
+            component={AccountSettings}
+            options={{headerTitle: '계정 관리', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="NotificationSettings"
+            component={NotificationSettings}
+            options={{headerTitle: '알림 설정', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="PasswordChange"
+            component={PasswordChange}
+            options={{headerTitle: '비밀번호 변경', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="DeleteAccount"
+            component={DeleteAccount}
+            options={{headerTitle: '회원 탈퇴', headerBackTitle: ''}}
           />
         </Stack.Navigator>
       </NavigationContainer>
