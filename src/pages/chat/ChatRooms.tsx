@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef} from 'react';
+import React, {useState, useCallback, useRef} from 'react';
 import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
 import {
@@ -14,7 +14,7 @@ import {
   Animated,
   useColorScheme,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {getChatRooms} from '@/apis';
@@ -59,9 +59,13 @@ export default observer(function ChatRooms() {
     }
   };
 
-  useEffect(() => {
-    fetchChatRooms();
-  }, []);
+  // 화면이 처음 마운트될 때뿐 아니라, 이미 스택에 있던 화면이 다시 포커스될
+  // 때도(예: 새 채팅방 생성 후 메시지 탭으로 복귀) 목록을 새로 불러온다
+  useFocusEffect(
+    useCallback(() => {
+      fetchChatRooms();
+    }, []),
+  );
 
   const formatTime = (dateString?: string) => {
     if (!dateString) return '';
