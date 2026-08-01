@@ -16,6 +16,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {observer} from 'mobx-react-lite';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
+import {chatStore} from '@/stores/chatStore';
 import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 
@@ -55,9 +56,19 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     try {
       setCreatingRoom(true);
       const newRoomData = await createChatRoom(userId);
-      navigation.navigate('ChatRoom', {
-        roomId: newRoomData.chatRoomId,
+      const friend = friendsStore.getFriend(userId);
+      chatStore.setSelectedChatRoom({
+        chatRoomId: newRoomData.chatRoomId,
+        roomKey: newRoomData.roomKey,
+        userSummary: {
+          userId,
+          firstName: friend?.firstName ?? friendsStore.userInfo.firstName,
+          lastName: friend?.lastName ?? friendsStore.userInfo.lastName,
+          profileImageUrl: friend?.imageUrl ?? friendsStore.userProfile.profileImageUrl ?? null,
+        },
+        lastMessage: null,
       });
+      navigation.navigate('ChatRoom');
     } catch (error) {
       console.error('채팅룸 생성 실패:', error);
     } finally {
