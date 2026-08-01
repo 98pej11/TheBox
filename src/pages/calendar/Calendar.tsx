@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   },
   calendarWrapper: {
     flex: 1,
-    justifyContent: 'center',
+    marginTop: 30,
     marginBottom: 80,
   },
   header: {
