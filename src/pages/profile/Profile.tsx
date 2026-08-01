@@ -4,7 +4,6 @@ import {
   Text,
   Image,
   StyleSheet,
-  Linking,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
@@ -39,13 +38,6 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
 
   const hasProfileImage = userProfile.profileImageUrl !== '';
   const profileMessage = userProfile.profileMessage || '-';
-  const hasProfileLink = userProfile.profileLink !== '';
-
-  const handleLinkPress = () => {
-    if (hasProfileLink) {
-      Linking.openURL(userProfile.profileLink);
-    }
-  };
 
   const handleFriendsButtonPress = () => {
     navigation.navigate('FriendList');
@@ -85,7 +77,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.totalBox, !hasProfileLink && styles.totalBoxNoLink]}>
+      <View style={styles.totalBox}>
         <View>
           <Text style={[styles.nickname, {color: theme.text}]}>
             {userInfo.lastName} {userInfo.firstName}
@@ -107,14 +99,6 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
           )}
         </View>
       </View>
-
-      {hasProfileLink && (
-        <View style={styles.linkContainer}>
-          <Text style={styles.linkText} onPress={handleLinkPress}>
-            {userProfile.profileLink}
-          </Text>
-        </View>
-      )}
 
       <View style={styles.buttonContainer}>
         {isOwnProfile ? (
@@ -196,8 +180,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  totalBoxNoLink: {
     marginBottom: 10,
   },
   profileBox: {
@@ -229,14 +211,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '400',
     marginTop: 2,
-  },
-  linkContainer: {
-    paddingHorizontal: 28,
-    marginBottom: 14,
-  },
-  linkText: {
-    fontSize: 13,
-    color: '#5B8DEF',
   },
   buttonContainer: {
     paddingHorizontal: 24,

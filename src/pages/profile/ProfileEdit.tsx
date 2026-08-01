@@ -28,9 +28,6 @@ const ProfileEdit = observer(() => {
   const [profileMessage, setProfileMessage] = useState(
     accountStore.userProfile.profileMessage || '',
   );
-  const [profileLink, setProfileLink] = useState(
-    accountStore.userProfile.profileLink || '',
-  );
   const [profileImageUri, setProfileImageUri] = useState(
     accountStore.userProfile.profileImageUrl || '',
   );
@@ -59,8 +56,8 @@ const ProfileEdit = observer(() => {
 
   const handleSave = async () => {
     try {
-      await putMyProfile(profileImageUri, profileMessage, profileLink);
-      accountStore.updateProfile(profileImageUri, profileMessage, profileLink);
+      await putMyProfile(profileImageUri, profileMessage, '');
+      accountStore.updateProfile(profileImageUri, profileMessage, '');
       navigation.goBack();
     } catch (error) {
       console.error('Failed to save profile:', error);
@@ -122,24 +119,6 @@ const ProfileEdit = observer(() => {
             placeholder="소개글을 입력하세요"
             placeholderTextColor={theme.textSecondary}
             multiline
-          />
-        </View>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, {color: theme.text}]}>링크</Text>
-          <TextInput
-            value={profileLink}
-            onChangeText={setProfileLink}
-            style={[
-              styles.input,
-              {
-                borderColor: theme.border,
-                color: theme.text,
-                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
-              },
-            ]}
-            placeholder="링크를 입력하세요"
-            placeholderTextColor={theme.textSecondary}
           />
         </View>
       </View>
