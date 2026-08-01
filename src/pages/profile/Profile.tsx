@@ -7,6 +7,7 @@ import {
   Linking,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
   useColorScheme,
 } from 'react-native';
 import {Colors} from '@/styles/colors';
@@ -69,8 +70,14 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
         lastMessage: null,
       });
       navigation.navigate('ChatRoom');
-    } catch (error) {
-      console.error('채팅룸 생성 실패:', error);
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const serverMessage = error?.response?.data?.error;
+      console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
+      Alert.alert(
+        '채팅방을 열지 못했습니다',
+        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
+      );
     } finally {
       setCreatingRoom(false);
     }
