@@ -8,6 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "jsEngine": "hermes",
+    "newArchEnabled": false,
     "splash": {
       "backgroundColor": "#ffffff"
     },
