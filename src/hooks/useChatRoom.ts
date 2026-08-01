@@ -3,7 +3,7 @@ import {Alert} from 'react-native';
 import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
 import {accountStore} from '@/stores/accountStore';
-import {enterChatRoom, leaveChatRoom, getOneChatRoom} from '@/apis';
+import {enterChatRoom, getOneChatRoom} from '@/apis';
 import {Message} from '@/types/chat';
 
 export const useChatRoom = () => {
@@ -26,7 +26,13 @@ export const useChatRoom = () => {
     }
 
     return () => {
-      handleLeaveChatRoom();
+      // 화면을 나가는 것(뒤로가기, 목록 이동)은 "채팅방 나가기"가 아니다 —
+      // 연결만 끊고 로컬 상태만 정리한다. 실제 나가기(leaveChatRoom)는
+      // participant를 비활성화해 채팅방 목록에서 사라지게 만들므로,
+      // 사용자가 명시적으로 "나가기"를 선택했을 때만 호출해야 한다.
+      websocketStore.disconnect();
+      chatStore.clearMessages();
+      chatRoomIdRef.current = null;
       chatStore.unsubscribeFromMessages();
       chatStore.clearTypingState();
 
@@ -104,20 +110,6 @@ export const useChatRoom = () => {
       setError('채팅방 입장에 실패했습니다.');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleLeaveChatRoom = async () => {
-    const roomId = chatRoomIdRef.current;
-    if (roomId) {
-      try {
-        websocketStore.disconnect();
-        await leaveChatRoom(roomId);
-        chatStore.clearMessages();
-      } catch (err) {
-        console.error('Failed to leave chat room:', err);
-      }
-      chatRoomIdRef.current = null;
     }
   };
 
