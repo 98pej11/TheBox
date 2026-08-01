@@ -37,7 +37,6 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     : friendsStore.userProfile;
 
   const hasProfileImage = userProfile.profileImageUrl !== '';
-  const profileMessage = userProfile.profileMessage || '-';
 
   const handleFriendsButtonPress = () => {
     navigation.navigate('FriendList');
@@ -81,9 +80,6 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
         <View>
           <Text style={[styles.nickname, {color: theme.text}]}>
             {userInfo.lastName} {userInfo.firstName}
-          </Text>
-          <Text style={[styles.introduce, {color: theme.text}]}>
-            {profileMessage}
           </Text>
         </View>
         <View style={[styles.profileBox, {backgroundColor: theme.background}]}>
@@ -206,11 +202,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#bbb',
     fontWeight: '400',
-  },
-  introduce: {
-    fontSize: 14,
-    fontWeight: '400',
-    marginTop: 2,
   },
   buttonContainer: {
     paddingHorizontal: 24,
