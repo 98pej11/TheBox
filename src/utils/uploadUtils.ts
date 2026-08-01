@@ -1,6 +1,7 @@
 import {putFileUpload, PostFileExtension, PostMediaType} from '@/apis/putFileUpload';
 import {postImgUpload} from '@/apis/postImgUpload';
 
+// 프로필 이미지 등 presigned PUT 방식 업로드용
 const putToS3 = async (
   fileUri: string,
   uploadUrl: string,
@@ -18,6 +19,36 @@ const putToS3 = async (
   });
 
   if (response.status !== 200) {
+    throw new Error(`Failed to upload file. Status: ${response.status}`);
+  }
+};
+
+// 게시글 미디어는 presigned POST(multipart/form-data) 방식 — S3 규약상 file 필드가 반드시 마지막이어야 한다
+const postToS3 = async (
+  fileUri: string,
+  uploadUrl: string,
+  fields: Record<string, string>,
+  contentType: string,
+) => {
+  const formData = new FormData();
+
+  Object.entries(fields).forEach(([key, value]) => {
+    formData.append(key, value);
+  });
+
+  const fileName = fields.key?.split('/').pop() ?? 'upload';
+  formData.append('file', {
+    uri: fileUri,
+    name: fileName,
+    type: contentType,
+  } as unknown as Blob);
+
+  const response = await fetch(uploadUrl, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (response.status !== 200 && response.status !== 204) {
     throw new Error(`Failed to upload file. Status: ${response.status}`);
   }
 };
@@ -44,13 +75,16 @@ export const uploadPostMediaToS3 = async (
   mimeType: string,
 ): Promise<string> => {
   const {mediaType, fileExtension} = toPostMedia(mimeType);
-  const {uploadUrl, mediaKey} = await putFileUpload(mediaType, fileExtension);
+  const {uploadUrl, fields, mediaKey} = await putFileUpload(
+    mediaType,
+    fileExtension,
+  );
 
-  if (!uploadUrl || !mediaKey) {
+  if (!uploadUrl || !fields || !mediaKey) {
     throw new Error('Pre-signed URL 요청 실패');
   }
 
-  await putToS3(fileUri, uploadUrl, mimeType);
+  await postToS3(fileUri, uploadUrl, fields, mimeType);
   return mediaKey;
 };
 
