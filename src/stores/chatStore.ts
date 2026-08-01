@@ -219,12 +219,11 @@ class ChatStore {
     });
   };
 
+  // 서버는 +00:00처럼 오프셋을 이미 포함해서 보낸다 — dayjs.utc()가 그대로
+  // 파싱하므로 변형하면 안 된다(과거엔 여기서 'Z'를 덧붙이다가 "...+00:00Z"
+  // 같은 잘못된 문자열을 만들어 Invalid Date가 뜨는 버그가 있었다)
   private normalizeTimestamp(createdAt: string | undefined): string {
-    if (!createdAt) return new Date().toISOString();
-    if (createdAt.includes('T')) {
-      return createdAt.endsWith('Z') ? createdAt : createdAt + 'Z';
-    }
-    return createdAt.replace(' ', 'T') + 'Z';
+    return createdAt || new Date().toISOString();
   }
 
   get currentRoomMessages() {
