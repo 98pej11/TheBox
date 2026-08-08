@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Text,
   Image,
+  Alert,
   useColorScheme,
 } from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
@@ -119,8 +120,14 @@ export default function NewPost() {
 
       await postUpload(postData);
       navigation.navigate('AllPosts');
-    } catch (error) {
-      console.error('업로드 실패:', error);
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const serverMessage = error?.response?.data?.error;
+      console.error('업로드 실패:', status, error?.response?.data, error?.message);
+      Alert.alert(
+        '게시글을 업로드하지 못했습니다',
+        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
+      );
     }
   };
 
