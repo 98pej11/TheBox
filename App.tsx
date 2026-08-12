@@ -48,8 +48,7 @@ import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
 import AddFriend from '@/pages/profile/AddFriend';
-import Map from '@/pages/map/Map';
-import Calendar from '@/pages/calendar/Calendar';
+import RecordHub from '@/pages/record/RecordHub';
 import CalendarDay from '@/pages/calendar/CalendarDay';
 import Notifications from '@/pages/notifications/Notifications';
 import {InAppNotification} from '@/components/InAppNotification';
@@ -242,13 +241,8 @@ const App = observer(() => {
             }}
           />
           <Stack.Screen
-            name="Map"
-            component={Map}
-            options={{headerShown: false}}
-          />
-          <Stack.Screen
-            name="Calendar"
-            component={Calendar}
+            name="Record"
+            component={RecordHub}
             options={{headerShown: false}}
           />
           <Stack.Screen

@@ -17,7 +17,7 @@ import {footerStore} from '@/stores/footerStore';
 import {accountStore} from '@/stores/accountStore';
 
 const leftTabs = [
-  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Calendar', displayName: '캘린더'},
+  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Record', displayName: '기록'},
   {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat', displayName: '메시지'},
 ];
 
@@ -46,8 +46,8 @@ const Footer = observer(() => {
       navigation.navigate('AllPosts');
     } else if (label === 'Chat') {
       navigation.navigate('Chat');
-    } else if (label === 'Calendar') {
-      navigation.navigate('Calendar');
+    } else if (label === 'Record') {
+      navigation.navigate('Record');
     } else if (label === 'MyFeed') {
       navigation.navigate('MyFeed');
     }
