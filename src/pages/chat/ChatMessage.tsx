@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
+import {Video, ResizeMode} from 'expo-av';
 import {Message, ChatRoomResponse} from '@/types/chat';
 
 interface ChatMessageProps {
@@ -88,6 +89,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   };
 
   const showDateSeparator = shouldShowDateSeparator();
+  const isImage = item.messageType === 'IMAGE';
+  const isVideo = item.messageType === 'VIDEO';
+  const isMedia = isImage || isVideo;
 
   return (
     <>
@@ -149,18 +153,33 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               activeOpacity={0.9}
               onLongPress={() => onLongPress(item)}
               style={[
-                styles.messageBubble,
+                isMedia ? styles.mediaBubble : styles.messageBubble,
                 isMyMessage
                   ? styles.myMessageBubble
                   : styles.otherMessageBubble,
               ]}>
-              <Text
-                style={[
-                  styles.messageText,
-                  isMyMessage ? styles.myMessageText : styles.otherMessageText,
-                ]}>
-                {item.content}
-              </Text>
+              {isImage ? (
+                <Image
+                  source={{uri: item.content as string}}
+                  style={styles.mediaContent}
+                  resizeMode="cover"
+                />
+              ) : isVideo ? (
+                <Video
+                  source={{uri: item.content as string}}
+                  style={styles.mediaContent}
+                  resizeMode={ResizeMode.COVER}
+                  useNativeControls
+                />
+              ) : (
+                <Text
+                  style={[
+                    styles.messageText,
+                    isMyMessage ? styles.myMessageText : styles.otherMessageText,
+                  ]}>
+                  {item.content}
+                </Text>
+              )}
 
               {item.reaction !== undefined && item.reaction !== null && (
                 <View style={styles.reactionContainer}>
@@ -259,6 +278,17 @@ const styles = StyleSheet.create({
   otherMessageBubble: {
     backgroundColor: '#E5E5EA',
     borderBottomLeftRadius: 5,
+  },
+  mediaBubble: {
+    maxWidth: SCREEN_WIDTH * 0.7,
+    borderRadius: 20,
+    overflow: 'hidden',
+    padding: 3,
+  },
+  mediaContent: {
+    width: 200,
+    height: 200,
+    borderRadius: 17,
   },
   messageText: {
     fontSize: 16,

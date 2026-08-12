@@ -38,6 +38,7 @@ export {patchNotificationRead} from './patchNotificationRead';
 export {patchPostRestore} from './patchPostRestore';
 export {patchReaction} from './patchReaction';
 export {postAddFriend} from './postAddFriend';
+export {postChatFilePresignedUrl} from './postChatFilePresignedUrl';
 export {postDeviceToken} from './postDeviceToken';
 export {postEmailCode} from './postEmailCode';
 export {postEmailVerification} from './postEmailVerification';

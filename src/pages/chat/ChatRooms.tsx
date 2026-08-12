@@ -141,6 +141,15 @@ export default observer(function ChatRooms() {
     );
   };
 
+  // IMAGE/VIDEO는 content가 URL이라 목록엔 라벨로 대신 보여준다
+  const getLastMessagePreview = (lastMessage: ChatRoomResponse['lastMessage']) => {
+    if (!lastMessage) return '대화를 시작해보세요';
+    const prefix = lastMessage.isMyMessage ? '나: ' : '';
+    if (lastMessage.messageType === 'IMAGE') return `${prefix}사진`;
+    if (lastMessage.messageType === 'VIDEO') return `${prefix}동영상`;
+    return `${prefix}${lastMessage.content ?? ''}`;
+  };
+
   // 검색 필터링
   const filteredChatRooms = chatRooms.filter(room => {
     const fullName = `${room.userSummary.lastName} ${room.userSummary.firstName} `;
@@ -185,9 +194,7 @@ export default observer(function ChatRooms() {
           <View style={styles.chatRoomInfo}>
             <Text style={[styles.userName, {color: theme.text}]}>{fullName}</Text>
             <Text style={[styles.lastMessage, {color: theme.textSecondary}]}>
-              {item.lastMessage
-                ? `${item.lastMessage.isMyMessage ? '나: ' : ''}${item.lastMessage.content ?? ''}`
-                : '대화를 시작해보세요'}
+              {getLastMessagePreview(item.lastMessage)}
             </Text>
           </View>
 

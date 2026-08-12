@@ -5,6 +5,7 @@ import {websocketStore} from '@/stores/websocketStore';
 import {accountStore} from '@/stores/accountStore';
 import {enterChatRoom, getOneChatRoom} from '@/apis';
 import {Message} from '@/types/chat';
+import {uploadChatMediaToS3} from '@/utils/uploadUtils';
 
 export const useChatRoom = () => {
   const {selectedChatRoom} = chatStore;
@@ -145,6 +146,22 @@ export const useChatRoom = () => {
     }
   };
 
+  const handleSendMedia = async (fileUri: string, mimeType: string) => {
+    if (!websocketStore.isConnected || !selectedChatRoom) {
+      Alert.alert('알림', '연결 중입니다...');
+      return;
+    }
+
+    const messageType = mimeType.startsWith('video/') ? 'VIDEO' : 'IMAGE';
+
+    try {
+      const mediaKey = await uploadChatMediaToS3(fileUri, mimeType);
+      websocketStore.sendMessage(mediaKey, undefined, undefined, messageType);
+    } catch (err) {
+      Alert.alert('오류', '파일을 전송하지 못했습니다.');
+    }
+  };
+
   const handleTyping = useCallback(() => {
     if (!selectedChatRoom) return;
 
@@ -171,6 +188,7 @@ export const useChatRoom = () => {
     error,
     setMessageText,
     handleSendMessage,
+    handleSendMedia,
     handleMessageTextChange,
     initializeChatRoom,
   };

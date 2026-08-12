@@ -1,5 +1,6 @@
 import {putFileUpload, PostFileExtension, PostMediaType} from '@/apis/putFileUpload';
 import {postImgUpload} from '@/apis/postImgUpload';
+import {postChatFilePresignedUrl} from '@/apis/postChatFilePresignedUrl';
 
 // 프로필 이미지 등 presigned PUT 방식 업로드용
 const putToS3 = async (
@@ -101,4 +102,20 @@ export const uploadProfileImageToS3 = async (
 
   await putToS3(fileUri, uploadUrl, contentType);
   return imageUrl;
+};
+
+// 업로드 후 받은 mediaKey(CDN URL 아님)를 WebSocket SEND의 content로 그대로 전송해야 한다 —
+// 서버가 발신자 본인에게 발급된 키인지 검증한 뒤 브로드캐스트/이력 조회 시점에 CDN URL로 변환한다
+export const uploadChatMediaToS3 = async (
+  fileUri: string,
+  contentType: string,
+): Promise<string> => {
+  const {uploadUrl, mediaKey} = await postChatFilePresignedUrl(contentType);
+
+  if (!uploadUrl || !mediaKey) {
+    throw new Error('Pre-signed URL 요청 실패');
+  }
+
+  await putToS3(fileUri, uploadUrl, contentType);
+  return mediaKey;
 };
