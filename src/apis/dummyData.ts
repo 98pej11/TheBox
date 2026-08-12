@@ -402,6 +402,16 @@ export const DUMMY_CHAT_MESSAGES = [
     content: '내일 같이 밥 먹을래?',
     createdAt: '2026-06-30T10:30:00Z',
   },
+  {
+    messageId: 102,
+    userId: 2,
+    isMyMessage: false,
+    messageType: 'POKE' as const,
+    originTarget: null,
+    content: null,
+    createdAt: '2026-06-30T10:45:00Z',
+    updatedAt: '2026-06-30T10:45:00Z',
+  },
 ];
 
 // ─── 알림 (Notifications) ───
@@ -477,6 +487,18 @@ export const DUMMY_NOTIFICATIONS = {
         postId: 7,
         reactionEmojis: [1],
         topReactionEmojis: [1],
+      },
+    },
+    {
+      groupId: 'notif-6',
+      category: 'ACTIVITY',
+      eventType: 'POKE' as const,
+      isRead: false,
+      latestAt: '2026-06-30T10:45:00Z',
+      fromUsers: [{id: 2, name: '김수진'}],
+      message: '김수진님이 콕 찔렀습니다.',
+      payload: {
+        chatRoomId: 1,
       },
     },
   ],

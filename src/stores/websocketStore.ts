@@ -142,6 +142,11 @@ class WebSocketStore {
     return this.send({eventType: 'TYPING'});
   }
 
+  // 대상은 그 방의 상대방으로 서버가 자동 결정 — messageId/content 등 아무것도 안 넣는다
+  sendPoke() {
+    return this.send({eventType: 'POKE'});
+  }
+
   sendReaction(messageId: number, reaction: number) {
     return this.send({eventType: 'REACTION', messageId, reaction});
   }

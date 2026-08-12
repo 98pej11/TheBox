@@ -16,6 +16,7 @@ export const useChatRoom = () => {
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const chatRoomIdRef = useRef<number | null>(null);
+  const lastPokeSentAtRef = useRef<number>(0);
 
   useEffect(() => {
     chatStore.setCurrentUserId();
@@ -84,7 +85,7 @@ export const useChatRoom = () => {
                     originContent: messageData.originTarget.originContent || '',
                   }
                 : null,
-              content: messageData.content || '',
+              content: messageData.content ?? null,
               // 서버는 reactions 배열로 준다 — UI는 메시지당 반응 1개만 표시
               reaction:
                 Array.isArray(messageData.reactions) &&
@@ -93,6 +94,9 @@ export const useChatRoom = () => {
                   : undefined,
               isRead: Boolean(messageData.isRead),
               createdAt: normalizeTimestamp(messageData.createdAt),
+              updatedAt: messageData.updatedAt
+                ? normalizeTimestamp(messageData.updatedAt)
+                : undefined,
             }),
           );
 
@@ -146,6 +150,20 @@ export const useChatRoom = () => {
     }
   };
 
+  const POKE_DEBOUNCE_MS = 1500;
+
+  // 버튼의 눌림 애니메이션은 호출부(UI)가 항상 보여주고, 여기선 실제 전송만
+  // 연타 방지용으로 억제한다 — 서버는 연타를 제한하지 않으므로 순수 클라이언트 책임
+  const handleSendPoke = () => {
+    if (!websocketStore.isConnected || !selectedChatRoom) return;
+
+    const now = Date.now();
+    if (now - lastPokeSentAtRef.current < POKE_DEBOUNCE_MS) return;
+    lastPokeSentAtRef.current = now;
+
+    websocketStore.sendPoke();
+  };
+
   const handleSendMedia = async (fileUri: string, mimeType: string) => {
     if (!websocketStore.isConnected || !selectedChatRoom) {
       Alert.alert('알림', '연결 중입니다...');
@@ -189,6 +207,7 @@ export const useChatRoom = () => {
     setMessageText,
     handleSendMessage,
     handleSendMedia,
+    handleSendPoke,
     handleMessageTextChange,
     initializeChatRoom,
   };

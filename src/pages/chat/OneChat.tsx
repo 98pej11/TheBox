@@ -50,6 +50,7 @@ export default observer(function OneChat() {
     error,
     handleSendMessage,
     handleSendMedia,
+    handleSendPoke,
     handleMessageTextChange,
     initializeChatRoom,
   } = useChatRoom();
@@ -147,7 +148,7 @@ export default observer(function OneChat() {
   };
 
   const handleCopy = () => {
-    if (selectedMessage) {
+    if (selectedMessage?.content) {
       Clipboard.setStringAsync(selectedMessage.content);
     }
     setShowReactionModal(false);
@@ -220,6 +221,7 @@ export default observer(function OneChat() {
       <ChatHeader
         chatRoom={chatStore.selectedChatRoom}
         onBackPress={() => navigation.goBack()}
+        onPokePress={handleSendPoke}
       />
 
       <KeyboardAvoidingView

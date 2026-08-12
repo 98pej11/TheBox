@@ -18,7 +18,9 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 import {friendsStore} from '@/stores/friendsStore';
-import {Notification, PostReactionPayload} from '@/types/notificationTypes';
+import {chatStore} from '@/stores/chatStore';
+import {getChatRooms} from '@/apis';
+import {Notification, PostReactionPayload, PokePayload} from '@/types/notificationTypes';
 import {Colors} from '@/styles/colors';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
@@ -100,6 +102,16 @@ export default observer(function Notifications() {
         if (friendId) {
           navigation.navigate('FriendFeed', {id: friendId});
         }
+      } else if (item.eventType === 'POKE') {
+        const payload = item.payload as PokePayload;
+        const chatRooms = await getChatRooms();
+        const targetRoom = chatRooms.find(
+          room => room.chatRoomId === payload.chatRoomId,
+        );
+        if (targetRoom) {
+          chatStore.setSelectedChatRoom(targetRoom);
+          navigation.navigate('ChatRoom', {});
+        }
       } else {
         const payload = item.payload as PostReactionPayload;
         navigation.navigate('PostDetail', {postId: payload.postId});
@@ -111,6 +123,7 @@ export default observer(function Notifications() {
 
   const renderNotification = ({item}: {item: Notification}) => {
     const isFriendAccept = item.eventType === 'FRIEND_ACCEPT';
+    const isPoke = item.eventType === 'POKE';
     const reactionPayload = item.payload as PostReactionPayload;
     const firstEmoji = reactionPayload.topReactionEmojis?.[0] ?? reactionPayload.reactionEmojis?.[0];
     const emoji = EMOJI_MAP[firstEmoji] || '❤️';
@@ -153,7 +166,7 @@ export default observer(function Notifications() {
             )}
             <View style={styles.emojiBadge}>
               <Text style={styles.emojiBadgeText}>
-                {isFriendAccept ? '👋' : emoji}
+                {isFriendAccept ? '👋' : isPoke ? '👉' : emoji}
               </Text>
             </View>
           </View>

@@ -91,7 +91,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   const showDateSeparator = shouldShowDateSeparator();
   const isImage = item.messageType === 'IMAGE';
   const isVideo = item.messageType === 'VIDEO';
+  const isPoke = item.messageType === 'POKE';
   const isMedia = isImage || isVideo;
+  const displayTime = isPoke ? item.updatedAt || item.createdAt : item.createdAt;
 
   return (
     <>
@@ -145,20 +147,32 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             ]}>
             {isMyMessage && (
               <Text style={[styles.timeText, styles.timeLeftOfBubble]}>
-                {formatTime(item.createdAt)}
+                {formatTime(displayTime)}
               </Text>
             )}
 
             <TouchableOpacity
               activeOpacity={0.9}
-              onLongPress={() => onLongPress(item)}
+              onLongPress={isPoke ? undefined : () => onLongPress(item)}
               style={[
-                isMedia ? styles.mediaBubble : styles.messageBubble,
+                isPoke
+                  ? styles.pokeBubble
+                  : isMedia
+                  ? styles.mediaBubble
+                  : styles.messageBubble,
                 isMyMessage
                   ? styles.myMessageBubble
                   : styles.otherMessageBubble,
               ]}>
-              {isImage ? (
+              {isPoke ? (
+                <Text
+                  style={[
+                    styles.pokeText,
+                    isMyMessage ? styles.myMessageText : styles.otherMessageText,
+                  ]}>
+                  콕
+                </Text>
+              ) : isImage ? (
                 <Image
                   source={{uri: item.content as string}}
                   style={styles.mediaContent}
@@ -181,7 +195,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 </Text>
               )}
 
-              {item.reaction !== undefined && item.reaction !== null && (
+              {!isPoke && item.reaction !== undefined && item.reaction !== null && (
                 <View style={styles.reactionContainer}>
                   <Text style={styles.reactionEmoji}>
                     {EMOJI_OPTIONS[item.reaction - 1] || '❤️'}
@@ -192,7 +206,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
             {!isMyMessage && (
               <Text style={[styles.timeText, styles.timeRightOfBubble]}>
-                {formatTime(item.createdAt)}
+                {formatTime(displayTime)}
               </Text>
             )}
           </View>
@@ -289,6 +303,16 @@ const styles = StyleSheet.create({
     width: 200,
     height: 200,
     borderRadius: 17,
+  },
+  pokeBubble: {
+    maxWidth: SCREEN_WIDTH * 0.7,
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    borderRadius: 24,
+  },
+  pokeText: {
+    fontSize: 24,
+    fontWeight: '900',
   },
   messageText: {
     fontSize: 16,

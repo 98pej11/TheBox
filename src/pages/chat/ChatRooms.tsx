@@ -147,6 +147,7 @@ export default observer(function ChatRooms() {
     const prefix = lastMessage.isMyMessage ? '나: ' : '';
     if (lastMessage.messageType === 'IMAGE') return `${prefix}사진`;
     if (lastMessage.messageType === 'VIDEO') return `${prefix}동영상`;
+    if (lastMessage.messageType === 'POKE') return `${prefix}콕`;
     return `${prefix}${lastMessage.content ?? ''}`;
   };
 

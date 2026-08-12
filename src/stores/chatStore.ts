@@ -78,6 +78,10 @@ class ChatStore {
       case 'TYPING':
         this.handleTyping(data);
         break;
+      case 'POKE':
+        this.handlePoke(data);
+        this.handleNotificationMessage(data);
+        break;
       default:
         break;
     }
@@ -159,6 +163,39 @@ class ChatStore {
     }
   };
 
+  // 같은 messageId로 재클릭이 오면 새 말풍선을 추가하지 않고 표시 시각만 갱신한다
+  private handlePoke = (data: any) => {
+    const messageId = Number(data.messageId);
+    if (!messageId) return;
+
+    const userId = Number(data.userId || 0);
+    const isMyMessage = userId === this.currentUserId;
+
+    runInAction(() => {
+      const existing = this.messages.find(m => m.messageId === messageId);
+      if (existing) {
+        existing.updatedAt = this.normalizeTimestamp(data.updatedAt || data.createdAt);
+        return;
+      }
+
+      const message: Message = {
+        messageId,
+        userId,
+        isMyMessage,
+        messageType: 'POKE',
+        originTarget: null,
+        content: null,
+        createdAt: this.normalizeTimestamp(data.createdAt),
+        updatedAt: this.normalizeTimestamp(data.updatedAt || data.createdAt),
+      };
+      this.messages.push(message);
+      this.messages.sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+    });
+  };
+
   private handleMessageReaction = (eventData: any) => {
     const messageId = Number(eventData.messageId);
     const reaction = Number(eventData.reaction);
@@ -213,7 +250,7 @@ class ChatStore {
       roomKey: data.roomKey,
       userId,
       userName,
-      content: data.content,
+      content: data.eventType === 'POKE' ? '콕' : data.content,
       messageId: Number(data.messageId),
       profileUrl,
     });
