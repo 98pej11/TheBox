@@ -15,7 +15,7 @@ import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {friendsStore} from '@/stores/friendsStore';
-import {postUpload} from '@/apis';
+import {postUpload, postWishlistComplete} from '@/apis';
 import {ImageCropper} from '@/components/ImageCropper';
 import {VideoCropper} from '@/components/VideoCropper';
 import {SelectionButtons} from '@/components/SelectionButtons';
@@ -32,7 +32,7 @@ export default function NewPost() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const {photo, video} = route.params;
+  const {photo, video, wishlistItemId} = route.params;
   const mediaPath = photo || video;
   const isVideo = !!video;
 
@@ -118,7 +118,16 @@ export default function NewPost() {
         postData.location = selectedItems.location[0];
       }
 
-      await postUpload(postData);
+      const result = await postUpload(postData);
+
+      if (wishlistItemId) {
+        try {
+          await postWishlistComplete(wishlistItemId, result.data.id);
+        } catch {
+          // 게시물 업로드는 이미 성공했으므로 완료 연결 실패로 흐름을 막지 않는다
+        }
+      }
+
       navigation.navigate('AllPosts');
     } catch (error: any) {
       const status = error?.response?.status;

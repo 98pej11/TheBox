@@ -48,6 +48,7 @@ import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
 import AddFriend from '@/pages/profile/AddFriend';
+import Wishlist from '@/pages/wishlist/Wishlist';
 import RecordHub from '@/pages/record/RecordHub';
 import CalendarDay from '@/pages/calendar/CalendarDay';
 import Notifications from '@/pages/notifications/Notifications';
@@ -179,6 +180,11 @@ const App = observer(() => {
             name="FriendList"
             component={FriendList}
             options={{headerTitle: 'Friends', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="Wishlist"
+            component={Wishlist}
+            options={{headerTitle: '위시리스트', headerBackTitle: ''}}
           />
           <Stack.Screen
             name="FriendFeed"

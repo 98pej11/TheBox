@@ -121,6 +121,16 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             </TouchableOpacity>
             <TouchableOpacity
               style={[
+                styles.button,
+                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+              ]}
+              onPress={() => navigation.navigate('Wishlist')}>
+              <Text style={[styles.buttonText, {color: theme.text}]}>
+                위시리스트
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
                 styles.iconButton,
                 {backgroundColor: colorScheme === 'dark' ? '#333' : '#F2F2F2'},
               ]}

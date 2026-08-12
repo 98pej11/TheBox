@@ -760,6 +760,44 @@ const DUMMY_PLACE_POSTS: Record<string, any[]> = {
 export const getDummyPlacePosts = (userId: number, locationName: string) =>
   DUMMY_PLACE_POSTS[`${userId}:${locationName}`] || [];
 
+// ─── 위시리스트 (Wishlist) ───
+
+export const DUMMY_WISHLIST = [
+  {
+    id: 1,
+    text: '제주도 가기',
+    link: 'https://jeju.co.kr',
+    locationName: null,
+    latitude: null,
+    longitude: null,
+    completedPostId: null,
+    completedAt: null,
+    createdAt: '2026-07-09T12:00:00+00:00',
+  },
+  {
+    id: 2,
+    text: '그 피자집 가보기',
+    link: null,
+    locationName: '서울 마포구 연남동',
+    latitude: 37.5665,
+    longitude: 126.9234,
+    completedPostId: null,
+    completedAt: null,
+    createdAt: '2026-07-05T09:30:00+00:00',
+  },
+  {
+    id: 3,
+    text: '한강 러닝',
+    link: null,
+    locationName: null,
+    latitude: null,
+    longitude: null,
+    completedPostId: null,
+    completedAt: null,
+    createdAt: '2026-07-01T18:00:00+00:00',
+  },
+];
+
 // ─── 삭제된 게시물 (Deleted Posts) ───
 
 export const DUMMY_DELETED_POSTS = {
