@@ -176,12 +176,12 @@ class PostStore {
         if (post) {
           post.hasReactions = response.hasReactions;
         }
-        // 피드 카드도 함께 동기화 (피드 카드는 this.posts에 없음)
-        const card = this.feed?.members
-          .flatMap(m => m.cards)
-          .find(c => c.id === postId);
-        if (card) {
-          card.hasReactions = response.hasReactions;
+        // 피드 게시물도 함께 동기화 (피드 게시물은 this.posts에 없음)
+        const feedPost = this.feed?.members
+          .flatMap(m => m.posts)
+          .find(p => p.id === postId);
+        if (feedPost) {
+          feedPost.hasReactions = response.hasReactions;
         }
       });
     } catch (error) {

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import {observer} from 'mobx-react-lite';
 import {Colors} from '@/styles/colors';
-import {FeedCard} from '@/types/feedTypes';
+import {FeedPost} from '@/types/feedTypes';
 import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import MessageIcon from '@/statics/icons/Feed/message.svg';
 import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
@@ -24,7 +24,7 @@ interface UserColor {
 }
 
 interface PostItemProps {
-  card: FeedCard;
+  post: FeedPost;
   pageHeight: number;
   userColor: UserColor;
   userName: string;
@@ -41,7 +41,7 @@ interface PostItemProps {
 }
 
 const PostItem: React.FC<PostItemProps> = ({
-  card,
+  post,
   pageHeight,
   userColor,
   userName,
@@ -58,17 +58,17 @@ const PostItem: React.FC<PostItemProps> = ({
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const imageHeight = pageHeight - INTERACTION_HEIGHT;
-  const hasText = Boolean(card.text);
-  const hasLocation = Boolean(card.locationName);
-  const {date} = formatPostDateTime(card.createdAt);
+  const hasText = Boolean(post.text);
+  const hasLocation = Boolean(post.locationName);
+  const {date} = formatPostDateTime(post.createdAt);
 
   return (
     <View style={{height: pageHeight}}>
       {/* 이미지 영역 */}
       <View style={[styles.imageArea, {height: imageHeight}]}>
-        {card.contentUrl ? (
+        {post.contentUrl ? (
           <Image
-            source={{uri: normalizeImageUrl(card.contentUrl)}}
+            source={{uri: normalizeImageUrl(post.contentUrl)}}
             style={styles.image}
             resizeMode="cover"
             // 게이팅 시 이미지를 강하게 축소·흐릿하게 (expo-blur 미사용 → blurRadius)
@@ -103,11 +103,11 @@ const PostItem: React.FC<PostItemProps> = ({
           <View style={styles.bottomOverlay}>
             {hasText && (
               <Text style={styles.postText} numberOfLines={2}>
-                {card.text}
+                {post.text}
               </Text>
             )}
             {hasLocation && (
-              <Text style={styles.locationText}>📍 {card.locationName}</Text>
+              <Text style={styles.locationText}>📍 {post.locationName}</Text>
             )}
           </View>
         )}
@@ -143,7 +143,7 @@ const PostItem: React.FC<PostItemProps> = ({
           ref={emojiButtonRef}
           onPress={onEmojiButtonPress}
           style={styles.emojiButton}>
-          {card.hasReactions ? (
+          {post.hasReactions ? (
             <MessageFilledIcon width={22} height={22} color={theme.text} />
           ) : (
             <MessageIcon width={22} height={22} color={theme.text} />

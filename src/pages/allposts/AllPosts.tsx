@@ -18,7 +18,7 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import postStore from '@/stores/postStore';
-import {FeedCard, FeedMember} from '@/types/feedTypes';
+import {FeedPost, FeedMember} from '@/types/feedTypes';
 import LogoIcon from '@/statics/icons/Feed/logo.svg';
 import NoticeIcon from '@/statics/icons/Feed/notice.svg';
 import SearchIcon from '@/statics/icons/Feed/search.svg';
@@ -53,7 +53,7 @@ const toFullName = (member: FeedMember) =>
 
 // 페이징 피드의 한 페이지 — 실제 카드 또는 (미게시 친구) 빈 자리
 type FeedPage =
-  | {type: 'card'; card: FeedCard; member: FeedMember}
+  | {type: 'card'; post: FeedPost; member: FeedMember}
   | {type: 'empty'; member: FeedMember};
 
 export default observer(function AllPosts() {
@@ -100,11 +100,11 @@ export default observer(function AllPosts() {
   const pages = useMemo<FeedPage[]>(() => {
     const member = members.find(m => m.userId === selectedUserId);
     if (!member) return [];
-    if (member.cards.length === 0) {
-      // cards:[] 친구 — 블러 처리된 빈 자리 한 장
+    if (member.posts.length === 0) {
+      // posts:[] 친구 — 블러 처리된 빈 자리 한 장
       return [{type: 'empty' as const, member}];
     }
-    return member.cards.map(card => ({type: 'card' as const, card, member}));
+    return member.posts.map(post => ({type: 'card' as const, post, member}));
   }, [members, selectedUserId]);
 
   // 멤버 변경 시 맨 처음 카드로
@@ -138,24 +138,24 @@ export default observer(function AllPosts() {
 
       return (
         <PostItem
-          card={item.card}
+          post={item.post}
           pageHeight={pageHeight}
           userColor={color}
           userName={userName}
           profileImageUrl={item.member.profileImageUrl}
           locked={viewerGated}
           onLockedPress={goToCamera}
-          commentText={comments.commentTexts[item.card.id] || ''}
-          onCommentChange={text => comments.handleCommentChange(item.card.id, text)}
-          onSendComment={() => comments.handleSendComment(item.card.id)}
+          commentText={comments.commentTexts[item.post.id] || ''}
+          onCommentChange={text => comments.handleCommentChange(item.post.id, text)}
+          onSendComment={() => comments.handleSendComment(item.post.id)}
           onEmojiButtonPress={() =>
-            emojiReactions.handleEmojiButtonPress(item.card.id)
+            emojiReactions.handleEmojiButtonPress(item.post.id)
           }
           emojiButtonRef={ref => {
-            if (ref) emojiReactions.emojiButtonRefs.current[item.card.id] = ref;
+            if (ref) emojiReactions.emojiButtonRefs.current[item.post.id] = ref;
           }}
           inputRef={ref => {
-            if (ref) comments.inputRefs.current[item.card.id] = ref;
+            if (ref) comments.inputRefs.current[item.post.id] = ref;
           }}
         />
       );
@@ -165,7 +165,7 @@ export default observer(function AllPosts() {
 
   const keyExtractor = useCallback(
     (item: FeedPage) =>
-      item.type === 'card' ? `c${item.card.id}` : `e${item.member.userId}`,
+      item.type === 'card' ? `p${item.post.id}` : `e${item.member.userId}`,
     [],
   );
 
@@ -219,7 +219,7 @@ export default observer(function AllPosts() {
             const isActive = selectedUserId === member.userId;
             const color = colorByUserId.get(member.userId) ?? PIN_COLORS[0];
             // 24시간 내 미게시 친구는 흐리게 (블러 대상)
-            const dimmed = member.cards.length === 0;
+            const dimmed = member.posts.length === 0;
             return (
               <TouchableOpacity
                 key={member.userId}
@@ -349,7 +349,7 @@ export default observer(function AllPosts() {
   );
 });
 
-// cards:[] 친구를 선택했을 때 보여주는 블러 처리된 빈 자리
+// posts:[] 친구를 선택했을 때 보여주는 블러 처리된 빈 자리
 interface EmptyMemberPageProps {
   pageHeight: number;
   userName: string;
