@@ -10,6 +10,8 @@ class ChatStore {
   typingUsers: Set<number> = new Set();
   typingTimeouts: Map<number, NodeJS.Timeout> = new Map();
   replyTarget: Message | null = null;
+  // 수정 중인 메시지 — 있으면 입력창이 편집 모드로 전환된다
+  editTarget: Message | null = null;
 
   constructor() {
     makeAutoObservable(this, {
@@ -81,6 +83,12 @@ class ChatStore {
       case 'POKE':
         this.handlePoke(data);
         this.handleNotificationMessage(data);
+        break;
+      case 'EDIT':
+        this.handleMessageEdit(data);
+        break;
+      case 'DELETE':
+        this.handleMessageDelete(data);
         break;
       default:
         break;
@@ -211,6 +219,43 @@ class ChatStore {
     });
   };
 
+  // 서버가 EDIT 브로드캐스트를 보내주면 본문을 갈아끼운다 (스펙 확정 전)
+  private handleMessageEdit = (eventData: any) => {
+    const messageId = Number(eventData.messageId);
+    if (!messageId) return;
+
+    runInAction(() => {
+      const message = this.messages.find(m => m.messageId === messageId);
+      if (message) {
+        message.content = String(eventData.content ?? message.content);
+        message.editedAt = eventData.editedAt ?? new Date().toISOString();
+      }
+      // 수정 중이던 메시지가 반영됐으면 편집 모드 해제
+      if (this.editTarget?.messageId === messageId) {
+        this.editTarget = null;
+      }
+    });
+  };
+
+  // 서버가 DELETE 브로드캐스트를 보내주면 tombstone으로 남긴다 (스펙 확정 전)
+  private handleMessageDelete = (eventData: any) => {
+    const messageId = Number(eventData.messageId);
+    if (!messageId) return;
+
+    runInAction(() => {
+      const message = this.messages.find(m => m.messageId === messageId);
+      if (message) {
+        message.isDelete = true;
+      }
+      if (this.editTarget?.messageId === messageId) {
+        this.editTarget = null;
+      }
+      if (this.replyTarget?.messageId === messageId) {
+        this.replyTarget = null;
+      }
+    });
+  };
+
   private handleReadEvent = (eventData: any) => {
     const messageIds: number[] = Array.isArray(eventData.messageIds)
       ? eventData.messageIds.map(Number)
@@ -301,10 +346,21 @@ class ChatStore {
 
   setReplyTarget = (message: Message | null) => {
     this.replyTarget = message;
+    // 답글과 수정은 동시에 진행할 수 없다
+    if (message) this.editTarget = null;
   };
 
   clearReplyTarget = () => {
     this.replyTarget = null;
+  };
+
+  setEditTarget = (message: Message | null) => {
+    this.editTarget = message;
+    if (message) this.replyTarget = null;
+  };
+
+  clearEditTarget = () => {
+    this.editTarget = null;
   };
 }
 

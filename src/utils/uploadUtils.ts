@@ -1,8 +1,9 @@
 import {putFileUpload, PostFileExtension, PostMediaType} from '@/apis/putFileUpload';
 import {postImgUpload} from '@/apis/postImgUpload';
 import {postChatFilePresignedUrl} from '@/apis/postChatFilePresignedUrl';
+import {toFileUri} from '@/utils/fileUtils';
 
-// 프로필 이미지 등 presigned PUT 방식 업로드용
+// 프로필 이미지 / 채팅 파일용 — 서버가 presigned PUT URL을 발급한다
 const putToS3 = async (
   fileUri: string,
   uploadUrl: string,
@@ -37,20 +38,31 @@ const postToS3 = async (
     formData.append(key, value);
   });
 
+  const uri = toFileUri(fileUri);
   const fileName = fields.key?.split('/').pop() ?? 'upload';
   formData.append('file', {
-    uri: fileUri,
+    uri,
     name: fileName,
     type: contentType,
   } as unknown as Blob);
 
+  // Content-Type을 직접 지정하면 multipart boundary가 빠져 S3가 400을 낸다
   const response = await fetch(uploadUrl, {
     method: 'POST',
     body: formData,
   });
 
-  if (response.status !== 200 && response.status !== 204) {
-    throw new Error(`Failed to upload file. Status: ${response.status}`);
+  // presigned POST 성공은 기본이 204 No Content
+  if (
+    response.status !== 200 &&
+    response.status !== 201 &&
+    response.status !== 204
+  ) {
+    // S3는 실패 사유를 XML 본문으로 돌려주므로 메시지에 실어 원인 파악을 돕는다
+    const body = await response.text().catch(() => '');
+    throw new Error(
+      `Failed to upload file. Status: ${response.status} ${body.slice(0, 300)}`,
+    );
   }
 };
 
@@ -85,7 +97,8 @@ export const uploadPostMediaToS3 = async (
     throw new Error('Pre-signed URL 요청 실패');
   }
 
-  await postToS3(fileUri, uploadUrl, fields, mimeType);
+  // fields의 Content-Type이 policy에 서명돼 있으므로 그 값을 우선한다
+  await postToS3(fileUri, uploadUrl, fields, fields['Content-Type'] || mimeType);
   return mediaKey;
 };
 

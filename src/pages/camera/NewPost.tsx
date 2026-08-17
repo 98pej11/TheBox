@@ -22,7 +22,7 @@ import {SelectionButtons} from '@/components/SelectionButtons';
 import {SelectionModal} from '@/components/SelectionModal';
 import {useModal} from '@/hooks/useModal';
 import {useImageCrop} from '@/hooks/useImageCrop';
-import {getMimeTypeFromPath} from '@/utils/fileUtils';
+import {getMimeTypeFromPath, toFileUri} from '@/utils/fileUtils';
 import {uploadPostMediaToS3} from '@/utils/uploadUtils';
 
 type NewPostRouteProp = RouteProp<RootStackParamList, 'NewPost'>;
@@ -73,7 +73,7 @@ export default function NewPost() {
 
     if (!isVideo && mediaPath) {
       Image.getSize(
-        `file://${mediaPath}`,
+        toFileUri(mediaPath),
         (width, height) => {
           const orientation = width > height ? 'landscape' : 'portrait';
           setImageOrientation(orientation);

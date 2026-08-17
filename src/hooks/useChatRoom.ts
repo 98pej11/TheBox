@@ -128,6 +128,20 @@ export const useChatRoom = () => {
     }
 
     try {
+      // 편집 모드면 새 메시지를 보내지 않고 기존 메시지를 수정한다
+      if (chatStore.editTarget) {
+        const {messageId, content} = chatStore.editTarget;
+        const next = messageText.trim();
+
+        if (next !== content) {
+          websocketStore.sendEdit(messageId, next);
+        }
+
+        chatStore.clearEditTarget();
+        setMessageText('');
+        return;
+      }
+
       if (chatStore.replyTarget) {
         const originType = chatStore.replyTarget.originTarget
           ? chatStore.replyTarget.originTarget.originType

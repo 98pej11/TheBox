@@ -14,6 +14,7 @@ import {
   Keyboard,
   Modal,
   Dimensions,
+  Alert,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
@@ -32,6 +33,7 @@ import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
 import CopyIcon from '@/statics/icons/Chat/copy.svg';
 import ReplyIcon from '@/statics/icons/Chat/reply.svg';
+import TrashIcon from '@/statics/icons/Chat/trash.svg';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 const EMOJI_OPTIONS = ['❤️', '😊', '🥳', '😮', '😍', '🥲'];
@@ -48,6 +50,7 @@ export default observer(function OneChat() {
     messageText,
     loading,
     error,
+    setMessageText,
     handleSendMessage,
     handleSendMedia,
     handleSendPoke,
@@ -161,6 +164,37 @@ export default observer(function OneChat() {
     }
     setShowReactionModal(false);
     setSelectedMessage(null);
+  };
+
+  // 입력창을 편집 모드로 전환 — 실제 전송은 useChatRoom.handleSendMessage에서
+  const handleEdit = () => {
+    if (selectedMessage) {
+      chatStore.setEditTarget(selectedMessage);
+      setMessageText(selectedMessage.content);
+    }
+    setShowReactionModal(false);
+    setSelectedMessage(null);
+  };
+
+  const handleDelete = () => {
+    const target = selectedMessage;
+    setShowReactionModal(false);
+    setSelectedMessage(null);
+
+    if (!target) return;
+
+    Alert.alert('메시지 삭제', '이 메시지를 삭제할까요?', [
+      {text: '취소', style: 'cancel'},
+      {
+        text: '삭제',
+        style: 'destructive',
+        onPress: () => {
+          if (!websocketStore.sendDelete(target.messageId)) {
+            Alert.alert('알림', '연결 중입니다. 잠시 후 다시 시도해 주세요.');
+          }
+        },
+      },
+    ]);
   };
 
   const closeModal = () => {
@@ -327,11 +361,37 @@ export default observer(function OneChat() {
                       </TouchableOpacity>
 
                       <TouchableOpacity
-                        style={[styles.optionItem, styles.optionItemLast]}
+                        style={
+                          selectedMessage.isMyMessage
+                            ? styles.optionItem
+                            : [styles.optionItem, styles.optionItemLast]
+                        }
                         onPress={handleCopy}>
                         <CopyIcon width={18} height={18} color="#000" />
                         <Text style={styles.optionText}>복사</Text>
                       </TouchableOpacity>
+
+                      {/* 수정·삭제는 본인 메시지에만 노출 */}
+                      {selectedMessage.isMyMessage && (
+                        <>
+                          <TouchableOpacity
+                            style={styles.optionItem}
+                            onPress={handleEdit}>
+                            <Text style={styles.optionIconText}>✏️</Text>
+                            <Text style={styles.optionText}>수정</Text>
+                          </TouchableOpacity>
+
+                          <TouchableOpacity
+                            style={[styles.optionItem, styles.optionItemLast]}
+                            onPress={handleDelete}>
+                            <TrashIcon width={18} height={18} color="#e03131" />
+                            <Text
+                              style={[styles.optionText, styles.optionTextDanger]}>
+                              삭제
+                            </Text>
+                          </TouchableOpacity>
+                        </>
+                      )}
                     </View>
                   </View>
                 )}
@@ -582,5 +642,14 @@ const styles = StyleSheet.create({
   attachCancelText: {
     color: '#999',
     fontWeight: '600',
+  },
+  optionTextDanger: {
+    color: '#e03131',
+  },
+  // 전용 아이콘이 없어 이모지로 대체 — SVG 생기면 교체
+  optionIconText: {
+    fontSize: 16,
+    width: 18,
+    textAlign: 'center',
   },
 });

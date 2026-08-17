@@ -11,9 +11,10 @@ import {
   ScrollView,
   ActivityIndicator,
   Image,
+  RefreshControl,
   useColorScheme,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import postStore from '@/stores/postStore';
@@ -46,6 +47,10 @@ const PIN_COLORS = [
   {bg: '#B8DEDE', text: '#2C5454'},
 ];
 
+// 앱 전체가 '성 이름' 순으로 표시한다 (FriendList, ChatRooms 등과 동일)
+const toFullName = (member: FeedMember) =>
+  `${member.lastName ?? ''} ${member.firstName ?? ''}`.trim();
+
 // 페이징 피드의 한 페이지 — 실제 카드 또는 (미게시 친구) 빈 자리
 type FeedPage =
   | {type: 'card'; card: FeedCard; member: FeedMember}
@@ -68,10 +73,21 @@ export default observer(function AllPosts() {
   // 뷰어가 24시간 내 미게시면 친구 카드를 게이팅(블러). 로딩 중엔 게이팅 안 함
   const viewerGated = feed ? !feed.viewer.hasPosted : false;
 
-  // 호출 시점 기준 24시간 롤링 — 마운트 시 조회
+  // 호출 시점 기준 24시간 롤링 — 창이 밀리므로 화면에 들어올 때마다 재조회
+  // (게시 직후 돌아왔을 때 viewer.hasPosted를 갱신해 게이팅을 푸는 역할도 함)
+  useFocusEffect(
+    useCallback(() => {
+      postStore.fetchFeed();
+    }, []),
+  );
+
+  // 전체 탭 없이 멤버별로만 보므로, 첫 조회 시 맨 앞 멤버를 자동 선택
+  // (서버 순서: 게시한 친구가 lastPostedAt 내림차순으로 앞쪽)
   useEffect(() => {
-    postStore.fetchFeed();
-  }, []);
+    if (members.length === 0) return;
+    const stillExists = members.some(m => m.userId === selectedUserId);
+    if (!stillExists) setSelectedUserId(members[0].userId);
+  }, [members, selectedUserId]);
 
   // userId → 색상 (멤버 순서 기준)
   const colorByUserId = useMemo(() => {
@@ -80,14 +96,8 @@ export default observer(function AllPosts() {
     return map;
   }, [members]);
 
-  // 선택된 필터에 따른 페이지 목록
+  // 선택된 멤버의 페이지 목록
   const pages = useMemo<FeedPage[]>(() => {
-    if (selectedUserId === null) {
-      // 전체 — 서버 순서 유지, 실제 카드만 (미게시 친구는 칩에서 흐리게 표시)
-      return members.flatMap(m =>
-        m.cards.map(card => ({type: 'card' as const, card, member: m})),
-      );
-    }
     const member = members.find(m => m.userId === selectedUserId);
     if (!member) return [];
     if (member.cards.length === 0) {
@@ -97,12 +107,12 @@ export default observer(function AllPosts() {
     return member.cards.map(card => ({type: 'card' as const, card, member}));
   }, [members, selectedUserId]);
 
-  // 필터 변경 시 맨 처음으로
+  // 멤버 변경 시 맨 처음 카드로
   useEffect(() => {
     if (pages.length > 0 && pageHeight > 0) {
       flatListRef.current?.scrollToIndex({index: 0, animated: false});
     }
-  }, [selectedUserId]);
+  }, [selectedUserId, pages.length, pageHeight]);
 
   const goToCamera = useCallback(
     () => navigation.navigate('CameraScreen'),
@@ -112,7 +122,7 @@ export default observer(function AllPosts() {
   const renderPage = useCallback(
     ({item}: {item: FeedPage}) => {
       const color = colorByUserId.get(item.member.userId) ?? PIN_COLORS[0];
-      const userName = item.member.firstName;
+      const userName = toFullName(item.member);
 
       if (item.type === 'empty') {
         return (
@@ -205,24 +215,6 @@ export default observer(function AllPosts() {
           showsHorizontalScrollIndicator={false}
           style={styles.chipWrapper}
           contentContainerStyle={styles.chipRow}>
-          <TouchableOpacity
-            style={[
-              styles.chip,
-              selectedUserId === null
-                ? styles.chipActive
-                : {backgroundColor: theme.inputBackground},
-            ]}
-            onPress={() => setSelectedUserId(null)}>
-            <Text
-              style={[
-                styles.chipText,
-                selectedUserId === null
-                  ? styles.chipTextActive
-                  : {color: theme.text},
-              ]}>
-              전체
-            </Text>
-          </TouchableOpacity>
           {members.map(member => {
             const isActive = selectedUserId === member.userId;
             const color = colorByUserId.get(member.userId) ?? PIN_COLORS[0];
@@ -247,7 +239,7 @@ export default observer(function AllPosts() {
                       fontWeight: isActive ? '600' : '500',
                     },
                   ]}>
-                  {member.firstName}
+                  {toFullName(member)}
                 </Text>
               </TouchableOpacity>
             );
@@ -295,6 +287,13 @@ export default observer(function AllPosts() {
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               style={{flex: 1}}
+              refreshControl={
+                <RefreshControl
+                  refreshing={postStore.isFeedLoading && !!feed}
+                  onRefresh={() => postStore.fetchFeed()}
+                  tintColor={theme.text}
+                />
+              }
             />
           )
         )}
@@ -448,16 +447,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
   },
-  chipActive: {
-    backgroundColor: '#1a1a1a',
-  },
   chipText: {
     fontSize: 14,
     fontWeight: '500',
-  },
-  chipTextActive: {
-    color: '#ffffff',
-    fontWeight: '600',
   },
   centerBox: {
     flex: 1,

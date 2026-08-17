@@ -21,9 +21,31 @@ interface ChatInputProps {
 export const ChatInput: React.FC<ChatInputProps> = observer(
   ({messageText, isConnected, onChangeText, onSend, onCameraPress}) => {
     const hasReplyTarget = chatStore.replyTarget !== null;
+    const hasEditTarget = chatStore.editTarget !== null;
 
     return (
       <View style={styles.inputContainer}>
+        {/* 수정 대상 프리뷰 — 답글과 동시에 뜨지 않는다 */}
+        {hasEditTarget && (
+          <View style={styles.replyPreviewContainer}>
+            <View style={styles.replyBar} />
+            <View style={styles.replyContent}>
+              <Text style={styles.replyLabel}>메시지 수정 중</Text>
+              <Text style={styles.replyText} numberOfLines={1}>
+                {chatStore.editTarget?.content}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => {
+                chatStore.clearEditTarget();
+                onChangeText('');
+              }}>
+              <Text style={styles.closeIcon}>✕</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* 답글 대상 프리뷰 */}
         {hasReplyTarget && (
           <View style={styles.replyPreviewContainer}>

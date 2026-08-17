@@ -31,6 +31,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   onLongPress,
 }) => {
   const isMyMessage = item.isMyMessage;
+  const isDeleted = item.isDelete === true;
+  const isEdited = !isDeleted && !!item.editedAt;
 
   const isReplyToText =
     item.originTarget !== null && item.originTarget.originType === 'TEXT';
@@ -131,7 +133,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         )}
 
         <View style={styles.messageContentWrapper}>
-          {(isReplyToText || isReplyToPost) && (
+          {/* 삭제된 메시지는 답장 대상·리액션 없이 tombstone만 남긴다 */}
+          {!isDeleted && (isReplyToText || isReplyToPost) && (
             <View style={styles.replyTargetWrapper}>
               {renderReplyToTextOutside()}
               {renderReplyToPostOutside()}
@@ -152,19 +155,31 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             )}
 
             <TouchableOpacity
-              activeOpacity={0.9}
-              onLongPress={isPoke ? undefined : () => onLongPress(item)}
+              activeOpacity={isDeleted ? 1 : 0.9}
+              // 삭제된 메시지와 콕은 답장·복사·수정 대상이 될 수 없다
+              onLongPress={
+                isDeleted || isPoke ? undefined : () => onLongPress(item)
+              }
               style={[
-                isPoke
+                // 삭제되면 원래 타입(콕/미디어)과 무관하게 일반 말풍선 모양으로 되돌린다
+                isDeleted
+                  ? styles.messageBubble
+                  : isPoke
                   ? styles.pokeBubble
                   : isMedia
                   ? styles.mediaBubble
                   : styles.messageBubble,
-                isMyMessage
+                isDeleted
+                  ? styles.deletedBubble
+                  : isMyMessage
                   ? styles.myMessageBubble
                   : styles.otherMessageBubble,
               ]}>
-              {isPoke ? (
+              {isDeleted ? (
+                <Text style={[styles.messageText, styles.deletedText]}>
+                  삭제된 메시지입니다
+                </Text>
+              ) : isPoke ? (
                 <Text
                   style={[
                     styles.pokeText,
@@ -195,14 +210,19 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 </Text>
               )}
 
-              {!isPoke && item.reaction !== undefined && item.reaction !== null && (
-                <View style={styles.reactionContainer}>
-                  <Text style={styles.reactionEmoji}>
-                    {EMOJI_OPTIONS[item.reaction - 1] || '❤️'}
-                  </Text>
-                </View>
-              )}
+              {!isPoke &&
+                !isDeleted &&
+                item.reaction !== undefined &&
+                item.reaction !== null && (
+                  <View style={styles.reactionContainer}>
+                    <Text style={styles.reactionEmoji}>
+                      {EMOJI_OPTIONS[item.reaction - 1] || '❤️'}
+                    </Text>
+                  </View>
+                )}
             </TouchableOpacity>
+
+            {isEdited && <Text style={styles.editedMark}>수정됨</Text>}
 
             {!isMyMessage && (
               <Text style={[styles.timeText, styles.timeRightOfBubble]}>
@@ -323,6 +343,22 @@ const styles = StyleSheet.create({
   },
   otherMessageText: {
     color: '#000',
+  },
+  deletedBubble: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  deletedText: {
+    color: '#999',
+    fontStyle: 'italic',
+  },
+  editedMark: {
+    fontSize: 10,
+    color: '#999',
+    marginLeft: 6,
+    marginRight: 6,
+    alignSelf: 'flex-end',
   },
   timeText: {
     fontSize: 10,

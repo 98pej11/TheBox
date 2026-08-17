@@ -12,7 +12,7 @@ export const API = {
 
   // 게시물
   GET_MY_POSTS: (tab: string) => `/posts/my-page?tab=${tab}`,
-  GET_ALL_POSTS: '/posts/all',
+  // 전체 피드는 /posts/all이 아니라 24시간 롤링 피드인 /posts/feed를 쓴다
   GET_POSTS_FEED: '/posts/feed',
   GET_POST_DETAIL: (postId: number) => `/posts/${postId}`,
   GET_DELETED_POSTS: '/posts/deleted',

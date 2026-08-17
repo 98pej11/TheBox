@@ -2,7 +2,6 @@ import {makeAutoObservable, runInAction} from 'mobx';
 import {
   getPost,
   getFriendPost,
-  getAllPosts,
   getPostsFeed,
   getReaction,
   patchReaction,
@@ -88,57 +87,6 @@ class PostStore {
         this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
         this.isLoading = false;
         this.posts = [];
-      });
-    }
-  }
-
-  // 전체 데이터를 불러오는 함수
-  async fetchAllPosts() {
-    this.isLoading = true;
-    this.error = null;
-
-    try {
-      const response = await getAllPosts();
-
-      runInAction(() => {
-        const {results, next, previous}: PostsResponse = response;
-        this.posts = results;
-        this.next = next;
-        this.previous = previous;
-        this.isLoading = false;
-      });
-    } catch (error) {
-      runInAction(() => {
-        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
-        this.isLoading = false;
-        this.posts = [];
-      });
-    }
-  }
-
-  // 무한스크롤: 더 많은 게시물 불러오기
-  async fetchMoreAllPosts() {
-    if (!this.next || this.isLoadingMore) {
-      return;
-    }
-
-    this.isLoadingMore = true;
-    this.error = null;
-
-    try {
-      const response = await getAllPosts(this.next);
-
-      runInAction(() => {
-        const {results, next, previous}: PostsResponse = response;
-        this.posts = [...this.posts, ...results];
-        this.next = next;
-        this.previous = previous;
-        this.isLoadingMore = false;
-      });
-    } catch (error) {
-      runInAction(() => {
-        this.error = '추가 데이터를 불러오는 중 오류가 발생했습니다.';
-        this.isLoadingMore = false;
       });
     }
   }

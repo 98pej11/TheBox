@@ -13,7 +13,6 @@ export {deleteNotification} from './deleteNotification';
 export {deleteSoftPost} from './deleteSoftPost';
 export {deleteWishlist} from './deleteWishlist';
 export {enterChatRoom} from './enterChatRoom';
-export {getAllPosts} from './getAllPosts';
 export {getCalendarDay} from './getCalendarDay';
 export {getCalendarMonth} from './getCalendarMonth';
 export {getChatRooms} from './getChatRooms';

@@ -31,6 +31,10 @@ export interface Message {
   createdAt: string;
   // POKE 재클릭 시 서버가 내려주는 갱신 시각 — 말풍선 위치는 그대로 두고 표시 시각만 이걸로 바꾼다
   updatedAt?: string;
+  // 삭제된 메시지면 true — 본문 대신 "삭제된 메시지입니다"를 표시
+  isDelete?: boolean;
+  // 수정된 메시지의 마지막 수정 시각 — 있으면 "(수정됨)" 표시
+  editedAt?: string | null;
 }
 
 export interface OriginTarget {

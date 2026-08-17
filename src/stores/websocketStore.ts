@@ -155,6 +155,17 @@ class WebSocketStore {
     return this.send({eventType: 'READ', messageIds});
   }
 
+  // ⚠️ 아래 두 이벤트는 서버 미구현 상태 (2026-07-31 기준)
+  // REST/소켓 어디에도 메시지 수정·삭제 스펙이 없어 페이로드는 제안안이다.
+  // 서버가 모르는 eventType은 무시하므로 호출해도 부작용은 없다.
+  sendEdit(messageId: number, content: string) {
+    return this.send({eventType: 'EDIT', messageId, content});
+  }
+
+  sendDelete(messageId: number) {
+    return this.send({eventType: 'DELETE', messageId});
+  }
+
   disconnect() {
     this.isManualDisconnect = true;
     this.clearReconnectTimeout();
