@@ -14,6 +14,8 @@ import {
 import {observer} from 'mobx-react-lite';
 import * as Location from 'expo-location';
 import {getModalData, LocationOption} from '@/statics/data/modalData';
+
+const KAKAO_REST_API_KEY = '686ea208c99b8ed71e45178b4f6b9df3';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors} from '@/styles/colors';
 import {friendsStore} from '@/stores/friendsStore';
@@ -79,68 +81,49 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
       });
 
       const {latitude, longitude} = location.coords;
-
-      // 역지오코딩으로 현재 위치 주소 가져오기
-      const reverseGeocode = await Location.reverseGeocodeAsync({
-        latitude,
-        longitude,
-      });
-
       const places: LocationOption[] = [];
 
-      // 현재 위치
-      if (reverseGeocode.length > 0) {
-        const addr = reverseGeocode[0];
-        const currentName = [addr.district, addr.street, addr.name]
-          .filter(Boolean)
-          .join(' ') || '현재 위치';
-        places.push({
-          locationName: currentName,
-          latitude,
-          longitude,
-          isCurrentLocation: true,
-        });
-      } else {
-        places.push({
-          locationName: '현재 위치',
-          latitude,
-          longitude,
-          isCurrentLocation: true,
-        });
+      // 현재 위치 이름은 역지오코딩으로
+      try {
+        const reverseGeocode = await Location.reverseGeocodeAsync({latitude, longitude});
+        if (reverseGeocode.length > 0) {
+          const addr = reverseGeocode[0];
+          const currentName =
+            [addr.district, addr.street, addr.name].filter(Boolean).join(' ') || '현재 위치';
+          places.push({locationName: currentName, latitude, longitude, isCurrentLocation: true});
+        } else {
+          places.push({locationName: '현재 위치', latitude, longitude, isCurrentLocation: true});
+        }
+      } catch {
+        places.push({locationName: '현재 위치', latitude, longitude, isCurrentLocation: true});
       }
 
-      // 주변 반경으로 약간씩 다른 위치 검색 (역지오코딩 활용)
-      const offsets = [
-        {lat: 0.002, lng: 0.002},
-        {lat: -0.002, lng: 0.001},
-        {lat: 0.001, lng: -0.002},
-        {lat: -0.001, lng: -0.001},
-        {lat: 0.003, lng: 0},
-      ];
+      // 카카오 API로 주변 장소 검색 (음식점, 카페, 관광명소, 문화시설, 지하철역)
+      const categories = ['FD6', 'CE7', 'AT4', 'CT1', 'SW8'];
+      const allPlaces: LocationOption[] = [];
 
-      for (const offset of offsets) {
+      for (const category of categories) {
         try {
-          const nearbyGeocode = await Location.reverseGeocodeAsync({
-            latitude: latitude + offset.lat,
-            longitude: longitude + offset.lng,
+          const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=${category}&x=${longitude}&y=${latitude}&radius=1000&size=5&sort=distance`;
+          const response = await fetch(url, {
+            headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`},
           });
-          if (nearbyGeocode.length > 0) {
-            const addr = nearbyGeocode[0];
-            const name = [addr.district, addr.street, addr.name]
-              .filter(Boolean)
-              .join(' ');
-            if (name && !places.find(p => p.locationName === name)) {
-              places.push({
-                locationName: name,
-                latitude: latitude + offset.lat,
-                longitude: longitude + offset.lng,
-              });
+          const data = await response.json();
+          if (data.documents?.length > 0) {
+            for (const place of data.documents) {
+              if (!allPlaces.find(p => p.locationName === place.place_name)) {
+                allPlaces.push({
+                  locationName: place.place_name,
+                  latitude: parseFloat(place.y),
+                  longitude: parseFloat(place.x),
+                });
+              }
             }
           }
         } catch {}
       }
 
-      setNearbyPlaces(places);
+      setNearbyPlaces([...places, ...allPlaces.slice(0, 15)]);
     } catch (error) {
       setNearbyPlaces([{
         locationName: '현재 위치',
@@ -168,47 +151,18 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     searchTimerRef.current = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const results = await Location.geocodeAsync(locationSearchText.trim());
-        const places: LocationOption[] = [];
-
-        for (const result of results.slice(0, 5)) {
-          try {
-            const reverseResults = await Location.reverseGeocodeAsync({
-              latitude: result.latitude,
-              longitude: result.longitude,
-            });
-            if (reverseResults.length > 0) {
-              const addr = reverseResults[0];
-              const name = [addr.region, addr.city, addr.district, addr.street, addr.name]
-                .filter(Boolean)
-                .join(' ');
-              if (name && !places.find(p => p.locationName === name)) {
-                places.push({
-                  locationName: name,
-                  latitude: result.latitude,
-                  longitude: result.longitude,
-                });
-              }
-            }
-          } catch {}
-        }
-
-        // 기존 nearbyPlaces에서도 필터링
-        const filtered = nearbyPlaces.filter(p =>
-          p.locationName.includes(locationSearchText.trim()),
-        );
-
-        // 합치고 중복 제거
-        const combined = [...filtered];
-        for (const place of places) {
-          if (!combined.find(c => c.locationName === place.locationName)) {
-            combined.push(place);
-          }
-        }
-
-        setSearchResults(combined);
+        const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(locationSearchText.trim())}&size=15`;
+        const response = await fetch(url, {
+          headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`},
+        });
+        const data = await response.json();
+        const places: LocationOption[] = (data.documents || []).map((place: any) => ({
+          locationName: place.place_name,
+          latitude: parseFloat(place.y),
+          longitude: parseFloat(place.x),
+        }));
+        setSearchResults(places);
       } catch {
-        // 검색 실패 시 기존 목록에서 필터링만
         setSearchResults(
           nearbyPlaces.filter(p =>
             p.locationName.includes(locationSearchText.trim()),

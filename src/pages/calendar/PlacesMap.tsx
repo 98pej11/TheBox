@@ -205,7 +205,8 @@ const PlacesMap = () => {
                         styles.pinInitial,
                         {backgroundColor: 'rgba(255,255,255,0.6)'},
                       ]}>
-                      <Text style={[styles.pinInitialText, {color: color.text}]}>
+                      <Text
+                        style={[styles.pinInitialText, {color: color.text}]}>
                         {pin.firstName.charAt(0)}
                       </Text>
                     </View>
@@ -223,11 +224,6 @@ const PlacesMap = () => {
           })}
         </MapView>
       </View>
-
-      {/* 안내 문구 */}
-      <Text style={[styles.hint, {color: theme.textSecondary}]}>
-        핀 탭 → 그 장소의 기록으로
-      </Text>
 
       {/* 장소별 게시물 바텀 시트 */}
       <Modal

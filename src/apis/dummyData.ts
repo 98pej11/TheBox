@@ -1,6 +1,6 @@
 // 더미 데이터 - API 응답이 비어있을 때 화면 구성 확인용
 // USE_DUMMY_DATA를 false로 바꾸면 더미 데이터 비활성화
-export const USE_DUMMY_DATA = true;
+export const USE_DUMMY_DATA = false;
 
 const DUMMY_PROFILE_IMAGES = [
   'https://i.pravatar.cc/150?img=1',

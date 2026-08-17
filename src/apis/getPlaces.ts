@@ -16,6 +16,7 @@ export interface PlacePin {
   lastPostedAt: string;
 }
 
+// 지도 핀 목록 조회 - 나와 친구들의 게시물을 (사용자, 장소) 단위로 묶어 조회
 export const getPlaces = async (): Promise<PlacePin[]> => {
   try {
     const response = await axiosInstance1.get(API.GET_PLACES);
