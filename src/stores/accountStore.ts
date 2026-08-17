@@ -131,6 +131,9 @@ class AccountStore {
           // error handled silently
         }
 
+        // SSE는 알림 로드 실패와 관계없이 연결 시도
+        postNotificationStore.connectSSE();
+
         await this.registerDeviceToken();
 
         return true;
@@ -200,6 +203,12 @@ class AccountStore {
       const {websocketStore} = require('@/stores/websocketStore');
       chatStore.unsubscribeFromMessages();
       websocketStore.disconnect();
+
+      const {
+        postNotificationStore,
+      } = require('@/stores/postNotificationStore');
+      postNotificationStore.disconnectSSE();
+      postNotificationStore.clearAll();
 
       await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'userId']);
 

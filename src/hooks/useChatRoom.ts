@@ -3,8 +3,9 @@ import {Alert} from 'react-native';
 import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
 import {accountStore} from '@/stores/accountStore';
-import {enterChatRoom, leaveChatRoom, getOneChatRoom} from '@/apis';
+import {enterChatRoom, getOneChatRoom} from '@/apis';
 import {Message} from '@/types/chat';
+import {uploadChatMediaToS3} from '@/utils/uploadUtils';
 
 export const useChatRoom = () => {
   const {selectedChatRoom} = chatStore;
@@ -15,6 +16,7 @@ export const useChatRoom = () => {
 
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const chatRoomIdRef = useRef<number | null>(null);
+  const lastPokeSentAtRef = useRef<number>(0);
 
   useEffect(() => {
     chatStore.setCurrentUserId();
@@ -26,7 +28,13 @@ export const useChatRoom = () => {
     }
 
     return () => {
-      handleLeaveChatRoom();
+      // 화면을 나가는 것(뒤로가기, 목록 이동)은 "채팅방 나가기"가 아니다 —
+      // 연결만 끊고 로컬 상태만 정리한다. 실제 나가기(leaveChatRoom)는
+      // participant를 비활성화해 채팅방 목록에서 사라지게 만들므로,
+      // 사용자가 명시적으로 "나가기"를 선택했을 때만 호출해야 한다.
+      websocketStore.disconnect();
+      chatStore.clearMessages();
+      chatRoomIdRef.current = null;
       chatStore.unsubscribeFromMessages();
       chatStore.clearTypingState();
 
@@ -36,12 +44,11 @@ export const useChatRoom = () => {
     };
   }, [selectedChatRoom]);
 
+  // 서버는 +00:00처럼 오프셋을 이미 포함해서 보낸다 — dayjs.utc()가 그대로
+  // 파싱하므로 변형하면 안 된다(과거엔 여기서 'Z'를 덧붙이다가 "...+00:00Z"
+  // 같은 잘못된 문자열을 만들어 Invalid Date가 뜨는 버그가 있었다)
   const normalizeTimestamp = (createdAt: string | undefined): string => {
-    if (!createdAt) return new Date().toISOString();
-    if (createdAt.includes('T')) {
-      return createdAt.endsWith('Z') ? createdAt : createdAt + 'Z';
-    }
-    return createdAt.replace(' ', 'T') + 'Z';
+    return createdAt || new Date().toISOString();
   };
 
   const initializeChatRoom = async () => {
@@ -78,7 +85,7 @@ export const useChatRoom = () => {
                     originContent: messageData.originTarget.originContent || '',
                   }
                 : null,
-              content: messageData.content || '',
+              content: messageData.content ?? null,
               // 서버는 reactions 배열로 준다 — UI는 메시지당 반응 1개만 표시
               reaction:
                 Array.isArray(messageData.reactions) &&
@@ -87,6 +94,9 @@ export const useChatRoom = () => {
                   : undefined,
               isRead: Boolean(messageData.isRead),
               createdAt: normalizeTimestamp(messageData.createdAt),
+              updatedAt: messageData.updatedAt
+                ? normalizeTimestamp(messageData.updatedAt)
+                : undefined,
             }),
           );
 
@@ -104,20 +114,6 @@ export const useChatRoom = () => {
       setError('채팅방 입장에 실패했습니다.');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleLeaveChatRoom = async () => {
-    const roomId = chatRoomIdRef.current;
-    if (roomId) {
-      try {
-        websocketStore.disconnect();
-        await leaveChatRoom(roomId);
-        chatStore.clearMessages();
-      } catch (err) {
-        console.error('Failed to leave chat room:', err);
-      }
-      chatRoomIdRef.current = null;
     }
   };
 
@@ -154,6 +150,36 @@ export const useChatRoom = () => {
     }
   };
 
+  const POKE_DEBOUNCE_MS = 1500;
+
+  // 버튼의 눌림 애니메이션은 호출부(UI)가 항상 보여주고, 여기선 실제 전송만
+  // 연타 방지용으로 억제한다 — 서버는 연타를 제한하지 않으므로 순수 클라이언트 책임
+  const handleSendPoke = () => {
+    if (!websocketStore.isConnected || !selectedChatRoom) return;
+
+    const now = Date.now();
+    if (now - lastPokeSentAtRef.current < POKE_DEBOUNCE_MS) return;
+    lastPokeSentAtRef.current = now;
+
+    websocketStore.sendPoke();
+  };
+
+  const handleSendMedia = async (fileUri: string, mimeType: string) => {
+    if (!websocketStore.isConnected || !selectedChatRoom) {
+      Alert.alert('알림', '연결 중입니다...');
+      return;
+    }
+
+    const messageType = mimeType.startsWith('video/') ? 'VIDEO' : 'IMAGE';
+
+    try {
+      const mediaKey = await uploadChatMediaToS3(fileUri, mimeType);
+      websocketStore.sendMessage(mediaKey, undefined, undefined, messageType);
+    } catch (err) {
+      Alert.alert('오류', '파일을 전송하지 못했습니다.');
+    }
+  };
+
   const handleTyping = useCallback(() => {
     if (!selectedChatRoom) return;
 
@@ -180,6 +206,8 @@ export const useChatRoom = () => {
     error,
     setMessageText,
     handleSendMessage,
+    handleSendMedia,
+    handleSendPoke,
     handleMessageTextChange,
     initializeChatRoom,
   };

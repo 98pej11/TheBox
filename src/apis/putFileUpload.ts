@@ -6,6 +6,7 @@ export type PostFileExtension = 'jpg' | 'heic' | 'mp4' | 'mov';
 
 export interface PostPresignedUrlResponse {
   uploadUrl: string;
+  fields: Record<string, string>;
   mediaKey: string;
   expiresIn: number;
 }

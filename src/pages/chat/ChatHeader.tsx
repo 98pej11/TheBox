@@ -1,15 +1,18 @@
 import React from 'react';
 import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {ChatRoomResponse} from '@/types/chat';
 
 interface ChatHeaderProps {
   chatRoom: ChatRoomResponse | null;
   onBackPress: () => void;
+  onPokePress?: () => void;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   chatRoom,
   onBackPress,
+  onPokePress,
 }) => {
   return (
     <View style={styles.header}>
@@ -38,6 +41,19 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           </Text>
         </View>
       </View>
+
+      {onPokePress && (
+        <TouchableOpacity
+          style={styles.pokeButton}
+          activeOpacity={0.6}
+          onPress={onPokePress}>
+          <MaterialCommunityIcons
+            name="hand-pointing-right"
+            size={24}
+            color="#000"
+          />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -89,5 +105,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#000',
+  },
+  pokeButton: {
+    padding: 8,
   },
 });

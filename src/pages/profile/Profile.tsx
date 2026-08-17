@@ -4,9 +4,9 @@ import {
   Text,
   Image,
   StyleSheet,
-  Linking,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
   useColorScheme,
 } from 'react-native';
 import {Colors} from '@/styles/colors';
@@ -16,6 +16,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {observer} from 'mobx-react-lite';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
+import {chatStore} from '@/stores/chatStore';
 import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 
@@ -36,14 +37,6 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     : friendsStore.userProfile;
 
   const hasProfileImage = userProfile.profileImageUrl !== '';
-  const profileMessage = userProfile.profileMessage || '-';
-  const hasProfileLink = userProfile.profileLink !== '';
-
-  const handleLinkPress = () => {
-    if (hasProfileLink) {
-      Linking.openURL(userProfile.profileLink);
-    }
-  };
 
   const handleFriendsButtonPress = () => {
     navigation.navigate('FriendList');
@@ -55,11 +48,27 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     try {
       setCreatingRoom(true);
       const newRoomData = await createChatRoom(userId);
-      navigation.navigate('ChatRoom', {
-        roomId: newRoomData.chatRoomId,
+      const friend = friendsStore.getFriend(userId);
+      chatStore.setSelectedChatRoom({
+        chatRoomId: newRoomData.chatRoomId,
+        roomKey: newRoomData.roomKey,
+        userSummary: {
+          userId,
+          firstName: friend?.firstName ?? friendsStore.userInfo.firstName,
+          lastName: friend?.lastName ?? friendsStore.userInfo.lastName,
+          profileImageUrl: friend?.imageUrl ?? friendsStore.userProfile.profileImageUrl ?? null,
+        },
+        lastMessage: null,
       });
-    } catch (error) {
-      console.error('채팅룸 생성 실패:', error);
+      navigation.navigate('ChatRoom');
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const serverMessage = error?.response?.data?.error;
+      console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
+      Alert.alert(
+        '채팅방을 열지 못했습니다',
+        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
+      );
     } finally {
       setCreatingRoom(false);
     }
@@ -67,13 +76,10 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.totalBox, !hasProfileLink && styles.totalBoxNoLink]}>
+      <View style={styles.totalBox}>
         <View>
           <Text style={[styles.nickname, {color: theme.text}]}>
             {userInfo.lastName} {userInfo.firstName}
-          </Text>
-          <Text style={[styles.introduce, {color: theme.text}]}>
-            {profileMessage}
           </Text>
         </View>
         <View style={[styles.profileBox, {backgroundColor: theme.background}]}>
@@ -89,14 +95,6 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
           )}
         </View>
       </View>
-
-      {hasProfileLink && (
-        <View style={styles.linkContainer}>
-          <Text style={styles.linkText} onPress={handleLinkPress}>
-            {userProfile.profileLink}
-          </Text>
-        </View>
-      )}
 
       <View style={styles.buttonContainer}>
         {isOwnProfile ? (
@@ -119,6 +117,16 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               onPress={handleFriendsButtonPress}>
               <Text style={[styles.buttonText, {color: theme.text}]}>
                 친구 관리
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.button,
+                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+              ]}
+              onPress={() => navigation.navigate('Wishlist')}>
+              <Text style={[styles.buttonText, {color: theme.text}]}>
+                위시리스트
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -178,8 +186,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  totalBoxNoLink: {
     marginBottom: 10,
   },
   profileBox: {
@@ -206,19 +212,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#bbb',
     fontWeight: '400',
-  },
-  introduce: {
-    fontSize: 14,
-    fontWeight: '400',
-    marginTop: 2,
-  },
-  linkContainer: {
-    paddingHorizontal: 28,
-    marginBottom: 14,
-  },
-  linkText: {
-    fontSize: 13,
-    color: '#5B8DEF',
   },
   buttonContainer: {
     paddingHorizontal: 24,

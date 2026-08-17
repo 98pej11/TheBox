@@ -402,6 +402,16 @@ export const DUMMY_CHAT_MESSAGES = [
     content: '내일 같이 밥 먹을래?',
     createdAt: '2026-06-30T10:30:00Z',
   },
+  {
+    messageId: 102,
+    userId: 2,
+    isMyMessage: false,
+    messageType: 'POKE' as const,
+    originTarget: null,
+    content: null,
+    createdAt: '2026-06-30T10:45:00Z',
+    updatedAt: '2026-06-30T10:45:00Z',
+  },
 ];
 
 // ─── 알림 (Notifications) ───
@@ -477,6 +487,18 @@ export const DUMMY_NOTIFICATIONS = {
         postId: 7,
         reactionEmojis: [1],
         topReactionEmojis: [1],
+      },
+    },
+    {
+      groupId: 'notif-6',
+      category: 'ACTIVITY',
+      eventType: 'POKE' as const,
+      isRead: false,
+      latestAt: '2026-06-30T10:45:00Z',
+      fromUsers: [{id: 2, name: '김수진'}],
+      message: '김수진님이 콕 찔렀습니다.',
+      payload: {
+        chatRoomId: 1,
       },
     },
   ],
@@ -588,6 +610,215 @@ export const getDummyFriendPosts = (friendId: number) => ({
   previous: null,
   results: DUMMY_POSTS.results.filter(p => p.userId === friendId),
 });
+
+// ─── 장소 핀 (Places) ───
+
+export const DUMMY_PLACE_PINS = [
+  {
+    userId: 1,
+    firstName: '은정',
+    lastName: '박',
+    profileImageUrl: DUMMY_PROFILE_IMAGES[0],
+    placeId: '26338954',
+    locationName: '서울 강남구 역삼동',
+    latitude: 37.4979,
+    longitude: 127.0276,
+    visitCount: 3,
+    latestContentUrl: DUMMY_CONTENT_IMAGES[0],
+    lastPostedAt: '2026-06-30T14:30:00Z',
+  },
+  {
+    userId: 2,
+    firstName: '수진',
+    lastName: '김',
+    profileImageUrl: DUMMY_PROFILE_IMAGES[1],
+    placeId: '11527624',
+    locationName: '서울 마포구 연남동',
+    latitude: 37.5665,
+    longitude: 126.9234,
+    visitCount: 1,
+    latestContentUrl: DUMMY_CONTENT_IMAGES[1],
+    lastPostedAt: '2026-06-29T18:45:00Z',
+  },
+  {
+    userId: 1,
+    firstName: '은정',
+    lastName: '박',
+    profileImageUrl: DUMMY_PROFILE_IMAGES[0],
+    placeId: '19822453',
+    locationName: '서울 성동구 성수동',
+    latitude: 37.5445,
+    longitude: 127.0561,
+    visitCount: 6,
+    latestContentUrl: DUMMY_CONTENT_IMAGES[2],
+    lastPostedAt: '2026-06-27T09:15:00Z',
+  },
+  {
+    userId: 4,
+    firstName: '하영',
+    lastName: '최',
+    profileImageUrl: DUMMY_PROFILE_IMAGES[3],
+    placeId: '21483920',
+    locationName: '서울 용산구 이태원동',
+    latitude: 37.5345,
+    longitude: 126.9946,
+    visitCount: 2,
+    latestContentUrl: DUMMY_CONTENT_IMAGES[3],
+    lastPostedAt: '2026-06-26T20:30:00Z',
+  },
+];
+
+const DUMMY_PLACE_VISITORS: Record<string, any[]> = {
+  '26338954': [
+    {
+      userId: 1,
+      displayName: '박은정',
+      profileImageUrl: DUMMY_PROFILE_IMAGES[0],
+      postId: 1,
+      latestContentUrl: DUMMY_CONTENT_IMAGES[0],
+      tasteScore: 4.2,
+    },
+  ],
+  '11527624': [
+    {
+      userId: 2,
+      displayName: '김수진',
+      profileImageUrl: DUMMY_PROFILE_IMAGES[1],
+      postId: 7,
+      latestContentUrl: DUMMY_CONTENT_IMAGES[1],
+      tasteScore: 3.8,
+    },
+  ],
+  '19822453': [
+    {
+      userId: 1,
+      displayName: '박은정',
+      profileImageUrl: DUMMY_PROFILE_IMAGES[0],
+      postId: 4,
+      latestContentUrl: DUMMY_CONTENT_IMAGES[2],
+      tasteScore: 4.6,
+    },
+  ],
+  '21483920': [
+    {
+      userId: 4,
+      displayName: '최하영',
+      profileImageUrl: DUMMY_PROFILE_IMAGES[3],
+      postId: 5,
+      latestContentUrl: DUMMY_CONTENT_IMAGES[3],
+      tasteScore: 3.5,
+    },
+    {
+      userId: 5,
+      displayName: '정지우',
+      profileImageUrl: DUMMY_PROFILE_IMAGES[4],
+      postId: 6,
+      tasteScore: 4.4,
+      latestContentUrl: DUMMY_CONTENT_IMAGES[4],
+    },
+  ],
+};
+
+export const getDummyPlaceVisitors = (placeId: string) =>
+  DUMMY_PLACE_VISITORS[placeId] || [];
+
+const DUMMY_PLACE_POSTS: Record<string, any[]> = {
+  '2:서울 마포구 연남동': [
+    {
+      id: 7,
+      userId: 2,
+      contentUrl: DUMMY_CONTENT_IMAGES[1],
+      text: '연남동 산책하다가 발견한 맛집',
+      tagIds: [1],
+      createdAt: '2026-06-29T18:45:00Z',
+    },
+    {
+      id: 17,
+      userId: 2,
+      contentUrl: DUMMY_CONTENT_IMAGES[5],
+      text: '한 번 더 감',
+      tagIds: [],
+      createdAt: '2026-05-10T13:20:00Z',
+    },
+    {
+      id: 27,
+      userId: 2,
+      contentUrl: DUMMY_CONTENT_IMAGES[8],
+      text: '',
+      tagIds: [],
+      createdAt: '2026-04-02T11:00:00Z',
+    },
+  ],
+  '4:서울 용산구 이태원동': [
+    {
+      id: 5,
+      userId: 4,
+      contentUrl: DUMMY_CONTENT_IMAGES[3],
+      text: '이태원에서 친구들이랑 저녁',
+      tagIds: [1, 3, 5],
+      createdAt: '2026-06-26T20:30:00Z',
+    },
+    {
+      id: 15,
+      userId: 4,
+      contentUrl: DUMMY_CONTENT_IMAGES[9],
+      text: '',
+      tagIds: [],
+      createdAt: '2026-05-01T19:00:00Z',
+    },
+  ],
+  '5:서울 용산구 이태원동': [
+    {
+      id: 6,
+      userId: 5,
+      contentUrl: DUMMY_CONTENT_IMAGES[4],
+      text: '',
+      tagIds: [],
+      createdAt: '2026-06-25T21:00:00Z',
+    },
+  ],
+};
+
+export const getDummyPlacePosts = (userId: number, locationName: string) =>
+  DUMMY_PLACE_POSTS[`${userId}:${locationName}`] || [];
+
+// ─── 위시리스트 (Wishlist) ───
+
+export const DUMMY_WISHLIST = [
+  {
+    id: 1,
+    text: '제주도 가기',
+    link: 'https://jeju.co.kr',
+    locationName: null,
+    latitude: null,
+    longitude: null,
+    completedPostId: null,
+    completedAt: null,
+    createdAt: '2026-07-09T12:00:00+00:00',
+  },
+  {
+    id: 2,
+    text: '그 피자집 가보기',
+    link: null,
+    locationName: '서울 마포구 연남동',
+    latitude: 37.5665,
+    longitude: 126.9234,
+    completedPostId: null,
+    completedAt: null,
+    createdAt: '2026-07-05T09:30:00+00:00',
+  },
+  {
+    id: 3,
+    text: '한강 러닝',
+    link: null,
+    locationName: null,
+    latitude: null,
+    longitude: null,
+    completedPostId: null,
+    completedAt: null,
+    createdAt: '2026-07-01T18:00:00+00:00',
+  },
+];
 
 // ─── 삭제된 게시물 (Deleted Posts) ───
 

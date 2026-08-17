@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native';
+import {Video, ResizeMode} from 'expo-av';
 import {Message, ChatRoomResponse} from '@/types/chat';
 
 interface ChatMessageProps {
@@ -88,6 +89,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   };
 
   const showDateSeparator = shouldShowDateSeparator();
+  const isImage = item.messageType === 'IMAGE';
+  const isVideo = item.messageType === 'VIDEO';
+  const isPoke = item.messageType === 'POKE';
+  const isMedia = isImage || isVideo;
+  const displayTime = isPoke ? item.updatedAt || item.createdAt : item.createdAt;
 
   return (
     <>
@@ -141,28 +147,55 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             ]}>
             {isMyMessage && (
               <Text style={[styles.timeText, styles.timeLeftOfBubble]}>
-                {formatTime(item.createdAt)}
+                {formatTime(displayTime)}
               </Text>
             )}
 
             <TouchableOpacity
               activeOpacity={0.9}
-              onLongPress={() => onLongPress(item)}
+              onLongPress={isPoke ? undefined : () => onLongPress(item)}
               style={[
-                styles.messageBubble,
+                isPoke
+                  ? styles.pokeBubble
+                  : isMedia
+                  ? styles.mediaBubble
+                  : styles.messageBubble,
                 isMyMessage
                   ? styles.myMessageBubble
                   : styles.otherMessageBubble,
               ]}>
-              <Text
-                style={[
-                  styles.messageText,
-                  isMyMessage ? styles.myMessageText : styles.otherMessageText,
-                ]}>
-                {item.content}
-              </Text>
+              {isPoke ? (
+                <Text
+                  style={[
+                    styles.pokeText,
+                    isMyMessage ? styles.myMessageText : styles.otherMessageText,
+                  ]}>
+                  콕
+                </Text>
+              ) : isImage ? (
+                <Image
+                  source={{uri: item.content as string}}
+                  style={styles.mediaContent}
+                  resizeMode="cover"
+                />
+              ) : isVideo ? (
+                <Video
+                  source={{uri: item.content as string}}
+                  style={styles.mediaContent}
+                  resizeMode={ResizeMode.COVER}
+                  useNativeControls
+                />
+              ) : (
+                <Text
+                  style={[
+                    styles.messageText,
+                    isMyMessage ? styles.myMessageText : styles.otherMessageText,
+                  ]}>
+                  {item.content}
+                </Text>
+              )}
 
-              {item.reaction !== undefined && item.reaction !== null && (
+              {!isPoke && item.reaction !== undefined && item.reaction !== null && (
                 <View style={styles.reactionContainer}>
                   <Text style={styles.reactionEmoji}>
                     {EMOJI_OPTIONS[item.reaction - 1] || '❤️'}
@@ -173,7 +206,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
             {!isMyMessage && (
               <Text style={[styles.timeText, styles.timeRightOfBubble]}>
-                {formatTime(item.createdAt)}
+                {formatTime(displayTime)}
               </Text>
             )}
           </View>
@@ -259,6 +292,27 @@ const styles = StyleSheet.create({
   otherMessageBubble: {
     backgroundColor: '#E5E5EA',
     borderBottomLeftRadius: 5,
+  },
+  mediaBubble: {
+    maxWidth: SCREEN_WIDTH * 0.7,
+    borderRadius: 20,
+    overflow: 'hidden',
+    padding: 3,
+  },
+  mediaContent: {
+    width: 200,
+    height: 200,
+    borderRadius: 17,
+  },
+  pokeBubble: {
+    maxWidth: SCREEN_WIDTH * 0.7,
+    paddingHorizontal: 22,
+    paddingVertical: 16,
+    borderRadius: 24,
+  },
+  pokeText: {
+    fontSize: 24,
+    fontWeight: '900',
   },
   messageText: {
     fontSize: 16,

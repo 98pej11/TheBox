@@ -11,9 +11,11 @@ import {
 } from 'react-native';
 import {CameraView, CameraType, useCameraPermissions} from 'expo-camera';
 import {Video, ResizeMode} from 'expo-av';
-import {useNavigation} from '@react-navigation/native';
+import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
+
+type CameraScreenRouteProp = RouteProp<RootStackParamList, 'CameraScreen'>;
 import CameraSwitchIcon from '@/statics/icons/Camera/camera_switch.svg';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 import CameraUploadIcon from '@/statics/icons/Camera/camera_upload.svg';
@@ -44,6 +46,8 @@ export default function CameraScreen() {
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const route = useRoute<CameraScreenRouteProp>();
+  const wishlistItemId = route.params?.wishlistItemId;
 
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -264,9 +268,9 @@ export default function CameraScreen() {
 
   const handleConfirm = () => {
     if (capturedPhoto) {
-      navigation.navigate('NewPost', {photo: capturedPhoto});
+      navigation.navigate('NewPost', {photo: capturedPhoto, wishlistItemId});
     } else if (capturedVideo) {
-      navigation.navigate('NewPost', {video: capturedVideo});
+      navigation.navigate('NewPost', {video: capturedVideo, wishlistItemId});
     }
   };
 

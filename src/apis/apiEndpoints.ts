@@ -54,4 +54,15 @@ export const API = {
   // 캘린더
   GET_CALENDAR_DAY: '/calendar/day',
   GET_CALENDAR_MONTH: '/calendar/month',
+
+  // 장소(지도)
+  GET_PLACES: '/places/',
+  GET_PLACE_VISITORS: '/places/visitors',
+  GET_PLACE_POSTS: '/places/posts',
+
+  // 위시리스트
+  GET_WISHLIST: '/wishlist/',
+  CREATE_WISHLIST: '/wishlist/create',
+  DELETE_WISHLIST: (itemId: number) => `/wishlist/${itemId}`,
+  COMPLETE_WISHLIST: (itemId: number) => `/wishlist/${itemId}/complete`,
 };

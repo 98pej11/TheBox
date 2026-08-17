@@ -1,3 +1,10 @@
+# New Architecture (Fabric) crashes on launch with react-native-screens
+# (software-mansion/react-native-screens#2870 — unrecognized selector
+# setSheetLargestUndimmedDetent: on RCTView). Force it off here so the
+# setting survives `expo run:ios`'s own internal pod install call, which
+# doesn't pick up an ad-hoc RCT_NEW_ARCH_ENABLED env var.
+ENV['RCT_NEW_ARCH_ENABLED'] = '0'
+
 require File.join(File.dirname(`node --print "require.resolve('expo/package.json')"`.strip), "scripts/autolinking")
 
 # Resolve react_native_pods.rb with node to allow for hoisting
@@ -42,5 +49,18 @@ target 'ProjectTests' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Workaround: Apple Clang 21 (Xcode 26.4+) enforces stricter consteval
+    # rules that break fmt's FMT_USE_CONSTEVAL detection (fmtlib/fmt#4740).
+    # Remove once react-native bumps its bundled fmt past 12.1.0.
+    fmt_header = "#{Pod::Config.instance.installation_root}/Pods/fmt/include/fmt/base.h"
+    if File.exist?(fmt_header)
+      contents = File.read(fmt_header)
+      patched = contents.sub(
+        "#elif defined(__apple_build_version__) && __apple_build_version__ < 14000029L\n#  define FMT_USE_CONSTEVAL 0  // consteval is broken in Apple clang < 14.",
+        "#elif defined(__apple_build_version__)\n#  define FMT_USE_CONSTEVAL 0  // consteval is broken in Apple clang (fmtlib/fmt#4740)."
+      )
+      File.write(fmt_header, patched) if patched != contents
+    end
   end
 end

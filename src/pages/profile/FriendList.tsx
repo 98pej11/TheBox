@@ -17,6 +17,8 @@ import XIcon from '@/statics/icons/x.svg';
 import SendIcon from '@/statics/icons/send_friend.svg';
 import DeleteIcon from '@/statics/icons/delete_friend.svg';
 import {friendsStore} from '@/stores/friendsStore';
+import {chatStore} from '@/stores/chatStore';
+import {createChatRoom} from '@/apis';
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -48,7 +50,31 @@ export default observer(function FriendList() {
     navigation.navigate('FriendFeed', {id: friend.id});
   };
 
-  const handleSend = (id: number) => {
+  const handleSend = async (id: number) => {
+    try {
+      const newRoomData = await createChatRoom(id);
+      const friend = friendsStore.getFriend(id);
+      chatStore.setSelectedChatRoom({
+        chatRoomId: newRoomData.chatRoomId,
+        roomKey: newRoomData.roomKey,
+        userSummary: {
+          userId: id,
+          firstName: friend?.firstName ?? '',
+          lastName: friend?.lastName ?? '',
+          profileImageUrl: friend?.imageUrl ?? null,
+        },
+        lastMessage: null,
+      });
+      navigation.navigate('ChatRoom');
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const serverMessage = error?.response?.data?.error;
+      console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
+      Alert.alert(
+        '채팅방을 열지 못했습니다',
+        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
+      );
+    }
   };
 
   const handleDelete = (id: number) => {

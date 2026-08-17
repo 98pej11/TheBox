@@ -78,6 +78,10 @@ class ChatStore {
       case 'TYPING':
         this.handleTyping(data);
         break;
+      case 'POKE':
+        this.handlePoke(data);
+        this.handleNotificationMessage(data);
+        break;
       default:
         break;
     }
@@ -159,6 +163,39 @@ class ChatStore {
     }
   };
 
+  // 같은 messageId로 재클릭이 오면 새 말풍선을 추가하지 않고 표시 시각만 갱신한다
+  private handlePoke = (data: any) => {
+    const messageId = Number(data.messageId);
+    if (!messageId) return;
+
+    const userId = Number(data.userId || 0);
+    const isMyMessage = userId === this.currentUserId;
+
+    runInAction(() => {
+      const existing = this.messages.find(m => m.messageId === messageId);
+      if (existing) {
+        existing.updatedAt = this.normalizeTimestamp(data.updatedAt || data.createdAt);
+        return;
+      }
+
+      const message: Message = {
+        messageId,
+        userId,
+        isMyMessage,
+        messageType: 'POKE',
+        originTarget: null,
+        content: null,
+        createdAt: this.normalizeTimestamp(data.createdAt),
+        updatedAt: this.normalizeTimestamp(data.updatedAt || data.createdAt),
+      };
+      this.messages.push(message);
+      this.messages.sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+    });
+  };
+
   private handleMessageReaction = (eventData: any) => {
     const messageId = Number(eventData.messageId);
     const reaction = Number(eventData.reaction);
@@ -213,18 +250,17 @@ class ChatStore {
       roomKey: data.roomKey,
       userId,
       userName,
-      content: data.content,
+      content: data.eventType === 'POKE' ? '콕' : data.content,
       messageId: Number(data.messageId),
       profileUrl,
     });
   };
 
+  // 서버는 +00:00처럼 오프셋을 이미 포함해서 보낸다 — dayjs.utc()가 그대로
+  // 파싱하므로 변형하면 안 된다(과거엔 여기서 'Z'를 덧붙이다가 "...+00:00Z"
+  // 같은 잘못된 문자열을 만들어 Invalid Date가 뜨는 버그가 있었다)
   private normalizeTimestamp(createdAt: string | undefined): string {
-    if (!createdAt) return new Date().toISOString();
-    if (createdAt.includes('T')) {
-      return createdAt.endsWith('Z') ? createdAt : createdAt + 'Z';
-    }
-    return createdAt.replace(' ', 'T') + 'Z';
+    return createdAt || new Date().toISOString();
   }
 
   get currentRoomMessages() {

@@ -16,10 +16,12 @@ import {
   Dimensions,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import * as ImagePicker from 'expo-image-picker';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Message} from '@/types/chat';
+import {getMimeTypeFromPath} from '@/utils/fileUtils';
 
 import {useChatRoom} from '@/hooks/useChatRoom';
 import {ChatHeader} from '@/pages/chat/ChatHeader';
@@ -40,12 +42,15 @@ export default observer(function OneChat() {
 
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [showReactionModal, setShowReactionModal] = useState(false);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
 
   const {
     messageText,
     loading,
     error,
     handleSendMessage,
+    handleSendMedia,
+    handleSendPoke,
     handleMessageTextChange,
     initializeChatRoom,
   } = useChatRoom();
@@ -90,6 +95,43 @@ export default observer(function OneChat() {
     };
   }, []);
 
+  const handleAttachPress = () => {
+    setShowAttachMenu(true);
+  };
+
+  const sendPickedAsset = (asset: ImagePicker.ImagePickerAsset) => {
+    const mimeType = asset.mimeType || getMimeTypeFromPath(asset.uri);
+    handleSendMedia(asset.uri, mimeType);
+  };
+
+  const handlePickFromLibrary = async () => {
+    setShowAttachMenu(false);
+    const {status} = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') return;
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      quality: 0.8,
+    });
+
+    if (result.canceled || result.assets.length === 0) return;
+    sendPickedAsset(result.assets[0]);
+  };
+
+  const handleTakePhoto = async () => {
+    setShowAttachMenu(false);
+    const {status} = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') return;
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      quality: 0.8,
+    });
+
+    if (result.canceled || result.assets.length === 0) return;
+    sendPickedAsset(result.assets[0]);
+  };
+
   const handleMessageLongPress = useCallback((message: Message) => {
     setSelectedMessage(message);
     setShowReactionModal(true);
@@ -106,7 +148,7 @@ export default observer(function OneChat() {
   };
 
   const handleCopy = () => {
-    if (selectedMessage) {
+    if (selectedMessage?.content) {
       Clipboard.setStringAsync(selectedMessage.content);
     }
     setShowReactionModal(false);
@@ -179,6 +221,7 @@ export default observer(function OneChat() {
       <ChatHeader
         chatRoom={chatStore.selectedChatRoom}
         onBackPress={() => navigation.goBack()}
+        onPokePress={handleSendPoke}
       />
 
       <KeyboardAvoidingView
@@ -219,6 +262,7 @@ export default observer(function OneChat() {
           isConnected={chatStore.isConnected}
           onChangeText={handleMessageTextChange}
           onSend={handleSendMessage}
+          onCameraPress={handleAttachPress}
         />
       </KeyboardAvoidingView>
 
@@ -295,6 +339,41 @@ export default observer(function OneChat() {
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>
+      </Modal>
+
+      {/* 첨부 선택(사진첩/카메라) */}
+      <Modal
+        transparent
+        visible={showAttachMenu}
+        animationType="slide"
+        onRequestClose={() => setShowAttachMenu(false)}>
+        <View style={styles.attachOverlay}>
+          <TouchableWithoutFeedback onPress={() => setShowAttachMenu(false)}>
+            <View style={{flex: 1}} />
+          </TouchableWithoutFeedback>
+          <View style={styles.attachSheet}>
+            <View style={styles.attachHandleBar}>
+              <View style={styles.attachHandle} />
+            </View>
+            <TouchableOpacity
+              style={styles.attachOption}
+              onPress={handlePickFromLibrary}>
+              <Text style={styles.attachOptionText}>사진첩</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.attachOption}
+              onPress={handleTakePhoto}>
+              <Text style={styles.attachOptionText}>카메라</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.attachOption, styles.attachCancel]}
+              onPress={() => setShowAttachMenu(false)}>
+              <Text style={[styles.attachOptionText, styles.attachCancelText]}>
+                취소
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       </Modal>
     </View>
   );
@@ -463,5 +542,45 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 15,
     color: '#000',
+  },
+  attachOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+  },
+  attachSheet: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingBottom: 34,
+  },
+  attachHandleBar: {
+    alignItems: 'center',
+    paddingTop: 10,
+    paddingBottom: 4,
+  },
+  attachHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#D1D1D6',
+  },
+  attachOption: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#f0f0f0',
+  },
+  attachOptionText: {
+    fontSize: 16,
+    color: '#000',
+  },
+  attachCancel: {
+    marginTop: 8,
+    borderTopWidth: 0,
+  },
+  attachCancelText: {
+    color: '#999',
+    fontWeight: '600',
   },
 });

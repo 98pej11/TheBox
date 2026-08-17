@@ -16,10 +16,22 @@ export interface PostTagPayload {
 
 export interface FriendAcceptPayload {}
 
-export type NotificationPayload = PostReactionPayload | PostTagPayload | FriendAcceptPayload;
+export interface PokePayload {
+  chatRoomId: number;
+}
+
+export type NotificationPayload =
+  | PostReactionPayload
+  | PostTagPayload
+  | FriendAcceptPayload
+  | PokePayload;
 
 // 알림 eventType 상수
-export type NotificationEventType = 'POST_REACTION' | 'POST_TAG' | 'FRIEND_ACCEPT';
+export type NotificationEventType =
+  | 'POST_REACTION'
+  | 'POST_TAG'
+  | 'FRIEND_ACCEPT'
+  | 'POKE';
 
 // 알림 목록 조회용 타입 (GET /notifications)
 export interface Notification {

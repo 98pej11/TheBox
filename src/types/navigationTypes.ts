@@ -1,8 +1,7 @@
 // types.ts 또는 navigationTypes.ts
 export type RootStackParamList = {
   Home: undefined;
-  Map: undefined;
-  Calendar: undefined;
+  Record: undefined;
   // Details: {id: number};
   // Profile: {username: string};
   Verification: {from: string};
@@ -16,8 +15,9 @@ export type RootStackParamList = {
   ProfileEdit: undefined;
   FriendList: undefined;
   FriendFeed: {id: number};
-  CameraScreen: undefined;
-  NewPost: {photo?: string; video?: string};
+  CameraScreen: {wishlistItemId?: number} | undefined;
+  NewPost: {photo?: string; video?: string; wishlistItemId?: number};
+  Wishlist: undefined;
   AllPosts: undefined;
   PostDetail: {postId: number};
   PostDeleted: undefined;

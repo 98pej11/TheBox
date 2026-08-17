@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef} from 'react';
+import React, {useState, useCallback, useRef} from 'react';
 import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
 import {
@@ -14,7 +14,7 @@ import {
   Animated,
   useColorScheme,
 } from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {getChatRooms} from '@/apis';
@@ -59,9 +59,13 @@ export default observer(function ChatRooms() {
     }
   };
 
-  useEffect(() => {
-    fetchChatRooms();
-  }, []);
+  // 화면이 처음 마운트될 때뿐 아니라, 이미 스택에 있던 화면이 다시 포커스될
+  // 때도(예: 새 채팅방 생성 후 메시지 탭으로 복귀) 목록을 새로 불러온다
+  useFocusEffect(
+    useCallback(() => {
+      fetchChatRooms();
+    }, []),
+  );
 
   const formatTime = (dateString?: string) => {
     if (!dateString) return '';
@@ -137,6 +141,16 @@ export default observer(function ChatRooms() {
     );
   };
 
+  // IMAGE/VIDEO는 content가 URL이라 목록엔 라벨로 대신 보여준다
+  const getLastMessagePreview = (lastMessage: ChatRoomResponse['lastMessage']) => {
+    if (!lastMessage) return '대화를 시작해보세요';
+    const prefix = lastMessage.isMyMessage ? '나: ' : '';
+    if (lastMessage.messageType === 'IMAGE') return `${prefix}사진`;
+    if (lastMessage.messageType === 'VIDEO') return `${prefix}동영상`;
+    if (lastMessage.messageType === 'POKE') return `${prefix}콕`;
+    return `${prefix}${lastMessage.content ?? ''}`;
+  };
+
   // 검색 필터링
   const filteredChatRooms = chatRooms.filter(room => {
     const fullName = `${room.userSummary.lastName} ${room.userSummary.firstName} `;
@@ -181,9 +195,7 @@ export default observer(function ChatRooms() {
           <View style={styles.chatRoomInfo}>
             <Text style={[styles.userName, {color: theme.text}]}>{fullName}</Text>
             <Text style={[styles.lastMessage, {color: theme.textSecondary}]}>
-              {item.lastMessage
-                ? `${item.lastMessage.isMyMessage ? '나: ' : ''}${item.lastMessage.content ?? ''}`
-                : '대화를 시작해보세요'}
+              {getLastMessagePreview(item.lastMessage)}
             </Text>
           </View>
 

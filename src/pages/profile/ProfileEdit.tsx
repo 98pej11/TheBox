@@ -2,7 +2,6 @@ import React, {useState} from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   Image,
   StyleSheet,
@@ -24,13 +23,6 @@ const ProfileEdit = observer(() => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
-  const [nickname, setNickname] = useState(accountStore.loginId || '');
-  const [profileMessage, setProfileMessage] = useState(
-    accountStore.userProfile.profileMessage || '',
-  );
-  const [profileLink, setProfileLink] = useState(
-    accountStore.userProfile.profileLink || '',
-  );
   const [profileImageUri, setProfileImageUri] = useState(
     accountStore.userProfile.profileImageUrl || '',
   );
@@ -59,8 +51,8 @@ const ProfileEdit = observer(() => {
 
   const handleSave = async () => {
     try {
-      await putMyProfile(profileImageUri, profileMessage, profileLink);
-      accountStore.updateProfile(profileImageUri, profileMessage, profileLink);
+      await putMyProfile(profileImageUri, '', '');
+      accountStore.updateProfile(profileImageUri, '', '');
       navigation.goBack();
     } catch (error) {
       console.error('Failed to save profile:', error);
@@ -83,65 +75,6 @@ const ProfileEdit = observer(() => {
           )}
         </TouchableOpacity>
         <Text style={styles.imageText}>사진 수정</Text>
-      </View>
-
-      <View style={styles.form}>
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, {color: theme.text}]}>닉네임</Text>
-          <TextInput
-            value={nickname}
-            onChangeText={setNickname}
-            style={[
-              styles.input,
-              {
-                borderColor: theme.border,
-                color: theme.text,
-                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
-              },
-            ]}
-            placeholder="닉네임을 입력하세요"
-            placeholderTextColor={theme.textSecondary}
-          />
-        </View>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, {color: theme.text}]}>소개글</Text>
-          <TextInput
-            value={profileMessage}
-            onChangeText={setProfileMessage}
-            style={[
-              styles.input,
-              {
-                height: 100,
-                textAlignVertical: 'top',
-                borderColor: theme.border,
-                color: theme.text,
-                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
-              },
-            ]}
-            placeholder="소개글을 입력하세요"
-            placeholderTextColor={theme.textSecondary}
-            multiline
-          />
-        </View>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, {color: theme.text}]}>링크</Text>
-          <TextInput
-            value={profileLink}
-            onChangeText={setProfileLink}
-            style={[
-              styles.input,
-              {
-                borderColor: theme.border,
-                color: theme.text,
-                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
-              },
-            ]}
-            placeholder="링크를 입력하세요"
-            placeholderTextColor={theme.textSecondary}
-          />
-        </View>
       </View>
 
       <TouchableOpacity style={styles.buttonA} onPress={handleSave}>
@@ -187,30 +120,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 10,
     marginBottom: 20,
-  },
-  form: {
-    marginBottom: 30,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  rowLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
-    marginRight: 10,
-    width: 80,
-  },
-  input: {
-    flex: 1,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 5,
-    fontSize: 16,
-    color: '#333',
   },
   buttonA: {
     color: '#fff',
