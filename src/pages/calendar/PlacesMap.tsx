@@ -52,7 +52,7 @@ const PlacesMap = () => {
     const fetchPins = async () => {
       try {
         const response = await getPlaces();
-        setPins(response.data.pins);
+        setPins(response);
       } catch {
         setPins([]);
       }
@@ -108,7 +108,7 @@ const PlacesMap = () => {
     setPostsLoading(true);
     try {
       const response = await getPlacePosts(pin.userId, pin.locationName);
-      setPlacePosts(response.data.posts);
+      setPlacePosts(response);
     } catch {
       setPlacePosts([]);
     } finally {

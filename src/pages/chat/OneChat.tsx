@@ -170,7 +170,8 @@ export default observer(function OneChat() {
   const handleEdit = () => {
     if (selectedMessage) {
       chatStore.setEditTarget(selectedMessage);
-      setMessageText(selectedMessage.content);
+      // POKE 등 content가 없는 메시지 타입 대비
+      setMessageText(selectedMessage.content ?? '');
     }
     setShowReactionModal(false);
     setSelectedMessage(null);

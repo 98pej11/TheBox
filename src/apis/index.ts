@@ -1,8 +1,6 @@
 export {API} from './apiEndpoints';
 
 export type {CalendarPost} from './getCalendarDay';
-export type {PlacePin} from './getPlaces';
-export type {PlacePost} from './getPlacePosts';
 
 export {createChatRoom} from './createChatRoom';
 export {deleteAccount} from './deleteAccount';

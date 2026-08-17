@@ -4,6 +4,7 @@ import {
   View,
   Text,
   TouchableOpacity,
+  SafeAreaView,
   useColorScheme,
 } from 'react-native';
 import {Colors} from '@/styles/colors';
