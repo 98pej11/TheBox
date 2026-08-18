@@ -54,5 +54,5 @@ export {postSignUp} from './postSignUp';
 export {postUpload} from './postUpload';
 export {postWishlistComplete} from './postWishlistComplete';
 export {postWishlistCreate} from './postWishlistCreate';
-export {putFileUpload} from './putFileUpload';
+export {postMediaPresignedUrl} from './postMediaPresignedUrl';
 export {putMyProfile} from './putMyProfile';
