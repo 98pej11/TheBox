@@ -16,6 +16,7 @@ import {getPost, getFriendPost} from '@/apis';
 import MyPostIcon from '@/statics/icons/my_post.svg';
 import MentionPostIcon from '@/statics/icons/mention_post.svg';
 import {accountStore} from '@/stores/accountStore';
+import {normalizeImageUrl} from '@/utils/dateUtils';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 
@@ -84,7 +85,7 @@ export default observer(function PostList({type, userId}: PostListProps) {
         onPress={() => handlePostPress(item)}
         activeOpacity={0.8}>
         <Image
-          source={{uri: item.content.contentUrl}}
+          source={{uri: normalizeImageUrl(item.content.contentUrl)}}
           style={styles.image}
           resizeMode="cover"
         />

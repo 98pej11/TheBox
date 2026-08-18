@@ -18,7 +18,7 @@ import {Colors} from '@/styles/colors';
 import {useRoute, useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
-import {formatPostDateTime} from '@/utils/dateUtils';
+import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import {getPostDetail, deleteSoftPost} from '@/apis';
 import TrashIcon from '@/statics/icons/trash.svg';
 
@@ -191,7 +191,7 @@ export default observer(function PostDetail() {
               <View style={styles.contentContainer}>
                 {!isVideoContent(post.content.contentUrl) ? (
                   <Image
-                    source={{uri: post.content.contentUrl}}
+                    source={{uri: normalizeImageUrl(post.content.contentUrl)}}
                     style={styles.contentImage}
                     resizeMode="cover"
                   />

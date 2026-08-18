@@ -88,3 +88,17 @@ export interface DeleteNotificationResponse {
     isDeleted: boolean;
   };
 }
+
+// 알림 설정 (GET/PATCH /notifications/settings)
+// - chatNotificationEnabled: 채팅 메시지 푸시 알림 on/off
+// - activityNotificationEnabled: 반응/태그/친구수락 알림 푸시를 한 토글로 묶은 on/off
+// - readReceiptsEnabled: 채팅 읽음 표시(isRead) 노출 여부 (상호 옵트인)
+export interface NotificationSettings {
+  chatNotificationEnabled: boolean;
+  activityNotificationEnabled: boolean;
+  readReceiptsEnabled: boolean;
+}
+
+export interface NotificationSettingsResponse {
+  data: NotificationSettings;
+}

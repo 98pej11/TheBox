@@ -93,6 +93,10 @@ export const useChatRoom = () => {
                   ? Number(messageData.reactions[0].reaction)
                   : undefined,
               isRead: Boolean(messageData.isRead),
+              // 이 두 값을 안 읽으면 방을 나갔다 들어왔을 때 삭제된 메시지가
+              // 빈 말풍선으로 되살아나고 "수정됨" 표시도 사라진다
+              isDelete: Boolean(messageData.isDelete),
+              isEdit: Boolean(messageData.isEdit),
               createdAt: normalizeTimestamp(messageData.createdAt),
               updatedAt: messageData.updatedAt
                 ? normalizeTimestamp(messageData.updatedAt)
@@ -128,6 +132,20 @@ export const useChatRoom = () => {
     }
 
     try {
+      // 편집 모드면 새 메시지를 보내지 않고 기존 메시지를 수정한다
+      if (chatStore.editTarget) {
+        const {messageId, content} = chatStore.editTarget;
+        const next = messageText.trim();
+
+        if (next !== content) {
+          websocketStore.sendEdit(messageId, next);
+        }
+
+        chatStore.clearEditTarget();
+        setMessageText('');
+        return;
+      }
+
       if (chatStore.replyTarget) {
         const originType = chatStore.replyTarget.originTarget
           ? chatStore.replyTarget.originTarget.originType

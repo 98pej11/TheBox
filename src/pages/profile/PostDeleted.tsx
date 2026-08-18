@@ -16,6 +16,7 @@ import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
 import {Post, PostsResponse} from '@/types/postTypes';
 import {getPostDeleted, patchPostRestore, deleteHardPost} from '@/apis';
+import {normalizeImageUrl} from '@/utils/dateUtils';
 
 const {width} = Dimensions.get('window');
 
@@ -216,7 +217,7 @@ const PostDeleted = () => {
         activeOpacity={0.8}>
         {hasImage ? (
           <Image
-            source={{uri: item.content.contentUrl}}
+            source={{uri: normalizeImageUrl(item.content.contentUrl)}}
             style={styles.gridImage}
             resizeMode="cover"
           />

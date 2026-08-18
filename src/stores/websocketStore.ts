@@ -155,6 +155,18 @@ class WebSocketStore {
     return this.send({eventType: 'READ', messageIds});
   }
 
+  // 메시지 수정/삭제는 REST 엔드포인트가 아니라 이 소켓으로 처리한다.
+  // 성공하면 방 전체(본인 포함)에 같은 모양으로 브로드캐스트되고,
+  // 거부되면 요청자에게만 {"error": "Cannot edit/delete this message"}가 온다.
+  // 화면 갱신은 브로드캐스트를 받는 시점에만 한다 (낙관적 업데이트 없음).
+  sendEdit(messageId: number, content: string) {
+    return this.send({eventType: 'EDIT', messageId, content});
+  }
+
+  sendDelete(messageId: number) {
+    return this.send({eventType: 'DELETE', messageId});
+  }
+
   disconnect() {
     this.isManualDisconnect = true;
     this.clearReconnectTimeout();

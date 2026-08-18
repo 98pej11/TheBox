@@ -56,6 +56,11 @@ const Menu = () => {
     navigation.navigate('PostDeleted');
   };
 
+  const handleAccountSettings = () => {
+    closeModal();
+    navigation.navigate('AccountSettings');
+  };
+
   return (
     <View style={[styles.header, {backgroundColor: theme.background}]}>
       <View style={styles.leftContainer} />
@@ -76,7 +81,9 @@ const Menu = () => {
         <TouchableWithoutFeedback onPress={closeModal}>
           <View style={styles.modalOverlay}>
             <View style={[styles.modalContent1, {backgroundColor: colorScheme === 'dark' ? 'rgba(30, 30, 30, 0.95)' : 'rgba(255, 255, 255, 0.9)', borderTopColor: theme.border}]}>
-              <TouchableOpacity style={[styles.menuItem, {borderBottomColor: theme.border}]}>
+              <TouchableOpacity
+                style={[styles.menuItem, {borderBottomColor: theme.border}]}
+                onPress={handleAccountSettings}>
                 <UserIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
                 <Text style={[styles.modalText, {color: theme.text}]}>계정 관리</Text>
               </TouchableOpacity>

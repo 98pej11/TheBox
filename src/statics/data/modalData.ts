@@ -1,4 +1,5 @@
 import {friendsStore} from '../../stores/friendsStore';
+import {formatFullName} from '@/utils/nameUtils';
 
 // 친구 데이터 타입 정의
 interface FriendOption {
@@ -19,7 +20,7 @@ export const getModalData = () => {
   const friendOptions: FriendOption[] =
     friendsStore.friendList?.map(friend => ({
       id: friend.id, // 친구의 실제 ID
-      name: friend.lastName + friend.firstName, // 표시될 이름
+      name: formatFullName(friend), // 표시될 이름
     })) || [];
 
   const locationOptions: LocationOption[] = [

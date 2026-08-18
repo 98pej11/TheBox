@@ -4,6 +4,7 @@ import {getFriendList, deleteFriend, getFriendProfile} from '@/apis';
 
 import {UserInfo, UserProfile} from '../types/accountTypes';
 import {Friend, FriendList} from '../types/friendTypes';
+import {formatFullName} from '@/utils/nameUtils';
 
 class FriendsStore {
   friendList: Friend[] = [];
@@ -72,7 +73,7 @@ class FriendsStore {
   getFriendName = (userId: number): string => {
     const friend = this.getFriend(userId);
     if (!friend) return '사용자';
-    return `${friend.lastName} ${friend.firstName}`;
+    return formatFullName(friend);
   };
 
   // 👇 추가: userId로 친구 프로필 이미지 가져오기

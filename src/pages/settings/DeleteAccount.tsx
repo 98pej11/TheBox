@@ -1,0 +1,125 @@
+import React, {useState} from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  Alert,
+  ActivityIndicator,
+  useColorScheme,
+} from 'react-native';
+import {useNavigation, CommonActions} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
+import {RootStackParamList} from '@/types/navigationTypes';
+import {deleteAccount} from '@/apis';
+import {accountStore} from '@/stores/accountStore';
+import {postNotificationStore} from '@/stores/postNotificationStore';
+import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
+import {getSettingsStyles} from './settings.styles';
+import {Colors} from '@/styles/colors';
+
+const CONSEQUENCES = [
+  '프로필과 계정 정보가 비활성화됩니다.',
+  '작성한 게시물과 반응, 친구 관계가 정리됩니다.',
+  '탈퇴한 계정은 복구할 수 없습니다.',
+];
+
+const DeleteAccount = () => {
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const S = getSettingsStyles(colorScheme);
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState('');
+
+  const canSubmit = password.length > 0 && !submitting;
+
+  const performDelete = async () => {
+    setServerError('');
+    setSubmitting(true);
+    try {
+      await deleteAccount(password);
+      // 탈퇴 성공 → 로컬 세션 정리 후 홈으로 초기화
+      postNotificationStore.disconnectSSE();
+      await accountStore.logout();
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{name: 'Home'}],
+        }),
+      );
+    } catch (error: any) {
+      setSubmitting(false);
+      const status = error?.response?.status;
+      const message = error?.response?.data?.message;
+      if (status === 400 || status === 401) {
+        setServerError(message || '비밀번호가 올바르지 않습니다.');
+      } else {
+        setServerError('회원 탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      }
+    }
+  };
+
+  const confirmDelete = () => {
+    if (!canSubmit) {
+      return;
+    }
+    Alert.alert(
+      '정말 탈퇴하시겠어요?',
+      '이 작업은 되돌릴 수 없습니다. 계정과 데이터가 삭제됩니다.',
+      [
+        {text: '취소', style: 'cancel'},
+        {text: '탈퇴하기', style: 'destructive', onPress: performDelete},
+      ],
+    );
+  };
+
+  return (
+    <KeyboardAvoidingWrapper>
+      <ScrollView style={S.container} contentContainerStyle={S.content}>
+        <View style={S.warnBody}>
+          <Text style={S.warnTitle}>회원 탈퇴 전에 확인해 주세요</Text>
+          <View style={S.warnList}>
+            {CONSEQUENCES.map((line, i) => (
+              <View key={i} style={S.warnItem}>
+                <Text style={S.warnBullet}>{'•  '}</Text>
+                <Text style={S.warnText}>{line}</Text>
+              </View>
+            ))}
+          </View>
+
+          <Text style={S.label}>비밀번호 확인</Text>
+          <TextInput
+            style={[S.input, serverError ? S.inputError : null]}
+            placeholder="현재 비밀번호를 입력하세요"
+            placeholderTextColor={theme.placeholder}
+            secureTextEntry
+            value={password}
+            onChangeText={t => {
+              setPassword(t);
+              setServerError('');
+            }}
+          />
+          {serverError ? <Text style={S.errorText}>{serverError}</Text> : null}
+        </View>
+
+        <TouchableOpacity
+          style={[S.destructiveButton, !canSubmit && S.primaryButtonDisabled]}
+          disabled={!canSubmit}
+          activeOpacity={0.8}
+          onPress={confirmDelete}>
+          {submitting ? (
+            <ActivityIndicator color="#FF3B30" />
+          ) : (
+            <Text style={S.destructiveButtonText}>회원 탈퇴</Text>
+          )}
+        </TouchableOpacity>
+      </ScrollView>
+    </KeyboardAvoidingWrapper>
+  );
+};
+
+export default DeleteAccount;

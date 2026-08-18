@@ -10,6 +10,7 @@ import {
   useColorScheme,
 } from 'react-native';
 import {Colors} from '@/styles/colors';
+import {toFileUri} from '@/utils/fileUtils';
 
 interface ImageCropperProps {
   photo?: string;
@@ -295,7 +296,7 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
         ]}
         {...panResponder.panHandlers}>
         <Animated.Image
-          source={{uri: 'file://' + photo}}
+          source={{uri: toFileUri(photo)}}
           style={[
             {
               width: '100%',

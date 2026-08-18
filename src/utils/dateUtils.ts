@@ -76,3 +76,7 @@ export const formatPostDateTime = (utcString: string): {date: string; time: stri
 
 // 캘린더 API에 보낼 타임존 문자열
 export const getUserTimezone = (): string => userTz;
+
+// CloudFront URL의 이중 슬래시 제거 (백엔드 버그 워크어라운드)
+export const normalizeImageUrl = (url: string): string =>
+  url.replace(/([^:])\/\//g, '$1/');
