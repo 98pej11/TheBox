@@ -19,6 +19,7 @@ import {getCalendarDay, CalendarPost} from '@/apis';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
+import {formatFullName} from '@/utils/nameUtils';
 
 const {width: SCREEN_WIDTH, height: SCREEN_HEIGHT} = Dimensions.get('window');
 
@@ -37,9 +38,9 @@ const PostCard = observer(function PostCard({post}: {post: CalendarPost}) {
     : friend?.imageUrl;
 
   const userName = isOwnPost
-    ? `${accountStore.userInfo.lastName} ${accountStore.userInfo.firstName}`.trim()
+    ? formatFullName(accountStore.userInfo)
     : friend
-    ? `${friend.lastName} ${friend.firstName}`.trim()
+    ? formatFullName(friend)
     : `user ${post.userId}`;
 
   const handleUserPress = () => {

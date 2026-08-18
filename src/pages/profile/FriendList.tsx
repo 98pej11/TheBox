@@ -24,6 +24,7 @@ import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Friend} from '@/types/friendTypes';
+import {formatFullName} from '@/utils/nameUtils';
 
 export default observer(function FriendList() {
   const [searchText, setSearchText] = useState('');
@@ -40,7 +41,7 @@ export default observer(function FriendList() {
   const filteredFriends = searchText === ''
     ? friendsStore.friendList
     : friendsStore.friendList.filter(friend =>
-        `${friend.lastName} ${friend.firstName}`
+        formatFullName(friend)
           .toLowerCase()
           .includes(searchText.toLowerCase()),
       );
@@ -96,7 +97,7 @@ export default observer(function FriendList() {
         onPress={() => handleFriendPress(item)}>
         <Image source={{uri: item.imageUrl}} style={styles.profileImage} />
         <Text style={[styles.friendName, {color: theme.text}]}>
-          {item.lastName} {item.firstName}
+          {formatFullName(item)}
         </Text>
       </TouchableOpacity>
       <View style={styles.actionButtons}>

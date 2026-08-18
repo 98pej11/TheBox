@@ -30,6 +30,7 @@ import Footer from '@/components/Footer';
 import {ChatRoomResponse} from '@/types/chat';
 import {chatStore} from '@/stores/chatStore';
 import {Colors} from '@/styles/colors';
+import {formatFullName} from '@/utils/nameUtils';
 
 export default observer(function ChatRooms() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -153,13 +154,13 @@ export default observer(function ChatRooms() {
 
   // 검색 필터링
   const filteredChatRooms = chatRooms.filter(room => {
-    const fullName = `${room.userSummary.lastName} ${room.userSummary.firstName} `;
+    const fullName = formatFullName(room.userSummary);
     return fullName.toLowerCase().includes(searchText.toLowerCase());
   });
 
   // 채팅룸 아이템 렌더링
   const renderChatRoomItem = ({item}: {item: ChatRoomResponse}) => {
-    const fullName = `${item.userSummary.lastName} ${item.userSummary.firstName}`;
+    const fullName = formatFullName(item.userSummary);
     const firstNameInitial = item.userSummary.firstName.charAt(0).toUpperCase();
 
     return (

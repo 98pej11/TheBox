@@ -19,6 +19,7 @@ import {friendsStore} from '@/stores/friendsStore';
 import {chatStore} from '@/stores/chatStore';
 import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
+import {formatFullName} from '@/utils/nameUtils';
 
 interface ProfileProps {
   isOwnProfile: boolean;
@@ -79,7 +80,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
       <View style={styles.totalBox}>
         <View>
           <Text style={[styles.nickname, {color: theme.text}]}>
-            {userInfo.lastName} {userInfo.firstName}
+            {formatFullName(userInfo)}
           </Text>
         </View>
         <View style={[styles.profileBox, {backgroundColor: theme.background}]}>
