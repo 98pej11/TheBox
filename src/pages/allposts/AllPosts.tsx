@@ -70,11 +70,8 @@ export default observer(function AllPosts() {
 
   const feed = postStore.feed;
   const members = feed?.members ?? [];
-  // 뷰어가 24시간 내 미게시면 친구 카드를 게이팅(블러). 로딩 중엔 게이팅 안 함
-  const viewerGated = feed ? !feed.viewer.hasPosted : false;
 
   // 호출 시점 기준 24시간 롤링 — 창이 밀리므로 화면에 들어올 때마다 재조회
-  // (게시 직후 돌아왔을 때 viewer.hasPosted를 갱신해 게이팅을 푸는 역할도 함)
   useFocusEffect(
     useCallback(() => {
       postStore.fetchFeed();
@@ -114,11 +111,6 @@ export default observer(function AllPosts() {
     }
   }, [selectedUserId, pages.length, pageHeight]);
 
-  const goToCamera = useCallback(
-    () => navigation.navigate('CameraScreen'),
-    [navigation],
-  );
-
   const renderPage = useCallback(
     ({item}: {item: FeedPage}) => {
       const color = colorByUserId.get(item.member.userId) ?? PIN_COLORS[0];
@@ -143,8 +135,6 @@ export default observer(function AllPosts() {
           userColor={color}
           userName={userName}
           profileImageUrl={item.member.profileImageUrl}
-          locked={viewerGated}
-          onLockedPress={goToCamera}
           commentText={comments.commentTexts[item.post.id] || ''}
           onCommentChange={text => comments.handleCommentChange(item.post.id, text)}
           onSendComment={() => comments.handleSendComment(item.post.id)}
@@ -160,7 +150,7 @@ export default observer(function AllPosts() {
         />
       );
     },
-    [colorByUserId, pageHeight, viewerGated, goToCamera, theme, comments, emojiReactions],
+    [colorByUserId, pageHeight, theme, comments, emojiReactions],
   );
 
   const keyExtractor = useCallback(
@@ -194,18 +184,6 @@ export default observer(function AllPosts() {
           친구 {feed.totalMemberCount}명 중 {feed.postedMemberCount}명이 최근
           24시간 내 게시했어요
         </Text>
-      )}
-
-      {/* BeReal식 게이팅 배너 */}
-      {viewerGated && (
-        <TouchableOpacity
-          style={styles.gateBanner}
-          activeOpacity={0.85}
-          onPress={goToCamera}>
-          <Text style={styles.gateBannerText}>
-            🔒 게시물을 올리면 친구들의 소식을 볼 수 있어요
-          </Text>
-        </TouchableOpacity>
       )}
 
       {/* 사용자 필터 칩 — 본인 제외 친구 전원 */}
@@ -425,20 +403,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     paddingHorizontal: 20,
     paddingTop: 10,
-  },
-  gateBanner: {
-    marginHorizontal: 20,
-    marginTop: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: 'rgba(0,0,0,0.06)',
-  },
-  gateBannerText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#333',
-    textAlign: 'center',
   },
   chipWrapper: {
     marginTop: 12,

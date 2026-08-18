@@ -87,11 +87,29 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
           {hasProfileImage ? (
             <Image
               source={{uri: userProfile.profileImageUrl}}
-              style={styles.profileImage}
+              style={[
+                styles.profileImage,
+                // 다크모드에서 이미지 로딩 전/실패 시에도 원형 영역이 보이도록 배경·테두리
+                {
+                  backgroundColor: colorScheme === 'dark' ? '#333' : '#F5F5F5',
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                },
+              ]}
             />
           ) : (
-            <View style={styles.defaultProfileContainer}>
-              <Text style={styles.defaultProfileText}>no profile</Text>
+            <View
+              style={[
+                styles.defaultProfileContainer,
+                {
+                  backgroundColor: colorScheme === 'dark' ? '#333' : '#F5F5F5',
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                },
+              ]}>
+              <Text style={[styles.defaultProfileText, {color: theme.textSecondary}]}>
+                no profile
+              </Text>
             </View>
           )}
         </View>

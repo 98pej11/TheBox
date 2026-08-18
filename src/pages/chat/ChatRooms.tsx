@@ -117,7 +117,7 @@ export default observer(function ChatRooms() {
           style={[styles.swipeAction, styles.pinAction]}
           onPress={() => handlePin(chatRoom)}>
           <Text style={styles.swipeActionIcon}>
-            <PinIcon color="#666" />
+            <PinIcon color={theme.textSecondary} />
           </Text>
         </TouchableOpacity>
 
@@ -126,7 +126,7 @@ export default observer(function ChatRooms() {
           style={[styles.swipeAction, styles.muteAction]}
           onPress={() => handleMute(chatRoom)}>
           <Text style={styles.swipeActionIcon}>
-            <DisableBellIcon color="#666" />
+            <DisableBellIcon color={theme.textSecondary} />
           </Text>
         </TouchableOpacity>
 

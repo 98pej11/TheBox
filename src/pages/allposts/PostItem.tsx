@@ -31,9 +31,6 @@ interface PostItemProps {
   userColor: UserColor;
   userName: string;
   profileImageUrl?: string | null;
-  // BeReal식 게이팅 — 뷰어가 24시간 내 미게시 시 친구 카드를 가림
-  locked?: boolean;
-  onLockedPress?: () => void;
   commentText: string;
   onCommentChange: (text: string) => void;
   onSendComment: () => void;
@@ -48,8 +45,6 @@ const PostItem: React.FC<PostItemProps> = ({
   userColor,
   userName,
   profileImageUrl,
-  locked = false,
-  onLockedPress,
   commentText,
   onCommentChange,
   onSendComment,
@@ -73,8 +68,6 @@ const PostItem: React.FC<PostItemProps> = ({
             source={{uri: normalizeImageUrl(post.contentUrl)}}
             style={styles.image}
             resizeMode="cover"
-            // 게이팅 시 이미지를 강하게 축소·흐릿하게 (expo-blur 미사용 → blurRadius)
-            blurRadius={locked ? 25 : 0}
           />
         ) : (
           <View style={[styles.image, {backgroundColor: theme.inputBackground}]} />
@@ -100,8 +93,8 @@ const PostItem: React.FC<PostItemProps> = ({
           </View>
         </View>
 
-        {/* 텍스트 + 위치 오버레이 — 하단 (게이팅 시 숨김) */}
-        {!locked && (hasText || hasLocation) && (
+        {/* 텍스트 + 위치 오버레이 — 하단 */}
+        {(hasText || hasLocation) && (
           <View style={styles.bottomOverlay}>
             {hasText && (
               <Text style={styles.postText} numberOfLines={2}>
@@ -113,23 +106,9 @@ const PostItem: React.FC<PostItemProps> = ({
             )}
           </View>
         )}
-
-        {/* 게이팅 스크림 — 게시물을 올려야 친구 소식이 보임 */}
-        {locked && (
-          <TouchableOpacity
-            style={styles.lockOverlay}
-            activeOpacity={0.9}
-            onPress={onLockedPress}>
-            <Text style={styles.lockEmoji}>🔒</Text>
-            <Text style={styles.lockTitle}>게시물을 올리면 볼 수 있어요</Text>
-            <Text style={styles.lockSubtitle}>
-              나도 오늘의 순간을 올리고 친구 소식을 확인하세요
-            </Text>
-          </TouchableOpacity>
-        )}
       </View>
 
-      {/* 인터랙션 바 (게이팅 시 비활성) */}
+      {/* 인터랙션 바 */}
       <View
         style={[
           styles.interactionRow,
@@ -137,10 +116,8 @@ const PostItem: React.FC<PostItemProps> = ({
             height: INTERACTION_HEIGHT,
             backgroundColor: theme.background,
             borderTopColor: theme.border,
-            opacity: locked ? 0.4 : 1,
           },
-        ]}
-        pointerEvents={locked ? 'none' : 'auto'}>
+        ]}>
         <TouchableOpacity
           ref={emojiButtonRef}
           onPress={onEmojiButtonPress}
@@ -240,30 +217,6 @@ const styles = StyleSheet.create({
   locationText: {
     fontSize: 12,
     color: 'rgba(255,255,255,0.85)',
-  },
-  lockOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-    gap: 8,
-  },
-  lockEmoji: {
-    fontSize: 40,
-    marginBottom: 4,
-  },
-  lockTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#fff',
-    textAlign: 'center',
-  },
-  lockSubtitle: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.85)',
-    textAlign: 'center',
-    lineHeight: 18,
   },
   interactionRow: {
     flexDirection: 'row',
