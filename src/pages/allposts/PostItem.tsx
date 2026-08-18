@@ -17,6 +17,8 @@ import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
 import SendIcon from '@/statics/icons/Feed/send.svg';
 
 const INTERACTION_HEIGHT = 64;
+// 사진을 화면 끝까지 붙이지 않고 양옆에 여백을 준다 (카드처럼 보이게)
+const CARD_MARGIN = 12;
 
 interface UserColor {
   bg: string;
@@ -175,8 +177,11 @@ const PostItem: React.FC<PostItemProps> = ({
 
 const styles = StyleSheet.create({
   imageArea: {
-    width: '100%',
     position: 'relative',
+    marginHorizontal: CARD_MARGIN,
+    borderRadius: 20,
+    // 라운드 밖으로 삐져나오는 이미지·오버레이를 잘라낸다
+    overflow: 'hidden',
   },
   image: {
     width: '100%',

@@ -28,6 +28,7 @@ import {useComments} from '@/hooks/useComments';
 import {useEmojiReactions} from '@/hooks/useEmojiReactions';
 import {Colors} from '@/styles/colors';
 import {normalizeImageUrl} from '@/utils/dateUtils';
+import {formatFullName} from '@/utils/nameUtils';
 
 const EMOJI_OPTIONS = [
   {emoji: '❤️', iconType: 1},
@@ -38,6 +39,9 @@ const EMOJI_OPTIONS = [
   {emoji: '🥲', iconType: 6},
 ];
 
+// 하단 Footer(position:absolute)가 가리는 높이 — RecordHub/PlacesMap과 동일한 값
+const FOOTER_HEIGHT = 80;
+
 const PIN_COLORS = [
   {bg: '#A8D8B9', text: '#2E5339'},
   {bg: '#A8C8E8', text: '#28425E'},
@@ -46,10 +50,6 @@ const PIN_COLORS = [
   {bg: '#F2B8C6', text: '#6E2B3D'},
   {bg: '#B8DEDE', text: '#2C5454'},
 ];
-
-// 앱 전체가 '성 이름' 순으로 표시한다 (FriendList, ChatRooms 등과 동일)
-const toFullName = (member: FeedMember) =>
-  `${member.lastName ?? ''} ${member.firstName ?? ''}`.trim();
 
 // 페이징 피드의 한 페이지 — 실제 카드 또는 (미게시 친구) 빈 자리
 type FeedPage =
@@ -122,7 +122,7 @@ export default observer(function AllPosts() {
   const renderPage = useCallback(
     ({item}: {item: FeedPage}) => {
       const color = colorByUserId.get(item.member.userId) ?? PIN_COLORS[0];
-      const userName = toFullName(item.member);
+      const userName = formatFullName(item.member);
 
       if (item.type === 'empty') {
         return (
@@ -239,7 +239,7 @@ export default observer(function AllPosts() {
                       fontWeight: isActive ? '600' : '500',
                     },
                   ]}>
-                  {toFullName(member)}
+                  {formatFullName(member)}
                 </Text>
               </TouchableOpacity>
             );
@@ -248,8 +248,11 @@ export default observer(function AllPosts() {
       )}
 
       {/* 페이징 피드 */}
+      {/* Footer가 position:absolute라 marginBottom으로 자리를 비워야 한다.
+          안 그러면 onLayout이 Footer에 가려지는 높이까지 재서 카드 하단
+          (댓글 입력줄)이 Footer 밑에 숨는다 — RecordHub와 같은 방식 */}
       <View
-        style={{flex: 1}}
+        style={styles.feedArea}
         onLayout={e => {
           const h = e.nativeEvent.layout.height;
           if (h > 0) setPageHeight(h);
@@ -393,6 +396,10 @@ const EmptyMemberPage: React.FC<EmptyMemberPageProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  feedArea: {
+    flex: 1,
+    marginBottom: FOOTER_HEIGHT,
   },
   header: {
     flexDirection: 'row',
