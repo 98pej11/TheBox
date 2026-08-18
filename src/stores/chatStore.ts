@@ -1,6 +1,13 @@
+import {Alert} from 'react-native';
 import {makeAutoObservable, runInAction} from 'mobx';
 import {ChatRoomResponse, Message} from '@/types/chat';
 import {accountStore} from '@/stores/accountStore';
+
+// 서버가 eventType 없이 {"error": "..."} 프레임으로 돌려주는 실패 사유 → 사용자 문구
+const ERROR_MESSAGES: Record<string, string> = {
+  'Cannot edit this message': '이 메시지는 수정할 수 없습니다.',
+  'Cannot delete this message': '이 메시지는 삭제할 수 없습니다.',
+};
 
 class ChatStore {
   selectedChatRoom: ChatRoomResponse | null = null;
@@ -58,10 +65,11 @@ class ChatStore {
   };
 
   handleWebSocketMessage = (data: any) => {
-    // 처리 실패 시 서버는 eventType 없이 {"error": "..."} 프레임만 보낸다
+    // 처리 실패 시 서버는 eventType 없이 {"error": "..."} 프레임만 보낸다.
+    // 브로드캐스트가 없으므로 알리지 않으면 화면이 그대로라 먹통처럼 보인다.
     if (!data?.eventType) {
       if (data?.error) {
-        console.warn('WebSocket error frame:', data.error);
+        this.handleErrorFrame(String(data.error));
       }
       return;
     }
@@ -219,7 +227,19 @@ class ChatStore {
     });
   };
 
-  // 서버가 EDIT 브로드캐스트를 보내주면 본문을 갈아끼운다 (스펙 확정 전)
+  // 수정/삭제 등이 거부되면 요청자에게만 error 프레임이 온다 — 알리고 편집 모드를 푼다
+  private handleErrorFrame = (error: string) => {
+    Alert.alert('알림', ERROR_MESSAGES[error] ?? '요청을 처리하지 못했습니다.');
+
+    // 수정이 거부됐는데 입력창이 편집 모드로 남아 있으면 계속 재전송하게 된다
+    if (error === 'Cannot edit this message') {
+      runInAction(() => {
+        this.editTarget = null;
+      });
+    }
+  };
+
+  // 서버가 EDIT 브로드캐스트를 보내주면 본문을 갈아끼운다
   private handleMessageEdit = (eventData: any) => {
     const messageId = Number(eventData.messageId);
     if (!messageId) return;
@@ -228,7 +248,9 @@ class ChatStore {
       const message = this.messages.find(m => m.messageId === messageId);
       if (message) {
         message.content = String(eventData.content ?? message.content);
-        message.editedAt = eventData.editedAt ?? new Date().toISOString();
+        // 서버 EDIT 브로드캐스트는 {eventType, messageId, content}뿐 —
+        // 수정 시각은 안 주고, 목록 조회 시 isEdit(boolean)으로만 내려온다
+        message.isEdit = true;
       }
       // 수정 중이던 메시지가 반영됐으면 편집 모드 해제
       if (this.editTarget?.messageId === messageId) {
@@ -237,7 +259,7 @@ class ChatStore {
     });
   };
 
-  // 서버가 DELETE 브로드캐스트를 보내주면 tombstone으로 남긴다 (스펙 확정 전)
+  // 서버가 DELETE 브로드캐스트를 보내주면 tombstone으로 남긴다
   private handleMessageDelete = (eventData: any) => {
     const messageId = Number(eventData.messageId);
     if (!messageId) return;

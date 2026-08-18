@@ -93,6 +93,10 @@ export const useChatRoom = () => {
                   ? Number(messageData.reactions[0].reaction)
                   : undefined,
               isRead: Boolean(messageData.isRead),
+              // 이 두 값을 안 읽으면 방을 나갔다 들어왔을 때 삭제된 메시지가
+              // 빈 말풍선으로 되살아나고 "수정됨" 표시도 사라진다
+              isDelete: Boolean(messageData.isDelete),
+              isEdit: Boolean(messageData.isEdit),
               createdAt: normalizeTimestamp(messageData.createdAt),
               updatedAt: messageData.updatedAt
                 ? normalizeTimestamp(messageData.updatedAt)

@@ -155,9 +155,10 @@ class WebSocketStore {
     return this.send({eventType: 'READ', messageIds});
   }
 
-  // ⚠️ 아래 두 이벤트는 서버 미구현 상태 (2026-07-31 기준)
-  // REST/소켓 어디에도 메시지 수정·삭제 스펙이 없어 페이로드는 제안안이다.
-  // 서버가 모르는 eventType은 무시하므로 호출해도 부작용은 없다.
+  // 메시지 수정/삭제는 REST 엔드포인트가 아니라 이 소켓으로 처리한다.
+  // 성공하면 방 전체(본인 포함)에 같은 모양으로 브로드캐스트되고,
+  // 거부되면 요청자에게만 {"error": "Cannot edit/delete this message"}가 온다.
+  // 화면 갱신은 브로드캐스트를 받는 시점에만 한다 (낙관적 업데이트 없음).
   sendEdit(messageId: number, content: string) {
     return this.send({eventType: 'EDIT', messageId, content});
   }

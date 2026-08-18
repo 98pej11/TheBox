@@ -1,9 +1,19 @@
 import React from 'react';
-import {View, Text, Image, StyleSheet, Animated} from 'react-native';
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  Animated,
+  useColorScheme,
+} from 'react-native';
 import {observer} from 'mobx-react-lite';
 import {chatStore} from '@/stores/chatStore';
+import {Colors} from '@/styles/colors';
 
 export const ChatTypingIndicator: React.FC = observer(() => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const dotAnim1 = React.useRef(new Animated.Value(0)).current;
   const dotAnim2 = React.useRef(new Animated.Value(0)).current;
   const dotAnim3 = React.useRef(new Animated.Value(0)).current;
@@ -63,7 +73,7 @@ export const ChatTypingIndicator: React.FC = observer(() => {
     chatStore.selectedChatRoom?.userSummary.profileImageUrl;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.contentContainer}>
         {/* 👇 프로필 이미지 추가 */}
         <View style={styles.profileContainer}>
@@ -73,8 +83,13 @@ export const ChatTypingIndicator: React.FC = observer(() => {
               style={styles.profileImage}
             />
           ) : (
-            <View style={styles.defaultProfile}>
-              <Text style={styles.profileInitial}>
+            <View
+              style={[
+                styles.defaultProfile,
+                {backgroundColor: theme.inputBackground},
+              ]}>
+              <Text
+                style={[styles.profileInitial, {color: theme.textSecondary}]}>
                 {userName.charAt(0).toUpperCase()}
               </Text>
             </View>
@@ -86,40 +101,36 @@ export const ChatTypingIndicator: React.FC = observer(() => {
             <Animated.View
               style={[
                 styles.dot,
-                {
-                  opacity: dotAnim1,
-                },
+                {opacity: dotAnim1, backgroundColor: theme.textSecondary},
               ]}
             />
             <Animated.View
               style={[
                 styles.dot,
-                {
-                  opacity: dotAnim2,
-                },
+                {opacity: dotAnim2, backgroundColor: theme.textSecondary},
               ]}
             />
             <Animated.View
               style={[
                 styles.dot,
-                {
-                  opacity: dotAnim3,
-                },
+                {opacity: dotAnim3, backgroundColor: theme.textSecondary},
               ]}
             />
           </View>
-          <Text style={styles.typingText}>{userName}님이 입력 중</Text>
+          <Text style={[styles.typingText, {color: theme.textSecondary}]}>
+            {userName}님이 입력 중
+          </Text>
         </View>
       </View>
     </View>
   );
 });
 
+// 색상은 theme에서 런타임으로 주입한다 — 여기엔 레이아웃만 둔다
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 15,
     paddingVertical: 10,
-    backgroundColor: '#f8f8f8',
   },
   contentContainer: {
     flexDirection: 'row',

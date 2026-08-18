@@ -7,9 +7,11 @@ import {
   StyleSheet,
   TouchableOpacity,
   Dimensions,
+  useColorScheme,
 } from 'react-native';
 import {Video, ResizeMode} from 'expo-av';
 import {Message, ChatRoomResponse} from '@/types/chat';
+import {Colors} from '@/styles/colors';
 
 interface ChatMessageProps {
   item: Message;
@@ -30,9 +32,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   chatRoom,
   onLongPress,
 }) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
   const isMyMessage = item.isMyMessage;
   const isDeleted = item.isDelete === true;
-  const isEdited = !isDeleted && !!item.editedAt;
+  const isEdited = !isDeleted && item.isEdit === true;
 
   const isReplyToText =
     item.originTarget !== null && item.originTarget.originType === 'TEXT';
@@ -54,12 +59,15 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       <View
         style={[
           styles.replyTargetOutside,
+          {backgroundColor: theme.inputBackground},
           isMyMessage
             ? styles.replyTargetOutsideRight
             : styles.replyTargetOutsideLeft,
         ]}>
         <View style={styles.replyBarOutside} />
-        <Text style={styles.replyTextOutside} numberOfLines={1}>
+        <Text
+          style={[styles.replyTextOutside, {color: theme.textSecondary}]}
+          numberOfLines={1}>
           {item.originTarget?.originContent || '원본 메시지'}
         </Text>
       </View>
@@ -77,12 +85,18 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             ? styles.postTargetOutsideRight
             : styles.postTargetOutsideLeft,
         ]}>
-        <View style={styles.postIconWrapperOutside}>
+        <View
+          style={[
+            styles.postIconWrapperOutside,
+            {backgroundColor: theme.background},
+          ]}>
           <Text style={styles.postIconOutside}>📄</Text>
         </View>
         <View style={styles.postContentOutside}>
           <Text style={styles.postLabelOutside}>포스트</Text>
-          <Text style={styles.postTextOutside} numberOfLines={1}>
+          <Text
+            style={[styles.postTextOutside, {color: theme.textSecondary}]}
+            numberOfLines={1}>
             {item.originTarget?.originContent || '포스트 내용'}
           </Text>
         </View>
@@ -101,7 +115,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     <>
       {showDateSeparator && (
         <View style={styles.dateSeparatorContainer}>
-          <Text style={styles.dateSeparatorText}>
+          <Text
+            style={[
+              styles.dateSeparatorText,
+              {backgroundColor: theme.inputBackground, color: theme.textSecondary},
+            ]}>
             {formatDate(item.createdAt)}
           </Text>
         </View>
@@ -122,8 +140,13 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 style={styles.messageProfileImage}
               />
             ) : (
-              <View style={styles.defaultMessageProfile}>
-                <Text style={styles.profileInitial}>
+              <View
+                style={[
+                  styles.defaultMessageProfile,
+                  {backgroundColor: theme.inputBackground},
+                ]}>
+                <Text
+                  style={[styles.profileInitial, {color: theme.textSecondary}]}>
                   {chatRoom?.userSummary.firstName?.charAt(0).toUpperCase() ||
                     'U'}
                 </Text>
@@ -149,7 +172,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 : styles.bubbleTimeWrapperLeft,
             ]}>
             {isMyMessage && (
-              <Text style={[styles.timeText, styles.timeLeftOfBubble]}>
+              <Text
+                style={[
+                  styles.timeText,
+                  styles.timeLeftOfBubble,
+                  {color: theme.textSecondary},
+                ]}>
                 {formatTime(displayTime)}
               </Text>
             )}
@@ -170,20 +198,30 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   ? styles.mediaBubble
                   : styles.messageBubble,
                 isDeleted
-                  ? styles.deletedBubble
+                  ? [styles.deletedBubble, {borderColor: theme.border}]
                   : isMyMessage
                   ? styles.myMessageBubble
-                  : styles.otherMessageBubble,
+                  : [
+                      styles.otherMessageBubble,
+                      {backgroundColor: theme.inputBackground},
+                    ],
               ]}>
               {isDeleted ? (
-                <Text style={[styles.messageText, styles.deletedText]}>
+                <Text
+                  style={[
+                    styles.messageText,
+                    styles.deletedText,
+                    {color: theme.textSecondary},
+                  ]}>
                   삭제된 메시지입니다
                 </Text>
               ) : isPoke ? (
                 <Text
                   style={[
                     styles.pokeText,
-                    isMyMessage ? styles.myMessageText : styles.otherMessageText,
+                    isMyMessage
+                      ? styles.myMessageText
+                      : {color: theme.text},
                   ]}>
                   콕
                 </Text>
@@ -204,7 +242,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 <Text
                   style={[
                     styles.messageText,
-                    isMyMessage ? styles.myMessageText : styles.otherMessageText,
+                    isMyMessage
+                      ? styles.myMessageText
+                      : {color: theme.text},
                   ]}>
                   {item.content}
                 </Text>
@@ -214,7 +254,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 !isDeleted &&
                 item.reaction !== undefined &&
                 item.reaction !== null && (
-                  <View style={styles.reactionContainer}>
+                  <View
+                    style={[
+                      styles.reactionContainer,
+                      {backgroundColor: theme.cardBackground},
+                    ]}>
                     <Text style={styles.reactionEmoji}>
                       {EMOJI_OPTIONS[item.reaction - 1] || '❤️'}
                     </Text>
@@ -222,10 +266,19 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 )}
             </TouchableOpacity>
 
-            {isEdited && <Text style={styles.editedMark}>수정됨</Text>}
+            {isEdited && (
+              <Text style={[styles.editedMark, {color: theme.textSecondary}]}>
+                수정됨
+              </Text>
+            )}
 
             {!isMyMessage && (
-              <Text style={[styles.timeText, styles.timeRightOfBubble]}>
+              <Text
+                style={[
+                  styles.timeText,
+                  styles.timeRightOfBubble,
+                  {color: theme.textSecondary},
+                ]}>
                 {formatTime(displayTime)}
               </Text>
             )}
@@ -236,6 +289,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   );
 };
 
+// 색상은 theme에서 런타임 주입 — 브랜드 퍼플(#8426ee)과 내 말풍선 글자(#fff)만 고정
 const styles = StyleSheet.create({
   dateSeparatorContainer: {
     alignItems: 'center',
@@ -243,8 +297,6 @@ const styles = StyleSheet.create({
   },
   dateSeparatorText: {
     fontSize: 12,
-    color: '#999',
-    backgroundColor: '#f0f0f0',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
@@ -273,14 +325,12 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#E0E0E0',
     justifyContent: 'center',
     alignItems: 'center',
   },
   profileInitial: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#666',
   },
   messageContentWrapper: {},
   replyTargetWrapper: {
@@ -310,7 +360,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 5,
   },
   otherMessageBubble: {
-    backgroundColor: '#E5E5EA',
     borderBottomLeftRadius: 5,
   },
   mediaBubble: {
@@ -342,27 +391,22 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   otherMessageText: {
-    color: '#000',
   },
   deletedBubble: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#ddd',
   },
   deletedText: {
-    color: '#999',
     fontStyle: 'italic',
   },
   editedMark: {
     fontSize: 10,
-    color: '#999',
     marginLeft: 6,
     marginRight: 6,
     alignSelf: 'flex-end',
   },
   timeText: {
     fontSize: 10,
-    color: '#999',
   },
   timeLeftOfBubble: {
     marginRight: 6,
@@ -374,7 +418,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -15,
     right: 8,
-    backgroundColor: '#fff',
     borderRadius: 20,
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -385,7 +428,6 @@ const styles = StyleSheet.create({
   replyTargetOutside: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f0f0f0',
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 10,
@@ -406,7 +448,6 @@ const styles = StyleSheet.create({
   },
   replyTextOutside: {
     fontSize: 12,
-    color: '#666',
     flexWrap: 'wrap',
     minWidth: 20,
   },
@@ -429,7 +470,6 @@ const styles = StyleSheet.create({
   postIconWrapperOutside: {
     width: 24,
     height: 24,
-    backgroundColor: '#fff',
     borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',
@@ -449,6 +489,5 @@ const styles = StyleSheet.create({
   },
   postTextOutside: {
     fontSize: 11,
-    color: '#666',
   },
 });
