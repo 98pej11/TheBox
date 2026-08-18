@@ -2,6 +2,12 @@
 // USE_DUMMY_DATA를 false로 바꾸면 더미 데이터 비활성화
 export const USE_DUMMY_DATA = true;
 
+// ⚠️ 개발용 로그인 우회 — 계정 없이 UI만 보려고 쓰는 스위치.
+// true면 저장된 토큰이 없어도 로그인된 것처럼 취급해 메인 화면으로 진입한다.
+// 실제 API는 토큰이 가짜라 401이 나므로 USE_DUMMY_DATA와 같이 켜야 화면이 채워진다.
+// 커밋/배포 전 반드시 false로 되돌릴 것.
+export const SKIP_LOGIN = true;
+
 const DUMMY_PROFILE_IMAGES = [
   'https://i.pravatar.cc/150?img=1',
   'https://i.pravatar.cc/150?img=2',
@@ -819,6 +825,89 @@ export const DUMMY_WISHLIST = [
     createdAt: '2026-07-01T18:00:00+00:00',
   },
 ];
+
+// ─── 24시간 롤링 피드 (GET /posts/feed) ───
+
+// members에는 본인 제외 친구 전원이 들어간다 —
+// 올린 친구가 lastPostedAt 내림차순으로 앞, 안 올린 친구(posts: [])가 뒤.
+export const DUMMY_FEED = {
+  postedMemberCount: 2,
+  totalMemberCount: 4,
+  viewer: {hasPosted: true},
+  members: [
+    {
+      userId: 2,
+      firstName: '수진',
+      lastName: '김',
+      profileImageUrl: DUMMY_PROFILE_IMAGES[1],
+      lastPostedAt: '2026-08-18T09:40:00+09:00',
+      posts: [
+        {
+          id: 101,
+          contentType: 'image/jpeg',
+          contentUrl: DUMMY_CONTENT_IMAGES[0],
+          capturedAt: null,
+          createdAt: '2026-08-18T08:10:00+09:00',
+          locationName: '서울 마포구 연남동',
+          placeId: '11527624',
+          text: '아침 산책',
+          hasReactions: true,
+          myReactions: [1],
+        },
+        {
+          id: 102,
+          contentType: 'image/jpeg',
+          contentUrl: DUMMY_CONTENT_IMAGES[1],
+          capturedAt: null,
+          createdAt: '2026-08-18T09:40:00+09:00',
+          locationName: null,
+          placeId: null,
+          text: null,
+          hasReactions: false,
+          myReactions: [],
+        },
+      ],
+    },
+    {
+      userId: 4,
+      firstName: '하영',
+      lastName: '최',
+      profileImageUrl: DUMMY_PROFILE_IMAGES[3],
+      lastPostedAt: '2026-08-18T07:05:00+09:00',
+      posts: [
+        {
+          id: 103,
+          contentType: 'image/jpeg',
+          contentUrl: DUMMY_CONTENT_IMAGES[2],
+          capturedAt: null,
+          createdAt: '2026-08-18T07:05:00+09:00',
+          locationName: '서울 용산구 이태원동',
+          placeId: '21483920',
+          text: '여기 분위기 좋다',
+          hasReactions: false,
+          myReactions: [],
+        },
+      ],
+    },
+    // 아래 둘은 24시간 내 미게시 — 칩이 흐려지고 블러 페이지가 뜬다
+    {
+      userId: 3,
+      firstName: '민서',
+      lastName: '이',
+      profileImageUrl: DUMMY_PROFILE_IMAGES[2],
+      lastPostedAt: null,
+      posts: [],
+    },
+    {
+      userId: 6,
+      firstName: '서연',
+      lastName: '한',
+      profileImageUrl: null,
+      lastPostedAt: null,
+      posts: [],
+    },
+  ],
+};
 
 // ─── 삭제된 게시물 (Deleted Posts) ───
 

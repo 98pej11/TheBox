@@ -1,6 +1,7 @@
 import {action, runInAction, makeAutoObservable} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {postLogin, postSignUp, postEmailCode, getMyProfile, getMyInfo, postDeviceToken, deleteDeviceToken} from '@/apis';
+import {SKIP_LOGIN} from '@/apis/dummyData';
 import {UserInfo, UserProfile} from '../types/accountTypes';
 import {friendsStore} from './friendsStore';
 import {Friend} from '../types/friendTypes';
@@ -56,6 +57,10 @@ class AccountStore {
         });
 
         await this.autoLogin();
+      } else if (SKIP_LOGIN) {
+        // 개발용 우회 — 계정 없이 UI만 확인할 때. 서버 호출은 401이 나고
+        // USE_DUMMY_DATA 폴백으로 화면이 채워진다.
+        this.enterDevSession();
       }
     } catch (error) {
       // error handled silently
@@ -65,6 +70,28 @@ class AccountStore {
         this.isInitialized = true;
       });
     }
+  }
+
+  // ⚠️ 개발 전용 — SKIP_LOGIN일 때만 호출된다.
+  // AsyncStorage에는 쓰지 않으므로 SKIP_LOGIN을 false로 되돌리면 흔적 없이 사라진다.
+  private enterDevSession() {
+    runInAction(() => {
+      this.accessToken = 'dev-skip-login';
+      this.userId = 1;
+      this.myInfo = {
+        id: 1,
+        imageUrl: '',
+        firstName: '은정',
+        lastName: '박',
+      };
+      this.userInfo = {
+        firstName: '은정',
+        lastName: '박',
+        email: 'dev@local',
+        phoneNumber: '',
+        birthday: '',
+      };
+    });
   }
 
   async registerDeviceToken() {
