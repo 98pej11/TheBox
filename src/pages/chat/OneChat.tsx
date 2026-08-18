@@ -381,7 +381,7 @@ export default observer(function OneChat() {
                       <TouchableOpacity
                         style={[styles.optionItem, {borderBottomColor: theme.border}]}
                         onPress={handleReply}>
-                        <ReplyIcon width={18} height={18} color="#000" />
+                        <ReplyIcon width={18} height={18} color={theme.text} />
                         <Text style={[styles.optionText, {color: theme.text}]}>답글 달기</Text>
                       </TouchableOpacity>
 
@@ -392,7 +392,7 @@ export default observer(function OneChat() {
                             : [styles.optionItem, styles.optionItemLast]
                         }
                         onPress={handleCopy}>
-                        <CopyIcon width={18} height={18} color="#000" />
+                        <CopyIcon width={18} height={18} color={theme.text} />
                         <Text style={[styles.optionText, {color: theme.text}]}>복사</Text>
                       </TouchableOpacity>
 

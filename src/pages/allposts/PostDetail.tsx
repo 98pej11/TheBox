@@ -230,7 +230,7 @@ export default observer(function PostDetail() {
                 {/* <TouchableOpacity
                   style={styles.sendButton}
                   onPress={handleSendComment}>
-                  <SendIcon width={20} height={20} />
+                  <SendIcon width={20} height={20} color={theme.text} />
                 </TouchableOpacity> */}
               </View>
             </View>

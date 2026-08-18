@@ -100,11 +100,18 @@ const Footer = observer(() => {
         {hasProfileImage ? (
           <Image
             source={{uri: accountStore.userProfile.profileImageUrl}}
-            style={styles.profileImage}
+            style={[
+              styles.profileImage,
+              {backgroundColor: colorScheme === 'dark' ? '#333' : '#EFEFEF'},
+            ]}
           />
         ) : (
-          <View style={styles.defaultProfileContainer}>
-            <UserIcon width={18} height={18} color="#999" />
+          <View
+            style={[
+              styles.defaultProfileContainer,
+              {backgroundColor: colorScheme === 'dark' ? '#333' : '#EFEFEF'},
+            ]}>
+            <UserIcon width={18} height={18} color={theme.textSecondary} />
           </View>
         )}
         <Text
