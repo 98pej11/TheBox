@@ -13,7 +13,9 @@ export interface PostPresignedUrlResponse {
   expiresIn: number;
 }
 
-export const putFileUpload = async (
+// 파일을 올리는 게 아니라, 게시글 미디어용 presigned POST 정보를 서버에서 받아온다.
+// (서버 스펙상 요청 자체는 POST /posts/presigned-url — 형제 함수 postChatFilePresignedUrl과 동일)
+export const postMediaPresignedUrl = async (
   mediaType: PostMediaType,
   fileExtension: PostFileExtension,
 ): Promise<PostPresignedUrlResponse> => {

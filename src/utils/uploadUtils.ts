@@ -1,4 +1,8 @@
-import {putFileUpload, PostFileExtension, PostMediaType} from '@/apis/putFileUpload';
+import {
+  postMediaPresignedUrl,
+  PostFileExtension,
+  PostMediaType,
+} from '@/apis/postMediaPresignedUrl';
 import {postImgUpload} from '@/apis/postImgUpload';
 import {postChatFilePresignedUrl} from '@/apis/postChatFilePresignedUrl';
 import {toFileUri} from '@/utils/fileUtils';
@@ -88,7 +92,7 @@ export const uploadPostMediaToS3 = async (
   mimeType: string,
 ): Promise<string> => {
   const {mediaType, fileExtension} = toPostMedia(mimeType);
-  const {uploadUrl, fields, mediaKey} = await putFileUpload(
+  const {uploadUrl, fields, mediaKey} = await postMediaPresignedUrl(
     mediaType,
     fileExtension,
   );

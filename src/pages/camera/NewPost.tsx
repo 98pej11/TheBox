@@ -16,7 +16,7 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {friendsStore} from '@/stores/friendsStore';
 import {postUpload, postWishlistComplete} from '@/apis';
-import {ImageCropper} from '@/components/ImageCropper';
+import {ImageCropper, ImageCropperHandle} from '@/components/ImageCropper';
 import {VideoCropper} from '@/components/VideoCropper';
 import {SelectionButtons} from '@/components/SelectionButtons';
 import {SelectionModal} from '@/components/SelectionModal';
@@ -42,6 +42,7 @@ export default function NewPost() {
   const [text, setText] = useState('');
   const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const scrollViewRef = useRef<any>(null);
+  const cropperRef = useRef<ImageCropperHandle>(null);
 
   const {isDragging} = useImageCrop();
   const {
@@ -87,10 +88,22 @@ export default function NewPost() {
 
   const handleConfirm = async () => {
     try {
-      const mimeType = getMimeTypeFromPath(mediaPath!);
+      let uploadPath = mediaPath!;
+      let mimeType = getMimeTypeFromPath(mediaPath!);
+
+      // 이미지는 사용자가 맞춘 크롭/줌을 실제로 반영해 업로드한다.
+      // 크롭 결과는 항상 JPEG로 저장되므로 contentType도 image/jpeg로 맞춘다.
+      // 실패하면 null이 와서 원본을 그대로 올린다.
+      if (!isVideo) {
+        const croppedUri = await cropperRef.current?.getCroppedImageAsync();
+        if (croppedUri) {
+          uploadPath = croppedUri;
+          mimeType = 'image/jpeg';
+        }
+      }
 
       // 서버가 mediaKey 소유자/재사용 여부를 검증하므로 contentUrl에는 mediaKey를 그대로 넣는다
-      const mediaKey = await uploadPostMediaToS3(mediaPath!, mimeType);
+      const mediaKey = await uploadPostMediaToS3(uploadPath, mimeType);
 
       const postData: any = {
         content: {
@@ -156,7 +169,11 @@ export default function NewPost() {
       {isVideo ? (
         <VideoCropper video={mediaPath!} onDurationChange={setVideoDuration} />
       ) : (
-        <ImageCropper photo={mediaPath!} imageOrientation={imageOrientation} />
+        <ImageCropper
+          ref={cropperRef}
+          photo={mediaPath!}
+          imageOrientation={imageOrientation}
+        />
       )}
 
       <TextInput

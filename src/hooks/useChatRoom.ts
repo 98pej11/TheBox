@@ -138,7 +138,13 @@ export const useChatRoom = () => {
         const next = messageText.trim();
 
         if (next !== content) {
-          websocketStore.sendEdit(messageId, next);
+          // 소켓이 끊긴 채로 보내면 send가 false를 돌려준다 —
+          // 이때 입력/편집 상태를 지우면 사용자가 친 내용이 유실되므로 그대로 둔다
+          const sent = websocketStore.sendEdit(messageId, next);
+          if (!sent) {
+            Alert.alert('알림', '연결이 끊겨 수정하지 못했습니다. 다시 시도해주세요.');
+            return;
+          }
         }
 
         chatStore.clearEditTarget();
@@ -146,6 +152,7 @@ export const useChatRoom = () => {
         return;
       }
 
+      let sent: boolean;
       if (chatStore.replyTarget) {
         const originType = chatStore.replyTarget.originTarget
           ? chatStore.replyTarget.originTarget.originType
@@ -155,11 +162,18 @@ export const useChatRoom = () => {
           ? chatStore.replyTarget.originTarget.originId
           : chatStore.replyTarget.messageId;
 
-        websocketStore.sendMessage(messageText.trim(), originId, originType);
-
-        chatStore.clearReplyTarget();
+        sent = websocketStore.sendMessage(messageText.trim(), originId, originType);
+        if (sent) {
+          chatStore.clearReplyTarget();
+        }
       } else {
-        websocketStore.sendMessage(messageText.trim());
+        sent = websocketStore.sendMessage(messageText.trim());
+      }
+
+      // 전송 실패 시 입력 내용을 유지해 재전송할 수 있게 한다
+      if (!sent) {
+        Alert.alert('알림', '연결이 끊겨 전송하지 못했습니다. 다시 시도해주세요.');
+        return;
       }
 
       setMessageText('');
@@ -192,7 +206,17 @@ export const useChatRoom = () => {
 
     try {
       const mediaKey = await uploadChatMediaToS3(fileUri, mimeType);
-      websocketStore.sendMessage(mediaKey, undefined, undefined, messageType);
+      // S3 업로드(await) 동안 소켓이 닫혔을 수 있으므로 전송 성공 여부를 확인한다.
+      // 무시하면 업로드는 됐는데 메시지는 조용히 사라진다.
+      const sent = websocketStore.sendMessage(
+        mediaKey,
+        undefined,
+        undefined,
+        messageType,
+      );
+      if (!sent) {
+        Alert.alert('알림', '연결이 끊겨 전송하지 못했습니다. 다시 시도해주세요.');
+      }
     } catch (err) {
       Alert.alert('오류', '파일을 전송하지 못했습니다.');
     }
