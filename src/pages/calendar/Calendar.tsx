@@ -4,11 +4,9 @@ import {
   View,
   Text,
   TouchableOpacity,
-  SafeAreaView,
   useColorScheme,
 } from 'react-native';
 import {Colors} from '@/styles/colors';
-import Footer from '@/components/Footer';
 import ChevronLeft from '@/statics/icons/Calendar/chevron-left.svg';
 import ChevronRight from '@/statics/icons/Calendar/chevron-right.svg';
 import {useNavigation} from '@react-navigation/native';
@@ -119,7 +117,7 @@ const Calendar = () => {
   };
 
   return (
-    <SafeAreaView
+    <View
       style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.calendarWrapper}>
         {/* 년/월 네비게이션 */}
@@ -194,9 +192,7 @@ const Calendar = () => {
           })}
         </View>
       </View>
-
-      <Footer />
-    </SafeAreaView>
+    </View>
   );
 };
 

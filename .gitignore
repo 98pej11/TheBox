@@ -84,3 +84,6 @@ docs/
 CLAUDE.md
 secrets/
 .env
+
+# 테스트용 샘플 사진
+/sample-photos/
