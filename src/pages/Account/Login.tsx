@@ -80,6 +80,14 @@ export default observer(function Login() {
             onChangeText={handlePasswordChange}
           />
         </View>
+
+        <TouchableOpacity
+          style={styles.findPasswordButton}
+          onPress={() => navigation.navigate('FindPassword')}>
+          <Text style={[styles.findPasswordText, {color: theme.textSecondary}]}>
+            비밀번호를 잊으셨나요?
+          </Text>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.buttonBox}>
@@ -114,6 +122,13 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 5,
     paddingHorizontal: 70,
+  },
+  findPasswordButton: {
+    alignSelf: 'center',
+    marginTop: 12,
+  },
+  findPasswordText: {
+    fontSize: 13,
   },
   buttonBox: {
     width: '100%',

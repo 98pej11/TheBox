@@ -30,6 +30,7 @@ import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
 
 import Home from '@/pages/Home/Home';
 import Login from '@/pages/Account/Login';
+import FindPassword from '@/pages/Account/FindPassword';
 import PhoneNumber from '@/pages/Account/PhoneNumber';
 import Verification from '@/pages/Account/Verification';
 import Email from '@/pages/Account/Email';
@@ -139,6 +140,11 @@ const App = observer(() => {
             name="Login"
             component={Login}
             options={{headerTitle: 'Login', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="FindPassword"
+            component={FindPassword}
+            options={{headerTitle: '비밀번호 찾기', headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Email"

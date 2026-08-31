@@ -9,6 +9,7 @@ export type RootStackParamList = {
   Email: undefined;
   Name: undefined;
   Login: undefined;
+  FindPassword: undefined;
   PhoneNumber: undefined;
   Birthday: undefined;
   MyFeed: undefined;
