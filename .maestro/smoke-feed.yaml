@@ -1,0 +1,4 @@
+appId: com.eunjung.thebox
+---
+- launchApp
+- assertVisible: "마이"

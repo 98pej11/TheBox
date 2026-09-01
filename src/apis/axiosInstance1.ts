@@ -52,6 +52,9 @@ const skipRefreshUrls = [
   '/api/auth/verify-code',
   '/users/sign-in',
   '/users/refresh',
+  // 로그아웃 상태에서 호출하는 비밀번호 찾기/이메일 인증 API
+  '/users/password-reset',
+  '/users/verifications/email',
 ];
 
 axiosInstance1.interceptors.response.use(

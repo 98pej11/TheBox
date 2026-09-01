@@ -1,0 +1,5 @@
+appId: com.eunjung.thebox
+---
+- launchApp
+- assertVisible: "Sign In"
+- assertVisible: "Create on Account"
