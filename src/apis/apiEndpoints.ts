@@ -9,6 +9,9 @@ export const API = {
   UPDATE_PASSWORD: '/users/me/password',
   EMAIL_VERIFICATION_SEND: '/users/verifications/email',
   EMAIL_VERIFICATION_CONFIRM: '/users/verifications/email/verify',
+  // 비밀번호 찾기(로그아웃 상태): 코드 발송 → 위 CONFIRM으로 검증 → 10분 내 재설정
+  PASSWORD_RESET_SEND_EMAIL: '/users/password-reset/email',
+  PASSWORD_RESET: '/users/password-reset',
 
   // 게시물
   GET_MY_POSTS: (tab: string) => `/posts/my-page?tab=${tab}`,
