@@ -1,0 +1,10 @@
+appId: com.eunjung.thebox
+---
+- launchApp
+- tapOn: "Sign In"
+- tapOn: "Number or Email"
+- inputText: "${TEST_EMAIL}"
+- tapOn: "Password"
+- inputText: "${TEST_PASSWORD}"
+- tapOn: "Continue"
+- assertVisible: "마이"
