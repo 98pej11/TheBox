@@ -113,11 +113,27 @@ class PostNotificationStore {
     // SSE 이벤트 핸들러 등록
     notificationSSE.addEventListener(this.handleSSEEvent);
 
+    // 재연결을 모두 소진하면 플래그를 되돌려야 다음 connectSSE()가 다시 시도한다.
+    // (예전엔 연결이 죽어도 플래그가 true로 남아 재로그인 전까지 알림이 멈췄다)
+    notificationSSE.onPermanentFailure = this.handleSSEPermanentFailure;
+
     // SSE 연결 시작
     notificationSSE.connect();
 
     runInAction(() => {
       this.isSSEConnected = true;
+    });
+  };
+
+  /**
+   * SSE 재연결 소진 시 호출 — 스토어의 연결 상태를 실제와 맞춘다
+   */
+  private handleSSEPermanentFailure = () => {
+    notificationSSE.removeEventListener(this.handleSSEEvent);
+    notificationSSE.onPermanentFailure = null;
+
+    runInAction(() => {
+      this.isSSEConnected = false;
     });
   };
 
@@ -155,6 +171,7 @@ class PostNotificationStore {
     }
 
     notificationSSE.removeEventListener(this.handleSSEEvent);
+    notificationSSE.onPermanentFailure = null;
     notificationSSE.disconnect();
 
     runInAction(() => {
