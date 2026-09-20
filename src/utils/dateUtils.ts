@@ -3,7 +3,16 @@ import dayjs from 'dayjs';
 const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // UTC 문자열 → 로컬 dayjs 객체
-const toLocal = (utcString: string) => dayjs.utc(utcString).tz(userTz);
+// dayjs는 파싱 실패에 예외를 던지지 않고 Invalid Date를 돌려준다. 그대로
+// format()하면 화면에 "Invalid Date"라는 글자가 그대로 찍히므로, 여기서
+// 던져서 각 함수의 catch가 빈 문자열로 떨어지게 한다.
+const toLocal = (utcString: string) => {
+  const parsed = dayjs.utc(utcString);
+  if (!parsed.isValid()) {
+    throw new Error(`Invalid date string: ${utcString}`);
+  }
+  return parsed.tz(userTz);
+};
 
 // "HH:mm" — 채팅 메시지 시간
 export const formatTime = (utcString: string): string => {
