@@ -12,5 +12,5 @@
       "@/*": ["src/*"] // src/* 로 변경!
     }
   },
-  "include": ["App.tsx", "src/**/*", "svg.d.ts"]
+  "include": ["App.tsx", "src/**/*", "svg.d.ts", "__tests__/**/*"]
 }
