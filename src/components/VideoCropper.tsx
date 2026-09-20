@@ -347,6 +347,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
                   <View
                     style={[
                       styles.progressFill,
+                      {backgroundColor: theme.brand},
                       {
                         width:
                           duration > 0
@@ -459,7 +460,6 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#1FA1FF',
     borderRadius: 2,
   },
 

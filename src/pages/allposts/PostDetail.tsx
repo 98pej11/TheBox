@@ -265,7 +265,6 @@ const styles = StyleSheet.create({
   },
   backButton: {
     fontSize: 16,
-    color: '#007AFF',
   },
   headerTitle: {
     fontSize: 18,

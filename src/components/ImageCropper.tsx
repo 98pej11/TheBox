@@ -360,7 +360,10 @@ export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
           styles.imageContainer,
           containerStyle,
           {backgroundColor: theme.background},
-          imageOrientation === 'landscape' && styles.landscapeContainer,
+          imageOrientation === 'landscape' && [
+            styles.landscapeContainer,
+            {borderColor: theme.brand},
+          ],
         ]}
         {...panResponder.panHandlers}>
         <Animated.Image
@@ -419,7 +422,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   landscapeContainer: {
-    borderColor: '#007AFF',
   },
   zoomIndicator: {
     position: 'absolute',

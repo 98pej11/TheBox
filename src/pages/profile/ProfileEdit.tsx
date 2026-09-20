@@ -74,11 +74,13 @@ const ProfileEdit = observer(() => {
             </View>
           )}
         </TouchableOpacity>
-        <Text style={styles.imageText}>사진 수정</Text>
+        <Text style={[styles.imageText, {color: theme.brand}]}>사진 수정</Text>
       </View>
 
-      <TouchableOpacity style={styles.buttonA} onPress={handleSave}>
-        <Text style={styles.buttonTextA}>Confirm</Text>
+      <TouchableOpacity
+        style={[styles.buttonA, {backgroundColor: theme.brand}]}
+        onPress={handleSave}>
+        <Text style={[styles.buttonTextA, {color: theme.onBrand}]}>Confirm</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -116,14 +118,12 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   imageText: {
-    color: '#007AFF', // 하늘색
     fontWeight: 'bold',
     marginTop: 10,
     marginBottom: 20,
   },
   buttonA: {
     color: '#fff',
-    backgroundColor: '#007AFF',
     height: 50,
     padding: 10,
     marginBottom: 10,
