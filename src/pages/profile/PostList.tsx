@@ -1,15 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  ActivityIndicator,
-  TouchableOpacity,
-  StyleSheet,
-  FlatList,
-  Image,
-  useColorScheme,
-} from 'react-native';
+import {View, ActivityIndicator, TouchableOpacity, StyleSheet, FlatList, Image, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
 import {getPost, getFriendPost} from '@/apis';
@@ -115,9 +107,9 @@ export default observer(function PostList({type, userId}: PostListProps) {
         {isLoading ? (
           <ActivityIndicator size="large" color={theme.text} />
         ) : error ? (
-          <Text style={styles.errorText}>오류 발생: {error}</Text>
+          <AppText style={styles.errorText}>오류 발생: {error}</AppText>
         ) : posts.length === 0 ? (
-          <Text style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</Text>
+          <AppText style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</AppText>
         ) : (
           <FlatList
             data={posts}
@@ -125,7 +117,7 @@ export default observer(function PostList({type, userId}: PostListProps) {
             keyExtractor={item => item.id.toString()}
             numColumns={3}
             ListEmptyComponent={
-              <Text style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</Text>
+              <AppText style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</AppText>
             }
           />
         )}

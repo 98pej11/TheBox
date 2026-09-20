@@ -1,12 +1,6 @@
 import React, {useState, useEffect} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  useColorScheme,
-  Alert,
-} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, useColorScheme, Alert, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
 import {useNavigation} from '@react-navigation/native';
@@ -91,9 +85,9 @@ export default function AddFriend() {
               <LinkIcon width={24} height={24} color={theme.text} />
             </View>
           </TouchableOpacity>
-          <Text style={[styles.linkLabel, {color: theme.text}]}>
+          <AppText style={[styles.linkLabel, {color: theme.text}]}>
             {copied ? 'Copied!' : 'Link'}
-          </Text>
+          </AppText>
         </View>
 
         {/* QR 스캔 버튼 */}
@@ -108,7 +102,7 @@ export default function AddFriend() {
               <CameraIcon width={24} height={24} color={theme.text} />
             </View>
           </TouchableOpacity>
-          <Text style={[styles.linkLabel, {color: theme.text}]}>Scan</Text>
+          <AppText style={[styles.linkLabel, {color: theme.text}]}>Scan</AppText>
         </View>
       </View>
 
@@ -128,9 +122,9 @@ export default function AddFriend() {
 
       {/* QR 타이머 */}
       <View style={styles.timerContainer}>
-        <Text style={[styles.timerText, {color: qrTimer < 60 ? '#ff3b30' : theme.text}]}>
+        <AppText style={[styles.timerText, {color: qrTimer < 60 ? '#ff3b30' : theme.text}]}>
           {formatTime(qrTimer)}
-        </Text>
+        </AppText>
         <TouchableOpacity onPress={handleRefreshQR}>
           <RefreshIcon width={20} height={20} color={qrTimer < 60 ? '#ff3b30' : theme.text} />
         </TouchableOpacity>

@@ -1,19 +1,7 @@
 import React, {useState, useEffect, useRef, useMemo, useCallback} from 'react';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  FlatList,
-  SafeAreaView,
-  Modal,
-  ScrollView,
-  ActivityIndicator,
-  Image,
-  RefreshControl,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, Modal, ScrollView, ActivityIndicator, Image, RefreshControl, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -180,10 +168,10 @@ export default observer(function AllPosts() {
 
       {/* 게시 현황 요약 */}
       {feed && feed.totalMemberCount > 0 && (
-        <Text style={[styles.summary, {color: theme.textSecondary}]}>
+        <AppText style={[styles.summary, {color: theme.textSecondary}]}>
           친구 {feed.totalMemberCount}명 중 {feed.postedMemberCount}명이 최근
           24시간 내 게시했어요
-        </Text>
+        </AppText>
       )}
 
       {/* 사용자 필터 칩 — 본인 제외 친구 전원 */}
@@ -209,7 +197,7 @@ export default observer(function AllPosts() {
                   },
                 ]}
                 onPress={() => setSelectedUserId(member.userId)}>
-                <Text
+                <AppText
                   style={[
                     styles.chipText,
                     {
@@ -218,7 +206,7 @@ export default observer(function AllPosts() {
                     },
                   ]}>
                   {formatFullName(member)}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             );
           })}
@@ -241,15 +229,15 @@ export default observer(function AllPosts() {
           </View>
         ) : members.length === 0 ? (
           <View style={styles.centerBox}>
-            <Text style={[styles.emptyText, {color: theme.textSecondary}]}>
+            <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
               아직 친구가 없어요
-            </Text>
+            </AppText>
           </View>
         ) : pages.length === 0 ? (
           <View style={styles.centerBox}>
-            <Text style={[styles.emptyText, {color: theme.textSecondary}]}>
+            <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
               최근 24시간 내 게시물이 없어요
-            </Text>
+            </AppText>
           </View>
         ) : (
           pageHeight > 0 && (
@@ -296,13 +284,14 @@ export default observer(function AllPosts() {
             <View
               style={[
                 styles.emojiPickerContainer,
+                {backgroundColor: theme.cardBackground},
                 {
                   position: 'absolute',
                   left: Math.max(10, emojiReactions.emojiButtonLayout.x - 80),
                   top: Math.max(50, emojiReactions.emojiButtonLayout.y - 110),
                 },
               ]}>
-              <Text style={styles.emojiTitle}>Send Reaction</Text>
+              <AppText style={[styles.emojiTitle, {color: theme.textSecondary}]}>Send Reaction</AppText>
               <View style={styles.emojiRow}>
                 {EMOJI_OPTIONS.map((opt, index) => {
                   const reactionData = postStore.reactionStat?.reactions.find(
@@ -312,11 +301,14 @@ export default observer(function AllPosts() {
                   return (
                     <View key={index} style={styles.emojiContainer}>
                       <TouchableOpacity
-                        style={[styles.emojiItem, isMine && styles.emojiItemSelected]}
+                        style={[
+                          styles.emojiItem,
+                          isMine && [styles.emojiItemSelected, {borderColor: theme.border}],
+                        ]}
                         onPress={() =>
                           emojiReactions.handleEmojiPick(opt.emoji, opt.iconType)
                         }>
-                        <Text style={styles.emojiText}>{opt.emoji}</Text>
+                        <AppText style={styles.emojiText}>{opt.emoji}</AppText>
                       </TouchableOpacity>
                     </View>
                   );
@@ -359,15 +351,15 @@ const EmptyMemberPage: React.FC<EmptyMemberPageProps> = ({
       />
     ) : (
       <View style={[styles.emptyAvatar, {backgroundColor: color.bg}]}>
-        <Text style={[styles.emptyAvatarText, {color: color.text}]}>
+        <AppText style={[styles.emptyAvatarText, {color: color.text}]}>
           {userName.charAt(0)}
-        </Text>
+        </AppText>
       </View>
     )}
-    <Text style={[styles.emptyMemberName, {color: theme.text}]}>{userName}</Text>
-    <Text style={[styles.emptyMemberText, {color: theme.textSecondary}]}>
+    <AppText style={[styles.emptyMemberName, {color: theme.text}]}>{userName}</AppText>
+    <AppText style={[styles.emptyMemberText, {color: theme.textSecondary}]}>
       아직 최근 24시간 내 게시물이 없어요
-    </Text>
+    </AppText>
   </View>
 );
 
@@ -460,7 +452,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
   emojiPickerContainer: {
-    backgroundColor: 'white',
     borderRadius: 50,
     paddingHorizontal: 14,
     paddingTop: 8,
@@ -474,7 +465,6 @@ const styles = StyleSheet.create({
   },
   emojiTitle: {
     fontSize: 12,
-    color: '#666',
     textAlign: 'center',
     padding: 8,
   },
@@ -498,7 +488,6 @@ const styles = StyleSheet.create({
   },
   emojiItemSelected: {
     borderWidth: 2,
-    borderColor: '#d3d3d3',
   },
   emojiText: {
     fontSize: 24,

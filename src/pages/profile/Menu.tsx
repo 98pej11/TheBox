@@ -1,13 +1,6 @@
 import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Modal,
-  TouchableWithoutFeedback,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Modal, TouchableWithoutFeedback, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import CameraIcon from '@/statics/icons/semi_camera.svg';
 import MenuIcon from '@/statics/icons/menu.svg';
@@ -80,29 +73,29 @@ const Menu = () => {
         onRequestClose={closeModal}>
         <TouchableWithoutFeedback onPress={closeModal}>
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalContent1, {backgroundColor: colorScheme === 'dark' ? 'rgba(30, 30, 30, 0.95)' : 'rgba(255, 255, 255, 0.9)', borderTopColor: theme.border}]}>
+            <View style={[styles.modalContent1, {backgroundColor: theme.modalBackground, borderTopColor: theme.border}]}>
               <TouchableOpacity
                 style={[styles.menuItem, {borderBottomColor: theme.border}]}
                 onPress={handleAccountSettings}>
                 <UserIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
-                <Text style={[styles.modalText, {color: theme.text}]}>계정 관리</Text>
+                <AppText style={[styles.modalText, {color: theme.text}]}>계정 관리</AppText>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.menuItem, {borderBottomColor: theme.border}]}
                 onPress={handleDeletedPosts}>
                 <TrashIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
-                <Text style={[styles.modalText, {color: theme.text}]}>최근 삭제된 게시물</Text>
+                <AppText style={[styles.modalText, {color: theme.text}]}>최근 삭제된 게시물</AppText>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleLogout}
                 style={styles.lastMenuItem}>
-                <LogoutIcon width={20} height={20} style={styles.iconMargin} color="#ff0000" />
-                <Text style={styles.logoutText}>로그아웃</Text>
+                <LogoutIcon width={20} height={20} style={styles.iconMargin} color="#FF3B30" />
+                <AppText style={styles.logoutText}>로그아웃</AppText>
               </TouchableOpacity>
             </View>
-            <View style={[styles.modalContent2, {backgroundColor: colorScheme === 'dark' ? 'rgba(30, 30, 30, 0.95)' : 'rgba(255, 255, 255, 0.9)', borderTopColor: theme.border}]}>
+            <View style={[styles.modalContent2, {backgroundColor: theme.modalBackground, borderTopColor: theme.border}]}>
               <TouchableOpacity onPress={closeModal}>
-                <Text style={styles.cancelText}>cancel</Text>
+                <AppText style={[styles.cancelText, {color: theme.text}]}>취소</AppText>
               </TouchableOpacity>
             </View>
           </View>
@@ -156,7 +149,6 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingHorizontal: 4,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e0e0e0',
   },
   lastMenuItem: {
     flexDirection: 'row',
@@ -181,7 +173,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     paddingVertical: 16,
-    color: '#FF3B30',
   },
 });
 

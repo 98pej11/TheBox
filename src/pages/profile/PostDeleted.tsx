@@ -1,17 +1,6 @@
 import React, {useState, useEffect} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  Image,
-  TouchableOpacity,
-  ActivityIndicator,
-  SafeAreaView,
-  Dimensions,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator, SafeAreaView, Dimensions, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
 import {Post, PostsResponse} from '@/types/postTypes';
@@ -36,26 +25,26 @@ const PostDeleted = () => {
   useEffect(() => {
     navigation.setOptions({
       headerStyle: {
-        backgroundColor: colorScheme === 'dark' ? '#000000' : '#ffffff',
+        backgroundColor: theme.background,
       },
-      headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+      headerTintColor: theme.text,
       headerRight: () => (
         <View style={styles.headerButtons}>
           {!isSelectionMode ? (
             <TouchableOpacity
               style={styles.headerSelectButton}
               onPress={toggleSelectionMode}>
-              <Text style={styles.headerButtonText}>선택</Text>
+              <AppText style={styles.headerButtonText}>선택</AppText>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
               style={styles.headerSelectAllButton}
               onPress={toggleSelectAll}>
-              <Text style={styles.headerSelectAllText}>
+              <AppText style={styles.headerSelectAllText}>
                 {selectedPosts.length === deletedPosts.length
                   ? '전체 해제'
                   : '전체 선택'}
-              </Text>
+              </AppText>
             </TouchableOpacity>
           )}
         </View>
@@ -223,9 +212,9 @@ const PostDeleted = () => {
           />
         ) : (
           <View style={[styles.textPreview, {backgroundColor: colorScheme === 'dark' ? '#1a1a1a' : '#f9f9f9'}]}>
-            <Text style={[styles.textPreviewContent, {color: theme.textSecondary}]} numberOfLines={4}>
+            <AppText style={[styles.textPreviewContent, {color: theme.textSecondary}]} numberOfLines={4}>
               {item.text || '내용 없음'}
-            </Text>
+            </AppText>
           </View>
         )}
 
@@ -237,7 +226,7 @@ const PostDeleted = () => {
                 isSelected && styles.selectedCircle,
               ]}>
               {isSelected ? (
-                <Text style={styles.selectionNumber}>{selectionNumber}</Text>
+                <AppText style={styles.selectionNumber}>{selectionNumber}</AppText>
               ) : null}
             </View>
           </View>
@@ -248,7 +237,7 @@ const PostDeleted = () => {
 
   const renderEmptyList = () => (
     <View style={styles.emptyContainer}>
-      <Text style={[styles.emptyText, {color: theme.textSecondary}]}>삭제된 게시물이 없습니다.</Text>
+      <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>삭제된 게시물이 없습니다.</AppText>
     </View>
   );
 
@@ -256,7 +245,7 @@ const PostDeleted = () => {
     if (!isLoadingMore) return null;
     return (
       <View style={styles.loadMoreContainer}>
-        <ActivityIndicator size="small" color="#666" />
+        <ActivityIndicator size="small" color={theme.textSecondary} />
       </View>
     );
   };
@@ -265,7 +254,7 @@ const PostDeleted = () => {
     return (
       <View style={[styles.loadingContainer, {backgroundColor: theme.background}]}>
         <ActivityIndicator size="large" color={theme.text} />
-        <Text style={[styles.loadingText, {color: theme.textSecondary}]}>삭제된 게시물을 불러오는 중...</Text>
+        <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>삭제된 게시물을 불러오는 중...</AppText>
       </View>
     );
   }
@@ -297,17 +286,17 @@ const PostDeleted = () => {
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={handleBulkRestore}>
-            <Text style={styles.restoreButtonText}>복원</Text>
+            <AppText style={styles.restoreButtonText}>복원</AppText>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={handleBulkPermanentDelete}>
-            <Text style={styles.deleteButtonText}>삭제</Text>
+            <AppText style={styles.deleteButtonText}>삭제</AppText>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={toggleSelectionMode}>
-            <Text style={styles.cancelButtonText}>취소</Text>
+            <AppText style={styles.cancelButtonText}>취소</AppText>
           </TouchableOpacity>
         </View>
       )}
@@ -318,11 +307,8 @@ const PostDeleted = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
   },
-  safeArea: {
-    backgroundColor: '#fff',
-  },
+  safeArea: {},
   // 헤더 버튼 스타일들
   headerButtons: {
     flexDirection: 'row',
@@ -336,7 +322,7 @@ const styles = StyleSheet.create({
   headerButtonText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#007AFF',
+    color: Colors.light.buttonPrimary,
   },
   headerSelectAllButton: {
     paddingHorizontal: 12,
@@ -345,17 +331,15 @@ const styles = StyleSheet.create({
   headerSelectAllText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#007AFF',
+    color: Colors.light.buttonPrimary,
   },
   // 하단 액션 바 스타일들
   bottomActionBar: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
     paddingHorizontal: 4,
     paddingVertical: 10,
     paddingBottom: 34, // SafeArea 고려
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
     gap: 12,
   },
   actionButton: {
@@ -391,7 +375,6 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 10,
     fontSize: 16,
-    color: '#666',
   },
   emptyList: {
     flex: 1,
@@ -403,7 +386,6 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#666',
     textAlign: 'center',
   },
   gridContainer: {
@@ -414,13 +396,12 @@ const styles = StyleSheet.create({
     aspectRatio: 1, // 정사각형
     margin: 0.5,
     position: 'relative',
-    backgroundColor: '#f5f5f5',
     // borderRadius: 4,
     overflow: 'hidden',
   },
   selectedGridItem: {
     borderWidth: 2,
-    borderColor: '#007AFF',
+    borderColor: Colors.light.buttonPrimary,
   },
   gridImage: {
     width: '100%',
@@ -432,11 +413,9 @@ const styles = StyleSheet.create({
     padding: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f9f9f9',
   },
   textPreviewContent: {
     fontSize: 12,
-    color: '#666',
     textAlign: 'center',
     lineHeight: 16,
   },
@@ -457,8 +436,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   selectedCircle: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
+    backgroundColor: Colors.light.buttonPrimary,
+    borderColor: Colors.light.buttonPrimary,
   },
   selectionNumber: {
     color: '#fff',
