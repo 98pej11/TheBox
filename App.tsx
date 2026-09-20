@@ -8,6 +8,13 @@ dayjs.extend(relativeTime);
 
 import React, {useEffect} from 'react';
 import {observer} from 'mobx-react-lite';
+import {
+  useFonts,
+  NotoSansKR_400Regular,
+  NotoSansKR_500Medium,
+  NotoSansKR_600SemiBold,
+  NotoSansKR_700Bold,
+} from '@expo-google-fonts/noto-sans-kr';
 import {NavigationContainer} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {NavigationContainerRef} from '@react-navigation/native';
@@ -68,14 +75,21 @@ const App = observer(() => {
   const colorScheme = useColorScheme();
   const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
 
+  const [fontsLoaded] = useFonts({
+    NotoSansKR_400Regular,
+    NotoSansKR_500Medium,
+    NotoSansKR_600SemiBold,
+    NotoSansKR_700Bold,
+  });
+
   useEffect(() => {
     return () => {
       postNotificationStore.disconnectSSE();
     };
   }, []);
 
-  // accountStore 초기화 대기 (observer가 자동 반응)
-  if (!accountStore.isInitialized) {
+  // 폰트 로드 + accountStore 초기화 대기 (observer가 자동 반응)
+  if (!fontsLoaded || !accountStore.isInitialized) {
     return (
       <View style={[styles.loadingContainer, {backgroundColor}]}>
         <ActivityIndicator size="large" color="#8426ee" />
