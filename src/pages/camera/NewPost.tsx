@@ -136,8 +136,21 @@ export default function NewPost() {
       if (wishlistItemId) {
         try {
           await postWishlistComplete(wishlistItemId, result.data.id);
-        } catch {
-          // 게시물 업로드는 이미 성공했으므로 완료 연결 실패로 흐름을 막지 않는다
+        } catch (completeError: any) {
+          // 게시물 업로드는 이미 성공했으므로 완료 연결 실패로 흐름을 막지 않는다.
+          // 다만 조용히 넘어가면 "사진은 올라갔는데 위시는 그대로"인 이유를
+          // 사용자가 알 길이 없으므로 결과만 알린다.
+          const completeMessage = completeError?.response?.data?.error;
+          console.error(
+            '위시리스트 완료 연결 실패:',
+            completeError?.response?.status,
+            completeError?.response?.data,
+          );
+          Alert.alert(
+            '위시리스트 완료 처리만 실패했습니다',
+            completeMessage ||
+              '사진은 정상적으로 게시됐습니다. 위시리스트 항목은 그대로 남아 있으니 잠시 후 다시 시도해주세요.',
+          );
         }
       }
 
