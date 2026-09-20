@@ -160,7 +160,7 @@ describe('동시에 401이 여러 개 터진 경우', () => {
       axiosInstance1.get('/items/3'),
     ]);
 
-    await new Promise(r => setImmediate(r));
+    await new Promise<void>(resolve => setImmediate(() => resolve()));
     resolveRefresh({accessToken: 'new-access', refreshToken: 'refresh-2'});
     await all;
 
