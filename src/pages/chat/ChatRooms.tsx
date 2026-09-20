@@ -1,19 +1,8 @@
 import React, {useState, useCallback, useRef} from 'react';
 import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  FlatList,
-  SafeAreaView,
-  Image,
-  TextInput,
-  ActivityIndicator,
-  Animated,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, Image, TextInput, ActivityIndicator, Animated, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -114,29 +103,29 @@ export default observer(function ChatRooms() {
       <View style={styles.swipeActionsContainer}>
         {/* 고정 버튼 */}
         <TouchableOpacity
-          style={[styles.swipeAction, styles.pinAction]}
+          style={[styles.swipeAction, styles.pinAction, {backgroundColor: theme.inputBackground}]}
           onPress={() => handlePin(chatRoom)}>
-          <Text style={styles.swipeActionIcon}>
+          <AppText style={styles.swipeActionIcon}>
             <PinIcon color={theme.textSecondary} />
-          </Text>
+          </AppText>
         </TouchableOpacity>
 
         {/* 알림 끄기 버튼 */}
         <TouchableOpacity
-          style={[styles.swipeAction, styles.muteAction]}
+          style={[styles.swipeAction, styles.muteAction, {backgroundColor: theme.border}]}
           onPress={() => handleMute(chatRoom)}>
-          <Text style={styles.swipeActionIcon}>
+          <AppText style={styles.swipeActionIcon}>
             <DisableBellIcon color={theme.textSecondary} />
-          </Text>
+          </AppText>
         </TouchableOpacity>
 
         {/* 삭제 버튼 */}
         <TouchableOpacity
           style={[styles.swipeAction, styles.deleteAction]}
           onPress={() => handleDelete(chatRoom)}>
-          <Text style={styles.swipeActionIcon}>
+          <AppText style={styles.swipeActionIcon}>
             <TrashIcon color="#fff" />
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
     );
@@ -187,24 +176,24 @@ export default observer(function ChatRooms() {
                 style={styles.profileImage}
               />
             ) : (
-              <View style={styles.defaultProfile}>
-                <Text style={styles.profileInitial}>{firstNameInitial}</Text>
+              <View style={[styles.defaultProfile, {backgroundColor: theme.inputBackground}]}>
+                <AppText style={[styles.profileInitial, {color: theme.text}]}>{firstNameInitial}</AppText>
               </View>
             )}
           </View>
 
           <View style={styles.chatRoomInfo}>
-            <Text style={[styles.userName, {color: theme.text}]}>{fullName}</Text>
-            <Text style={[styles.lastMessage, {color: theme.textSecondary}]}>
+            <AppText style={[styles.userName, {color: theme.text}]}>{fullName}</AppText>
+            <AppText style={[styles.lastMessage, {color: theme.textSecondary}]}>
               {getLastMessagePreview(item.lastMessage)}
-            </Text>
+            </AppText>
           </View>
 
           <View style={styles.rightContainer}>
             {item.lastMessage && (
-              <Text style={[styles.timeText, {color: theme.textSecondary}]}>
+              <AppText style={[styles.timeText, {color: theme.textSecondary}]}>
                 {formatTime(item.lastMessage.createdAt)}
-              </Text>
+              </AppText>
             )}
           </View>
         </TouchableOpacity>
@@ -216,16 +205,16 @@ export default observer(function ChatRooms() {
   const renderLoading = () => (
     <View style={styles.centerContainer}>
       <ActivityIndicator size="large" color="#8426ee" />
-      <Text style={styles.loadingText}>채팅룸을 불러오는 중...</Text>
+      <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>채팅룸을 불러오는 중...</AppText>
     </View>
   );
 
   // 에러 화면
   const renderError = () => (
     <View style={styles.centerContainer}>
-      <Text style={styles.errorText}>{error}</Text>
+      <AppText style={styles.errorText}>{error}</AppText>
       <TouchableOpacity style={styles.retryButton} onPress={fetchChatRooms}>
-        <Text style={styles.retryText}>다시 시도</Text>
+        <AppText style={styles.retryText}>다시 시도</AppText>
       </TouchableOpacity>
     </View>
   );
@@ -233,8 +222,8 @@ export default observer(function ChatRooms() {
   // 빈 목록 화면
   const renderEmpty = () => (
     <View style={styles.centerContainer}>
-      <Text style={styles.emptyText}>채팅룸이 없습니다</Text>
-      <Text style={styles.emptySubText}>새로운 대화를 시작해보세요!</Text>
+      <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>채팅룸이 없습니다</AppText>
+      <AppText style={[styles.emptySubText, {color: theme.textSecondary}]}>새로운 대화를 시작해보세요!</AppText>
     </View>
   );
 
@@ -244,12 +233,12 @@ export default observer(function ChatRooms() {
 
       {/* 헤더 */}
       <View style={[styles.header, {borderBottomColor: theme.border}]}>
-        <Text style={[styles.headerTitle, {color: theme.text}]}>채팅</Text>
+        <AppText style={[styles.headerTitle, {color: theme.text}]}>채팅</AppText>
       </View>
 
       {/* 검색바 */}
       <View style={styles.searchContainer}>
-        <View style={[styles.searchBox, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#F5F5F5'}]}>
+        <View style={[styles.searchBox, {backgroundColor: theme.inputBackground}]}>
           <SearchIcon width={16} height={16} style={styles.searchIcon} color={theme.textSecondary} />
           <TextInput
             style={[styles.searchInput, {color: theme.text}]}
@@ -262,7 +251,7 @@ export default observer(function ChatRooms() {
             <TouchableOpacity
               style={styles.clearButton}
               onPress={() => setSearchText('')}>
-              <Text style={[styles.clearText, {color: theme.textSecondary}]}>×</Text>
+              <AppText style={[styles.clearText, {color: theme.textSecondary}]}>×</AppText>
             </TouchableOpacity>
           )}
         </View>
@@ -303,12 +292,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 15,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   headerTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#000',
   },
 
   // 검색바 스타일
@@ -319,19 +306,16 @@ const styles = StyleSheet.create({
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F5F5F5',
     borderRadius: 25,
     paddingHorizontal: 15,
     paddingVertical: 12,
   },
   searchIcon: {
     marginRight: 10,
-    color: '#999',
   },
   searchInput: {
     flex: 1,
     fontSize: 16,
-    color: '#000',
     padding: 0,
   },
   clearButton: {
@@ -339,7 +323,6 @@ const styles = StyleSheet.create({
   },
   clearText: {
     fontSize: 18,
-    color: '#999',
     fontWeight: 'bold',
   },
 
@@ -355,7 +338,6 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
-    backgroundColor: '#f0f0f0',
     marginLeft: 85,
   },
 
@@ -370,12 +352,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  pinAction: {
-    backgroundColor: '#F7F7F7',
-  },
-  muteAction: {
-    backgroundColor: '#E7E7E7',
-  },
+  pinAction: {},
+  muteAction: {},
   deleteAction: {
     backgroundColor: '#FF4E4E',
   },
@@ -396,14 +374,12 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#E0E0E0',
     justifyContent: 'center',
     alignItems: 'center',
   },
   profileInitial: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#666',
   },
 
   // 채팅룸 정보 스타일
@@ -414,12 +390,10 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#000',
     marginBottom: 4,
   },
   lastMessage: {
     fontSize: 14,
-    color: '#666',
   },
 
   // 오른쪽 컨테이너 스타일
@@ -428,7 +402,6 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 12,
-    color: '#999',
     marginBottom: 5,
   },
 
@@ -444,7 +417,6 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 10,
     fontSize: 16,
-    color: '#666',
   },
 
   // 에러 스타일
@@ -468,11 +440,9 @@ const styles = StyleSheet.create({
   // 빈 목록 스타일
   emptyText: {
     fontSize: 18,
-    color: '#666',
     marginBottom: 8,
   },
   emptySubText: {
     fontSize: 14,
-    color: '#999',
   },
 });

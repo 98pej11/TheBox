@@ -1,16 +1,10 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  StyleSheet,
-  Platform,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, TextInput, StyleSheet, Platform, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import {chatStore} from '@/stores/chatStore';
 import {Colors} from '@/styles/colors';
+import {Plus, X, PaperPlaneRight} from 'phosphor-react-native';
 
 interface ChatInputProps {
   messageText: string;
@@ -42,12 +36,12 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
             ]}>
             <View style={styles.replyBar} />
             <View style={styles.replyContent}>
-              <Text style={styles.replyLabel}>메시지 수정 중</Text>
-              <Text
+              <AppText style={styles.replyLabel}>메시지 수정 중</AppText>
+              <AppText
                 style={[styles.replyText, {color: theme.textSecondary}]}
                 numberOfLines={1}>
                 {chatStore.editTarget?.content}
-              </Text>
+              </AppText>
             </View>
             <TouchableOpacity
               style={styles.closeButton}
@@ -55,9 +49,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
                 chatStore.clearEditTarget();
                 onChangeText('');
               }}>
-              <Text style={[styles.closeIcon, {color: theme.textSecondary}]}>
-                ✕
-              </Text>
+              <X size={18} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
         )}
@@ -71,19 +63,17 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
             ]}>
             <View style={styles.replyBar} />
             <View style={styles.replyContent}>
-              <Text style={styles.replyLabel}>답글 중</Text>
-              <Text
+              <AppText style={styles.replyLabel}>답글 중</AppText>
+              <AppText
                 style={[styles.replyText, {color: theme.textSecondary}]}
                 numberOfLines={1}>
                 {chatStore.replyTarget?.content}
-              </Text>
+              </AppText>
             </View>
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => chatStore.clearReplyTarget()}>
-              <Text style={[styles.closeIcon, {color: theme.textSecondary}]}>
-                ✕
-              </Text>
+              <X size={18} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
         )}
@@ -95,9 +85,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
               {backgroundColor: theme.inputBackground},
             ]}
             onPress={onCameraPress}>
-            <Text style={[styles.cameraIcon, {color: theme.textSecondary}]}>
-              +
-            </Text>
+            <Plus size={24} color={theme.textSecondary} />
           </TouchableOpacity>
 
           <View
@@ -125,7 +113,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
             ]}
             onPress={onSend}
             disabled={!messageText.trim() || !isConnected}>
-            <Text style={styles.sendIcon}>➤</Text>
+            <PaperPlaneRight size={20} color="#fff" weight="fill" />
           </TouchableOpacity>
         </View>
       </View>
@@ -172,9 +160,6 @@ const styles = StyleSheet.create({
     padding: 5,
     marginLeft: 10,
   },
-  closeIcon: {
-    fontSize: 18,
-  },
   messageInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -186,9 +171,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
-  },
-  cameraIcon: {
-    fontSize: 24,
   },
   textInputContainer: {
     flex: 1,
@@ -211,9 +193,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#8426ee',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  sendIcon: {
-    fontSize: 20,
-    color: '#fff',
   },
 });
