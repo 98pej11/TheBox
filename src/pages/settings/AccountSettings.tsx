@@ -1,5 +1,6 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, ScrollView, useColorScheme} from 'react-native';
+import {View, TouchableOpacity, ScrollView, useColorScheme} from 'react-native';
+import {AppText} from '@/components/AppText';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -27,12 +28,12 @@ const SettingsRow = ({
     activeOpacity={0.6}
     onPress={onPress}>
     <View style={S.rowTextWrap}>
-      <Text style={destructive ? S.rowTitleDestructive : S.rowTitle}>
+      <AppText style={destructive ? S.rowTitleDestructive : S.rowTitle}>
         {title}
-      </Text>
-      {subtitle ? <Text style={S.rowSubtitle}>{subtitle}</Text> : null}
+      </AppText>
+      {subtitle ? <AppText style={S.rowSubtitle}>{subtitle}</AppText> : null}
     </View>
-    <Text style={S.chevron}>›</Text>
+    <AppText style={S.chevron}>›</AppText>
   </TouchableOpacity>
 );
 
@@ -45,7 +46,7 @@ const AccountSettings = () => {
   return (
     <ScrollView style={S.container} contentContainerStyle={S.content}>
       <View style={S.section}>
-        <Text style={S.sectionHeader}>알림</Text>
+        <AppText style={S.sectionHeader}>알림</AppText>
         <View style={S.card}>
           <SettingsRow
             S={S}
@@ -57,7 +58,7 @@ const AccountSettings = () => {
       </View>
 
       <View style={S.section}>
-        <Text style={S.sectionHeader}>계정</Text>
+        <AppText style={S.sectionHeader}>계정</AppText>
         <View style={S.card}>
           <SettingsRow
             S={S}

@@ -1,6 +1,7 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Modal, StyleSheet} from 'react-native';
+import {View, TouchableOpacity, Modal, StyleSheet} from 'react-native';
 
+import {AppText} from '@/components/AppText';
 interface EmojiPickerProps {
   visible: boolean;
   onClose: () => void;
@@ -25,9 +26,9 @@ const EmojiPicker: React.FC<EmojiPickerProps> = ({
         activeOpacity={1}
         onPress={onClose}>
         <View style={styles.emojiContainer}>
-          <Text style={styles.emojiTitle}>
+          <AppText style={styles.emojiTitle}>
             수퍼 공감을 남기려면 길게 누르세요
-          </Text>
+          </AppText>
           <View style={styles.emojiRow}>
             {emojis.map((emoji, index) => (
               <TouchableOpacity
@@ -37,7 +38,7 @@ const EmojiPicker: React.FC<EmojiPickerProps> = ({
                   onEmojiSelected(emoji);
                   onClose();
                 }}>
-                <Text style={styles.emojiText}>{emoji}</Text>
+                <AppText style={styles.emojiText}>{emoji}</AppText>
               </TouchableOpacity>
             ))}
           </View>

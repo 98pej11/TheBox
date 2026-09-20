@@ -1,11 +1,6 @@
 import React, {useState, useEffect} from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-} from 'react-native';
+import {StyleSheet, View, TouchableOpacity, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import ChevronLeft from '@/statics/icons/Calendar/chevron-left.svg';
 import ChevronRight from '@/statics/icons/Calendar/chevron-right.svg';
@@ -125,9 +120,9 @@ const Calendar = () => {
           <TouchableOpacity onPress={goToPrevMonth}>
             <ChevronLeft width={20} height={20} color="#C0C0C0" />
           </TouchableOpacity>
-          <Text style={[styles.monthTitle, {color: theme.text}]}>
+          <AppText style={[styles.monthTitle, {color: theme.text}]}>
             {year} {MONTHS[month]}
-          </Text>
+          </AppText>
           <TouchableOpacity onPress={goToNextMonth}>
             <ChevronRight width={20} height={20} color="#C0C0C0" />
           </TouchableOpacity>
@@ -136,7 +131,7 @@ const Calendar = () => {
         {/* 요일 헤더 */}
         <View style={styles.weekdaysRow}>
           {WEEKDAYS.map((day, index) => (
-            <Text
+            <AppText
               key={index}
               style={[
                 styles.weekdayText,
@@ -148,7 +143,7 @@ const Calendar = () => {
                 },
               ]}>
               {day}
-            </Text>
+            </AppText>
           ))}
         </View>
 
@@ -167,22 +162,22 @@ const Calendar = () => {
                     onPress={() =>
                       navigation.navigate('CalendarDay', {date: dateKey})
                     }>
-                    <Text
+                    <AppText
                       style={[
                         styles.dayText,
                         {color: isWeekend ? theme.textSecondary : theme.text},
                       ]}>
                       {day}
-                    </Text>
+                    </AppText>
                     {postCount && (
                       <View
                         style={[
                           styles.badge,
                           {backgroundColor: getBadgeColor(postCount)},
                         ]}>
-                        <Text style={styles.badgeText}>
+                        <AppText style={styles.badgeText}>
                           {postCount >= 5 ? '5+' : postCount}
-                        </Text>
+                        </AppText>
                       </View>
                     )}
                   </TouchableOpacity>

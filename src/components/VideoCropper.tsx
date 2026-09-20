@@ -1,15 +1,7 @@
 // components/VideoCropper.tsx
 import React, {useState, useRef, useCallback} from 'react';
-import {
-  View,
-  StyleSheet,
-  Dimensions,
-  TouchableOpacity,
-  Text,
-  PanResponder,
-  Animated,
-  useColorScheme,
-} from 'react-native';
+import {View, StyleSheet, Dimensions, TouchableOpacity, PanResponder, Animated, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Video, ResizeMode} from 'expo-av';
 import {Colors} from '@/styles/colors';
 import VolumeOnIcon from '@/statics/icons/NewPost/volume_on.svg';
@@ -313,7 +305,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
         {/* 줌 레벨 표시 */}
         {currentScale > 1.05 && (
           <View style={styles.scaleIndicator}>
-            <Text style={styles.scaleText}>{currentScale.toFixed(1)}x</Text>
+            <AppText style={styles.scaleText}>{currentScale.toFixed(1)}x</AppText>
           </View>
         )}
 
@@ -337,7 +329,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
 
             {/* 하단 컨트롤바 */}
             <View style={styles.bottomControls}>
-              <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+              <AppText style={styles.timeText}>{formatTime(currentTime)}</AppText>
 
               {/* 진행바 */}
               <TouchableOpacity
@@ -358,15 +350,15 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
                 </View>
               </TouchableOpacity>
 
-              <Text style={styles.timeText}>{formatTime(duration)}</Text>
+              <AppText style={styles.timeText}>{formatTime(duration)}</AppText>
 
               {/* 볼륨 버튼 */}
               <TouchableOpacity
                 style={styles.volumeButton}
                 onPress={toggleVolume}>
-                <Text style={styles.volumeText}>
+                <AppText style={styles.volumeText}>
                   {volume > 0 ? <VolumeOnIcon color="#fff" /> : <VolumeOffIcon color="#fff" />}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             </View>
           </Animated.View>

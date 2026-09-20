@@ -1,13 +1,6 @@
 import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-  ActivityIndicator,
-  useColorScheme,
-} from 'react-native';
+import {View, TextInput, TouchableOpacity, Alert, ActivityIndicator, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {useNavigation} from '@react-navigation/native';
 import {patchPassword} from '@/apis';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
@@ -72,7 +65,7 @@ const PasswordChange = () => {
       <View style={S.container}>
         <View style={S.content}>
           <View style={S.fieldGroup}>
-            <Text style={S.label}>현재 비밀번호</Text>
+            <AppText style={S.label}>현재 비밀번호</AppText>
             <TextInput
               style={[S.input, serverError ? S.inputError : null]}
               placeholder="현재 비밀번호"
@@ -85,7 +78,7 @@ const PasswordChange = () => {
               }}
             />
 
-            <Text style={S.label}>새 비밀번호</Text>
+            <AppText style={S.label}>새 비밀번호</AppText>
             <TextInput
               style={[
                 S.input,
@@ -98,14 +91,14 @@ const PasswordChange = () => {
               onChangeText={setNext}
             />
             {next.length > 0 && !lengthValid ? (
-              <Text style={S.errorText}>비밀번호는 8자 이상이어야 합니다.</Text>
+              <AppText style={S.errorText}>비밀번호는 8자 이상이어야 합니다.</AppText>
             ) : next.length > 0 && !notSameAsCurrent ? (
-              <Text style={S.errorText}>
+              <AppText style={S.errorText}>
                 현재 비밀번호와 다른 비밀번호를 입력해 주세요.
-              </Text>
+              </AppText>
             ) : null}
 
-            <Text style={S.label}>새 비밀번호 확인</Text>
+            <AppText style={S.label}>새 비밀번호 확인</AppText>
             <TextInput
               style={[
                 S.input,
@@ -118,10 +111,10 @@ const PasswordChange = () => {
               onChangeText={setConfirm}
             />
             {confirm.length > 0 && !matchValid ? (
-              <Text style={S.errorText}>새 비밀번호가 일치하지 않습니다.</Text>
+              <AppText style={S.errorText}>새 비밀번호가 일치하지 않습니다.</AppText>
             ) : null}
 
-            {serverError ? <Text style={S.errorText}>{serverError}</Text> : null}
+            {serverError ? <AppText style={S.errorText}>{serverError}</AppText> : null}
           </View>
 
           <TouchableOpacity
@@ -132,7 +125,7 @@ const PasswordChange = () => {
             {submitting ? (
               <ActivityIndicator color="#ffffff" />
             ) : (
-              <Text style={S.primaryButtonText}>비밀번호 변경</Text>
+              <AppText style={S.primaryButtonText}>비밀번호 변경</AppText>
             )}
           </TouchableOpacity>
         </View>

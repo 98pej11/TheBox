@@ -5,16 +5,8 @@ import React, {
   useImperativeHandle,
   forwardRef,
 } from 'react';
-import {
-  View,
-  Image,
-  Text,
-  StyleSheet,
-  Dimensions,
-  PanResponder,
-  Animated,
-  useColorScheme,
-} from 'react-native';
+import {View, Image, StyleSheet, Dimensions, PanResponder, Animated, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {manipulateAsync, SaveFormat} from 'expo-image-manipulator';
 import {Colors} from '@/styles/colors';
 import {toFileUri} from '@/utils/fileUtils';
@@ -41,7 +33,7 @@ export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
     return (
       <View style={styles.cropContainer}>
         <View style={[styles.imageContainer, {backgroundColor: theme.background}]}>
-          <Text style={[styles.errorText, {color: theme.textSecondary}]}>이미지가 없습니다.</Text>
+          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>이미지가 없습니다.</AppText>
         </View>
       </View>
     );
@@ -394,7 +386,7 @@ export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
       {/* 줌 레벨 표시 */}
       {currentScale > 1.05 && (
         <View style={styles.zoomIndicator}>
-          <Text style={styles.zoomText}>{currentScale.toFixed(1)}x</Text>
+          <AppText style={styles.zoomText}>{currentScale.toFixed(1)}x</AppText>
         </View>
       )}
     </View>

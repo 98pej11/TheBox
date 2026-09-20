@@ -1,14 +1,6 @@
 import React, {useRef, useState, useEffect} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  Image,
-  Dimensions,
-  PanResponder,
-} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, Alert, Image, Dimensions, PanResponder, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {CameraView, CameraType, useCameraPermissions} from 'expo-camera';
 import {Video, ResizeMode} from 'expo-av';
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
@@ -285,7 +277,7 @@ export default function CameraScreen() {
   if (!permission?.granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.message}>Camera permission is required.</Text>
+        <AppText style={styles.message}>Camera permission is required.</AppText>
       </View>
     );
   }
@@ -343,9 +335,9 @@ export default function CameraScreen() {
                   right: 20,
                 },
               ]}>
-              <Text style={styles.videoDurationText}>
+              <AppText style={styles.videoDurationText}>
                 {formatTime(recordingTime)}
-              </Text>
+              </AppText>
             </View>
           </View>
         ) : null}
@@ -354,13 +346,13 @@ export default function CameraScreen() {
             <TouchableOpacity onPress={handleRetake}>
               <View style={{alignItems: 'center', gap: 3}}>
                 <CameraRevertIcon color="#fff" />
-                <Text style={styles.bottomText}>retake</Text>
+                <AppText style={styles.bottomText}>retake</AppText>
               </View>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleConfirm}>
               <View style={{alignItems: 'center', gap: 3}}>
                 <CameraUploadIcon color="#fff" />
-                <Text style={styles.bottomText}>upload</Text>
+                <AppText style={styles.bottomText}>upload</AppText>
               </View>
             </TouchableOpacity>
           </View>
@@ -401,9 +393,9 @@ export default function CameraScreen() {
             },
           ]}>
           <View style={styles.recordingDot} />
-          <Text style={styles.recordingText}>
+          <AppText style={styles.recordingText}>
             REC {formatTime(recordingTime)}
-          </Text>
+          </AppText>
         </View>
       )}
 
@@ -415,7 +407,7 @@ export default function CameraScreen() {
               top: cameraLayout.marginTop + cameraLayout.height / 2 - 20,
             },
           ]}>
-          <Text style={styles.zoomText}>{(zoom * 10).toFixed(1)}x</Text>
+          <AppText style={styles.zoomText}>{(zoom * 10).toFixed(1)}x</AppText>
         </View>
       )}
 
@@ -433,9 +425,9 @@ export default function CameraScreen() {
         <CameraFlashIcon color="#fff" />
         {flashMode !== 'off' && (
           <View style={styles.flashModeIndicator}>
-            <Text style={styles.flashModeText}>
+            <AppText style={styles.flashModeText}>
               {flashMode === 'auto' ? 'A' : 'O'}
-            </Text>
+            </AppText>
           </View>
         )}
       </TouchableOpacity>
@@ -453,13 +445,13 @@ export default function CameraScreen() {
             recordingMode === 'photo' && styles.modeButtonActive,
           ]}
           onPress={() => !isRecording && setRecordingMode('photo')}>
-          <Text
+          <AppText
             style={[
               styles.modeText,
               recordingMode === 'photo' && styles.modeTextActive,
             ]}>
             PHOTO
-          </Text>
+          </AppText>
         </TouchableOpacity>
         <TouchableOpacity
           style={[
@@ -467,13 +459,13 @@ export default function CameraScreen() {
             recordingMode === 'video' && styles.modeButtonActive,
           ]}
           onPress={() => !isRecording && setRecordingMode('video')}>
-          <Text
+          <AppText
             style={[
               styles.modeText,
               recordingMode === 'video' && styles.modeTextActive,
             ]}>
             VIDEO
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
 

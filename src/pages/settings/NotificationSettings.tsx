@@ -1,13 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {
-  View,
-  Text,
-  Switch,
-  ScrollView,
-  ActivityIndicator,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, Switch, ScrollView, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {getNotificationSettings, patchNotificationSettings} from '@/apis';
 import {NotificationSettings as Settings} from '@/types/notificationTypes';
 import {getSettingsStyles} from './settings.styles';
@@ -104,8 +97,8 @@ const NotificationSettings = () => {
               key={item.key}
               style={[S.row, index < ITEMS.length - 1 && S.rowDivider]}>
               <View style={S.rowTextWrap}>
-                <Text style={S.rowTitle}>{item.title}</Text>
-                <Text style={S.rowSubtitle}>{item.subtitle}</Text>
+                <AppText style={S.rowTitle}>{item.title}</AppText>
+                <AppText style={S.rowSubtitle}>{item.subtitle}</AppText>
               </View>
               <Switch
                 value={settings[item.key]}
@@ -116,9 +109,9 @@ const NotificationSettings = () => {
             </View>
           ))}
         </View>
-        <Text style={S.sectionFooter}>
+        <AppText style={S.sectionFooter}>
           읽음 표시는 나와 상대방이 모두 켜 두었을 때만 서로에게 보입니다.
-        </Text>
+        </AppText>
       </View>
     </ScrollView>
   );

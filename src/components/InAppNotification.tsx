@@ -1,14 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Animated,
-  Platform,
-  Image,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Animated, Platform, Image, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {chatToastStore} from '@/stores/chatToastStore';
 
 interface InAppNotificationProps {
@@ -59,19 +52,19 @@ export const InAppNotification: React.FC<InAppNotificationProps> = observer(
               {profileUrl ? (
                 <Image source={{uri: profileUrl}} style={styles.avatarImage} />
               ) : (
-                <Text style={styles.avatarText}>
+                <AppText style={styles.avatarText}>
                   {userName?.charAt(0).toUpperCase() || 'U'}
-                </Text>
+                </AppText>
               )}
             </View>
             {/* 텍스트 */}
             <View style={styles.textContainer}>
-              <Text style={styles.userName} numberOfLines={1}>
+              <AppText style={styles.userName} numberOfLines={1}>
                 {userName || '새 메시지'}
-              </Text>
-              <Text style={styles.message} numberOfLines={2}>
+              </AppText>
+              <AppText style={styles.message} numberOfLines={2}>
                 {content}
-              </Text>
+              </AppText>
             </View>
           </View>
         </TouchableOpacity>

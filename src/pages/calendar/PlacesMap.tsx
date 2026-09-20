@@ -1,16 +1,6 @@
 import React, {useState, useEffect, useMemo, useRef} from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  Modal,
-  Image,
-  FlatList,
-  ActivityIndicator,
-  useColorScheme,
-} from 'react-native';
+import {StyleSheet, View, TouchableOpacity, ScrollView, Modal, Image, FlatList, ActivityIndicator, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import MapView, {Marker} from 'react-native-maps';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -133,7 +123,7 @@ const PlacesMap = () => {
   return (
     <View style={styles.container}>
       {/* 타이틀 */}
-      <Text style={[styles.title, {color: theme.text}]}>함께 간 곳</Text>
+      <AppText style={[styles.title, {color: theme.text}]}>함께 간 곳</AppText>
 
       {/* 사용자 필터 칩 */}
       <View style={styles.chipRowWrapper}>
@@ -145,19 +135,19 @@ const PlacesMap = () => {
             style={[
               styles.chip,
               selectedUserId === null
-                ? styles.chipActive
+                ? [styles.chipActive, {backgroundColor: theme.text}]
                 : {backgroundColor: theme.inputBackground},
             ]}
             onPress={() => setSelectedUserId(null)}>
-            <Text
+            <AppText
               style={[
                 styles.chipText,
                 selectedUserId === null
-                  ? styles.chipTextActive
+                  ? [styles.chipTextActive, {color: theme.background}]
                   : {color: theme.text},
               ]}>
               전체
-            </Text>
+            </AppText>
           </TouchableOpacity>
           {users.map(user => {
             const isActive = selectedUserId === user.userId;
@@ -167,17 +157,19 @@ const PlacesMap = () => {
                 style={[
                   styles.chip,
                   isActive
-                    ? styles.chipActive
+                    ? [styles.chipActive, {backgroundColor: theme.text}]
                     : {backgroundColor: theme.inputBackground},
                 ]}
                 onPress={() => setSelectedUserId(user.userId)}>
-                <Text
+                <AppText
                   style={[
                     styles.chipText,
-                    isActive ? styles.chipTextActive : {color: theme.text},
+                    isActive
+                      ? [styles.chipTextActive, {color: theme.background}]
+                      : {color: theme.text},
                   ]}>
                   {user.firstName}
-                </Text>
+                </AppText>
               </TouchableOpacity>
             );
           })}
@@ -205,17 +197,17 @@ const PlacesMap = () => {
                         styles.pinInitial,
                         {backgroundColor: 'rgba(255,255,255,0.6)'},
                       ]}>
-                      <Text
+                      <AppText
                         style={[styles.pinInitialText, {color: color.text}]}>
                         {pin.firstName.charAt(0)}
-                      </Text>
+                      </AppText>
                     </View>
-                    <Text style={[styles.pinName, {color: color.text}]}>
+                    <AppText style={[styles.pinName, {color: color.text}]}>
                       {pin.locationName}
-                    </Text>
-                    <Text style={[styles.pinCount, {color: color.text}]}>
+                    </AppText>
+                    <AppText style={[styles.pinCount, {color: color.text}]}>
                       ×{pin.visitCount}
-                    </Text>
+                    </AppText>
                   </View>
                   <View style={[styles.pinTail, {borderTopColor: color.bg}]} />
                 </View>
@@ -237,8 +229,16 @@ const PlacesMap = () => {
           onPress={closeSheet}>
           <TouchableOpacity
             activeOpacity={1}
-            style={[styles.sheet, {backgroundColor: theme.background}]}>
-            <View style={styles.sheetHandle} />
+            style={[
+              styles.sheet,
+              {backgroundColor: colorScheme === 'dark' ? '#1C1C1E' : '#fff'},
+            ]}>
+            <View
+              style={[
+                styles.sheetHandle,
+                {backgroundColor: colorScheme === 'dark' ? '#555' : '#D1D1D6'},
+              ]}
+            />
             {selectedPin && (
               <View style={styles.sheetHeader}>
                 <View
@@ -246,26 +246,26 @@ const PlacesMap = () => {
                     styles.sheetBadge,
                     {backgroundColor: selectedPinColor.bg},
                   ]}>
-                  <Text
+                  <AppText
                     style={[
                       styles.sheetBadgeText,
                       {color: selectedPinColor.text},
                     ]}>
                     {selectedPin.firstName.charAt(0)}
-                  </Text>
+                  </AppText>
                 </View>
                 <View style={styles.sheetHeaderText}>
-                  <Text style={[styles.sheetTitle, {color: theme.text}]}>
+                  <AppText style={[styles.sheetTitle, {color: theme.text}]}>
                     {selectedPin.locationName}
-                  </Text>
-                  <Text
+                  </AppText>
+                  <AppText
                     style={[
                       styles.sheetSubtitle,
                       {color: theme.textSecondary},
                     ]}>
                     {selectedPin.lastName}
                     {selectedPin.firstName} · {selectedPin.visitCount}번 방문
-                  </Text>
+                  </AppText>
                 </View>
               </View>
             )}
@@ -279,10 +279,10 @@ const PlacesMap = () => {
                 columnWrapperStyle={styles.postRow}
                 contentContainerStyle={styles.postList}
                 ListEmptyComponent={
-                  <Text
+                  <AppText
                     style={[styles.emptyText, {color: theme.textSecondary}]}>
                     게시물이 없어요
-                  </Text>
+                  </AppText>
                 }
                 renderItem={({item}) => (
                   <TouchableOpacity
@@ -290,7 +290,7 @@ const PlacesMap = () => {
                     onPress={() => handlePostPress(item)}>
                     <Image
                       source={{uri: item.contentUrl}}
-                      style={styles.postImage}
+                      style={[styles.postImage, {backgroundColor: theme.inputBackground}]}
                     />
                   </TouchableOpacity>
                 )}
@@ -326,15 +326,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
   },
-  chipActive: {
-    backgroundColor: '#1a1a1a',
-  },
+  chipActive: {},
   chipText: {
     fontSize: 14,
     fontWeight: '500',
   },
   chipTextActive: {
-    color: '#ffffff',
     fontWeight: '600',
   },
   mapWrapper: {
@@ -346,11 +343,6 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
-  },
-  hint: {
-    textAlign: 'center',
-    fontSize: 13,
-    paddingVertical: 10,
   },
   pinContainer: {
     alignItems: 'center',
@@ -414,7 +406,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D0D0D0',
     alignSelf: 'center',
     marginTop: 10,
     marginBottom: 16,
@@ -464,7 +455,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 8,
-    backgroundColor: '#EFEFEF',
   },
   emptyText: {
     textAlign: 'center',

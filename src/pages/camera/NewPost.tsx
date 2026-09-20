@@ -1,14 +1,6 @@
 import React, {useState, useRef, useEffect} from 'react';
-import {
-  View,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  Text,
-  Image,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, StyleSheet, TextInput, TouchableOpacity, Image, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {Colors} from '@/styles/colors';
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
@@ -64,7 +56,7 @@ export default function NewPost() {
   if (!mediaPath) {
     return (
       <View style={[styles.container, {backgroundColor: theme.background}]}>
-        <Text style={[styles.errorText, {color: theme.text}]}>미디어 파일이 없습니다.</Text>
+        <AppText style={[styles.errorText, {color: theme.text}]}>미디어 파일이 없습니다.</AppText>
       </View>
     );
   }
@@ -194,7 +186,7 @@ export default function NewPost() {
 
       <View style={styles.buttonContainer}>
         <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
-          <Text style={styles.buttonText}>Upload</Text>
+          <AppText style={styles.buttonText}>Upload</AppText>
         </TouchableOpacity>
       </View>
 

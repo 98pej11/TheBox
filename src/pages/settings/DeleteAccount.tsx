@@ -1,14 +1,6 @@
 import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-  useColorScheme,
-} from 'react-native';
+import {View, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {useNavigation, CommonActions} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -81,17 +73,17 @@ const DeleteAccount = () => {
     <KeyboardAvoidingWrapper>
       <ScrollView style={S.container} contentContainerStyle={S.content}>
         <View style={S.warnBody}>
-          <Text style={S.warnTitle}>회원 탈퇴 전에 확인해 주세요</Text>
+          <AppText style={S.warnTitle}>회원 탈퇴 전에 확인해 주세요</AppText>
           <View style={S.warnList}>
             {CONSEQUENCES.map((line, i) => (
               <View key={i} style={S.warnItem}>
-                <Text style={S.warnBullet}>{'•  '}</Text>
-                <Text style={S.warnText}>{line}</Text>
+                <AppText style={S.warnBullet}>{'•  '}</AppText>
+                <AppText style={S.warnText}>{line}</AppText>
               </View>
             ))}
           </View>
 
-          <Text style={S.label}>비밀번호 확인</Text>
+          <AppText style={S.label}>비밀번호 확인</AppText>
           <TextInput
             style={[S.input, serverError ? S.inputError : null]}
             placeholder="현재 비밀번호를 입력하세요"
@@ -103,7 +95,7 @@ const DeleteAccount = () => {
               setServerError('');
             }}
           />
-          {serverError ? <Text style={S.errorText}>{serverError}</Text> : null}
+          {serverError ? <AppText style={S.errorText}>{serverError}</AppText> : null}
         </View>
 
         <TouchableOpacity
@@ -114,7 +106,7 @@ const DeleteAccount = () => {
           {submitting ? (
             <ActivityIndicator color="#FF3B30" />
           ) : (
-            <Text style={S.destructiveButtonText}>회원 탈퇴</Text>
+            <AppText style={S.destructiveButtonText}>회원 탈퇴</AppText>
           )}
         </TouchableOpacity>
       </ScrollView>

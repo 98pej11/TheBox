@@ -1,16 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  Image,
-  TouchableOpacity,
-  ActivityIndicator,
-  useColorScheme,
-  SafeAreaView,
-  Dimensions,
-} from 'react-native';
+import {View, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator, useColorScheme, SafeAreaView, Dimensions, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {useRoute, RouteProp, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {observer} from 'mobx-react-lite';
@@ -63,12 +53,12 @@ const PostCard = observer(function PostCard({post}: {post: CalendarPost}) {
           <Image source={{uri: profileImage}} style={styles.avatar} />
         ) : (
           <View style={[styles.avatar, styles.avatarPlaceholder, {backgroundColor: theme.border}]}>
-            <Text style={[styles.avatarInitial, {color: theme.textSecondary}]}>
+            <AppText style={[styles.avatarInitial, {color: theme.textSecondary}]}>
               {userName.charAt(0).toUpperCase()}
-            </Text>
+            </AppText>
           </View>
         )}
-        <Text style={[styles.userName, {color: theme.text}]}>{userName}</Text>
+        <AppText style={[styles.userName, {color: theme.text}]}>{userName}</AppText>
       </TouchableOpacity>
 
       {/* 포스트 이미지 카드 */}
@@ -121,9 +111,9 @@ export default observer(function CalendarDay() {
   if (posts.length === 0) {
     return (
       <SafeAreaView style={[styles.container, {backgroundColor: theme.background}]}>
-        <Text style={[styles.emptyText, {color: theme.textSecondary}]}>
+        <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
           게시물이 없습니다.
-        </Text>
+        </AppText>
       </SafeAreaView>
     );
   }
