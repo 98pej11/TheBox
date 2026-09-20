@@ -182,6 +182,11 @@ export class NotificationSSEService {
    * 이벤트 핸들러 등록
    */
   addEventListener(handler: SSEEventHandler) {
+    // 포그라운드 복귀로 다시 등록될 때 중복되면 토스트가 두 번 뜬다
+    if (this.eventHandlers.includes(handler)) {
+      return;
+    }
+
     this.eventHandlers.push(handler);
   }
 
