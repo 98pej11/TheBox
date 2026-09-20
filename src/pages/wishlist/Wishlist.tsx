@@ -1,16 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  FlatList,
-  Modal,
-  Alert,
-  ActivityIndicator,
-  useColorScheme,
-} from 'react-native';
+import {View, TextInput, TouchableOpacity, TouchableWithoutFeedback, FlatList, Modal, Alert, ActivityIndicator, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import * as Location from 'expo-location';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -24,6 +14,8 @@ import {
   WishlistItem,
 } from '@/apis';
 import {StyleSheet} from 'react-native';
+import {Button} from '@/components/Button';
+import {Card} from '@/components/Card';
 
 interface NewLocation {
   locationName: string;
@@ -169,30 +161,32 @@ const Wishlist = () => {
           keyExtractor={item => item.id.toString()}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
-            <Text style={[styles.emptyText, {color: theme.textSecondary}]}>
+            <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
               아직 위시리스트가 없습니다.
-            </Text>
+            </AppText>
           }
           renderItem={({item}) => (
             <TouchableOpacity
-              style={[styles.item, {borderColor: theme.border}]}
+              style={styles.itemWrapper}
               onPress={() => setActionItem(item)}>
-              <Text style={[styles.itemText, {color: theme.text}]}>
-                {item.text}
-              </Text>
-              {item.locationName ? (
-                <Text
-                  style={[styles.itemSub, {color: theme.textSecondary}]}>
-                  {item.locationName}
-                </Text>
-              ) : null}
-              {item.link ? (
-                <Text
-                  style={[styles.itemSub, {color: theme.textSecondary}]}
-                  numberOfLines={1}>
-                  {item.link}
-                </Text>
-              ) : null}
+              <Card>
+                <AppText style={[styles.itemText, {color: theme.text}]}>
+                  {item.text}
+                </AppText>
+                {item.locationName ? (
+                  <AppText
+                    style={[styles.itemSub, {color: theme.textSecondary}]}>
+                    {item.locationName}
+                  </AppText>
+                ) : null}
+                {item.link ? (
+                  <AppText
+                    style={[styles.itemSub, {color: theme.textSecondary}]}
+                    numberOfLines={1}>
+                    {item.link}
+                  </AppText>
+                ) : null}
+              </Card>
             </TouchableOpacity>
           )}
         />
@@ -202,7 +196,7 @@ const Wishlist = () => {
         style={styles.addButton}
         onPress={openAddModal}
         activeOpacity={0.8}>
-        <Text style={styles.addButtonText}>+ 추가하기</Text>
+        <AppText style={styles.addButtonText}>+ 추가하기</AppText>
       </TouchableOpacity>
 
       {/* 추가 모달 */}
@@ -228,18 +222,18 @@ const Wishlist = () => {
                 ]}
               />
             </View>
-            <Text style={[styles.sheetTitle, {color: theme.text}]}>
+            <AppText style={[styles.sheetTitle, {color: theme.text}]}>
               새 위시
-            </Text>
+            </AppText>
 
-            <Text style={[styles.fieldLabel, {color: theme.textSecondary}]}>
+            <AppText style={[styles.fieldLabel, {color: theme.textSecondary}]}>
               가고 싶은 곳/하고 싶은 것
-            </Text>
+            </AppText>
             <TextInput
               style={[
                 styles.input,
                 {
-                  backgroundColor: isDark ? '#262626' : '#F2F2F7',
+                  backgroundColor: theme.inputBackground,
                   color: theme.text,
                 },
               ]}
@@ -250,18 +244,18 @@ const Wishlist = () => {
               maxLength={100}
             />
 
-            <Text
+            <AppText
               style={[
                 styles.fieldLabel,
                 {color: theme.textSecondary, marginTop: 14},
               ]}>
               링크 (선택)
-            </Text>
+            </AppText>
             <TextInput
               style={[
                 styles.input,
                 {
-                  backgroundColor: isDark ? '#262626' : '#F2F2F7',
+                  backgroundColor: theme.inputBackground,
                   color: theme.text,
                 },
               ]}
@@ -272,27 +266,27 @@ const Wishlist = () => {
               autoCapitalize="none"
             />
 
-            <Text
+            <AppText
               style={[
                 styles.fieldLabel,
                 {color: theme.textSecondary, marginTop: 14},
               ]}>
               장소 (선택)
-            </Text>
+            </AppText>
             {newLocation ? (
               <View
                 style={[
                   styles.locationChip,
-                  {backgroundColor: isDark ? '#262626' : '#F2F2F7'},
+                  {backgroundColor: theme.inputBackground},
                 ]}>
-                <Text
+                <AppText
                   style={[styles.locationChipText, {color: theme.text}]}>
                   {newLocation.locationName}
-                </Text>
+                </AppText>
                 <TouchableOpacity onPress={() => setNewLocation(null)}>
-                  <Text style={{color: theme.textSecondary, fontSize: 12}}>
+                  <AppText style={{color: theme.textSecondary, fontSize: 12}}>
                     지우기
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -306,21 +300,20 @@ const Wishlist = () => {
                 {isLocating ? (
                   <ActivityIndicator size="small" color={theme.text} />
                 ) : (
-                  <Text style={{color: theme.textSecondary, fontSize: 13}}>
+                  <AppText style={{color: theme.textSecondary, fontSize: 13}}>
                     현재 위치 추가
-                  </Text>
+                  </AppText>
                 )}
               </TouchableOpacity>
             )}
 
-            <TouchableOpacity
+            <Button
+              variant="primary"
               style={[styles.saveButton, isSaving && {opacity: 0.6}]}
               onPress={handleSave}
               disabled={isSaving}>
-              <Text style={styles.saveButtonText}>
-                {isSaving ? '저장 중...' : '저장'}
-              </Text>
-            </TouchableOpacity>
+              {isSaving ? '저장 중...' : '저장'}
+            </Button>
           </View>
         </View>
       </Modal>
@@ -348,16 +341,19 @@ const Wishlist = () => {
                 ]}
               />
             </View>
-            <Text style={[styles.sheetTitle, {color: theme.text}]}>
+            <AppText style={[styles.sheetTitle, {color: theme.text}]}>
               {actionItem?.text}
-            </Text>
-            <TouchableOpacity style={styles.captureButton} onPress={handleCapture}>
-              <Text style={styles.captureButtonText}>📷 지금 바로 찍기</Text>
-            </TouchableOpacity>
+            </AppText>
+            <Button
+              variant="primary"
+              style={styles.captureButton}
+              onPress={handleCapture}>
+              📷 지금 바로 찍기
+            </Button>
             <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
-              <Text style={[styles.deleteButtonText, {color: theme.textSecondary}]}>
+              <AppText style={[styles.deleteButtonText, {color: theme.textSecondary}]}>
                 삭제(완료 없이 포기)
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </View>
         </View>
@@ -385,10 +381,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 40,
   },
-  item: {
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 12,
+  itemWrapper: {
     marginBottom: 10,
   },
   itemText: {
@@ -472,27 +465,9 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     marginTop: 20,
-    backgroundColor: '#1FA1FF',
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  saveButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '700',
   },
   captureButton: {
-    backgroundColor: '#1FA1FF',
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: 'center',
     marginBottom: 10,
-  },
-  captureButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '700',
   },
   deleteButton: {
     alignItems: 'center',

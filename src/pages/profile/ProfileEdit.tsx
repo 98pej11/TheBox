@@ -1,14 +1,6 @@
 import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, Image, StyleSheet, ScrollView, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import * as ImagePicker from 'expo-image-picker';
 import {putMyProfile} from '@/apis';
 import {observer} from 'mobx-react-lite';
@@ -17,6 +9,7 @@ import {accountStore} from '@/stores/accountStore';
 import {uploadProfileImageToS3} from '@/utils/uploadUtils';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
 
 const ProfileEdit = observer(() => {
   const navigation = useNavigation();
@@ -69,17 +62,26 @@ const ProfileEdit = observer(() => {
               style={[styles.profileImage, {borderColor: theme.border}]}
             />
           ) : (
-            <View style={styles.defaultProfileContainer}>
-              <Text style={styles.defaultProfileText}>no profile</Text>
+            <View
+              style={[
+                styles.defaultProfileContainer,
+                {backgroundColor: theme.inputBackground},
+              ]}>
+              <AppText style={[styles.defaultProfileText, {color: theme.textSecondary}]}>
+                no profile
+              </AppText>
             </View>
           )}
         </TouchableOpacity>
-        <Text style={styles.imageText}>사진 수정</Text>
+        <AppText style={[styles.imageText, {color: theme.buttonPrimary}]}>사진 수정</AppText>
       </View>
 
-      <TouchableOpacity style={styles.buttonA} onPress={handleSave}>
-        <Text style={styles.buttonTextA}>Confirm</Text>
-      </TouchableOpacity>
+      <Button
+        variant="primary"
+        style={styles.confirmButton}
+        onPress={handleSave}>
+        Confirm
+      </Button>
     </ScrollView>
   );
 });
@@ -88,7 +90,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
   },
   profileImageContainer: {
     alignItems: 'center',
@@ -99,44 +100,27 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 60,
     borderWidth: 2,
-    borderColor: '#ddd',
   },
   defaultProfileContainer: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#EFEFEF',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
   },
   defaultProfileText: {
     fontSize: 14,
-    color: '#777',
     fontWeight: '500',
   },
   imageText: {
-    color: '#007AFF', // 하늘색
     fontWeight: 'bold',
     marginTop: 10,
     marginBottom: 20,
   },
-  buttonA: {
-    color: '#fff',
-    backgroundColor: '#007AFF',
-    height: 50,
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
+  confirmButton: {
     alignSelf: 'center', // 가로 면적을 줄이기 위해 'stretch' 대신 'center'로 변경
-    width: '40%', // 버튼 가로 크기를 80%로 설정
-  },
-  buttonTextA: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
+    width: '40%',
   },
 });
 
