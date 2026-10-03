@@ -1,17 +1,11 @@
 import React from 'react';
 import {formatTime, formatDate} from '@/utils/dateUtils';
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  Dimensions,
-  useColorScheme,
-} from 'react-native';
+import {View, Image, StyleSheet, TouchableOpacity, Dimensions, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Video, ResizeMode} from 'expo-av';
 import {Message, ChatRoomResponse} from '@/types/chat';
 import {Colors} from '@/styles/colors';
+import {File} from 'phosphor-react-native';
 
 interface ChatMessageProps {
   item: Message;
@@ -65,11 +59,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             : styles.replyTargetOutsideLeft,
         ]}>
         <View style={[styles.replyBarOutside, {backgroundColor: theme.brand}]} />
-        <Text
+        <AppText
           style={[styles.replyTextOutside, {color: theme.textSecondary}]}
           numberOfLines={1}>
           {item.originTarget?.originContent || '원본 메시지'}
-        </Text>
+        </AppText>
       </View>
     );
   };
@@ -91,15 +85,15 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             styles.postIconWrapperOutside,
             {backgroundColor: theme.background},
           ]}>
-          <Text style={styles.postIconOutside}>📄</Text>
+          <File size={14} color={theme.textSecondary} weight="fill" />
         </View>
         <View style={styles.postContentOutside}>
-          <Text style={[styles.postLabelOutside, {color: theme.brand}]}>포스트</Text>
-          <Text
+          <AppText style={[styles.postLabelOutside, {color: theme.brand}]}>포스트</AppText>
+          <AppText
             style={[styles.postTextOutside, {color: theme.textSecondary}]}
             numberOfLines={1}>
             {item.originTarget?.originContent || '포스트 내용'}
-          </Text>
+          </AppText>
         </View>
       </View>
     );
@@ -116,13 +110,13 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     <>
       {showDateSeparator && (
         <View style={styles.dateSeparatorContainer}>
-          <Text
+          <AppText
             style={[
               styles.dateSeparatorText,
               {backgroundColor: theme.inputBackground, color: theme.textSecondary},
             ]}>
             {formatDate(item.createdAt)}
-          </Text>
+          </AppText>
         </View>
       )}
 
@@ -146,11 +140,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   styles.defaultMessageProfile,
                   {backgroundColor: theme.inputBackground},
                 ]}>
-                <Text
+                <AppText
                   style={[styles.profileInitial, {color: theme.textSecondary}]}>
                   {chatRoom?.userSummary.firstName?.charAt(0).toUpperCase() ||
                     'U'}
-                </Text>
+                </AppText>
               </View>
             )}
           </View>
@@ -173,14 +167,14 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 : styles.bubbleTimeWrapperLeft,
             ]}>
             {isMyMessage && (
-              <Text
+              <AppText
                 style={[
                   styles.timeText,
                   styles.timeLeftOfBubble,
                   {color: theme.textSecondary},
                 ]}>
                 {formatTime(displayTime)}
-              </Text>
+              </AppText>
             )}
 
             <TouchableOpacity
@@ -208,16 +202,16 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                     ],
               ]}>
               {isDeleted ? (
-                <Text
+                <AppText
                   style={[
                     styles.messageText,
                     styles.deletedText,
                     {color: theme.textSecondary},
                   ]}>
                   삭제된 메시지입니다
-                </Text>
+                </AppText>
               ) : isPoke ? (
-                <Text
+                <AppText
                   style={[
                     styles.pokeText,
                     isMyMessage
@@ -225,7 +219,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                       : {color: theme.text},
                   ]}>
                   콕
-                </Text>
+                </AppText>
               ) : isImage ? (
                 <Image
                   source={{uri: item.content as string}}
@@ -240,7 +234,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   useNativeControls
                 />
               ) : (
-                <Text
+                <AppText
                   style={[
                     styles.messageText,
                     isMyMessage
@@ -248,7 +242,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                       : {color: theme.text},
                   ]}>
                   {item.content}
-                </Text>
+                </AppText>
               )}
 
               {!isPoke &&
@@ -260,28 +254,28 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                       styles.reactionContainer,
                       {backgroundColor: theme.cardBackground},
                     ]}>
-                    <Text style={styles.reactionEmoji}>
+                    <AppText style={styles.reactionEmoji}>
                       {EMOJI_OPTIONS[item.reaction - 1] || '❤️'}
-                    </Text>
+                    </AppText>
                   </View>
                 )}
             </TouchableOpacity>
 
             {isEdited && (
-              <Text style={[styles.editedMark, {color: theme.textSecondary}]}>
+              <AppText style={[styles.editedMark, {color: theme.textSecondary}]}>
                 수정됨
-              </Text>
+              </AppText>
             )}
 
             {!isMyMessage && (
-              <Text
+              <AppText
                 style={[
                   styles.timeText,
                   styles.timeRightOfBubble,
                   {color: theme.textSecondary},
                 ]}>
                 {formatTime(displayTime)}
-              </Text>
+              </AppText>
             )}
           </View>
         </View>
@@ -469,9 +463,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8,
-  },
-  postIconOutside: {
-    fontSize: 14,
   },
   postContentOutside: {
     flex: 1,

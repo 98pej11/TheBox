@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  Animated,
-  useColorScheme,
-} from 'react-native';
+import {View, Image, StyleSheet, Animated, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import {chatStore} from '@/stores/chatStore';
 import {Colors} from '@/styles/colors';
@@ -88,10 +82,10 @@ export const ChatTypingIndicator: React.FC = observer(() => {
                 styles.defaultProfile,
                 {backgroundColor: theme.inputBackground},
               ]}>
-              <Text
+              <AppText
                 style={[styles.profileInitial, {color: theme.textSecondary}]}>
                 {userName.charAt(0).toUpperCase()}
-              </Text>
+              </AppText>
             </View>
           )}
         </View>
@@ -117,9 +111,9 @@ export const ChatTypingIndicator: React.FC = observer(() => {
               ]}
             />
           </View>
-          <Text style={[styles.typingText, {color: theme.textSecondary}]}>
+          <AppText style={[styles.typingText, {color: theme.textSecondary}]}>
             {userName}님이 입력 중
-          </Text>
+          </AppText>
         </View>
       </View>
     </View>

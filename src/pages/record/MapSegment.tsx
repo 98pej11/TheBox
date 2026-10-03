@@ -1,19 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  Image,
-  Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  FlatList,
-  ActivityIndicator,
-  Dimensions,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
-  useColorScheme,
-} from 'react-native';
+import {StyleSheet, View, Image, Modal, TouchableOpacity, TouchableWithoutFeedback, FlatList, ActivityIndicator, Dimensions, NativeSyntheticEvent, NativeScrollEvent, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import MapView, {Marker} from 'react-native-maps';
 import {Colors} from '@/styles/colors';
 import {
@@ -92,7 +79,7 @@ const PlacePinMarker = ({pin, ringColor, onPress}: PlacePinMarkerProps) => {
           />
         )}
         <View style={[styles.pinBadge, {backgroundColor: badgeColor}]}>
-          <Text style={styles.pinBadgeText}>{pin.visitCount}</Text>
+          <AppText style={styles.pinBadgeText}>{pin.visitCount}</AppText>
         </View>
       </View>
     </Marker>
@@ -230,9 +217,9 @@ const MapSegment = () => {
                 ]}
               />
             </View>
-            <Text style={[styles.sheetTitle, {color: theme.text}]}>
+            <AppText style={[styles.sheetTitle, {color: theme.text}]}>
               {selectedPin?.locationName}
-            </Text>
+            </AppText>
 
             {isLoadingVisitors ? (
               <ActivityIndicator
@@ -260,10 +247,10 @@ const MapSegment = () => {
                         />
                       ) : activePhotos.length === 0 ? (
                         <View style={styles.photoEmpty}>
-                          <Text
+                          <AppText
                             style={{color: theme.textSecondary, fontSize: 12}}>
                             사진이 없습니다.
-                          </Text>
+                          </AppText>
                         </View>
                       ) : (
                         <FlatList
@@ -284,9 +271,9 @@ const MapSegment = () => {
                       )}
                       {activePhotos.length > 1 && (
                         <View style={styles.pageCounter}>
-                          <Text style={styles.pageCounterText}>
+                          <AppText style={styles.pageCounterText}>
                             {activePage + 1}/{activePhotos.length}
-                          </Text>
+                          </AppText>
                         </View>
                       )}
                     </View>
@@ -297,33 +284,33 @@ const MapSegment = () => {
                           styles.scoreBadge,
                           {backgroundColor: theme.border},
                         ]}>
-                        <Text style={[styles.scoreValue, {color: theme.text}]}>
+                        <AppText style={[styles.scoreValue, {color: theme.text}]}>
                           {myVisit.tasteScore.toFixed(1)}
-                        </Text>
-                        <Text
+                        </AppText>
+                        <AppText
                           style={[
                             styles.scoreCaption,
                             {color: theme.textSecondary},
                           ]}>
                           / 5 · 내 취향
-                        </Text>
+                        </AppText>
                       </View>
                     ) : null}
 
-                    <Text
+                    <AppText
                       style={[
                         styles.friendSectionLabel,
                         {color: theme.textSecondary},
                       ]}>
                       다녀간 친구 · 탭하면 사진 보기
-                    </Text>
+                    </AppText>
                   </>
                 }
                 ListEmptyComponent={
-                  <Text
+                  <AppText
                     style={[styles.emptyText, {color: theme.textSecondary}]}>
                     다녀간 친구가 없습니다.
-                  </Text>
+                  </AppText>
                 }
                 renderItem={({item}) => {
                   const isActive = item.userId === activeVisitorId;
@@ -338,22 +325,22 @@ const MapSegment = () => {
                         source={{uri: item.profileImageUrl}}
                         style={styles.visitorAvatar}
                       />
-                      <Text
+                      <AppText
                         style={[
                           styles.visitorName,
                           {color: theme.text},
                           isActive && {fontWeight: '700'},
                         ]}>
                         {item.displayName}
-                      </Text>
+                      </AppText>
                       {item.tasteScore != null ? (
-                        <Text
+                        <AppText
                           style={[
                             styles.visitorScore,
                             {color: theme.textSecondary},
                           ]}>
                           {item.tasteScore.toFixed(1)}/5
-                        </Text>
+                        </AppText>
                       ) : null}
                     </TouchableOpacity>
                   );

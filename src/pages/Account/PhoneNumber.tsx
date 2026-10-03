@@ -1,4 +1,4 @@
-import {TouchableOpacity, View, Text, TextInput, useColorScheme} from 'react-native';
+import {View, TextInput, useColorScheme} from 'react-native';
 import RNPickerSelect from 'react-native-picker-select';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -9,6 +9,8 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {AppText} from '@/components/AppText';
 
 export default function PhoneNumber() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -22,7 +24,7 @@ export default function PhoneNumber() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <Text style={S.textA}>what's your number</Text>
+          <AppText variant="title">what's your number</AppText>
           <View style={S.countryCodeBox}>
             <RNPickerSelect
               onValueChange={value => setCountryCode(value)}
@@ -47,14 +49,19 @@ export default function PhoneNumber() {
           </View>
         </View>
         <View style={S.buttonBox}>
-          <Text style={S.textB}>Terms of service and policy</Text>
-          <TouchableOpacity
-            style={S.buttonB}
+          <AppText
+            variant="body"
+            color="secondary"
+            style={{textDecorationLine: 'underline'}}>
+            Terms of service and policy
+          </AppText>
+          <Button
+            variant="secondary"
             onPress={() => {
               navigation.navigate('Verification', {from: 'number'});
             }}>
-            <Text style={S.buttonTextB}>Continue</Text>
-          </TouchableOpacity>
+            Continue
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingWrapper>

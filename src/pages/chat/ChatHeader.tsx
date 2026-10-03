@@ -1,12 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, Image, StyleSheet, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {ChatRoomResponse} from '@/types/chat';
 import {Colors} from '@/styles/colors';
@@ -33,7 +27,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         {backgroundColor: theme.background, borderBottomColor: theme.border},
       ]}>
       <TouchableOpacity style={styles.backButton} onPress={onBackPress}>
-        <Text style={[styles.backIcon, {color: theme.text}]}>‹</Text>
+        <AppText style={[styles.backIcon, {color: theme.text}]}>‹</AppText>
       </TouchableOpacity>
 
       <View style={styles.headerCenter}>
@@ -48,21 +42,21 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               styles.defaultHeaderProfile,
               {backgroundColor: theme.inputBackground},
             ]}>
-            <Text
+            <AppText
               style={[
                 styles.headerProfileInitial,
                 {color: theme.textSecondary},
               ]}>
               {chatRoom?.userSummary.firstName?.charAt(0).toUpperCase() || 'U'}
-            </Text>
+            </AppText>
           </View>
         )}
         <View>
-          <Text style={[styles.headerTitle, {color: theme.text}]}>
+          <AppText style={[styles.headerTitle, {color: theme.text}]}>
             {chatRoom
               ? formatFullName(chatRoom.userSummary)
               : '채팅'}
-          </Text>
+          </AppText>
         </View>
       </View>
 

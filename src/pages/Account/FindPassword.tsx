@@ -1,7 +1,6 @@
 import {
   TouchableOpacity,
   View,
-  Text,
   TextInput,
   StyleSheet,
   Alert,
@@ -19,6 +18,7 @@ import {
   postEmailVerification,
   postPasswordResetEmail,
 } from '@/apis';
+import {AppText} from '@/components/AppText';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_LENGTH = 6;
@@ -203,9 +203,9 @@ export default function FindPassword() {
     if (step === 'email') {
       return (
         <>
-          <Text style={[styles.description, {color: theme.textSecondary}]}>
+          <AppText variant="body" color="secondary" style={styles.description}>
             가입하신 이메일 주소를 입력하시면{'\n'}인증 코드를 보내드릴게요.
-          </Text>
+          </AppText>
           <View style={styles.inputBox}>
             <TextInput
               style={inputStyle}
@@ -221,7 +221,7 @@ export default function FindPassword() {
               }}
             />
             {serverError ? (
-              <Text style={styles.errorText}>{serverError}</Text>
+              <AppText variant="body" style={styles.errorText}>{serverError}</AppText>
             ) : null}
           </View>
         </>
@@ -231,9 +231,9 @@ export default function FindPassword() {
     if (step === 'code') {
       return (
         <>
-          <Text style={[styles.description, {color: theme.textSecondary}]}>
+          <AppText variant="body" color="secondary" style={styles.description}>
             {email}로{'\n'}보내드린 6자리 인증 코드를 입력해 주세요.
-          </Text>
+          </AppText>
           <View style={styles.inputBox}>
             <TextInput
               style={inputStyle}
@@ -248,21 +248,21 @@ export default function FindPassword() {
               }}
             />
             {remainSec > 0 ? (
-              <Text style={[styles.helperText, {color: theme.textSecondary}]}>
+              <AppText variant="body" color="secondary" style={styles.helperText}>
                 남은 시간 {formatTime(remainSec)}
-              </Text>
+              </AppText>
             ) : (
-              <Text style={styles.errorText}>
+              <AppText variant="body" style={styles.errorText}>
                 인증 시간이 만료되었습니다. 코드를 다시 받아주세요.
-              </Text>
+              </AppText>
             )}
             {serverError ? (
-              <Text style={styles.errorText}>{serverError}</Text>
+              <AppText variant="body" style={styles.errorText}>{serverError}</AppText>
             ) : null}
             <TouchableOpacity onPress={handleSendCode} disabled={submitting}>
-              <Text style={[styles.linkText, {color: theme.textSecondary}]}>
+              <AppText variant="body" color="secondary" style={styles.linkText}>
                 인증 코드 다시 받기
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </View>
         </>
@@ -271,9 +271,9 @@ export default function FindPassword() {
 
     return (
       <>
-        <Text style={[styles.description, {color: theme.textSecondary}]}>
+        <AppText variant="body" color="secondary" style={styles.description}>
           새로 사용할 비밀번호를 입력해 주세요.
-        </Text>
+        </AppText>
         <View style={styles.inputBox}>
           <TextInput
             style={inputStyle}
@@ -288,9 +288,9 @@ export default function FindPassword() {
             }}
           />
           {password.length > 0 && !lengthValid ? (
-            <Text style={styles.errorText}>
+            <AppText variant="body" style={styles.errorText}>
               비밀번호는 8자 이상이어야 합니다.
-            </Text>
+            </AppText>
           ) : null}
           <TextInput
             style={inputStyle}
@@ -305,19 +305,19 @@ export default function FindPassword() {
             }}
           />
           {confirm.length > 0 && !matchValid ? (
-            <Text style={styles.errorText}>비밀번호가 일치하지 않습니다.</Text>
+            <AppText variant="body" style={styles.errorText}>비밀번호가 일치하지 않습니다.</AppText>
           ) : null}
           {remainSec > 0 ? (
-            <Text style={[styles.helperText, {color: theme.textSecondary}]}>
+            <AppText variant="body" color="secondary" style={styles.helperText}>
               {formatTime(remainSec)} 안에 완료해 주세요.
-            </Text>
+            </AppText>
           ) : (
-            <Text style={styles.errorText}>
+            <AppText variant="body" style={styles.errorText}>
               인증이 만료되었습니다. 처음부터 다시 시도해 주세요.
-            </Text>
+            </AppText>
           )}
           {serverError ? (
-            <Text style={styles.errorText}>{serverError}</Text>
+            <AppText variant="body" style={styles.errorText}>{serverError}</AppText>
           ) : null}
         </View>
       </>
@@ -365,10 +365,9 @@ export default function FindPassword() {
           {submitting ? (
             <ActivityIndicator color={theme.buttonTextSecondary} />
           ) : (
-            <Text
-              style={[styles.buttonTextB, {color: theme.buttonTextSecondary}]}>
+            <AppText variant="bodyLarge" color="secondary">
               {buttonLabel}
-            </Text>
+            </AppText>
           )}
         </TouchableOpacity>
       </View>
@@ -383,7 +382,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   description: {
-    fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
     marginBottom: 24,
@@ -420,21 +418,15 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.5,
   },
-  buttonTextB: {
-    fontSize: 16,
-  },
   helperText: {
-    fontSize: 13,
     textAlign: 'center',
   },
   errorText: {
-    fontSize: 13,
     color: '#FF3B30',
     lineHeight: 18,
     textAlign: 'center',
   },
   linkText: {
-    fontSize: 13,
     textAlign: 'center',
     textDecorationLine: 'underline',
     marginTop: 8,

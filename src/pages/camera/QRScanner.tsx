@@ -1,12 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -76,7 +70,7 @@ export default function QRScanner() {
   if (!permission?.granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.message}>Camera permission is required.</Text>
+        <AppText style={styles.message}>Camera permission is required.</AppText>
       </View>
     );
   }
@@ -105,14 +99,14 @@ export default function QRScanner() {
           <View style={styles.sideOverlay} />
         </View>
         <View style={styles.bottomOverlay}>
-          <Text style={styles.guideText}>QR scan</Text>
+          <AppText style={styles.guideText}>QR scan</AppText>
         </View>
       </View>
 
       {isProcessing && (
         <View style={styles.processingOverlay}>
           <ActivityIndicator size="large" color="#fff" />
-          <Text style={styles.processingText}>Adding friend...</Text>
+          <AppText style={styles.processingText}>Adding friend...</AppText>
         </View>
       )}
 

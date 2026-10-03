@@ -1,5 +1,6 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Image, useColorScheme} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Image, useColorScheme} from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation, useNavigationState} from '@react-navigation/native';
 
@@ -68,13 +69,13 @@ const Footer = observer(() => {
           height={24}
           color={isActive ? theme.text : '#999'}
         />
-        <Text
+        <AppText
           style={[
             styles.tabLabel,
             {color: isActive ? theme.text : '#999'},
           ]}>
           {tab.displayName}
-        </Text>
+        </AppText>
       </TouchableOpacity>
     );
   };
@@ -114,13 +115,13 @@ const Footer = observer(() => {
             <UserIcon width={18} height={18} color={theme.textSecondary} />
           </View>
         )}
-        <Text
+        <AppText
           style={[
             styles.tabLabel,
             {color: currentRouteName === 'MyFeed' ? theme.text : '#999'},
           ]}>
           마이
-        </Text>
+        </AppText>
       </TouchableOpacity>
     </View>
   );

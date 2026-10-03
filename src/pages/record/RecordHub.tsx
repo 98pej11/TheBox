@@ -1,12 +1,6 @@
 import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, SafeAreaView, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import Footer from '@/components/Footer';
 import MapSegment from './MapSegment';
@@ -32,13 +26,13 @@ const RecordHub = () => {
             ],
           ]}
           onPress={() => setSegment('map')}>
-          <Text
+          <AppText
             style={[
               styles.segmentLabel,
               {color: segment === 'map' ? theme.text : '#999'},
             ]}>
             지도
-          </Text>
+          </AppText>
         </TouchableOpacity>
         <TouchableOpacity
           style={[
@@ -49,13 +43,13 @@ const RecordHub = () => {
             ],
           ]}
           onPress={() => setSegment('calendar')}>
-          <Text
+          <AppText
             style={[
               styles.segmentLabel,
               {color: segment === 'calendar' ? theme.text : '#999'},
             ]}>
             캘린더
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
 

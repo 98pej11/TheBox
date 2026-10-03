@@ -1,16 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  useColorScheme,
-  ActivityIndicator,
-} from 'react-native';
+import {Modal, View, TouchableOpacity, TouchableWithoutFeedback, StyleSheet, ScrollView, TextInput, useColorScheme, ActivityIndicator, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import * as Location from 'expo-location';
 import {getModalData, LocationOption} from '@/statics/data/modalData';
@@ -250,9 +240,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
       return (
         <View style={styles.emptyContainer}>
           <ActivityIndicator size="small" color={theme.brand} />
-          <Text style={[styles.emptyText, {color: theme.textSecondary, marginTop: 8}]}>
+          <AppText style={[styles.emptyText, {color: theme.textSecondary, marginTop: 8}]}>
             검색 중...
-          </Text>
+          </AppText>
         </View>
       );
     }
@@ -261,13 +251,13 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     if (!items || items.length === 0) {
       return (
         <View style={styles.emptyContainer}>
-          <Text style={[styles.emptyText, {color: theme.textSecondary}]}>
+          <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
             {modalType === 'location' && locationSearchText.trim()
               ? '검색 결과가 없습니다'
               : modalType === 'location'
               ? '주변 장소를 찾는 중...'
               : '항목이 없습니다'}
-          </Text>
+          </AppText>
         </View>
       );
     }
@@ -282,7 +272,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
           key={index}
           style={[
             styles.modalItem,
-            {borderBottomColor: isDark ? '#333' : '#F0F0F0'},
+            {borderBottomColor: theme.border},
             isLast && {borderBottomWidth: 0},
             isSelected && {backgroundColor: isDark ? '#1a1a2e' : '#F8F4FF'},
           ]}
@@ -290,6 +280,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
           <View style={styles.modalItemContainer}>
             <View style={[
               styles.checkCircle,
+              {borderColor: theme.inputBorder},
               isSelected && {
                 backgroundColor: theme.brand,
                 borderColor: theme.brand,
@@ -297,21 +288,21 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
             ]}>
               {isSelected && <CheckIcon width={12} height={12} color="#fff" />}
             </View>
-            <Text style={[
+            <AppText style={[
               styles.modalText,
               {color: theme.text},
               isSelected && {fontWeight: '600'},
             ]}>
               {displayText}
-            </Text>
+            </AppText>
             {modalType === 'location' && item.isCurrentLocation && (
-              <Text
+              <AppText
                 style={[
                   styles.currentLocationBadge,
                   {color: theme.brand, backgroundColor: theme.accentSoft},
                 ]}>
                 현위치
-              </Text>
+              </AppText>
             )}
           </View>
         </TouchableOpacity>
@@ -342,9 +333,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
 
               {/* 헤더 */}
               <View style={styles.header}>
-                <Text style={[styles.headerText, {color: theme.text}]}>
+                <AppText style={[styles.headerText, {color: theme.text}]}>
                   {getModalTitle()}
-                </Text>
+                </AppText>
               </View>
 
               {/* 위치 검색 입력 */}
@@ -354,7 +345,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                     style={[
                       styles.searchInput,
                       {
-                        backgroundColor: isDark ? '#2C2C2E' : '#F2F2F7',
+                        backgroundColor: theme.inputBackground,
                         color: theme.text,
                       },
                     ]}
@@ -374,9 +365,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                 {isLoadingLocation ? (
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="small" color={theme.brand} />
-                    <Text style={[styles.loadingText, {color: theme.textSecondary}]}>
+                    <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>
                       주변 장소를 찾고 있어요
-                    </Text>
+                    </AppText>
                   </View>
                 ) : (
                   renderModalItems()
@@ -384,17 +375,17 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
               </ScrollView>
 
               {/* 하단 버튼 */}
-              <View style={[styles.bottomButtons, {borderTopColor: isDark ? '#333' : '#F0F0F0'}]}>
+              <View style={[styles.bottomButtons, {borderTopColor: theme.border}]}>
                 <TouchableOpacity style={styles.bottomButton} onPress={onCancel}>
-                  <Text style={[styles.cancelButtonText, {color: theme.textSecondary}]}>
+                  <AppText style={[styles.cancelButtonText, {color: theme.textSecondary}]}>
                     취소
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
-                <View style={[styles.buttonDivider, {backgroundColor: isDark ? '#333' : '#F0F0F0'}]} />
+                <View style={[styles.buttonDivider, {backgroundColor: theme.border}]} />
                 <TouchableOpacity style={styles.bottomButton} onPress={onConfirm}>
-                  <Text style={[styles.confirmButtonText, {color: theme.brand}]}>
+                  <AppText style={[styles.confirmButtonText, {color: theme.brand}]}>
                     확인
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
               </View>
             </View>
@@ -465,7 +456,6 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: '#D1D1D6',
     marginRight: 14,
     justifyContent: 'center',
     alignItems: 'center',

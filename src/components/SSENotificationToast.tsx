@@ -1,13 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Animated,
-  Platform,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Animated, Platform, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {sseNotificationToastStore} from '@/stores/sseNotificationToastStore';
 import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
 
@@ -60,15 +54,15 @@ export const SSENotificationToast: React.FC<SSENotificationToastProps> =
           onPress={handlePress}>
           <View style={styles.content}>
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>{badge}</Text>
+              <AppText style={styles.badgeText}>{badge}</AppText>
             </View>
             <View style={styles.textContainer}>
-              <Text style={styles.userName} numberOfLines={1}>
+              <AppText style={styles.userName} numberOfLines={1}>
                 {current.fromUserName}
-              </Text>
-              <Text style={styles.message} numberOfLines={2}>
+              </AppText>
+              <AppText style={styles.message} numberOfLines={2}>
                 {current.message}
-              </Text>
+              </AppText>
             </View>
           </View>
         </TouchableOpacity>

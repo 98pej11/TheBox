@@ -1,15 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  TextInput,
-  Image,
-  FlatList,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, TextInput, Image, FlatList, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import Footer from '@/components/Footer';
 import {Colors} from '@/styles/colors';
 import SearchIcon from '@/statics/icons/search.svg';
@@ -96,9 +87,9 @@ export default observer(function FriendList() {
         style={styles.friendInfo}
         onPress={() => handleFriendPress(item)}>
         <Image source={{uri: item.imageUrl}} style={styles.profileImage} />
-        <Text style={[styles.friendName, {color: theme.text}]}>
+        <AppText style={[styles.friendName, {color: theme.text}]}>
           {formatFullName(item)}
-        </Text>
+        </AppText>
       </TouchableOpacity>
       <View style={styles.actionButtons}>
         <TouchableOpacity
@@ -137,9 +128,9 @@ export default observer(function FriendList() {
         )}
       </View>
       <View>
-        <Text style={[styles.listTitle, {color: theme.text}]}>
+        <AppText style={[styles.listTitle, {color: theme.text}]}>
           Your Friends ({filteredFriends.length}/{friendsStore.friendCount})
-        </Text>
+        </AppText>
         <FlatList
           data={filteredFriends}
           renderItem={renderFriendItem}

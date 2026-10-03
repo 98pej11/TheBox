@@ -1,13 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-  TextInput,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Image, TextInput, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import {Colors} from '@/styles/colors';
 import {FeedPost} from '@/types/feedTypes';
@@ -15,6 +8,7 @@ import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import MessageIcon from '@/statics/icons/Feed/message.svg';
 import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
 import SendIcon from '@/statics/icons/Feed/send.svg';
+import {MapPin} from 'phosphor-react-native';
 
 const INTERACTION_HEIGHT = 64;
 // 사진을 화면 끝까지 붙이지 않고 양옆에 여백을 준다 (카드처럼 보이게)
@@ -82,14 +76,14 @@ const PostItem: React.FC<PostItemProps> = ({
             />
           ) : (
             <View style={[styles.avatar, {backgroundColor: userColor.bg}]}>
-              <Text style={[styles.avatarText, {color: userColor.text}]}>
+              <AppText style={[styles.avatarText, {color: userColor.text}]}>
                 {userName.charAt(0)}
-              </Text>
+              </AppText>
             </View>
           )}
           <View>
-            <Text style={styles.overlayName}>{userName}</Text>
-            <Text style={styles.overlayDate}>{date}</Text>
+            <AppText style={styles.overlayName}>{userName}</AppText>
+            <AppText style={styles.overlayDate}>{date}</AppText>
           </View>
         </View>
 
@@ -97,12 +91,15 @@ const PostItem: React.FC<PostItemProps> = ({
         {(hasText || hasLocation) && (
           <View style={styles.bottomOverlay}>
             {hasText && (
-              <Text style={styles.postText} numberOfLines={2}>
+              <AppText style={styles.postText} numberOfLines={2}>
                 {post.text}
-              </Text>
+              </AppText>
             )}
             {hasLocation && (
-              <Text style={styles.locationText}>📍 {post.locationName}</Text>
+              <View style={styles.locationRow}>
+                <MapPin size={12} color="rgba(255,255,255,0.85)" weight="fill" />
+                <AppText style={styles.locationText}>{post.locationName}</AppText>
+              </View>
             )}
           </View>
         )}
@@ -213,6 +210,11 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#fff',
     lineHeight: 20,
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   locationText: {
     fontSize: 12,

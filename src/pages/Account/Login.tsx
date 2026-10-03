@@ -1,7 +1,6 @@
 import {
   TouchableOpacity,
   View,
-  Text,
   TextInput,
   StyleSheet,
   Alert,
@@ -14,6 +13,8 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {AppText} from '@/components/AppText';
 
 export default observer(function Login() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -84,26 +85,16 @@ export default observer(function Login() {
         <TouchableOpacity
           style={styles.findPasswordButton}
           onPress={() => navigation.navigate('FindPassword')}>
-          <Text style={[styles.findPasswordText, {color: theme.textSecondary}]}>
+          <AppText variant="body" color="secondary">
             비밀번호를 잊으셨나요?
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
 
       <View style={styles.buttonBox}>
-        <TouchableOpacity
-          style={[
-            styles.buttonB,
-            {
-              backgroundColor: theme.buttonSecondary,
-              borderColor: theme.buttonSecondaryBorder,
-            },
-          ]}
-          onPress={handleLogin}>
-          <Text style={[styles.buttonTextB, {color: theme.buttonTextSecondary}]}>
-            Continue
-          </Text>
-        </TouchableOpacity>
+        <Button variant="secondary" onPress={handleLogin}>
+          Continue
+        </Button>
       </View>
     </KeyboardAvoidingWrapper>
   );
@@ -127,9 +118,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginTop: 12,
   },
-  findPasswordText: {
-    fontSize: 13,
-  },
   buttonBox: {
     width: '100%',
     paddingBottom: 50,
@@ -143,21 +131,5 @@ const styles = StyleSheet.create({
     borderRadius: 40,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  buttonB: {
-    borderWidth: 1,
-    height: 50,
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonTextA: {
-    color: 'white',
-    fontSize: 16,
-  },
-  buttonTextB: {
-    fontSize: 16,
   },
 });

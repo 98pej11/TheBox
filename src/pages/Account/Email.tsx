@@ -1,4 +1,4 @@
-import {TouchableOpacity, View, Text, TextInput, useColorScheme} from 'react-native';
+import {View, TextInput, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
@@ -8,6 +8,8 @@ import {accountStore} from '@/stores/accountStore';
 import {useState} from 'react';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {AppText} from '@/components/AppText';
 
 export default function Email() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -35,7 +37,7 @@ export default function Email() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <Text style={S.textA}>what's your email</Text>
+          <AppText variant="title">what's your email</AppText>
           <TextInput
             style={S.inputField}
             placeholder="Email"
@@ -46,18 +48,21 @@ export default function Email() {
           />
         </View>
         <View style={S.buttonBox}>
-          <Text style={S.textB}>Terms of service and policy</Text>
-          <TouchableOpacity
-            style={isValid ? S.buttonA : S.buttonB}
+          <AppText
+            variant="body"
+            color="secondary"
+            style={{textDecorationLine: 'underline'}}>
+            Terms of service and policy
+          </AppText>
+          <Button
+            variant={isValid ? 'primary' : 'secondary'}
             disabled={!isValid}
             onPress={() => {
               accountStore.sendEmailCode();
               navigation.navigate('Verification', {from: 'email'});
             }}>
-            <Text style={isValid ? S.buttonTextA : S.buttonTextB}>
-              Continue
-            </Text>
-          </TouchableOpacity>
+            Continue
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingWrapper>

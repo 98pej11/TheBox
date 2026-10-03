@@ -1,18 +1,8 @@
 import React, {useEffect, useRef} from 'react';
 import {formatRelativeTimeEn} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Image,
-  useColorScheme,
-  Animated,
-  Alert,
-} from 'react-native';
+import {View, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image, useColorScheme, Animated, Alert, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -162,23 +152,29 @@ export default observer(function Notifications() {
             {profileImage ? (
               <Image source={{uri: profileImage}} style={styles.avatar} />
             ) : (
-              <View style={[styles.avatar, styles.avatarPlaceholder]} />
+              <View
+                style={[
+                  styles.avatar,
+                  styles.avatarPlaceholder,
+                  {backgroundColor: theme.inputBackground},
+                ]}
+              />
             )}
-            <View style={styles.emojiBadge}>
-              <Text style={styles.emojiBadgeText}>
+            <View style={[styles.emojiBadge, {backgroundColor: theme.cardBackground}]}>
+              <AppText style={styles.emojiBadgeText}>
                 {isFriendAccept ? '👋' : isPoke ? '👉' : emoji}
-              </Text>
+              </AppText>
             </View>
           </View>
 
           {/* 중앙: 텍스트 */}
           <View style={styles.textContainer}>
-            <Text style={[styles.message, {color: theme.text}]}>
+            <AppText style={[styles.message, {color: theme.text}]}>
               {item.message}
-            </Text>
-            <Text style={[styles.timeText, {color: theme.textSecondary}]}>
+            </AppText>
+            <AppText style={[styles.timeText, {color: theme.textSecondary}]}>
               {formatTime(item.latestAt)}
-            </Text>
+            </AppText>
           </View>
 
           {/* 읽지 않은 알림 표시 */}
@@ -200,20 +196,20 @@ export default observer(function Notifications() {
     <GestureHandlerRootView style={[styles.container, {backgroundColor: theme.background}]}>
       {postNotificationStore.error ? (
         <View style={styles.errorContainer}>
-          <Text style={[styles.errorText, {color: theme.textSecondary}]}>
+          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>
             {postNotificationStore.error}
-          </Text>
+          </AppText>
           <TouchableOpacity
-            style={styles.retryButton}
+            style={[styles.retryButton, {backgroundColor: theme.buttonPrimary}]}
             onPress={() => postNotificationStore.fetchNotifications()}>
-            <Text style={styles.retryText}>Retry</Text>
+            <AppText style={styles.retryText}>Retry</AppText>
           </TouchableOpacity>
         </View>
       ) : postNotificationStore.notifications.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Text style={[styles.emptyText, {color: theme.textSecondary}]}>
+          <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
             No notifications yet
-          </Text>
+          </AppText>
         </View>
       ) : (
         <FlatList
@@ -246,7 +242,6 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingHorizontal: 30,
     paddingVertical: 10,
-    backgroundColor: '#000',
     borderRadius: 8,
   },
   retryText: {
@@ -280,9 +275,7 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
   },
-  avatarPlaceholder: {
-    backgroundColor: '#e0e0e0',
-  },
+  avatarPlaceholder: {},
   emojiBadge: {
     position: 'absolute',
     right: -4,
@@ -290,7 +283,6 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',

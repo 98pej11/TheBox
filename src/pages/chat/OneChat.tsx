@@ -1,22 +1,7 @@
 import React, {useEffect, useRef, useState, useCallback} from 'react';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  FlatList,
-  SafeAreaView,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  StyleSheet,
-  Keyboard,
-  Modal,
-  Dimensions,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, TouchableWithoutFeedback, FlatList, SafeAreaView, KeyboardAvoidingView, Platform, ActivityIndicator, StyleSheet, Keyboard, Modal, Dimensions, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import {useNavigation} from '@react-navigation/native';
@@ -35,6 +20,7 @@ import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
 import CopyIcon from '@/statics/icons/Chat/copy.svg';
 import ReplyIcon from '@/statics/icons/Chat/reply.svg';
+import {PencilSimple} from 'phosphor-react-native';
 import TrashIcon from '@/statics/icons/Chat/trash.svg';
 import {formatFullName} from '@/utils/nameUtils';
 
@@ -210,13 +196,13 @@ export default observer(function OneChat() {
 
   const renderEmpty = () => (
     <View style={styles.emptyChatContainer}>
-      <Text style={[styles.emptyChatText, {color: theme.textSecondary}]}>
+      <AppText style={[styles.emptyChatText, {color: theme.textSecondary}]}>
         {chatStore.selectedChatRoom
           ? `${formatFullName(
               chatStore.selectedChatRoom.userSummary,
             )}님과의 대화를 시작해보세요!`
           : '대화를 시작해보세요!'}
-      </Text>
+      </AppText>
     </View>
   );
 
@@ -230,9 +216,9 @@ export default observer(function OneChat() {
         />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.brand} />
-          <Text style={[styles.loadingText, {color: theme.textSecondary}]}>
+          <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>
             채팅방을 불러오는 중...
-          </Text>
+          </AppText>
         </View>
       </View>
     );
@@ -247,11 +233,11 @@ export default observer(function OneChat() {
           onBackPress={() => navigation.goBack()}
         />
         <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error}</Text>
+          <AppText style={styles.errorText}>{error}</AppText>
           <TouchableOpacity
             style={[styles.retryButton, {backgroundColor: theme.brand}]}
             onPress={initializeChatRoom}>
-            <Text style={styles.retryText}>다시 시도</Text>
+            <AppText style={styles.retryText}>다시 시도</AppText>
           </TouchableOpacity>
         </View>
       </View>
@@ -326,17 +312,17 @@ export default observer(function OneChat() {
                     styles.emojiBar,
                     {backgroundColor: theme.modalBackground},
                   ]}>
-                  <Text
+                  <AppText
                     style={[styles.emojiBarTitle, {color: theme.textSecondary}]}>
                     공감을 남기려면 눌러주세요
-                  </Text>
+                  </AppText>
                   <View style={styles.emojiRow}>
                     {EMOJI_OPTIONS.map((emoji, idx) => (
                       <TouchableOpacity
                         key={idx}
                         style={styles.emojiButton}
                         onPress={() => handleEmojiSelect(idx)}>
-                        <Text style={styles.emojiText}>{emoji}</Text>
+                        <AppText style={styles.emojiText}>{emoji}</AppText>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -364,7 +350,7 @@ export default observer(function OneChat() {
                                 {backgroundColor: theme.inputBackground},
                               ],
                         ]}>
-                        <Text
+                        <AppText
                           style={[
                             styles.messageTextPreview,
                             selectedMessage.isMyMessage
@@ -372,7 +358,7 @@ export default observer(function OneChat() {
                               : {color: theme.text},
                           ]}>
                           {selectedMessage.content}
-                        </Text>
+                        </AppText>
                       </View>
                     </View>
 
@@ -385,7 +371,7 @@ export default observer(function OneChat() {
                         style={[styles.optionItem, {borderBottomColor: theme.border}]}
                         onPress={handleReply}>
                         <ReplyIcon width={18} height={18} color={theme.text} />
-                        <Text style={[styles.optionText, {color: theme.text}]}>답글 달기</Text>
+                        <AppText style={[styles.optionText, {color: theme.text}]}>답글 달기</AppText>
                       </TouchableOpacity>
 
                       <TouchableOpacity
@@ -396,7 +382,7 @@ export default observer(function OneChat() {
                         }
                         onPress={handleCopy}>
                         <CopyIcon width={18} height={18} color={theme.text} />
-                        <Text style={[styles.optionText, {color: theme.text}]}>복사</Text>
+                        <AppText style={[styles.optionText, {color: theme.text}]}>복사</AppText>
                       </TouchableOpacity>
 
                       {/* 수정·삭제는 본인 메시지에만 노출 */}
@@ -405,18 +391,18 @@ export default observer(function OneChat() {
                           <TouchableOpacity
                             style={[styles.optionItem, {borderBottomColor: theme.border}]}
                             onPress={handleEdit}>
-                            <Text style={styles.optionIconText}>✏️</Text>
-                            <Text style={[styles.optionText, {color: theme.text}]}>수정</Text>
+                            <PencilSimple size={18} color={theme.text} />
+                            <AppText style={[styles.optionText, {color: theme.text}]}>수정</AppText>
                           </TouchableOpacity>
 
                           <TouchableOpacity
                             style={[styles.optionItem, styles.optionItemLast]}
                             onPress={handleDelete}>
                             <TrashIcon width={18} height={18} color="#e03131" />
-                            <Text
+                            <AppText
                               style={[styles.optionText, styles.optionTextDanger]}>
                               삭제
-                            </Text>
+                            </AppText>
                           </TouchableOpacity>
                         </>
                       )}
@@ -455,19 +441,19 @@ export default observer(function OneChat() {
             <TouchableOpacity
               style={[styles.attachOption, {borderTopColor: theme.border}]}
               onPress={handlePickFromLibrary}>
-              <Text style={[styles.attachOptionText, {color: theme.text}]}>사진첩</Text>
+              <AppText style={[styles.attachOptionText, {color: theme.text}]}>사진첩</AppText>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.attachOption, {borderTopColor: theme.border}]}
               onPress={handleTakePhoto}>
-              <Text style={[styles.attachOptionText, {color: theme.text}]}>카메라</Text>
+              <AppText style={[styles.attachOptionText, {color: theme.text}]}>카메라</AppText>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.attachOption, styles.attachCancel, {borderTopColor: theme.border}]}
               onPress={() => setShowAttachMenu(false)}>
-              <Text style={[styles.attachOptionText, styles.attachCancelText, {color: theme.textSecondary}]}>
+              <AppText style={[styles.attachOptionText, styles.attachCancelText, {color: theme.textSecondary}]}>
                 취소
-              </Text>
+              </AppText>
             </TouchableOpacity>
           </View>
         </View>
@@ -660,11 +646,5 @@ const styles = StyleSheet.create({
   },
   optionTextDanger: {
     color: '#e03131',
-  },
-  // 전용 아이콘이 없어 이모지로 대체 — SVG 생기면 교체
-  optionIconText: {
-    fontSize: 16,
-    width: 18,
-    textAlign: 'center',
   },
 });

@@ -1,14 +1,6 @@
 import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, Image, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -79,9 +71,9 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     <View style={styles.container}>
       <View style={styles.totalBox}>
         <View>
-          <Text style={[styles.nickname, {color: theme.text}]}>
+          <AppText style={[styles.nickname, {color: theme.text}]}>
             {formatFullName(userInfo)}
-          </Text>
+          </AppText>
         </View>
         <View style={[styles.profileBox, {backgroundColor: theme.background}]}>
           {hasProfileImage ? (
@@ -107,9 +99,9 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
                   borderWidth: 1,
                 },
               ]}>
-              <Text style={[styles.defaultProfileText, {color: theme.textSecondary}]}>
+              <AppText style={[styles.defaultProfileText, {color: theme.textSecondary}]}>
                 no profile
-              </Text>
+              </AppText>
             </View>
           )}
         </View>
@@ -124,9 +116,9 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
                 {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
               ]}
               onPress={() => navigation.navigate('ProfileEdit')}>
-              <Text style={[styles.buttonText, {color: theme.text}]}>
+              <AppText style={[styles.buttonText, {color: theme.text}]}>
                 프로필 관리
-              </Text>
+              </AppText>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
@@ -134,9 +126,9 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
                 {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
               ]}
               onPress={handleFriendsButtonPress}>
-              <Text style={[styles.buttonText, {color: theme.text}]}>
+              <AppText style={[styles.buttonText, {color: theme.text}]}>
                 친구 관리
-              </Text>
+              </AppText>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
@@ -144,9 +136,9 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
                 {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
               ]}
               onPress={() => navigation.navigate('Wishlist')}>
-              <Text style={[styles.buttonText, {color: theme.text}]}>
+              <AppText style={[styles.buttonText, {color: theme.text}]}>
                 위시리스트
-              </Text>
+              </AppText>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
@@ -170,18 +162,18 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             {creatingRoom ? (
               <View style={styles.loadingContainer}>
                 <ActivityIndicator size="small" color={theme.text} />
-                <Text
+                <AppText
                   style={[
                     styles.buttonText,
                     {marginLeft: 8, color: theme.text},
                   ]}>
                   생성 중...
-                </Text>
+                </AppText>
               </View>
             ) : (
-              <Text style={[styles.buttonText, {color: theme.text}]}>
+              <AppText style={[styles.buttonText, {color: theme.text}]}>
                 메세지 보내기
-              </Text>
+              </AppText>
             )}
           </TouchableOpacity>
         )}
