@@ -7,7 +7,7 @@ import {friendsStore} from './friendsStore';
 import {Friend} from '../types/friendTypes';
 import {chatStore} from '@/stores/chatStore';
 
-class AccountStore {
+export class AccountStore {
   loginId: string = '';
   password: string = '';
   userId: number | null = null;

@@ -1,8 +1,8 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useRef, useState} from 'react';
 import {View, TextInput, TouchableOpacity, TouchableWithoutFeedback, FlatList, Modal, Alert, ActivityIndicator, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import * as Location from 'expo-location';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Colors} from '@/styles/colors';
@@ -31,6 +31,7 @@ const Wishlist = () => {
 
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const hasLoadedRef = useRef(false);
 
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [newText, setNewText] = useState('');
@@ -41,21 +42,30 @@ const Wishlist = () => {
 
   const [actionItem, setActionItem] = useState<WishlistItem | null>(null);
 
-  const fetchItems = async () => {
-    setIsLoading(true);
+  // 완료는 이 화면이 아니라 NewPost(사진 게시)에서 일어난다.
+  // 마운트 때 한 번만 부르면 완료된 항목이 목록에 그대로 남으므로
+  // 화면에 다시 들어올 때마다 갱신한다.
+  const fetchItems = useCallback(async () => {
+    // 첫 진입에만 스피너 — 재진입 때는 깜빡임 없이 조용히 갱신한다
+    if (!hasLoadedRef.current) {
+      setIsLoading(true);
+    }
     try {
       const data = await getWishlist();
       setItems(data || []);
     } catch {
       setItems([]);
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchItems();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchItems();
+    }, [fetchItems]),
+  );
 
   const openAddModal = () => {
     setNewText('');
