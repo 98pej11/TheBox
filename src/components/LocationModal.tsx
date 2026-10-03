@@ -1,8 +1,9 @@
 import React, {useState, useEffect} from 'react';
-import {Modal, View, TouchableOpacity, TouchableWithoutFeedback, StyleSheet, ScrollView, ActivityIndicator, Alert, Platform, } from 'react-native';
+import {Modal, View, TouchableOpacity, TouchableWithoutFeedback, StyleSheet, ScrollView, ActivityIndicator, Alert, Platform, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import * as Location from 'expo-location';
 import {MapPin, Flame, House, Check} from 'phosphor-react-native';
+import {getTheme} from '@/styles/colors';
 
 interface LocationData {
   locationName: string;
@@ -38,6 +39,7 @@ export const LocationModal: React.FC<LocationModalProps> = ({
   onCancel,
   onToggleItem,
 }) => {
+  const theme = getTheme(useColorScheme());
   const [isLoading, setIsLoading] = useState(false);
   const [locations, setLocations] = useState<LocationData[]>([]);
   const [currentLocation, setCurrentLocation] = useState<{
@@ -241,10 +243,13 @@ export const LocationModal: React.FC<LocationModalProps> = ({
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.modalOverlay}>
           <TouchableWithoutFeedback onPress={() => {}}>
-            <View style={styles.modalContent}>
+            <View
+              style={[styles.modalContent, {backgroundColor: theme.modalBackground}]}>
               {/* 헤더 */}
-              <View style={styles.header}>
-                <AppText style={styles.headerText}>위치 선택</AppText>
+              <View style={[styles.header, {borderBottomColor: theme.border}]}>
+                <AppText style={[styles.headerText, {color: theme.text}]}>
+                  위치 선택
+                </AppText>
                 <View style={styles.headerButtons}>
                   <TouchableOpacity
                     onPress={fetchNearbyLocations}
@@ -263,25 +268,30 @@ export const LocationModal: React.FC<LocationModalProps> = ({
               <ScrollView style={styles.scrollView}>
                 {isLoading ? (
                   <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color="#007AFF" />
-                    <AppText style={styles.loadingText}>
+                    <ActivityIndicator size="large" color={theme.brand} />
+                    <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>
                       {currentLocation
                         ? '근처 장소를 찾는 중...'
                         : '현재 위치를 확인하는 중...'}
                     </AppText>
-                    <AppText style={styles.subText}>
+                    <AppText style={[styles.subText, {color: theme.placeholder}]}>
                       GPS에서 실제 위치를 확인하고 있습니다
                     </AppText>
                   </View>
                 ) : (
                   <>
                     {/* 도움말 */}
-                    <View style={[styles.helpContainer, styles.helpRow]}>
-                      <MapPin size={13} color="#666" />
-                      <AppText style={styles.helpText}>내 주변 장소 (2km 반경)</AppText>
-                      <AppText style={styles.helpText}>|</AppText>
-                      <Flame size={13} color="#666" />
-                      <AppText style={styles.helpText}>인기 장소</AppText>
+                    <View
+                      style={[
+                        styles.helpContainer,
+                        styles.helpRow,
+                        {backgroundColor: theme.elevated},
+                      ]}>
+                      <MapPin size={13} color={theme.textSecondary} />
+                      <AppText style={[styles.helpText, {color: theme.textSecondary}]}>내 주변 장소 (2km 반경)</AppText>
+                      <AppText style={[styles.helpText, {color: theme.textSecondary}]}>|</AppText>
+                      <Flame size={13} color={theme.textSecondary} />
+                      <AppText style={[styles.helpText, {color: theme.textSecondary}]}>인기 장소</AppText>
                     </View>
 
                     {locations.map((location, index) => {
@@ -297,9 +307,10 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                           key={`${location.locationName}-${index}`}
                           style={[
                             styles.locationItem,
+                            {borderBottomColor: theme.border},
                             isLast && {borderBottomWidth: 0},
-                            isCurrentLocation && styles.currentLocationItem,
-                            isNearbyPlace && styles.nearbyPlaceItem,
+                            isCurrentLocation && {backgroundColor: theme.accentSoft},
+                            isNearbyPlace && {backgroundColor: theme.elevated},
                           ]}
                           onPress={() => onToggleItem(location)}>
                           <View style={styles.locationContainer}>
@@ -312,22 +323,25 @@ export const LocationModal: React.FC<LocationModalProps> = ({
                               <View>
                                 <View style={styles.locationNameRow}>
                                   {isCurrentLocation && (
-                                    <MapPin size={14} color="#1976d2" weight="fill" />
+                                    <MapPin size={14} color={theme.brand} weight="fill" />
                                   )}
                                   {isNearbyPlace && (
-                                    <House size={14} color="#7b1fa2" weight="fill" />
+                                    <House size={14} color={theme.text} weight="fill" />
                                   )}
                                   <AppText
                                     style={[
                                       styles.locationName,
-                                      isCurrentLocation &&
-                                        styles.currentLocationText,
-                                      isNearbyPlace && styles.nearbyPlaceText,
+                                      {color: theme.text},
+                                      isCurrentLocation && {
+                                        color: theme.brand,
+                                        fontWeight: '600',
+                                      },
+                                      isNearbyPlace && {color: theme.text, fontWeight: '500'},
                                     ]}>
                                     {location.locationName}
                                   </AppText>
                                 </View>
-                                <AppText style={styles.coordinates}>
+                                <AppText style={[styles.coordinates, {color: theme.textSecondary}]}>
                                   {location.latitude.toFixed(4)},{' '}
                                   {location.longitude.toFixed(4)}
                                 </AppText>
@@ -345,16 +359,25 @@ export const LocationModal: React.FC<LocationModalProps> = ({
 
           {/* 버튼들 */}
           <TouchableWithoutFeedback onPress={() => {}}>
-            <View style={[styles.modalContent, {marginBottom: 100}]}>
-              <TouchableOpacity style={styles.actionButton} onPress={onConfirm}>
-                <AppText style={[styles.actionButtonText, {color: '#008000'}]}>
+            <View
+              style={[
+                styles.modalContent,
+                {backgroundColor: theme.modalBackground, marginBottom: 100},
+              ]}>
+              <TouchableOpacity
+                style={[styles.actionButton, {borderBottomColor: theme.border}]}
+                onPress={onConfirm}>
+                <AppText style={[styles.actionButtonText, {color: theme.brand}]}>
                   confirm
                 </AppText>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.actionButton, {borderBottomWidth: 0}]}
+                style={[
+                  styles.actionButton,
+                  {borderBottomColor: theme.border, borderBottomWidth: 0},
+                ]}
                 onPress={onCancel}>
-                <AppText style={[styles.actionButtonText, {color: '#ff0000'}]}>
+                <AppText style={[styles.actionButtonText, {color: theme.danger}]}>
                   cancel
                 </AppText>
               </TouchableOpacity>
@@ -373,7 +396,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
     borderTopLeftRadius: 25,
     borderTopRightRadius: 25,
     borderBottomLeftRadius: 25,
@@ -388,12 +410,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
   },
   headerText: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#333',
   },
   headerButtons: {
     flexDirection: 'row',
@@ -411,16 +431,13 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 10,
     fontSize: 16,
-    color: '#666',
   },
   subText: {
     marginTop: 5,
     fontSize: 14,
-    color: '#999',
     textAlign: 'center',
   },
   helpContainer: {
-    backgroundColor: '#f8f9fa',
     padding: 12,
     marginHorizontal: 10,
     marginTop: 10,
@@ -434,18 +451,10 @@ const styles = StyleSheet.create({
   },
   helpText: {
     fontSize: 13,
-    color: '#666',
   },
   locationItem: {
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
     paddingVertical: 12,
-  },
-  currentLocationItem: {
-    backgroundColor: '#e3f2fd',
-  },
-  nearbyPlaceItem: {
-    backgroundColor: '#f3e5f5',
   },
   locationContainer: {
     flexDirection: 'row',
@@ -471,24 +480,13 @@ const styles = StyleSheet.create({
   locationName: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#333',
-  },
-  currentLocationText: {
-    color: '#1976d2',
-    fontWeight: '600',
-  },
-  nearbyPlaceText: {
-    color: '#7b1fa2',
-    fontWeight: '500',
   },
   coordinates: {
     fontSize: 12,
-    color: '#666',
     marginTop: 2,
   },
   actionButton: {
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
     paddingVertical: 15,
   },
   actionButtonText: {

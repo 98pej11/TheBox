@@ -58,7 +58,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             ? styles.replyTargetOutsideRight
             : styles.replyTargetOutsideLeft,
         ]}>
-        <View style={styles.replyBarOutside} />
+        <View style={[styles.replyBarOutside, {backgroundColor: theme.brand}]} />
         <AppText
           style={[styles.replyTextOutside, {color: theme.textSecondary}]}
           numberOfLines={1}>
@@ -75,6 +75,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
       <View
         style={[
           styles.postTargetOutside,
+          {backgroundColor: theme.accentSoft},
           isMyMessage
             ? styles.postTargetOutsideRight
             : styles.postTargetOutsideLeft,
@@ -87,7 +88,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           <File size={14} color={theme.textSecondary} weight="fill" />
         </View>
         <View style={styles.postContentOutside}>
-          <AppText style={styles.postLabelOutside}>포스트</AppText>
+          <AppText style={[styles.postLabelOutside, {color: theme.brand}]}>포스트</AppText>
           <AppText
             style={[styles.postTextOutside, {color: theme.textSecondary}]}
             numberOfLines={1}>
@@ -194,7 +195,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 isDeleted
                   ? [styles.deletedBubble, {borderColor: theme.border}]
                   : isMyMessage
-                  ? styles.myMessageBubble
+                  ? [styles.myMessageBubble, {backgroundColor: theme.bubbleMe}]
                   : [
                       styles.otherMessageBubble,
                       {backgroundColor: theme.inputBackground},
@@ -214,7 +215,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   style={[
                     styles.pokeText,
                     isMyMessage
-                      ? styles.myMessageText
+                      ? {color: theme.bubbleMeText}
                       : {color: theme.text},
                   ]}>
                   콕
@@ -237,7 +238,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   style={[
                     styles.messageText,
                     isMyMessage
-                      ? styles.myMessageText
+                      ? {color: theme.bubbleMeText}
                       : {color: theme.text},
                   ]}>
                   {item.content}
@@ -283,7 +284,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   );
 };
 
-// 색상은 theme에서 런타임 주입 — 브랜드 퍼플(#8426ee)과 내 말풍선 글자(#fff)만 고정
+// 색상은 전부 theme에서 런타임 주입 — Dusk는 brand/말풍선이 라이트·다크에서 다르다
 const styles = StyleSheet.create({
   dateSeparatorContainer: {
     alignItems: 'center',
@@ -350,7 +351,6 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   myMessageBubble: {
-    backgroundColor: '#8426ee',
     borderBottomRightRadius: 5,
   },
   otherMessageBubble: {
@@ -380,9 +380,6 @@ const styles = StyleSheet.create({
   messageText: {
     fontSize: 16,
     lineHeight: 20,
-  },
-  myMessageText: {
-    color: '#fff',
   },
   otherMessageText: {
   },
@@ -436,7 +433,6 @@ const styles = StyleSheet.create({
   replyBarOutside: {
     width: 2,
     height: 20,
-    backgroundColor: '#8426ee',
     borderRadius: 1,
     marginRight: 8,
   },
@@ -448,7 +444,6 @@ const styles = StyleSheet.create({
   postTargetOutside: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(132, 38, 238, 0.1)',
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 10,
@@ -474,7 +469,6 @@ const styles = StyleSheet.create({
   },
   postLabelOutside: {
     fontSize: 10,
-    color: '#8426ee',
     fontWeight: '600',
     marginBottom: 1,
   },

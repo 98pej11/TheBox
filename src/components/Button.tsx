@@ -41,7 +41,7 @@ export function Button({
       <AppText
         style={[
           styles.text,
-          {color: isPrimary ? '#fff' : theme.buttonTextSecondary},
+          {color: isPrimary ? theme.onBrand : theme.buttonTextSecondary},
         ]}>
         {children}
       </AppText>

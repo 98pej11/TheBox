@@ -204,7 +204,7 @@ export default observer(function ChatRooms() {
   // 로딩 화면
   const renderLoading = () => (
     <View style={styles.centerContainer}>
-      <ActivityIndicator size="large" color="#8426ee" />
+      <ActivityIndicator size="large" color={theme.brand} />
       <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>채팅룸을 불러오는 중...</AppText>
     </View>
   );
@@ -213,7 +213,9 @@ export default observer(function ChatRooms() {
   const renderError = () => (
     <View style={styles.centerContainer}>
       <AppText style={styles.errorText}>{error}</AppText>
-      <TouchableOpacity style={styles.retryButton} onPress={fetchChatRooms}>
+      <TouchableOpacity
+        style={[styles.retryButton, {backgroundColor: theme.brand}]}
+        onPress={fetchChatRooms}>
         <AppText style={styles.retryText}>다시 시도</AppText>
       </TouchableOpacity>
     </View>
@@ -427,7 +429,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   retryButton: {
-    backgroundColor: '#8426ee',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,

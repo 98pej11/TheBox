@@ -73,7 +73,7 @@ const ProfileEdit = observer(() => {
             </View>
           )}
         </TouchableOpacity>
-        <AppText style={[styles.imageText, {color: theme.buttonPrimary}]}>사진 수정</AppText>
+        <AppText style={[styles.imageText, {color: theme.brand}]}>사진 수정</AppText>
       </View>
 
       <Button

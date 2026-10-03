@@ -203,10 +203,12 @@ const Wishlist = () => {
       )}
 
       <TouchableOpacity
-        style={styles.addButton}
+        style={[styles.addButton, {backgroundColor: theme.brand}]}
         onPress={openAddModal}
         activeOpacity={0.8}>
-        <AppText style={styles.addButtonText}>+ 추가하기</AppText>
+        <AppText style={[styles.addButtonText, {color: theme.onBrand}]}>
+          + 추가하기
+        </AppText>
       </TouchableOpacity>
 
       {/* 추가 모달 */}
@@ -406,7 +408,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 20,
     bottom: 96,
-    backgroundColor: '#1FA1FF',
     borderRadius: 24,
     paddingHorizontal: 18,
     paddingVertical: 12,
