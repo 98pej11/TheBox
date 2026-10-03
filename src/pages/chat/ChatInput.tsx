@@ -40,9 +40,11 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
               styles.replyPreviewContainer,
               {backgroundColor: theme.inputBackground},
             ]}>
-            <View style={styles.replyBar} />
+            <View style={[styles.replyBar, {backgroundColor: theme.brand}]} />
             <View style={styles.replyContent}>
-              <Text style={styles.replyLabel}>메시지 수정 중</Text>
+              <Text style={[styles.replyLabel, {color: theme.brand}]}>
+                메시지 수정 중
+              </Text>
               <Text
                 style={[styles.replyText, {color: theme.textSecondary}]}
                 numberOfLines={1}>
@@ -71,7 +73,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
             ]}>
             <View style={styles.replyBar} />
             <View style={styles.replyContent}>
-              <Text style={styles.replyLabel}>답글 중</Text>
+              <Text style={[styles.replyLabel, {color: theme.brand}]}>답글 중</Text>
               <Text
                 style={[styles.replyText, {color: theme.textSecondary}]}
                 numberOfLines={1}>
@@ -118,6 +120,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
           <TouchableOpacity
             style={[
               styles.sendButton,
+              {backgroundColor: theme.brand},
               // 비활성 회색은 라이트/다크에서 각각 배경에 묻히지 않아야 한다
               (!messageText.trim() || !isConnected) && {
                 backgroundColor: theme.inputBorder,
@@ -125,7 +128,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
             ]}
             onPress={onSend}
             disabled={!messageText.trim() || !isConnected}>
-            <Text style={styles.sendIcon}>➤</Text>
+            <Text style={[styles.sendIcon, {color: theme.onBrand}]}>➤</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -133,7 +136,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
   },
 );
 
-// 색상은 theme에서 런타임 주입 — 브랜드 퍼플(#8426ee)만 고정
+// 색상은 전부 theme에서 런타임 주입 — Dusk는 brand가 라이트/다크에서 다르므로 고정색을 두지 않는다
 const styles = StyleSheet.create({
   inputContainer: {
     borderTopWidth: 1,
@@ -152,7 +155,6 @@ const styles = StyleSheet.create({
   replyBar: {
     width: 3,
     height: '100%',
-    backgroundColor: '#8426ee',
     borderRadius: 2,
     marginRight: 10,
   },
@@ -161,7 +163,6 @@ const styles = StyleSheet.create({
   },
   replyLabel: {
     fontSize: 11,
-    color: '#8426ee',
     fontWeight: '600',
     marginBottom: 2,
   },
@@ -208,12 +209,10 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#8426ee',
     justifyContent: 'center',
     alignItems: 'center',
   },
   sendIcon: {
     fontSize: 20,
-    color: '#fff',
   },
 });

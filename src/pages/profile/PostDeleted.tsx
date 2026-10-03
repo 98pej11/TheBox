@@ -45,13 +45,13 @@ const PostDeleted = () => {
             <TouchableOpacity
               style={styles.headerSelectButton}
               onPress={toggleSelectionMode}>
-              <Text style={styles.headerButtonText}>선택</Text>
+              <Text style={[styles.headerButtonText, {color: theme.brand}]}>선택</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
               style={styles.headerSelectAllButton}
               onPress={toggleSelectAll}>
-              <Text style={styles.headerSelectAllText}>
+              <Text style={[styles.headerSelectAllText, {color: theme.brand}]}>
                 {selectedPosts.length === deletedPosts.length
                   ? '전체 해제'
                   : '전체 선택'}
@@ -212,7 +212,7 @@ const PostDeleted = () => {
 
     return (
       <TouchableOpacity
-        style={[styles.gridItem, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}, isSelected && styles.selectedGridItem]}
+        style={[styles.gridItem, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}, isSelected && [styles.selectedGridItem, {borderColor: theme.brand}]]}
         onPress={() => handlePostPress(item)}
         activeOpacity={0.8}>
         {hasImage ? (
@@ -234,7 +234,10 @@ const PostDeleted = () => {
             <View
               style={[
                 styles.selectionCircle,
-                isSelected && styles.selectedCircle,
+                isSelected && {
+                  backgroundColor: theme.brand,
+                  borderColor: theme.brand,
+                },
               ]}>
               {isSelected ? (
                 <Text style={styles.selectionNumber}>{selectionNumber}</Text>
@@ -336,7 +339,6 @@ const styles = StyleSheet.create({
   headerButtonText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#007AFF',
   },
   headerSelectAllButton: {
     paddingHorizontal: 12,
@@ -345,7 +347,6 @@ const styles = StyleSheet.create({
   headerSelectAllText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#007AFF',
   },
   // 하단 액션 바 스타일들
   bottomActionBar: {
@@ -420,7 +421,6 @@ const styles = StyleSheet.create({
   },
   selectedGridItem: {
     borderWidth: 2,
-    borderColor: '#007AFF',
   },
   gridImage: {
     width: '100%',
@@ -457,8 +457,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   selectedCircle: {
-    backgroundColor: '#007AFF',
-    borderColor: '#007AFF',
   },
   selectionNumber: {
     color: '#fff',

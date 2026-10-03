@@ -15,7 +15,6 @@ export const styles = StyleSheet.create({
     gap: 16, // 버튼 간 간격
   },
   buttonA: {
-    backgroundColor: '#007AFF',
     height: 50,
     padding: 10,
     marginBottom: 10,
@@ -24,8 +23,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonB: {
-    backgroundColor: '#fff',
-    borderColor: '#cdcbcb', // 테두리 색상 설정
     borderWidth: 1,
     height: 50,
     padding: 10,
@@ -35,11 +32,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonTextA: {
-    color: 'white',
     fontSize: 16,
   },
   buttonTextB: {
-    color: '#797979',
     fontSize: 16,
   },
 });

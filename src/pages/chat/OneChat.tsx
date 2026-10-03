@@ -229,7 +229,7 @@ export default observer(function OneChat() {
           onBackPress={() => navigation.goBack()}
         />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#8426ee" />
+          <ActivityIndicator size="large" color={theme.brand} />
           <Text style={[styles.loadingText, {color: theme.textSecondary}]}>
             채팅방을 불러오는 중...
           </Text>
@@ -249,7 +249,7 @@ export default observer(function OneChat() {
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity
-            style={styles.retryButton}
+            style={[styles.retryButton, {backgroundColor: theme.brand}]}
             onPress={initializeChatRoom}>
             <Text style={styles.retryText}>다시 시도</Text>
           </TouchableOpacity>
@@ -355,7 +355,10 @@ export default observer(function OneChat() {
                         style={[
                           styles.messageBubblePreview,
                           selectedMessage.isMyMessage
-                            ? styles.myMessageBubble
+                            ? [
+                              styles.myMessageBubble,
+                              {backgroundColor: theme.bubbleMe},
+                            ]
                             : [
                                 styles.otherMessageBubble,
                                 {backgroundColor: theme.inputBackground},
@@ -473,7 +476,7 @@ export default observer(function OneChat() {
   );
 });
 
-// 색상은 theme에서 런타임 주입 — 브랜드 퍼플(#8426ee) 등 고정색만 남긴다
+// 색상은 전부 theme에서 런타임 주입 — Dusk는 brand가 라이트/다크에서 다르다
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -528,7 +531,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   retryButton: {
-    backgroundColor: '#8426ee',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
@@ -590,7 +592,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   myMessageBubble: {
-    backgroundColor: '#8426ee',
     borderBottomRightRadius: 5,
   },
   otherMessageBubble: {

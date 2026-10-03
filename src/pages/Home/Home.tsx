@@ -19,9 +19,9 @@ export default function Home() {
       </View>
       <View style={S.buttonBox}>
         <TouchableOpacity
-          style={S.buttonA}
+          style={[S.buttonA, {backgroundColor: theme.brand}]}
           onPress={() => navigation.navigate('Login')}>
-          <Text style={S.buttonTextA}>Sign In</Text>
+          <Text style={[S.buttonTextA, {color: theme.onBrand}]}>Sign In</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[

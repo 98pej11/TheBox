@@ -249,7 +249,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     if (modalType === 'location' && isSearching) {
       return (
         <View style={styles.emptyContainer}>
-          <ActivityIndicator size="small" color="#8426ee" />
+          <ActivityIndicator size="small" color={theme.brand} />
           <Text style={[styles.emptyText, {color: theme.textSecondary, marginTop: 8}]}>
             검색 중...
           </Text>
@@ -290,7 +290,10 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
           <View style={styles.modalItemContainer}>
             <View style={[
               styles.checkCircle,
-              isSelected && styles.checkCircleSelected,
+              isSelected && {
+                backgroundColor: theme.brand,
+                borderColor: theme.brand,
+              },
             ]}>
               {isSelected && <CheckIcon width={12} height={12} color="#fff" />}
             </View>
@@ -302,7 +305,13 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
               {displayText}
             </Text>
             {modalType === 'location' && item.isCurrentLocation && (
-              <Text style={styles.currentLocationBadge}>현위치</Text>
+              <Text
+                style={[
+                  styles.currentLocationBadge,
+                  {color: theme.brand, backgroundColor: theme.accentSoft},
+                ]}>
+                현위치
+              </Text>
             )}
           </View>
         </TouchableOpacity>
@@ -364,7 +373,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                 keyboardShouldPersistTaps="handled">
                 {isLoadingLocation ? (
                   <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="small" color="#8426ee" />
+                    <ActivityIndicator size="small" color={theme.brand} />
                     <Text style={[styles.loadingText, {color: theme.textSecondary}]}>
                       주변 장소를 찾고 있어요
                     </Text>
@@ -383,7 +392,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                 </TouchableOpacity>
                 <View style={[styles.buttonDivider, {backgroundColor: isDark ? '#333' : '#F0F0F0'}]} />
                 <TouchableOpacity style={styles.bottomButton} onPress={onConfirm}>
-                  <Text style={styles.confirmButtonText}>확인</Text>
+                  <Text style={[styles.confirmButtonText, {color: theme.brand}]}>
+                    확인
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -459,10 +470,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  checkCircleSelected: {
-    backgroundColor: '#8426ee',
-    borderColor: '#8426ee',
-  },
   modalText: {
     fontSize: 15,
     flex: 1,
@@ -472,9 +479,7 @@ const styles = StyleSheet.create({
   },
   currentLocationBadge: {
     fontSize: 11,
-    color: '#8426ee',
     fontWeight: '600',
-    backgroundColor: '#F3EAFF',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -516,6 +521,5 @@ const styles = StyleSheet.create({
   confirmButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#8426ee',
   },
 });

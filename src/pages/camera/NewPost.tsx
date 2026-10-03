@@ -206,8 +206,10 @@ export default function NewPost() {
       />
 
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
-          <Text style={styles.buttonText}>Upload</Text>
+        <TouchableOpacity
+          style={[styles.confirmButton, {backgroundColor: theme.brand}]}
+          onPress={handleConfirm}>
+          <Text style={[styles.buttonText, {color: theme.onBrand}]}>Upload</Text>
         </TouchableOpacity>
       </View>
 
@@ -289,7 +291,6 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   confirmButton: {
-    backgroundColor: '#1FA1FF',
     paddingVertical: 12,
     paddingHorizontal: 60,
     borderRadius: 60,

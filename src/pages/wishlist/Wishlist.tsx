@@ -209,10 +209,12 @@ const Wishlist = () => {
       )}
 
       <TouchableOpacity
-        style={styles.addButton}
+        style={[styles.addButton, {backgroundColor: theme.brand}]}
         onPress={openAddModal}
         activeOpacity={0.8}>
-        <Text style={styles.addButtonText}>+ 추가하기</Text>
+        <Text style={[styles.addButtonText, {color: theme.onBrand}]}>
+          + 추가하기
+        </Text>
       </TouchableOpacity>
 
       {/* 추가 모달 */}
@@ -324,10 +326,14 @@ const Wishlist = () => {
             )}
 
             <TouchableOpacity
-              style={[styles.saveButton, isSaving && {opacity: 0.6}]}
+              style={[
+                styles.saveButton,
+                {backgroundColor: theme.brand},
+                isSaving && {opacity: 0.6},
+              ]}
               onPress={handleSave}
               disabled={isSaving}>
-              <Text style={styles.saveButtonText}>
+              <Text style={[styles.saveButtonText, {color: theme.onBrand}]}>
                 {isSaving ? '저장 중...' : '저장'}
               </Text>
             </TouchableOpacity>
@@ -361,8 +367,12 @@ const Wishlist = () => {
             <Text style={[styles.sheetTitle, {color: theme.text}]}>
               {actionItem?.text}
             </Text>
-            <TouchableOpacity style={styles.captureButton} onPress={handleCapture}>
-              <Text style={styles.captureButtonText}>📷 지금 바로 찍기</Text>
+            <TouchableOpacity
+              style={[styles.captureButton, {backgroundColor: theme.brand}]}
+              onPress={handleCapture}>
+              <Text style={[styles.captureButtonText, {color: theme.onBrand}]}>
+                📷 지금 바로 찍기
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
               <Text style={[styles.deleteButtonText, {color: theme.textSecondary}]}>
@@ -413,7 +423,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 20,
     bottom: 96,
-    backgroundColor: '#1FA1FF',
     borderRadius: 24,
     paddingHorizontal: 18,
     paddingVertical: 12,
@@ -482,7 +491,6 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     marginTop: 20,
-    backgroundColor: '#1FA1FF',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
@@ -493,7 +501,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   captureButton: {
-    backgroundColor: '#1FA1FF',
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
