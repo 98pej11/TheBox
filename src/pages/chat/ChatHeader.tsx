@@ -1,10 +1,11 @@
 import React from 'react';
-import {View, TouchableOpacity, Image, StyleSheet, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {ChatRoomResponse} from '@/types/chat';
 import {Colors} from '@/styles/colors';
 import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 interface ChatHeaderProps {
   chatRoom: ChatRoomResponse | null;
@@ -31,26 +32,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       </TouchableOpacity>
 
       <View style={styles.headerCenter}>
-        {chatRoom?.userSummary.profileImageUrl ? (
-          <Image
-            source={{uri: chatRoom.userSummary.profileImageUrl}}
-            style={styles.headerProfileImage}
-          />
-        ) : (
-          <View
-            style={[
-              styles.defaultHeaderProfile,
-              {backgroundColor: theme.inputBackground},
-            ]}>
-            <AppText
-              style={[
-                styles.headerProfileInitial,
-                {color: theme.textSecondary},
-              ]}>
-              {chatRoom?.userSummary.firstName?.charAt(0).toUpperCase() || 'U'}
-            </AppText>
-          </View>
-        )}
+        <Avatar
+          uri={chatRoom?.userSummary.profileImageUrl}
+          size={32}
+          style={styles.headerProfileImage}
+        />
         <View>
           <AppText style={[styles.headerTitle, {color: theme.text}]}>
             {chatRoom
@@ -102,18 +88,6 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     marginRight: 10,
-  },
-  defaultHeaderProfile: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  headerProfileInitial: {
-    fontSize: 14,
-    fontWeight: 'bold',
   },
   headerTitle: {
     fontSize: 18,

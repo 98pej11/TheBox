@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, TouchableOpacity, Image, StyleSheet, ScrollView, Alert, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, ScrollView, Alert, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import * as ImagePicker from 'expo-image-picker';
 import {putMyProfile} from '@/apis';
@@ -10,6 +10,7 @@ import {uploadProfileImageToS3} from '@/utils/uploadUtils';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
+import {Avatar} from '@/components/Avatar';
 
 const ProfileEdit = observer(() => {
   const navigation = useNavigation();
@@ -56,22 +57,11 @@ const ProfileEdit = observer(() => {
     <ScrollView style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.profileImageContainer}>
         <TouchableOpacity onPress={openGallery}>
-          {profileImageUri ? (
-            <Image
-              source={{uri: profileImageUri}}
-              style={[styles.profileImage, {borderColor: theme.border}]}
-            />
-          ) : (
-            <View
-              style={[
-                styles.defaultProfileContainer,
-                {backgroundColor: theme.inputBackground},
-              ]}>
-              <AppText style={[styles.defaultProfileText, {color: theme.textSecondary}]}>
-                no profile
-              </AppText>
-            </View>
-          )}
+          <Avatar
+            uri={profileImageUri}
+            size={120}
+            style={{borderWidth: 2, borderColor: theme.border}}
+          />
         </TouchableOpacity>
         <AppText style={[styles.imageText, {color: theme.brand}]}>사진 수정</AppText>
       </View>
@@ -94,24 +84,6 @@ const styles = StyleSheet.create({
   profileImageContainer: {
     alignItems: 'center',
     marginBottom: 20,
-  },
-  profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 2,
-  },
-  defaultProfileContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  defaultProfileText: {
-    fontSize: 14,
-    fontWeight: '500',
   },
   imageText: {
     fontWeight: 'bold',

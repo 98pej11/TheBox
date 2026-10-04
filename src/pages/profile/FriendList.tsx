@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, TouchableOpacity, StyleSheet, TextInput, Image, FlatList, Alert, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, TextInput, FlatList, Alert, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import Footer from '@/components/Footer';
 import {Colors} from '@/styles/colors';
@@ -16,6 +16,7 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Friend} from '@/types/friendTypes';
 import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 export default observer(function FriendList() {
   const [searchText, setSearchText] = useState('');
@@ -86,7 +87,7 @@ export default observer(function FriendList() {
       <TouchableOpacity
         style={styles.friendInfo}
         onPress={() => handleFriendPress(item)}>
-        <Image source={{uri: item.imageUrl}} style={styles.profileImage} />
+        <Avatar uri={item.imageUrl} size={40} style={styles.profileImage} />
         <AppText style={[styles.friendName, {color: theme.text}]}>
           {formatFullName(item)}
         </AppText>

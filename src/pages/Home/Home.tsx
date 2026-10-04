@@ -5,8 +5,7 @@ import {styles as S} from './Home.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
-
-import Logo from '@/statics/icons/Feed/logo.svg';
+import {Wordmark} from '@/components/Wordmark';
 
 export default function Home() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -16,7 +15,7 @@ export default function Home() {
   return (
     <View style={[S.container, {backgroundColor: theme.background}]}>
       <View style={S.logoContainer}>
-        <Logo fill={theme.text} color={theme.text} />
+        <Wordmark />
       </View>
       <View style={S.buttonBox}>
         <Button variant="primary" onPress={() => navigation.navigate('Login')}>

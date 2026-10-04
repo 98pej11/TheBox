@@ -11,6 +11,7 @@ import {
   PlaceVisitor,
 } from '@/apis';
 import {accountStore} from '@/stores/accountStore';
+import {Avatar} from '@/components/Avatar';
 
 const SHEET_HORIZONTAL_PADDING = 20;
 const PHOTO_WIDTH = Dimensions.get('window').width - SHEET_HORIZONTAL_PADDING * 2;
@@ -315,10 +316,7 @@ const MapSegment = () => {
                         isActive && {backgroundColor: theme.border},
                       ]}
                       onPress={() => selectFriendPhotos(item)}>
-                      <Image
-                        source={{uri: item.profileImageUrl}}
-                        style={styles.visitorAvatar}
-                      />
+                      <Avatar uri={item.profileImageUrl} size={24} />
                       <AppText
                         style={[
                           styles.visitorName,
@@ -490,11 +488,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 10,
     gap: 12,
-  },
-  visitorAvatar: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
   },
   visitorName: {
     fontSize: 14,

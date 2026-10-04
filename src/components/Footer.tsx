@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, TouchableOpacity, StyleSheet, Image, useColorScheme} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, useColorScheme} from 'react-native';
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation, useNavigationState} from '@react-navigation/native';
@@ -16,6 +16,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {footerStore} from '@/stores/footerStore';
 import {accountStore} from '@/stores/accountStore';
+import {Avatar} from '@/components/Avatar';
 
 const leftTabs = [
   {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Record', displayName: '기록'},
@@ -30,7 +31,6 @@ const Footer = observer(() => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const hasProfileImage = accountStore.userProfile.profileImageUrl !== '';
 
   const currentRouteName = useNavigationState(state => {
     if (state?.routes && state.index !== undefined) {
@@ -98,23 +98,7 @@ const Footer = observer(() => {
       <TouchableOpacity
         style={styles.tabItem}
         onPress={() => handlePress('MyFeed')}>
-        {hasProfileImage ? (
-          <Image
-            source={{uri: accountStore.userProfile.profileImageUrl}}
-            style={[
-              styles.profileImage,
-              {backgroundColor: theme.elevated},
-            ]}
-          />
-        ) : (
-          <View
-            style={[
-              styles.defaultProfileContainer,
-              {backgroundColor: theme.elevated},
-            ]}>
-            <UserIcon width={18} height={18} color={theme.textSecondary} />
-          </View>
-        )}
+        <Avatar uri={accountStore.userProfile.profileImageUrl} size={28} />
         <AppText
           style={[
             styles.tabLabel,
@@ -167,18 +151,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 5,
-  },
-  profileImage: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-  },
-  defaultProfileContainer: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
 });
 

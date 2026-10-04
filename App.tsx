@@ -15,6 +15,7 @@ import {
   NotoSansKR_600SemiBold,
   NotoSansKR_700Bold,
 } from '@expo-google-fonts/noto-sans-kr';
+import {Syne_800ExtraBold} from '@expo-google-fonts/syne';
 import {NavigationContainer, DefaultTheme, DarkTheme} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {NavigationContainerRef} from '@react-navigation/native';
@@ -82,6 +83,7 @@ const App = observer(() => {
     NotoSansKR_500Medium,
     NotoSansKR_600SemiBold,
     NotoSansKR_700Bold,
+    Syne_800ExtraBold,
   });
 
   useEffect(() => {

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, Image, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
+import {View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
@@ -12,6 +12,7 @@ import {chatStore} from '@/stores/chatStore';
 import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 interface ProfileProps {
   isOwnProfile: boolean;
@@ -29,7 +30,6 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     ? accountStore.userProfile
     : friendsStore.userProfile;
 
-  const hasProfileImage = userProfile.profileImageUrl !== '';
 
   const handleFriendsButtonPress = () => {
     navigation.navigate('FriendList');
@@ -76,34 +76,11 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
           </AppText>
         </View>
         <View style={[styles.profileBox, {backgroundColor: theme.background}]}>
-          {hasProfileImage ? (
-            <Image
-              source={{uri: userProfile.profileImageUrl}}
-              style={[
-                styles.profileImage,
-                // 다크모드에서 이미지 로딩 전/실패 시에도 원형 영역이 보이도록 배경·테두리
-                {
-                  backgroundColor: theme.elevated,
-                  borderColor: theme.border,
-                  borderWidth: 1,
-                },
-              ]}
-            />
-          ) : (
-            <View
-              style={[
-                styles.defaultProfileContainer,
-                {
-                  backgroundColor: theme.elevated,
-                  borderColor: theme.border,
-                  borderWidth: 1,
-                },
-              ]}>
-              <AppText style={[styles.defaultProfileText, {color: theme.textSecondary}]}>
-                no profile
-              </AppText>
-            </View>
-          )}
+          <Avatar
+            uri={userProfile.profileImageUrl}
+            size={88}
+            style={{borderWidth: 1, borderColor: theme.border}}
+          />
         </View>
       </View>
 
@@ -204,23 +181,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
     height: 88,
-  },
-  profileImage: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-  },
-  defaultProfileContainer: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  defaultProfileText: {
-    fontSize: 11,
-    fontWeight: '400',
   },
   buttonContainer: {
     paddingHorizontal: 24,

@@ -6,6 +6,7 @@ import {Video, ResizeMode} from 'expo-av';
 import {Message, ChatRoomResponse} from '@/types/chat';
 import {Colors} from '@/styles/colors';
 import {File} from 'phosphor-react-native';
+import {Avatar} from '@/components/Avatar';
 
 interface ChatMessageProps {
   item: Message;
@@ -129,24 +130,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         ]}>
         {!isMyMessage && (
           <View style={styles.profileContainer}>
-            {chatRoom?.userSummary.profileImageUrl ? (
-              <Image
-                source={{uri: chatRoom.userSummary.profileImageUrl}}
-                style={styles.messageProfileImage}
-              />
-            ) : (
-              <View
-                style={[
-                  styles.defaultMessageProfile,
-                  {backgroundColor: theme.inputBackground},
-                ]}>
-                <AppText
-                  style={[styles.profileInitial, {color: theme.textSecondary}]}>
-                  {chatRoom?.userSummary.firstName?.charAt(0).toUpperCase() ||
-                    'U'}
-                </AppText>
-              </View>
-            )}
+            <Avatar uri={chatRoom?.userSummary.profileImageUrl} size={32} />
           </View>
         )}
 
@@ -310,22 +294,6 @@ const styles = StyleSheet.create({
   },
   profileContainer: {
     marginRight: 10,
-  },
-  messageProfileImage: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-  },
-  defaultMessageProfile: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  profileInitial: {
-    fontSize: 12,
-    fontWeight: 'bold',
   },
   messageContentWrapper: {},
   replyTargetWrapper: {

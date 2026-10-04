@@ -1,7 +1,7 @@
 import React, {useState, useCallback} from 'react';
 import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
-import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, Image, TextInput, ActivityIndicator, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, TextInput, ActivityIndicator, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -16,6 +16,7 @@ import {ChatRoomResponse} from '@/types/chat';
 import {chatStore} from '@/stores/chatStore';
 import {Colors} from '@/styles/colors';
 import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 export default observer(function ChatRooms() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -79,7 +80,6 @@ export default observer(function ChatRooms() {
   // 채팅룸 아이템 렌더링
   const renderChatRoomItem = ({item}: {item: ChatRoomResponse}) => {
     const fullName = formatFullName(item.userSummary);
-    const firstNameInitial = item.userSummary.firstName.charAt(0).toUpperCase();
 
     return (
       <TouchableOpacity
@@ -87,16 +87,7 @@ export default observer(function ChatRooms() {
         onPress={() => handleChatRoomPress(item)}
         activeOpacity={0.7}>
         <View style={styles.profileContainer}>
-          {item.userSummary.profileImageUrl ? (
-            <Image
-              source={{uri: item.userSummary.profileImageUrl}}
-              style={styles.profileImage}
-            />
-          ) : (
-            <View style={[styles.defaultProfile, {backgroundColor: theme.inputBackground}]}>
-              <AppText style={[styles.profileInitial, {color: theme.text}]}>{firstNameInitial}</AppText>
-            </View>
-          )}
+          <Avatar uri={item.userSummary.profileImageUrl} size={50} />
         </View>
 
         <View style={styles.chatRoomInfo}>
@@ -262,22 +253,6 @@ const styles = StyleSheet.create({
   // 프로필 관련 스타일
   profileContainer: {
     marginRight: 15,
-  },
-  profileImage: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-  },
-  defaultProfile: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  profileInitial: {
-    fontSize: 18,
-    fontWeight: 'bold',
   },
 
   // 채팅룸 정보 스타일

@@ -10,6 +10,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
 import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 const {width: SCREEN_WIDTH, height: SCREEN_HEIGHT} = Dimensions.get('window');
 
@@ -49,15 +50,7 @@ const PostCard = observer(function PostCard({post}: {post: CalendarPost}) {
     <View style={[styles.page, {backgroundColor: theme.background}]}>
       {/* 상단 유저 정보 */}
       <TouchableOpacity style={styles.userRow} onPress={handleUserPress} activeOpacity={0.7}>
-        {profileImage ? (
-          <Image source={{uri: profileImage}} style={styles.avatar} />
-        ) : (
-          <View style={[styles.avatar, styles.avatarPlaceholder, {backgroundColor: theme.border}]}>
-            <AppText style={[styles.avatarInitial, {color: theme.textSecondary}]}>
-              {userName.charAt(0).toUpperCase()}
-            </AppText>
-          </View>
-        )}
+        <Avatar uri={profileImage} size={48} style={styles.avatar} />
         <AppText style={[styles.userName, {color: theme.text}]}>{userName}</AppText>
       </TouchableOpacity>
 
@@ -155,14 +148,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     marginRight: 12,
-  },
-  avatarPlaceholder: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarInitial: {
-    fontSize: 18,
-    fontWeight: '600',
   },
   userName: {
     fontSize: 16,
