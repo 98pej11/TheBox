@@ -132,3 +132,23 @@ export type ColorTheme = typeof Colors.light;
 export const getTheme = (
   colorScheme: 'light' | 'dark' | null | undefined,
 ): ColorTheme => (colorScheme === 'dark' ? Colors.dark : Colors.light);
+
+/**
+ * 테마와 무관하게 고정인 색 — 사진·영상·카메라 위에 얹는 요소, 모달 뒤 막, 그림자.
+ * 바탕이 항상 미디어이거나 어두운 막이라 라이트/다크에서 값이 같다.
+ */
+export const StaticColors = {
+  // 미디어 위 글자·아이콘·테두리
+  onMedia: '#FFFFFF',
+  onMediaMuted: 'rgba(255, 255, 255, 0.8)',
+  onMediaFaint: 'rgba(255, 255, 255, 0.3)',
+  // 밝은 버튼(흰 바탕) 위 글자
+  onMediaInverse: '#000000',
+  // 카메라·크롭 화면 바탕
+  mediaBackground: '#000000',
+  // 어두운 막 — 옅음(미디어 위 버튼), 기본(모달 뒤), 진함(미디어 위 라벨)
+  scrimLight: 'rgba(0, 0, 0, 0.3)',
+  scrim: 'rgba(0, 0, 0, 0.4)',
+  scrimStrong: 'rgba(0, 0, 0, 0.7)',
+  shadow: '#000000',
+};

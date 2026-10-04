@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {StyleSheet, View, Image, Modal, TouchableOpacity, TouchableWithoutFeedback, FlatList, ActivityIndicator, Dimensions, NativeSyntheticEvent, NativeScrollEvent, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import MapView, {Marker} from 'react-native-maps';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import {
   getPlaces,
   getPlaceVisitors,
@@ -359,8 +359,8 @@ const styles = StyleSheet.create({
   },
   pinThumb: {
     borderWidth: 2.5,
-    borderColor: '#fff',
-    shadowColor: '#000',
+    borderColor: StaticColors.onMedia,
+    shadowColor: StaticColors.shadow,
     shadowOffset: {width: 0, height: 3},
     shadowOpacity: 0.28,
     shadowRadius: 6,
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     paddingHorizontal: 5,
     borderWidth: 1.5,
-    borderColor: '#fff',
+    borderColor: StaticColors.onMedia,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: StaticColors.scrim,
   },
   sheet: {
     borderTopLeftRadius: 20,
@@ -449,13 +449,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 8,
     bottom: 8,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: StaticColors.scrimStrong,
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
   pageCounterText: {
-    color: '#fff',
+    color: StaticColors.onMedia,
     fontSize: 11,
     fontWeight: '600',
   },

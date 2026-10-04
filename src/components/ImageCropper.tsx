@@ -8,7 +8,7 @@ import React, {
 import {View, StyleSheet, Dimensions, PanResponder, Animated, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {manipulateAsync, SaveFormat} from 'expo-image-manipulator';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import {toFileUri} from '@/utils/fileUtils';
 
 interface ImageCropperProps {
@@ -417,11 +417,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 12,
     right: 12,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: StaticColors.scrimStrong,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   zoomText: {
-    color: '#fff',
+    color: StaticColors.onMedia,
     fontSize: 13,
     fontWeight: '600',
   },

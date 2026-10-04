@@ -13,6 +13,7 @@ import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 import CameraUploadIcon from '@/statics/icons/Camera/camera_upload.svg';
 import CameraRevertIcon from '@/statics/icons/Camera/camera_revert.svg';
 import CameraFlashIcon from '@/statics/icons/Camera/camera_flash.svg';
+import {StaticColors} from '@/styles/colors';
 
 export default function CameraScreen() {
   const [cameraType, setCameraType] = useState<CameraType>('back');
@@ -344,13 +345,13 @@ export default function CameraScreen() {
           <View style={[styles.buttonBox]}>
             <TouchableOpacity onPress={handleRetake}>
               <View style={{alignItems: 'center', gap: 3}}>
-                <CameraRevertIcon color="#fff" />
+                <CameraRevertIcon color={StaticColors.onMedia} />
                 <AppText style={styles.bottomText}>retake</AppText>
               </View>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleConfirm}>
               <View style={{alignItems: 'center', gap: 3}}>
-                <CameraUploadIcon color="#fff" />
+                <CameraUploadIcon color={StaticColors.onMedia} />
                 <AppText style={styles.bottomText}>upload</AppText>
               </View>
             </TouchableOpacity>
@@ -413,15 +414,15 @@ export default function CameraScreen() {
       <TouchableOpacity
         style={styles.closeButton}
         onPress={() => navigation.goBack()}>
-        <CameraCloseIcon color="#fff" />
+        <CameraCloseIcon color={StaticColors.onMedia} />
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.switchButton} onPress={toggleCameraType}>
-        <CameraSwitchIcon color="#fff" />
+        <CameraSwitchIcon color={StaticColors.onMedia} />
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.flashButton} onPress={toggleFlashMode}>
-        <CameraFlashIcon color="#fff" />
+        <CameraFlashIcon color={StaticColors.onMedia} />
         {flashMode !== 'off' && (
           <View style={styles.flashModeIndicator}>
             <AppText style={styles.flashModeText}>
@@ -488,11 +489,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'black',
+    backgroundColor: StaticColors.mediaBackground,
   },
-  message: {color: 'white', fontSize: 16},
+  message: {color: StaticColors.onMedia, fontSize: 16},
 
-  container: {flex: 1, backgroundColor: 'black'},
+  container: {flex: 1, backgroundColor: StaticColors.mediaBackground},
   cameraContainer: {
     width: '100%',
     alignItems: 'center',
@@ -513,11 +514,11 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'white',
+    backgroundColor: StaticColors.onMedia,
     marginRight: 8,
   },
   recordingText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 12,
     fontWeight: 'bold',
   },
@@ -525,13 +526,13 @@ const styles = StyleSheet.create({
   zoomIndicator: {
     position: 'absolute',
     alignSelf: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: StaticColors.scrimStrong,
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 20,
   },
   zoomText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -540,7 +541,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     alignSelf: 'center',
     flexDirection: 'row',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: StaticColors.scrim,
     borderRadius: 25,
     padding: 4,
   },
@@ -550,15 +551,15 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   modeButtonActive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: StaticColors.onMediaMuted,
   },
   modeText: {
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: StaticColors.onMediaMuted,
     fontSize: 12,
     fontWeight: 'bold',
   },
   modeTextActive: {
-    color: 'black',
+    color: StaticColors.onMediaInverse,
   },
 
   shutterButton: {
@@ -569,7 +570,7 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: 35,
     borderWidth: 10,
-    borderColor: '#fff',
+    borderColor: StaticColors.onMedia,
     backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
@@ -618,7 +619,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -5,
     right: -5,
-    backgroundColor: 'white',
+    backgroundColor: StaticColors.onMedia,
     borderRadius: 8,
     width: 16,
     height: 16,
@@ -626,26 +627,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   flashModeText: {
-    color: 'black',
+    color: StaticColors.onMediaInverse,
     fontSize: 10,
     fontWeight: 'bold',
   },
 
   previewImage: {
-    backgroundColor: '#000',
+    backgroundColor: StaticColors.mediaBackground,
     position: 'relative',
     alignSelf: 'center',
     resizeMode: 'cover',
   },
   videoDuration: {
     position: 'absolute',
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: StaticColors.scrimStrong,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   videoDurationText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 12,
     fontWeight: 'bold',
   },
@@ -658,7 +659,7 @@ const styles = StyleSheet.create({
     bottom: 100,
   },
   bottomText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 14,
   },
 });

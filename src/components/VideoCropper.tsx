@@ -3,7 +3,7 @@ import React, {useState, useRef, useCallback} from 'react';
 import {View, StyleSheet, Dimensions, TouchableOpacity, PanResponder, Animated, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {Video, ResizeMode} from 'expo-av';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import VolumeOnIcon from '@/statics/icons/NewPost/volume_on.svg';
 import VolumeOffIcon from '@/statics/icons/NewPost/volume_off.svg';
 import PlayIcon from '@/statics/icons/NewPost/play.svg';
@@ -321,9 +321,9 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
             {/* 중앙 재생/일시정지 버튼 */}
             <TouchableOpacity onPress={togglePlayPause}>
               {isPlaying ? (
-                <PauseIcon width={30} height={30} color="#fff" />
+                <PauseIcon width={30} height={30} color={StaticColors.onMedia} />
               ) : (
-                <PlayIcon width={30} height={30} color="#fff" />
+                <PlayIcon width={30} height={30} color={StaticColors.onMedia} />
               )}
             </TouchableOpacity>
 
@@ -358,7 +358,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
                 style={styles.volumeButton}
                 onPress={toggleVolume}>
                 <AppText style={styles.volumeText}>
-                  {volume > 0 ? <VolumeOnIcon color="#fff" /> : <VolumeOffIcon color="#fff" />}
+                  {volume > 0 ? <VolumeOnIcon color={StaticColors.onMedia} /> : <VolumeOffIcon color={StaticColors.onMedia} />}
                 </AppText>
               </TouchableOpacity>
             </View>
@@ -373,13 +373,13 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: screenWidth,
-    backgroundColor: '#000',
+    backgroundColor: StaticColors.mediaBackground,
     marginHorizontal: -16, // NewPost의 padding 상쇄
   },
   videoContainer: {
     width: screenWidth,
     height: CONTAINER_HEIGHT,
-    backgroundColor: '#000',
+    backgroundColor: StaticColors.mediaBackground,
     position: 'relative',
     overflow: 'hidden',
   },
@@ -397,13 +397,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 20,
     right: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: StaticColors.scrimStrong,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 15,
   },
   scaleText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    backgroundColor: StaticColors.scrimLight,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -428,13 +428,13 @@ const styles = StyleSheet.create({
     right: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+    backgroundColor: StaticColors.scrimLight,
     paddingHorizontal: 15,
     paddingVertical: 10,
     borderRadius: 25,
   },
   timeText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 12,
     fontWeight: 'bold',
     minWidth: 40,
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    backgroundColor: StaticColors.onMediaFaint,
     borderRadius: 2,
   },
   progressFill: {

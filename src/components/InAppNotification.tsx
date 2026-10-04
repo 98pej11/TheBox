@@ -2,7 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
 import {View, TouchableOpacity, StyleSheet, Animated, Platform, Image, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
-import {getTheme} from '@/styles/colors';
+import {getTheme, StaticColors} from '@/styles/colors';
 import {chatToastStore} from '@/stores/chatToastStore';
 
 interface InAppNotificationProps {
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOpacity: 0.15,
     shadowOffset: {width: 0, height: 3},
     shadowRadius: 5,
