@@ -9,20 +9,15 @@ import MessageIcon from '@/statics/icons/Feed/message.svg';
 import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
 import SendIcon from '@/statics/icons/Feed/send.svg';
 import {MapPin} from 'phosphor-react-native';
+import {Avatar} from '@/components/Avatar';
 
 const INTERACTION_HEIGHT = 64;
 // 사진을 화면 끝까지 붙이지 않고 양옆에 여백을 준다 (카드처럼 보이게)
 const CARD_MARGIN = 12;
 
-interface UserColor {
-  bg: string;
-  text: string;
-}
-
 interface PostItemProps {
   post: FeedPost;
   pageHeight: number;
-  userColor: UserColor;
   userName: string;
   profileImageUrl?: string | null;
   commentText: string;
@@ -36,7 +31,6 @@ interface PostItemProps {
 const PostItem: React.FC<PostItemProps> = ({
   post,
   pageHeight,
-  userColor,
   userName,
   profileImageUrl,
   commentText,
@@ -69,18 +63,7 @@ const PostItem: React.FC<PostItemProps> = ({
 
         {/* 사용자 정보 오버레이 — 좌상단 */}
         <View style={styles.userOverlay}>
-          {profileImageUrl ? (
-            <Image
-              source={{uri: normalizeImageUrl(profileImageUrl)}}
-              style={styles.avatar}
-            />
-          ) : (
-            <View style={[styles.avatar, {backgroundColor: userColor.bg}]}>
-              <AppText style={[styles.avatarText, {color: userColor.text}]}>
-                {userName.charAt(0)}
-              </AppText>
-            </View>
-          )}
+          <Avatar uri={profileImageUrl ? normalizeImageUrl(profileImageUrl) : null} size={28} />
           <View>
             <AppText style={styles.overlayName}>{userName}</AppText>
             <AppText style={styles.overlayDate}>{date}</AppText>
@@ -128,7 +111,7 @@ const PostItem: React.FC<PostItemProps> = ({
         <View
           style={[
             styles.inputContainer,
-            {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'},
+            {backgroundColor: theme.elevated},
           ]}>
           <TextInput
             ref={inputRef}
@@ -173,17 +156,6 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     gap: 8,
     zIndex: 2,
-  },
-  avatar: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    fontSize: 13,
-    fontWeight: '700',
   },
   overlayName: {
     fontSize: 13,

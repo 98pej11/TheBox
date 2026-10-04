@@ -185,7 +185,7 @@ export default function NewPost() {
         style={[
           styles.textInput,
           {
-            backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
+            backgroundColor: theme.surface,
             borderColor: theme.border,
             color: theme.text,
           },
@@ -259,7 +259,6 @@ export default function NewPost() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
   },
   scrollContainer: {
     flexGrow: 1,
@@ -274,7 +273,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlignVertical: 'top',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
     borderRadius: 8,
   },
   buttonContainer: {
@@ -289,12 +287,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: {
-    color: '#fff',
     fontSize: 14,
     fontWeight: '500',
   },
   errorText: {
-    color: '#ff0000',
     fontSize: 16,
     textAlign: 'center',
     marginTop: 50,

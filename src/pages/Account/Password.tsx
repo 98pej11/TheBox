@@ -32,7 +32,7 @@ export default observer(function Password() {
         <View style={S.inputBox}>
           <AppText variant="title">choose a password</AppText>
           <TextInput
-            style={[S.inputField, isError && {borderColor: 'red'}]}
+            style={[S.inputField, isError && {borderColor: theme.danger}]}
             placeholder="password"
             placeholderTextColor={theme.placeholder}
             secureTextEntry={true}
@@ -40,7 +40,7 @@ export default observer(function Password() {
             onChangeText={text => accountStore.setPassword(text)}
           />
           <TextInput
-            style={[S.inputField, isError && {borderColor: 'red'}]}
+            style={[S.inputField, isError && {borderColor: theme.danger}]}
             placeholder="password check"
             placeholderTextColor={theme.placeholder}
             secureTextEntry={true}
@@ -49,7 +49,7 @@ export default observer(function Password() {
             onChangeText={text => setCheck(text)}
           />
           {isError && (
-            <AppText variant="body" style={{color: 'red', marginTop: 3}}>
+            <AppText variant="body" style={{color: theme.danger, marginTop: 3}}>
               Passwords do not match
             </AppText>
           )}

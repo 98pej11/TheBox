@@ -1,5 +1,5 @@
 import React, {useRef, useState, useEffect} from 'react';
-import {View, StyleSheet, TouchableOpacity, Alert, Image, Dimensions, PanResponder, } from 'react-native';
+import {View, StyleSheet, TouchableOpacity, Image, Dimensions, PanResponder, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {CameraView, CameraType, useCameraPermissions} from 'expo-camera';
 import {Video, ResizeMode} from 'expo-av';
@@ -41,7 +41,7 @@ export default function CameraScreen() {
   const route = useRoute<CameraScreenRouteProp>();
   const wishlistItemId = route.params?.wishlistItemId;
 
-  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const recordingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pinchState = useRef<{
     initialDistance: number | null;
@@ -50,7 +50,6 @@ export default function CameraScreen() {
 
   useEffect(() => {
     const updateLayout = (result: any) => {
-      const {width, height} = result.window;
       setScreenData(result.window);
     };
 
@@ -615,10 +614,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  flashIconText: {
-    color: 'white',
-    fontSize: 20,
-  },
   flashModeIndicator: {
     position: 'absolute',
     top: -5,
@@ -641,24 +636,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     alignSelf: 'center',
     resizeMode: 'cover',
-  },
-  video: {
-    width: '100%',
-    height: '100%',
-  },
-  playButton: {
-    position: 'absolute',
-    left: '50%',
-    transform: [{translateX: -25}],
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  playButtonText: {
-    fontSize: 20,
   },
   videoDuration: {
     position: 'absolute',

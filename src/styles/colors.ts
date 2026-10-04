@@ -10,9 +10,6 @@
  * 2. gradient는 글자가 얹히지 않는 면에만 쓴다(아이콘·마크·카메라 FAB). 두 파스텔을 잇는
  *    그라데이션 위에는 흰 글씨를 올릴 수 없다. 버튼과 말풍선은 단색 brand로 간다.
  * 3. accent는 라이브·온라인·리액션처럼 "지금 일어나는 일"에만 쓴다. 상시 UI에 쓰면 의미가 죽는다.
- *
- * 친구별 색(PIN_COLORS)은 이 팔레트와 별개로 유지된다 — 사용자 구분이 목적이라 브랜드 색이
- * 바뀌어도 따라가지 않는다.
  */
 export const Colors = {
   light: {
@@ -69,6 +66,7 @@ export const Colors = {
     // 의미색 — 브랜드와 별개. 삭제·탈퇴 등 되돌릴 수 없는 동작에만
     danger: '#C1453C',
     onDanger: '#FFF6F5',
+    dangerSoft: '#FFEBEB',
   },
   dark: {
     // 기본 색상
@@ -121,6 +119,7 @@ export const Colors = {
     // 의미색 — 브랜드와 별개. 삭제·탈퇴 등 되돌릴 수 없는 동작에만
     danger: '#EB9A92',
     onDanger: '#2A1315',
+    dangerSoft: '#2a1416',
   },
 };
 

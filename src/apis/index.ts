@@ -23,7 +23,6 @@ export {getNotifications} from './getNotifications';
 export {getNotificationSettings} from './getNotificationSettings';
 export {getOneChatRoom} from './getOneChatRoom';
 export {getPlacePosts} from './getPlacePosts';
-export type {PlacePost} from './getPlacePosts';
 export {getPlaces} from './getPlaces';
 export type {PlacePin} from './getPlaces';
 export {getPlaceVisitors} from './getPlaceVisitors';

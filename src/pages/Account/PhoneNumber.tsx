@@ -17,7 +17,6 @@ export default function PhoneNumber() {
   const colorScheme = useColorScheme();
   const S = getStyles(colorScheme);
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const [phoneNumber, setPhoneNumber] = useState('');
   const [countryCode, setCountryCode] = useState('+82');
 
   return (

@@ -67,6 +67,3 @@ export const getStyles = (colorScheme: ColorSchemeName) => {
     },
   });
 };
-
-// 기존 호환성을 위한 기본 스타일 (light mode)
-export const styles = getStyles('light');

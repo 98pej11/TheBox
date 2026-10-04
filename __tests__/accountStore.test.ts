@@ -38,8 +38,6 @@ jest.mock('@/apis', () => ({
   deleteDeviceToken: (...a: any[]) => mockApis.deleteDeviceToken(...a),
 }));
 
-jest.mock('@/apis/dummyData', () => ({SKIP_LOGIN: false}));
-
 const mockFriendsStore = {fetchFriendList: jest.fn(async () => {})};
 jest.mock('../src/stores/friendsStore', () => ({
   get friendsStore() {

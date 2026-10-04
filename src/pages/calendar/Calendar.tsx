@@ -37,21 +37,11 @@ const Calendar = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [currentDate, setCurrentDate] = useState(new Date()); // 현재 날짜
   const [postCounts, setPostCounts] = useState<{[key: string]: number}>({});
-  const [viewMode, setViewMode] = useState<'calendar' | 'map'>('calendar');
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
   useEffect(() => {
-    // 더미 데이터 (주석 처리)
-    // const m = String(month + 1).padStart(2, '0');
-    // setPostCounts({
-    //   [`${year}-${m}-19`]: 3,
-    //   [`${year}-${m}-14`]: 1,
-    //   [`${year}-${m}-07`]: 5,
-    //   [`${year}-${m}-22`]: 2,
-    // });
-
     const fetchData = async () => {
       try {
         const response = await getCalendarMonth(year, month + 1);
@@ -118,18 +108,18 @@ const Calendar = () => {
         {/* 년/월 네비게이션 */}
         <View style={styles.monthNavigation}>
           <TouchableOpacity onPress={goToPrevMonth}>
-            <ChevronLeft width={20} height={20} color="#C0C0C0" />
+            <ChevronLeft width={20} height={20} color={theme.textSecondary} />
           </TouchableOpacity>
           <AppText style={[styles.monthTitle, {color: theme.text}]}>
             {year} {MONTHS[month]}
           </AppText>
           <TouchableOpacity onPress={goToNextMonth}>
-            <ChevronRight width={20} height={20} color="#C0C0C0" />
+            <ChevronRight width={20} height={20} color={theme.textSecondary} />
           </TouchableOpacity>
         </View>
 
         {/* 요일 헤더 */}
-        <View style={styles.weekdaysRow}>
+        <View style={[styles.weekdaysRow, {borderBottomColor: theme.border}]}>
           {WEEKDAYS.map((day, index) => (
             <AppText
               key={index}
@@ -195,44 +185,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  toggleRow: {
-    alignItems: 'center',
-    paddingTop: 8,
-  },
-  toggle: {
-    flexDirection: 'row',
-    borderRadius: 20,
-    padding: 3,
-  },
-  toggleButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 7,
-    borderRadius: 17,
-  },
-  toggleButtonActive: {
-    backgroundColor: '#1a1a1a',
-  },
-  toggleText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
   calendarWrapper: {
     flex: 1,
     marginTop: 30,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-  },
-  backButton: {
-    fontSize: 24,
-    fontWeight: '300',
-  },
-  globeIcon: {
-    fontSize: 22,
   },
   monthNavigation: {
     flexDirection: 'row',
@@ -241,11 +196,6 @@ const styles = StyleSheet.create({
     paddingVertical: 30,
     marginBottom: 30,
     gap: 20,
-  },
-  navArrow: {
-    fontSize: 20,
-    fontWeight: '300',
-    paddingHorizontal: 10,
   },
   monthTitle: {
     fontSize: 18,
@@ -257,7 +207,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingBottom: 15,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
   },
   weekdayText: {
     fontSize: 14,

@@ -1,9 +1,10 @@
 import React from 'react';
-import {View, Image, StyleSheet, Animated, useColorScheme, } from 'react-native';
+import {View, StyleSheet, Animated, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import {chatStore} from '@/stores/chatStore';
 import {Colors} from '@/styles/colors';
+import {Avatar} from '@/components/Avatar';
 
 export const ChatTypingIndicator: React.FC = observer(() => {
   const colorScheme = useColorScheme();
@@ -71,23 +72,7 @@ export const ChatTypingIndicator: React.FC = observer(() => {
       <View style={styles.contentContainer}>
         {/* 👇 프로필 이미지 추가 */}
         <View style={styles.profileContainer}>
-          {profileImageUrl ? (
-            <Image
-              source={{uri: profileImageUrl}}
-              style={styles.profileImage}
-            />
-          ) : (
-            <View
-              style={[
-                styles.defaultProfile,
-                {backgroundColor: theme.inputBackground},
-              ]}>
-              <AppText
-                style={[styles.profileInitial, {color: theme.textSecondary}]}>
-                {userName.charAt(0).toUpperCase()}
-              </AppText>
-            </View>
-          )}
+          <Avatar uri={profileImageUrl} size={32} />
         </View>
 
         <View style={styles.textAndDotsContainer}>
@@ -134,24 +119,6 @@ const styles = StyleSheet.create({
   profileContainer: {
     marginRight: 10,
   },
-  profileImage: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-  },
-  defaultProfile: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#E0E0E0',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  profileInitial: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#666',
-  },
   textAndDotsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -165,12 +132,10 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#999',
     marginHorizontal: 2,
   },
   typingText: {
     fontSize: 13,
-    color: '#999',
     fontStyle: 'italic',
   },
 });

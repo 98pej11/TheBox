@@ -7,11 +7,7 @@ import Menu from '@/pages/profile/Menu';
 import {observer} from 'mobx-react-lite';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
-import {RouteProp} from '@react-navigation/native';
-import {RootStackParamList} from '@/types/navigationTypes';
 import {Colors} from '@/styles/colors';
-
-type FeedRouteProp = RouteProp<RootStackParamList, 'FriendFeed'>;
 
 interface FeedProps {
   userId?: number;

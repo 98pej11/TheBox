@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, TouchableOpacity, StyleSheet, Image, useColorScheme} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, useColorScheme} from 'react-native';
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation, useNavigationState} from '@react-navigation/native';
@@ -16,6 +16,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {footerStore} from '@/stores/footerStore';
 import {accountStore} from '@/stores/accountStore';
+import {Avatar} from '@/components/Avatar';
 
 const leftTabs = [
   {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Record', displayName: '기록'},
@@ -30,7 +31,6 @@ const Footer = observer(() => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const hasProfileImage = accountStore.userProfile.profileImageUrl !== '';
 
   const currentRouteName = useNavigationState(state => {
     if (state?.routes && state.index !== undefined) {
@@ -67,12 +67,12 @@ const Footer = observer(() => {
         <IconComponent
           width={24}
           height={24}
-          color={isActive ? theme.text : '#999'}
+          color={isActive ? theme.text : theme.textSecondary}
         />
         <AppText
           style={[
             styles.tabLabel,
-            {color: isActive ? theme.text : '#999'},
+            {color: isActive ? theme.text : theme.textSecondary},
           ]}>
           {tab.displayName}
         </AppText>
@@ -86,10 +86,10 @@ const Footer = observer(() => {
 
       <View style={styles.cameraContainer}>
         <TouchableOpacity
-          style={styles.cameraButton}
+          style={[styles.cameraButton, {backgroundColor: theme.brand}]}
           onPress={() => handlePress('CameraScreen')}
           activeOpacity={0.8}>
-          <CameraIcon width={28} height={28} color="#fff" />
+          <CameraIcon width={28} height={28} color={theme.onBrand} />
         </TouchableOpacity>
       </View>
 
@@ -98,27 +98,11 @@ const Footer = observer(() => {
       <TouchableOpacity
         style={styles.tabItem}
         onPress={() => handlePress('MyFeed')}>
-        {hasProfileImage ? (
-          <Image
-            source={{uri: accountStore.userProfile.profileImageUrl}}
-            style={[
-              styles.profileImage,
-              {backgroundColor: colorScheme === 'dark' ? '#333' : '#EFEFEF'},
-            ]}
-          />
-        ) : (
-          <View
-            style={[
-              styles.defaultProfileContainer,
-              {backgroundColor: colorScheme === 'dark' ? '#333' : '#EFEFEF'},
-            ]}>
-            <UserIcon width={18} height={18} color={theme.textSecondary} />
-          </View>
-        )}
+        <Avatar uri={accountStore.userProfile.profileImageUrl} size={28} />
         <AppText
           style={[
             styles.tabLabel,
-            {color: currentRouteName === 'MyFeed' ? theme.text : '#999'},
+            {color: currentRouteName === 'MyFeed' ? theme.text : theme.textSecondary},
           ]}>
           마이
         </AppText>
@@ -132,7 +116,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'flex-end',
-    backgroundColor: '#fff',
     paddingTop: 10,
     paddingBottom: 34,
     position: 'absolute',
@@ -161,7 +144,6 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#000',
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
@@ -169,19 +151,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 5,
-  },
-  profileImage: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-  },
-  defaultProfileContainer: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#EFEFEF',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
 });
 

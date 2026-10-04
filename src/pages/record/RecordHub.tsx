@@ -29,7 +29,7 @@ const RecordHub = () => {
           <AppText
             style={[
               styles.segmentLabel,
-              {color: segment === 'map' ? theme.text : '#999'},
+              {color: segment === 'map' ? theme.text : theme.textSecondary},
             ]}>
             지도
           </AppText>
@@ -46,7 +46,7 @@ const RecordHub = () => {
           <AppText
             style={[
               styles.segmentLabel,
-              {color: segment === 'calendar' ? theme.text : '#999'},
+              {color: segment === 'calendar' ? theme.text : theme.textSecondary},
             ]}>
             캘린더
           </AppText>
@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
   segmentBar: {
     flexDirection: 'row',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e0e0e0',
   },
   segmentTab: {
     flex: 1,
@@ -79,7 +78,6 @@ const styles = StyleSheet.create({
   },
   activeSegmentTab: {
     borderBottomWidth: 2,
-    borderBottomColor: '#606060',
   },
   segmentLabel: {
     fontSize: 14,

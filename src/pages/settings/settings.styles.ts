@@ -5,7 +5,6 @@ import {Colors} from '@/styles/colors';
 // 공유하는 스타일. 통일감 있는 iOS 설정 스타일의 그룹 리스트 + 폼.
 export const getSettingsStyles = (colorScheme: ColorSchemeName) => {
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const isDark = colorScheme === 'dark';
 
   return StyleSheet.create({
     container: {
@@ -64,7 +63,7 @@ export const getSettingsStyles = (colorScheme: ColorSchemeName) => {
     },
     rowTitleDestructive: {
       fontSize: 16,
-      color: '#FF3B30',
+      color: theme.danger,
     },
     rowSubtitle: {
       fontSize: 13,
@@ -99,7 +98,7 @@ export const getSettingsStyles = (colorScheme: ColorSchemeName) => {
       color: theme.text,
     },
     inputError: {
-      borderColor: '#FF3B30',
+      borderColor: theme.danger,
     },
     helperText: {
       fontSize: 13,
@@ -109,7 +108,7 @@ export const getSettingsStyles = (colorScheme: ColorSchemeName) => {
     },
     errorText: {
       fontSize: 13,
-      color: '#FF3B30',
+      color: theme.danger,
       marginTop: 6,
       lineHeight: 18,
     },
@@ -127,12 +126,12 @@ export const getSettingsStyles = (colorScheme: ColorSchemeName) => {
       opacity: 0.4,
     },
     primaryButtonText: {
-      color: '#ffffff',
+      color: theme.onBrand,
       fontSize: 16,
       fontWeight: '600',
     },
     destructiveButton: {
-      backgroundColor: isDark ? '#2a1416' : '#FFEBEB',
+      backgroundColor: theme.dangerSoft,
       height: 52,
       borderRadius: 26,
       justifyContent: 'center',
@@ -141,7 +140,7 @@ export const getSettingsStyles = (colorScheme: ColorSchemeName) => {
       marginTop: 28,
     },
     destructiveButtonText: {
-      color: '#FF3B30',
+      color: theme.danger,
       fontSize: 16,
       fontWeight: '600',
     },

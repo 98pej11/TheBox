@@ -10,10 +10,16 @@
     "jsEngine": "hermes",
     "newArchEnabled": false,
     "splash": {
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#F6F6FA"
     },
     "ios": {
       "supportsTablet": false,
+      "splash": {
+        "backgroundColor": "#F6F6FA",
+        "dark": {
+          "backgroundColor": "#101119"
+        }
+      },
       "bundleIdentifier": "com.thebox.app",
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to take photos and scan QR codes.",
@@ -23,7 +29,13 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#F6F6FA"
+      },
+      "splash": {
+        "backgroundColor": "#F6F6FA",
+        "dark": {
+          "backgroundColor": "#101119"
+        }
       },
       "package": "com.thebox.app",
       "permissions": [

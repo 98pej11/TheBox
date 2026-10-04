@@ -233,11 +233,11 @@ export default observer(function OneChat() {
           onBackPress={() => navigation.goBack()}
         />
         <View style={styles.errorContainer}>
-          <AppText style={styles.errorText}>{error}</AppText>
+          <AppText style={[styles.errorText, {color: theme.danger}]}>{error}</AppText>
           <TouchableOpacity
             style={[styles.retryButton, {backgroundColor: theme.brand}]}
             onPress={initializeChatRoom}>
-            <AppText style={styles.retryText}>다시 시도</AppText>
+            <AppText style={[styles.retryText, {color: theme.onBrand}]}>다시 시도</AppText>
           </TouchableOpacity>
         </View>
       </View>
@@ -354,7 +354,7 @@ export default observer(function OneChat() {
                           style={[
                             styles.messageTextPreview,
                             selectedMessage.isMyMessage
-                              ? styles.myMessageText
+                              ? {color: theme.bubbleMeText}
                               : {color: theme.text},
                           ]}>
                           {selectedMessage.content}
@@ -398,9 +398,9 @@ export default observer(function OneChat() {
                           <TouchableOpacity
                             style={[styles.optionItem, styles.optionItemLast]}
                             onPress={handleDelete}>
-                            <TrashIcon width={18} height={18} color="#e03131" />
+                            <TrashIcon width={18} height={18} color={theme.danger} />
                             <AppText
-                              style={[styles.optionText, styles.optionTextDanger]}>
+                              style={[styles.optionText, {color: theme.danger}]}>
                               삭제
                             </AppText>
                           </TouchableOpacity>
@@ -512,7 +512,6 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: '#ff4444',
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -522,7 +521,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   retryText: {
-    color: '#fff',
     fontWeight: 'bold',
   },
   // Modal styles
@@ -587,9 +585,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 20,
   },
-  myMessageText: {
-    color: '#fff',
-  },
   optionsMenu: {
     borderRadius: 16,
     overflow: 'hidden',
@@ -643,8 +638,5 @@ const styles = StyleSheet.create({
   },
   attachCancelText: {
     fontWeight: '600',
-  },
-  optionTextDanger: {
-    color: '#e03131',
   },
 });

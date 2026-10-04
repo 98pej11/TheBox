@@ -4,7 +4,6 @@ import {View, StyleSheet, Image, ScrollView, TouchableOpacity, ActivityIndicator
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useRoute, useNavigation} from '@react-navigation/native';
-import {accountStore} from '@/stores/accountStore';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import {getPostDetail, deleteSoftPost} from '@/apis';
@@ -48,8 +47,6 @@ export default observer(function PostDetail() {
 
   // 댓글 관련 상태
   const [commentText, setCommentText] = useState('');
-  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
@@ -68,15 +65,6 @@ export default observer(function PostDetail() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
-  const handlePick = (emoji: string) => {
-    setSelectedEmoji(emoji);
-    setIsOpen(false);
   };
 
   const handleCommentChange = (text: string) => {
@@ -132,7 +120,7 @@ export default observer(function PostDetail() {
       <SafeAreaView style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
         <View style={[styles.container, {backgroundColor: theme.background}]}>
           <View style={styles.loadingContainer}>
-            <AppText style={styles.errorText}>
+            <AppText style={[styles.errorText, {color: theme.danger}]}>
               {error || '게시물을 찾을 수 없습니다.'}
             </AppText>
           </View>
@@ -202,10 +190,6 @@ export default observer(function PostDetail() {
             )}
 
             <View style={[styles.interactionContainer, {borderTopColor: theme.border}]}>
-              <TouchableOpacity onPress={() => setIsOpen(true)}>
-                <AppText style={styles.emojiButton}>{selectedEmoji || '❔'}</AppText>
-              </TouchableOpacity>
-
               <View style={[styles.inputContainer, {backgroundColor: theme.inputBackground}]}>
                 <TextInput
                   ref={inputRef}
@@ -247,7 +231,6 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: 'red',
     textAlign: 'center',
   },
   postContainer: {
@@ -324,11 +307,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderTopWidth: 1,
-  },
-  emojiButton: {
-    fontSize: 20,
-    marginRight: 12,
-    padding: 4,
   },
   inputContainer: {
     flexDirection: 'row',

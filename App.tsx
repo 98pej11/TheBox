@@ -15,7 +15,8 @@ import {
   NotoSansKR_600SemiBold,
   NotoSansKR_700Bold,
 } from '@expo-google-fonts/noto-sans-kr';
-import {NavigationContainer} from '@react-navigation/native';
+import {Syne_800ExtraBold} from '@expo-google-fonts/syne';
+import {NavigationContainer, DefaultTheme, DarkTheme} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {NavigationContainerRef} from '@react-navigation/native';
 import {
@@ -26,6 +27,7 @@ import {
   useColorScheme,
 } from 'react-native';
 import {RootStackParamList} from '@/types/navigationTypes';
+import {getTheme} from '@/styles/colors';
 
 import {accountStore} from '@/stores/accountStore';
 import {chatStore} from '@/stores/chatStore';
@@ -73,13 +75,15 @@ setNavigationRef(navigationRef);
 
 const App = observer(() => {
   const colorScheme = useColorScheme();
-  const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
+  const theme = getTheme(colorScheme);
+  const backgroundColor = theme.background;
 
   const [fontsLoaded] = useFonts({
     NotoSansKR_400Regular,
     NotoSansKR_500Medium,
     NotoSansKR_600SemiBold,
     NotoSansKR_700Bold,
+    Syne_800ExtraBold,
   });
 
   useEffect(() => {
@@ -92,7 +96,7 @@ const App = observer(() => {
   if (!fontsLoaded || !accountStore.isInitialized) {
     return (
       <View style={[styles.loadingContainer, {backgroundColor}]}>
-        <ActivityIndicator size="large" color="#8426ee" />
+        <ActivityIndicator size="large" color={theme.brand} />
       </View>
     );
   }
@@ -132,12 +136,26 @@ const App = observer(() => {
     backgroundColor,
   };
 
-  const globalHeaderTintColor = colorScheme === 'dark' ? '#ffffff' : '#000000';
+  const globalHeaderTintColor = theme.text;
+
+  // 화면 전환 중 드러나는 네비게이터 기본 배경까지 팔레트를 따르게 한다
+  const baseNavigationTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...baseNavigationTheme,
+    colors: {
+      ...baseNavigationTheme.colors,
+      primary: theme.brand,
+      background: theme.background,
+      card: theme.background,
+      text: theme.text,
+      border: theme.border,
+    },
+  };
 
   return (
     <View style={[styles.container, {backgroundColor}]}>
       <SafeAreaView style={[styles.topSafeArea, {backgroundColor}]} />
-      <NavigationContainer ref={navigationRef} linking={linking}>
+      <NavigationContainer ref={navigationRef} linking={linking} theme={navigationTheme}>
         <Stack.Navigator
           initialRouteName={initialRoute}
           screenOptions={{

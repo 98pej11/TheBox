@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, TouchableOpacity, StyleSheet, TextInput, Image, FlatList, Alert, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, TextInput, FlatList, Alert, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import Footer from '@/components/Footer';
 import {Colors} from '@/styles/colors';
@@ -16,6 +16,7 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Friend} from '@/types/friendTypes';
 import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 export default observer(function FriendList() {
   const [searchText, setSearchText] = useState('');
@@ -57,7 +58,7 @@ export default observer(function FriendList() {
         },
         lastMessage: null,
       });
-      navigation.navigate('ChatRoom');
+      navigation.navigate('ChatRoom', {});
     } catch (error: any) {
       const status = error?.response?.status;
       const serverMessage = error?.response?.data?.error;
@@ -86,7 +87,7 @@ export default observer(function FriendList() {
       <TouchableOpacity
         style={styles.friendInfo}
         onPress={() => handleFriendPress(item)}>
-        <Image source={{uri: item.imageUrl}} style={styles.profileImage} />
+        <Avatar uri={item.imageUrl} size={40} style={styles.profileImage} />
         <AppText style={[styles.friendName, {color: theme.text}]}>
           {formatFullName(item)}
         </AppText>
@@ -113,7 +114,7 @@ export default observer(function FriendList() {
           <SearchIcon width={20} height={20} color={theme.textSecondary} />
         </View>
         <TextInput
-          style={[styles.input, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f0f0f0', borderColor: theme.border, color: theme.text}]}
+          style={[styles.input, {backgroundColor: theme.inputBackground, borderColor: theme.border, color: theme.text}]}
           placeholder="search your friend"
           placeholderTextColor={theme.textSecondary}
           value={searchText}
@@ -146,7 +147,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
-    backgroundColor: '#fff',
   },
   inputContainer: {
     padding: 30,
@@ -162,12 +162,9 @@ const styles = StyleSheet.create({
   input: {
     height: 40,
     borderRadius: 25,
-    backgroundColor: '#f0f0f0',
     paddingLeft: 50, // 아이콘을 피하기 위해 텍스트의 왼쪽 여백을 더 추가
     fontSize: 16,
-    color: '#333',
     borderWidth: 1,
-    borderColor: '#ddd',
     width: '100%',
   },
   clearIconContainer: {
@@ -197,7 +194,6 @@ const styles = StyleSheet.create({
   },
   friendName: {
     fontSize: 16,
-    color: '#333',
   },
   actionButtons: {
     flexDirection: 'row',

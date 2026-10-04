@@ -1,15 +1,15 @@
 import React, {useState, useEffect, useRef, useMemo, useCallback} from 'react';
 import {observer} from 'mobx-react-lite';
-import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, Modal, ScrollView, ActivityIndicator, Image, RefreshControl, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, Modal, ScrollView, ActivityIndicator, RefreshControl, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import postStore from '@/stores/postStore';
 import {FeedPost, FeedMember} from '@/types/feedTypes';
-import LogoIcon from '@/statics/icons/Feed/logo.svg';
+import {Wordmark} from '@/components/Wordmark';
 import NoticeIcon from '@/statics/icons/Feed/notice.svg';
-import SearchIcon from '@/statics/icons/Feed/search.svg';
+// import SearchIcon from '@/statics/icons/Feed/search.svg';
 import Footer from '@/components/Footer';
 import PostItem from './PostItem';
 import {useComments} from '@/hooks/useComments';
@@ -17,6 +17,7 @@ import {useEmojiReactions} from '@/hooks/useEmojiReactions';
 import {Colors} from '@/styles/colors';
 import {normalizeImageUrl} from '@/utils/dateUtils';
 import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 const EMOJI_OPTIONS = [
   {emoji: '❤️', iconType: 1},
@@ -27,17 +28,8 @@ const EMOJI_OPTIONS = [
   {emoji: '🥲', iconType: 6},
 ];
 
-// 하단 Footer(position:absolute)가 가리는 높이 — RecordHub/PlacesMap과 동일한 값
+// 하단 Footer(position:absolute)가 가리는 높이 — RecordHub와 동일한 값
 const FOOTER_HEIGHT = 80;
-
-const PIN_COLORS = [
-  {bg: '#A8D8B9', text: '#2E5339'},
-  {bg: '#A8C8E8', text: '#28425E'},
-  {bg: '#C5B3E6', text: '#463263'},
-  {bg: '#F5D5A8', text: '#6B4E1E'},
-  {bg: '#F2B8C6', text: '#6E2B3D'},
-  {bg: '#B8DEDE', text: '#2C5454'},
-];
 
 // 페이징 피드의 한 페이지 — 실제 카드 또는 (미게시 친구) 빈 자리
 type FeedPage =
@@ -74,13 +66,6 @@ export default observer(function AllPosts() {
     if (!stillExists) setSelectedUserId(members[0].userId);
   }, [members, selectedUserId]);
 
-  // userId → 색상 (멤버 순서 기준)
-  const colorByUserId = useMemo(() => {
-    const map = new Map<number, (typeof PIN_COLORS)[0]>();
-    members.forEach((m, i) => map.set(m.userId, PIN_COLORS[i % PIN_COLORS.length]));
-    return map;
-  }, [members]);
-
   // 선택된 멤버의 페이지 목록
   const pages = useMemo<FeedPage[]>(() => {
     const member = members.find(m => m.userId === selectedUserId);
@@ -101,7 +86,6 @@ export default observer(function AllPosts() {
 
   const renderPage = useCallback(
     ({item}: {item: FeedPage}) => {
-      const color = colorByUserId.get(item.member.userId) ?? PIN_COLORS[0];
       const userName = formatFullName(item.member);
 
       if (item.type === 'empty') {
@@ -109,7 +93,6 @@ export default observer(function AllPosts() {
           <EmptyMemberPage
             pageHeight={pageHeight}
             userName={userName}
-            color={color}
             profileImageUrl={item.member.profileImageUrl}
             theme={theme}
           />
@@ -120,7 +103,6 @@ export default observer(function AllPosts() {
         <PostItem
           post={item.post}
           pageHeight={pageHeight}
-          userColor={color}
           userName={userName}
           profileImageUrl={item.member.profileImageUrl}
           commentText={comments.commentTexts[item.post.id] || ''}
@@ -138,7 +120,7 @@ export default observer(function AllPosts() {
         />
       );
     },
-    [colorByUserId, pageHeight, theme, comments, emojiReactions],
+    [pageHeight, theme, comments, emojiReactions],
   );
 
   const keyExtractor = useCallback(
@@ -153,11 +135,13 @@ export default observer(function AllPosts() {
 
       {/* 헤더 */}
       <View style={[styles.header, {backgroundColor: theme.background}]}>
-        <LogoIcon fill={theme.text} color={theme.text} />
+        <Wordmark size="sm" />
         <View style={styles.headerIcons}>
+          {/* 검색 기능이 아직 없어 버튼을 숨겨 둔다
           <TouchableOpacity style={styles.iconButton}>
             <SearchIcon color={theme.text} />
           </TouchableOpacity>
+          */}
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => navigation.navigate('Notifications')}>
@@ -183,7 +167,6 @@ export default observer(function AllPosts() {
           contentContainerStyle={styles.chipRow}>
           {members.map(member => {
             const isActive = selectedUserId === member.userId;
-            const color = colorByUserId.get(member.userId) ?? PIN_COLORS[0];
             // 24시간 내 미게시 친구는 흐리게 (블러 대상)
             const dimmed = member.posts.length === 0;
             return (
@@ -192,7 +175,7 @@ export default observer(function AllPosts() {
                 style={[
                   styles.chip,
                   {
-                    backgroundColor: isActive ? color.bg : theme.inputBackground,
+                    backgroundColor: isActive ? theme.brand : theme.inputBackground,
                     opacity: dimmed && !isActive ? 0.45 : 1,
                   },
                 ]}
@@ -201,7 +184,7 @@ export default observer(function AllPosts() {
                   style={[
                     styles.chipText,
                     {
-                      color: isActive ? color.text : theme.text,
+                      color: isActive ? theme.onBrand : theme.text,
                       fontWeight: isActive ? '600' : '500',
                     },
                   ]}>
@@ -326,7 +309,6 @@ export default observer(function AllPosts() {
 interface EmptyMemberPageProps {
   pageHeight: number;
   userName: string;
-  color: {bg: string; text: string};
   profileImageUrl: string | null;
   theme: (typeof Colors)['light'];
 }
@@ -334,7 +316,6 @@ interface EmptyMemberPageProps {
 const EmptyMemberPage: React.FC<EmptyMemberPageProps> = ({
   pageHeight,
   userName,
-  color,
   profileImageUrl,
   theme,
 }) => (
@@ -343,19 +324,13 @@ const EmptyMemberPage: React.FC<EmptyMemberPageProps> = ({
       styles.emptyMemberPage,
       {height: pageHeight, backgroundColor: theme.inputBackground},
     ]}>
-    {profileImageUrl ? (
-      <Image
-        source={{uri: normalizeImageUrl(profileImageUrl)}}
-        style={styles.emptyAvatar}
-        blurRadius={12}
-      />
-    ) : (
-      <View style={[styles.emptyAvatar, {backgroundColor: color.bg}]}>
-        <AppText style={[styles.emptyAvatarText, {color: color.text}]}>
-          {userName.charAt(0)}
-        </AppText>
-      </View>
-    )}
+    <Avatar
+      uri={profileImageUrl ? normalizeImageUrl(profileImageUrl) : null}
+      size={72}
+      blurRadius={12}
+      // 이 페이지 배경이 아바타 기본 배경색과 같아서, 원이 보이도록 다른 색을 준다
+      style={{backgroundColor: theme.background}}
+    />
     <AppText style={[styles.emptyMemberName, {color: theme.text}]}>{userName}</AppText>
     <AppText style={[styles.emptyMemberText, {color: theme.textSecondary}]}>
       아직 최근 24시간 내 게시물이 없어요
@@ -427,17 +402,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 32,
-  },
-  emptyAvatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyAvatarText: {
-    fontSize: 28,
-    fontWeight: '700',
   },
   emptyMemberName: {
     fontSize: 18,
