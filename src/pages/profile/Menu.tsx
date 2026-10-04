@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {View, TouchableOpacity, StyleSheet, Modal, TouchableWithoutFeedback, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import CameraIcon from '@/statics/icons/semi_camera.svg';
 import MenuIcon from '@/statics/icons/menu.svg';
 import UserIcon from '@/statics/icons/menu_user.svg';
@@ -10,6 +10,7 @@ import {useNavigation, CommonActions} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import TrashIcon from '@/statics/icons/trash.svg';
+import {Headset} from 'phosphor-react-native';
 import {accountStore} from '@/stores/accountStore';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 
@@ -54,6 +55,11 @@ const Menu = () => {
     navigation.navigate('AccountSettings');
   };
 
+  const handleSupport = () => {
+    closeModal();
+    navigation.navigate('Support');
+  };
+
   return (
     <View style={[styles.header, {backgroundColor: theme.background}]}>
       <View style={styles.leftContainer} />
@@ -85,6 +91,12 @@ const Menu = () => {
                 onPress={handleDeletedPosts}>
                 <TrashIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
                 <AppText style={[styles.modalText, {color: theme.text}]}>최근 삭제된 게시물</AppText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.menuItem, {borderBottomColor: theme.border}]}
+                onPress={handleSupport}>
+                <Headset size={20} style={styles.iconMargin} color={theme.text} />
+                <AppText style={[styles.modalText, {color: theme.text}]}>고객센터</AppText>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleLogout}
@@ -129,7 +141,7 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: StaticColors.scrim,
   },
   modalContent1: {
     borderRadius: 16,

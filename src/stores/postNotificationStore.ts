@@ -227,8 +227,10 @@ export class PostNotificationStore {
 
     sseNotificationToastStore.showNotification({
       eventType: event.eventType,
-      fromUserId: event.fromUser.id,
-      fromUserName: event.fromUser.name,
+      fromUserId: event.fromUser?.id,
+      fromUserName:
+        event.fromUser?.name ??
+        (event.eventType === 'INQUIRY_REPLIED' ? '고객센터' : ''),
       message: event.message,
       postId,
     });

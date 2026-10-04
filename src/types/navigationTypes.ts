@@ -32,4 +32,9 @@ export type RootStackParamList = {
   NotificationSettings: undefined;
   PasswordChange: undefined;
   DeleteAccount: undefined;
+  Support: undefined;
+  Report: {
+    targetType: 'POST' | 'CHAT_MESSAGE' | 'USER';
+    targetId: number;
+  };
 };

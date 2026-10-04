@@ -72,4 +72,12 @@ export const API = {
   CREATE_WISHLIST: '/wishlist/create',
   DELETE_WISHLIST: (itemId: number) => `/wishlist/${itemId}`,
   COMPLETE_WISHLIST: (itemId: number) => `/wishlist/${itemId}/complete`,
+
+  // 피드백/문의
+  FEEDBACK_CREATE: '/feedback/create',
+  FEEDBACK_PRESIGNED_URL: '/feedback/presigned-url',
+
+  // 신고
+  REPORT_CREATE: '/reports/create',
+  REPORT_PRESIGNED_URL: '/reports/presigned-url',
 };

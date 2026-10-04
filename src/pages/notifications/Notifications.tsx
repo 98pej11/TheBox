@@ -10,8 +10,8 @@ import {postNotificationStore} from '@/stores/postNotificationStore';
 import {friendsStore} from '@/stores/friendsStore';
 import {chatStore} from '@/stores/chatStore';
 import {getChatRooms} from '@/apis';
-import {Notification, PostReactionPayload, PokePayload} from '@/types/notificationTypes';
-import {Colors} from '@/styles/colors';
+import {Notification, PostReactionPayload, PokePayload, InquiryRepliedPayload} from '@/types/notificationTypes';
+import {Colors, StaticColors} from '@/styles/colors';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import TrashIcon from '@/statics/icons/Chat/trash.svg';
@@ -92,6 +92,10 @@ export default observer(function Notifications() {
         if (friendId) {
           navigation.navigate('FriendFeed', {id: friendId});
         }
+      } else if (item.eventType === 'INQUIRY_REPLIED') {
+        // 답장 전문이 payload에 들어 있어 이동할 화면 없이 바로 보여준다
+        const payload = item.payload as InquiryRepliedPayload;
+        Alert.alert('문의 답변', payload.replyText);
       } else if (item.eventType === 'POKE') {
         const payload = item.payload as PokePayload;
         const chatRooms = await getChatRooms();
@@ -114,6 +118,10 @@ export default observer(function Notifications() {
   const renderNotification = ({item}: {item: Notification}) => {
     const isFriendAccept = item.eventType === 'FRIEND_ACCEPT';
     const isPoke = item.eventType === 'POKE';
+    const isInquiryReply = item.eventType === 'INQUIRY_REPLIED';
+    const replyText = isInquiryReply
+      ? (item.payload as InquiryRepliedPayload).replyText
+      : undefined;
     const reactionPayload = item.payload as PostReactionPayload;
     const firstEmoji = reactionPayload.topReactionEmojis?.[0] ?? reactionPayload.reactionEmojis?.[0];
     const emoji = EMOJI_MAP[firstEmoji] || '❤️';
@@ -162,7 +170,7 @@ export default observer(function Notifications() {
             )}
             <View style={[styles.emojiBadge, {backgroundColor: theme.cardBackground}]}>
               <AppText style={styles.emojiBadgeText}>
-                {isFriendAccept ? '👋' : isPoke ? '👉' : emoji}
+                {isFriendAccept ? '👋' : isPoke ? '👉' : isInquiryReply ? '💬' : emoji}
               </AppText>
             </View>
           </View>
@@ -172,6 +180,13 @@ export default observer(function Notifications() {
             <AppText style={[styles.message, {color: theme.text}]}>
               {item.message}
             </AppText>
+            {replyText ? (
+              <AppText
+                style={[styles.replyText, {color: theme.textSecondary}]}
+                numberOfLines={2}>
+                {replyText}
+              </AppText>
+            ) : null}
             <AppText style={[styles.timeText, {color: theme.textSecondary}]}>
               {formatTime(item.latestAt)}
             </AppText>
@@ -275,6 +290,11 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   avatarPlaceholder: {},
+  replyText: {
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 2,
+  },
   emojiBadge: {
     position: 'absolute',
     right: -4,
@@ -284,7 +304,7 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.2,
     shadowRadius: 2,

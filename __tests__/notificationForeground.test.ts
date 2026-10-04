@@ -157,3 +157,42 @@ describe('포그라운드 복귀 시 SSE 재연결', () => {
     expect(mockSSE.connect).not.toHaveBeenCalled();
   });
 });
+
+describe('SSE 이벤트 → 인앱 토스트', () => {
+  const {sseNotificationToastStore: mockToast} = jest.requireMock(
+    '../src/stores/sseNotificationToastStore',
+  );
+
+  it('보낸 사용자가 없는 문의 답변도 토스트로 띄운다', () => {
+    mockSSE.addEventListener.mockClear();
+    mockToast.showNotification.mockClear();
+    mockAccountStore.accessToken = 'token-abc';
+    const store = new PostNotificationStore();
+    store.connectSSE();
+    const handler = mockSSE.addEventListener.mock.calls[0][0];
+
+    // 운영자는 앱 유저가 아니라 fromUser가 비어서 온다
+    expect(() =>
+      handler({
+        notificationId: 1,
+        category: 'SUPPORT',
+        eventType: 'INQUIRY_REPLIED',
+        fromUser: null,
+        message: '문의에 답변이 도착했어요.',
+        createdAt: '2026-10-04T00:00:00Z',
+        isRead: false,
+        payload: {replyText: '확인 후 수정했습니다.'},
+      }),
+    ).not.toThrow();
+
+    expect(mockToast.showNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: 'INQUIRY_REPLIED',
+        fromUserId: undefined,
+        fromUserName: '고객센터',
+        message: '문의에 답변이 도착했어요.',
+      }),
+    );
+    store.disconnectSSE();
+  });
+});
