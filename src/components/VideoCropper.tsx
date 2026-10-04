@@ -37,9 +37,9 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
   }).current;
 
   // 제스처 관련 - ref로 관리하여 stale closure 방지
-  const [isGesturing, setIsGesturing] = useState(false);
+  const [, setIsGesturing] = useState(false);
   const [currentScale, setCurrentScale] = useState(1);
-  const scaleUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const scaleUpdateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const gesture = useRef({
     scale: 1,
@@ -57,7 +57,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({
   });
 
   // 컨트롤 자동 숨김 타이머
-  const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const controlsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const getDistance = useCallback((touch1: any, touch2: any) => {
     const dx = touch1.pageX - touch2.pageX;

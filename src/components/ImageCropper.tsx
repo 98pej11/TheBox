@@ -48,7 +48,7 @@ export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
 
   // 현재 상태값들 (표시용) - 최소한으로만 업데이트
   const [currentScale, setCurrentScale] = useState(1);
-  const scaleUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const scaleUpdateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // 원본 이미지 실제 픽셀 크기 — onLoad에서 채움 (크롭 좌표 계산에 필요)
   const imageNaturalSize = useRef<{width: number; height: number} | null>(null);
 

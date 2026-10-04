@@ -12,7 +12,7 @@ class WebSocketStore {
   private currentRoomKey: string | null = null;
   private currentToken: string | null = null;
   private reconnectAttempts: number = 0;
-  private reconnectTimeout: NodeJS.Timeout | null = null;
+  private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
   private isManualDisconnect: boolean = false;
 
   constructor() {

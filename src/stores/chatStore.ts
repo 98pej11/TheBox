@@ -15,7 +15,7 @@ class ChatStore {
   currentUserId: number | null = null;
   messageHandler: ((data: any) => void) | null = null;
   typingUsers: Set<number> = new Set();
-  typingTimeouts: Map<number, NodeJS.Timeout> = new Map();
+  typingTimeouts: Map<number, ReturnType<typeof setTimeout>> = new Map();
   replyTarget: Message | null = null;
   // 수정 중인 메시지 — 있으면 입력창이 편집 모드로 전환된다
   editTarget: Message | null = null;

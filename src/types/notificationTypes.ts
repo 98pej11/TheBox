@@ -98,7 +98,3 @@ export interface NotificationSettings {
   activityNotificationEnabled: boolean;
   readReceiptsEnabled: boolean;
 }
-
-export interface NotificationSettingsResponse {
-  data: NotificationSettings;
-}

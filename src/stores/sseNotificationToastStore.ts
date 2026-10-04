@@ -12,7 +12,7 @@ export interface SSEToastNotification {
 class SSENotificationToastStore {
   visible: boolean = false;
   currentNotification: SSEToastNotification | null = null;
-  private hideTimeout: NodeJS.Timeout | null = null;
+  private hideTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     makeAutoObservable(this);

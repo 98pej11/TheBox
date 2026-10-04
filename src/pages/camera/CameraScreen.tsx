@@ -41,7 +41,7 @@ export default function CameraScreen() {
   const route = useRoute<CameraScreenRouteProp>();
   const wishlistItemId = route.params?.wishlistItemId;
 
-  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const recordingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pinchState = useRef<{
     initialDistance: number | null;

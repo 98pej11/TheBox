@@ -57,7 +57,7 @@ export default observer(function FriendList() {
         },
         lastMessage: null,
       });
-      navigation.navigate('ChatRoom');
+      navigation.navigate('ChatRoom', {});
     } catch (error: any) {
       const status = error?.response?.status;
       const serverMessage = error?.response?.data?.error;

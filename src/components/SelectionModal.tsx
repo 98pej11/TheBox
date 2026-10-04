@@ -8,7 +8,6 @@ import {getModalData, LocationOption} from '@/statics/data/modalData';
 const KAKAO_REST_API_KEY = '686ea208c99b8ed71e45178b4f6b9df3';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors} from '@/styles/colors';
-import {friendsStore} from '@/stores/friendsStore';
 
 interface SelectionModalProps {
   visible: boolean;
@@ -37,7 +36,6 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   onCancel,
   onToggleItem,
 }) => {
-  const _friendList = friendsStore.friendList;
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);

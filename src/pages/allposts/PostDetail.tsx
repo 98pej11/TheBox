@@ -47,8 +47,6 @@ export default observer(function PostDetail() {
 
   // 댓글 관련 상태
   const [commentText, setCommentText] = useState('');
-  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
@@ -192,10 +190,6 @@ export default observer(function PostDetail() {
             )}
 
             <View style={[styles.interactionContainer, {borderTopColor: theme.border}]}>
-              <TouchableOpacity onPress={() => setIsOpen(true)}>
-                <AppText style={styles.emojiButton}>{selectedEmoji || '❔'}</AppText>
-              </TouchableOpacity>
-
               <View style={[styles.inputContainer, {backgroundColor: theme.inputBackground}]}>
                 <TextInput
                   ref={inputRef}
@@ -313,11 +307,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderTopWidth: 1,
-  },
-  emojiButton: {
-    fontSize: 20,
-    marginRight: 12,
-    padding: 4,
   },
   inputContainer: {
     flexDirection: 'row',

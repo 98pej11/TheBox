@@ -14,7 +14,7 @@ export const useChatRoom = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatRoomIdRef = useRef<number | null>(null);
   const lastPokeSentAtRef = useRef<number>(0);
 
