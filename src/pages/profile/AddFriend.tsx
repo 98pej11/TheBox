@@ -78,7 +78,7 @@ export default function AddFriend() {
           <TouchableOpacity
             style={[
               styles.linkButton,
-              {backgroundColor: colorScheme === 'dark' ? '#333' : '#f0f0f0'},
+              {backgroundColor: theme.elevated},
             ]}
             onPress={handleCopyLink}>
             <View style={styles.linkIconContainer}>
@@ -95,7 +95,7 @@ export default function AddFriend() {
           <TouchableOpacity
             style={[
               styles.linkButton,
-              {backgroundColor: colorScheme === 'dark' ? '#333' : '#f0f0f0'},
+              {backgroundColor: theme.elevated},
             ]}
             onPress={() => navigation.navigate('QRScanner')}>
             <View style={styles.linkIconContainer}>
@@ -110,23 +110,23 @@ export default function AddFriend() {
       <View
         style={[
           styles.qrContainer,
-          {backgroundColor: colorScheme === 'dark' ? '#1a1a1a' : '#fff'},
+          {backgroundColor: theme.surface},
         ]}>
         <QRCode
           value={inviteToken ? `thebox://invite/${inviteToken}` : ' '}
           size={200}
-          backgroundColor={colorScheme === 'dark' ? '#1a1a1a' : '#fff'}
-          color={colorScheme === 'dark' ? '#fff' : '#000'}
+          backgroundColor={theme.surface}
+          color={theme.text}
         />
       </View>
 
       {/* QR 타이머 */}
       <View style={styles.timerContainer}>
-        <AppText style={[styles.timerText, {color: qrTimer < 60 ? '#ff3b30' : theme.text}]}>
+        <AppText style={[styles.timerText, {color: qrTimer < 60 ? theme.danger : theme.text}]}>
           {formatTime(qrTimer)}
         </AppText>
         <TouchableOpacity onPress={handleRefreshQR}>
-          <RefreshIcon width={20} height={20} color={qrTimer < 60 ? '#ff3b30' : theme.text} />
+          <RefreshIcon width={20} height={20} color={qrTimer < 60 ? theme.danger : theme.text} />
         </TouchableOpacity>
       </View>
     </View>

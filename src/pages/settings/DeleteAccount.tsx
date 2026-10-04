@@ -104,7 +104,7 @@ const DeleteAccount = () => {
           activeOpacity={0.8}
           onPress={confirmDelete}>
           {submitting ? (
-            <ActivityIndicator color="#FF3B30" />
+            <ActivityIndicator color={theme.danger} />
           ) : (
             <AppText style={S.destructiveButtonText}>회원 탈퇴</AppText>
           )}

@@ -107,7 +107,7 @@ export default observer(function PostList({type, userId}: PostListProps) {
         {isLoading ? (
           <ActivityIndicator size="large" color={theme.text} />
         ) : error ? (
-          <AppText style={styles.errorText}>오류 발생: {error}</AppText>
+          <AppText style={[styles.errorText, {color: theme.danger}]}>오류 발생: {error}</AppText>
         ) : posts.length === 0 ? (
           <AppText style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</AppText>
         ) : (
@@ -133,7 +133,6 @@ const styles = StyleSheet.create({
   tabContainer: {
     flexDirection: 'row',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e0e0e0',
   },
   tab: {
     flex: 1,
@@ -143,13 +142,11 @@ const styles = StyleSheet.create({
   },
   activeTab: {
     borderBottomWidth: 2,
-    borderBottomColor: '#606060',
   },
   content: {
     flex: 1,
   },
   errorText: {
-    color: '#FF3B30',
     textAlign: 'center',
     marginTop: 20,
     fontSize: 14,
@@ -158,7 +155,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 48,
     fontSize: 14,
-    color: '#999',
   },
   imageContainer: {
     flex: 1,

@@ -1,7 +1,8 @@
 import React, {useEffect, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
-import {View, TouchableOpacity, StyleSheet, Animated, Platform, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Animated, Platform, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
+import {getTheme} from '@/styles/colors';
 import {sseNotificationToastStore} from '@/stores/sseNotificationToastStore';
 import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
 
@@ -12,6 +13,7 @@ interface SSENotificationToastProps {
 export const SSENotificationToast: React.FC<SSENotificationToastProps> =
   observer(({onPress}) => {
     const translateY = useRef(new Animated.Value(-120)).current;
+    const theme = getTheme(useColorScheme());
 
     useEffect(() => {
       if (sseNotificationToastStore.visible) {
@@ -49,18 +51,18 @@ export const SSENotificationToast: React.FC<SSENotificationToastProps> =
     return (
       <Animated.View style={[styles.container, {transform: [{translateY}]}]}>
         <TouchableOpacity
-          style={styles.notification}
+          style={[styles.notification, {backgroundColor: theme.surface}]}
           activeOpacity={0.9}
           onPress={handlePress}>
           <View style={styles.content}>
-            <View style={styles.badge}>
+            <View style={[styles.badge, {backgroundColor: theme.elevated}]}>
               <AppText style={styles.badgeText}>{badge}</AppText>
             </View>
             <View style={styles.textContainer}>
-              <AppText style={styles.userName} numberOfLines={1}>
+              <AppText style={[styles.userName, {color: theme.text}]} numberOfLines={1}>
                 {current.fromUserName}
               </AppText>
-              <AppText style={styles.message} numberOfLines={2}>
+              <AppText style={[styles.message, {color: theme.textSecondary}]} numberOfLines={2}>
                 {current.message}
               </AppText>
             </View>
@@ -79,7 +81,6 @@ const styles = StyleSheet.create({
     zIndex: 9999,
   },
   notification: {
-    backgroundColor: '#fff',
     borderRadius: 50,
     paddingVertical: 12,
     paddingHorizontal: 14,
@@ -99,7 +100,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#f0f0f0',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -113,12 +113,10 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111',
     marginBottom: 2,
   },
   message: {
     fontSize: 14,
-    color: '#555',
     lineHeight: 18,
   },
 });

@@ -143,14 +143,12 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#E0E0E0',
     justifyContent: 'center',
     alignItems: 'center',
   },
   profileInitial: {
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#666',
   },
   textAndDotsContainer: {
     flexDirection: 'row',
@@ -165,12 +163,10 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#999',
     marginHorizontal: 2,
   },
   typingText: {
     fontSize: 13,
-    color: '#999',
     fontStyle: 'italic',
   },
 });

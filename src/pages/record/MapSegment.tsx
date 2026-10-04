@@ -18,11 +18,6 @@ const PHOTO_WIDTH = Dimensions.get('window').width - SHEET_HORIZONTAL_PADDING * 
 const MIN_PIN_SIZE = 40;
 const MAX_PIN_SIZE = 64;
 
-const OWNER_COLORS = {
-  mine: '#34C759',
-  friend: '#9CA3AF',
-};
-
 // visitCount(강도)를 핀 지름(px)으로 매핑 — 합산 없이 사람별 값을 그대로 반영
 const getPinSize = (visitCount: number) => {
   const size = MIN_PIN_SIZE + Math.sqrt(visitCount) * 10;
@@ -37,17 +32,16 @@ interface DisplayPhoto {
 interface PlacePinMarkerProps {
   pin: PlacePin;
   ringColor: string;
+  badgeTextColor: string;
   onPress: () => void;
 }
 
 // 사진 썸네일 핀: 원형 사진 + 우하단 방문 횟수 뱃지.
 // react-native-maps는 커스텀 마커 뷰가 바뀌면(이미지 로드 완료 등) tracksViewChanges로
 // 다시 스냅샷을 떠야 하므로, 이미지가 로드되기 전까지만 true로 켜둔다.
-const PlacePinMarker = ({pin, ringColor, onPress}: PlacePinMarkerProps) => {
+const PlacePinMarker = ({pin, ringColor, badgeTextColor, onPress}: PlacePinMarkerProps) => {
   const [imageReady, setImageReady] = useState(!pin.latestContentUrl);
   const size = getPinSize(pin.visitCount);
-  const badgeColor =
-    ringColor === OWNER_COLORS.mine ? OWNER_COLORS.mine : OWNER_COLORS.friend;
 
   return (
     <Marker
@@ -78,8 +72,8 @@ const PlacePinMarker = ({pin, ringColor, onPress}: PlacePinMarkerProps) => {
             ]}
           />
         )}
-        <View style={[styles.pinBadge, {backgroundColor: badgeColor}]}>
-          <AppText style={styles.pinBadgeText}>{pin.visitCount}</AppText>
+        <View style={[styles.pinBadge, {backgroundColor: ringColor}]}>
+          <AppText style={[styles.pinBadgeText, {color: badgeTextColor}]}>{pin.visitCount}</AppText>
         </View>
       </View>
     </Marker>
@@ -89,7 +83,6 @@ const PlacePinMarker = ({pin, ringColor, onPress}: PlacePinMarkerProps) => {
 const MapSegment = () => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const isDark = colorScheme === 'dark';
 
   const [pins, setPins] = useState<PlacePin[]>([]);
   const [selectedPin, setSelectedPin] = useState<PlacePin | null>(null);
@@ -188,7 +181,8 @@ const MapSegment = () => {
             <PlacePinMarker
               key={`${pin.userId}-${pin.placeId}-${index}`}
               pin={pin}
-              ringColor={isMine ? OWNER_COLORS.mine : OWNER_COLORS.friend}
+              ringColor={isMine ? theme.brand : theme.textSecondary}
+              badgeTextColor={isMine ? theme.onBrand : theme.background}
               onPress={() => handlePinPress(pin)}
             />
           );
@@ -207,13 +201,13 @@ const MapSegment = () => {
           <View
             style={[
               styles.sheet,
-              {backgroundColor: isDark ? '#1C1C1E' : '#fff'},
+              {backgroundColor: theme.surface},
             ]}>
             <View style={styles.handleBar}>
               <View
                 style={[
                   styles.handle,
-                  {backgroundColor: isDark ? '#555' : '#D1D1D6'},
+                  {backgroundColor: theme.borderStrong},
                 ]}
               />
             </View>
@@ -392,7 +386,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pinBadgeText: {
-    color: '#fff',
     fontSize: 10,
     fontWeight: '700',
   },

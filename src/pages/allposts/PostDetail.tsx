@@ -132,7 +132,7 @@ export default observer(function PostDetail() {
       <SafeAreaView style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
         <View style={[styles.container, {backgroundColor: theme.background}]}>
           <View style={styles.loadingContainer}>
-            <AppText style={styles.errorText}>
+            <AppText style={[styles.errorText, {color: theme.danger}]}>
               {error || '게시물을 찾을 수 없습니다.'}
             </AppText>
           </View>
@@ -247,7 +247,6 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: 'red',
     textAlign: 'center',
   },
   postContainer: {

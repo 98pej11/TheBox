@@ -74,9 +74,9 @@ export default observer(function Notifications() {
   ) => {
     return (
       <TouchableOpacity
-        style={styles.deleteAction}
+        style={[styles.deleteAction, {backgroundColor: theme.danger}]}
         onPress={() => handleDelete(item)}>
-        <TrashIcon width={24} height={24} color="#fff" />
+        <TrashIcon width={24} height={24} color={theme.onDanger} />
       </TouchableOpacity>
     );
   };
@@ -178,7 +178,7 @@ export default observer(function Notifications() {
           </View>
 
           {/* 읽지 않은 알림 표시 */}
-          {!item.isRead && <View style={styles.unreadDot} />}
+          {!item.isRead && <View style={[styles.unreadDot, {backgroundColor: theme.accent}]} />}
         </TouchableOpacity>
       </Swipeable>
     );
@@ -202,7 +202,7 @@ export default observer(function Notifications() {
           <TouchableOpacity
             style={[styles.retryButton, {backgroundColor: theme.buttonPrimary}]}
             onPress={() => postNotificationStore.fetchNotifications()}>
-            <AppText style={styles.retryText}>Retry</AppText>
+            <AppText style={[styles.retryText, {color: theme.onBrand}]}>Retry</AppText>
           </TouchableOpacity>
         </View>
       ) : postNotificationStore.notifications.length === 0 ? (
@@ -245,7 +245,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   retryText: {
-    color: '#fff',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -310,11 +309,9 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#0095f6',
     marginLeft: 8,
   },
   deleteAction: {
-    backgroundColor: '#FF3B30',
     justifyContent: 'center',
     alignItems: 'center',
     width: 80,

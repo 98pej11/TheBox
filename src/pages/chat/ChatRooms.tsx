@@ -121,10 +121,10 @@ export default observer(function ChatRooms() {
 
         {/* 삭제 버튼 */}
         <TouchableOpacity
-          style={[styles.swipeAction, styles.deleteAction]}
+          style={[styles.swipeAction, {backgroundColor: theme.danger}]}
           onPress={() => handleDelete(chatRoom)}>
           <AppText style={styles.swipeActionIcon}>
-            <TrashIcon color="#fff" />
+            <TrashIcon color={theme.onDanger} />
           </AppText>
         </TouchableOpacity>
       </View>
@@ -212,11 +212,11 @@ export default observer(function ChatRooms() {
   // 에러 화면
   const renderError = () => (
     <View style={styles.centerContainer}>
-      <AppText style={styles.errorText}>{error}</AppText>
+      <AppText style={[styles.errorText, {color: theme.danger}]}>{error}</AppText>
       <TouchableOpacity
         style={[styles.retryButton, {backgroundColor: theme.brand}]}
         onPress={fetchChatRooms}>
-        <AppText style={styles.retryText}>다시 시도</AppText>
+        <AppText style={[styles.retryText, {color: theme.onBrand}]}>다시 시도</AppText>
       </TouchableOpacity>
     </View>
   );
@@ -356,9 +356,6 @@ const styles = StyleSheet.create({
   },
   pinAction: {},
   muteAction: {},
-  deleteAction: {
-    backgroundColor: '#FF4E4E',
-  },
   swipeActionIcon: {
     fontSize: 24,
   },
@@ -424,7 +421,6 @@ const styles = StyleSheet.create({
   // 에러 스타일
   errorText: {
     fontSize: 16,
-    color: '#ff4444',
     marginBottom: 20,
     textAlign: 'center',
   },
@@ -434,7 +430,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   retryText: {
-    color: '#fff',
     fontWeight: 'bold',
   },
 

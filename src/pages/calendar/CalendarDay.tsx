@@ -63,7 +63,7 @@ const PostCard = observer(function PostCard({post}: {post: CalendarPost}) {
 
       {/* 포스트 이미지 카드 */}
       <TouchableOpacity
-        style={[styles.postCard, {backgroundColor: colorScheme === 'dark' ? '#1a1a1a' : '#f5f5f5'}]}
+        style={[styles.postCard, {backgroundColor: theme.cardBackground}]}
         onPress={handlePostPress}
         activeOpacity={0.9}>
         <Image

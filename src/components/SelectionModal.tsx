@@ -40,7 +40,6 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   const _friendList = friendsStore.friendList;
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const isDark = colorScheme === 'dark';
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [nearbyPlaces, setNearbyPlaces] = useState<LocationOption[]>([]);
@@ -274,7 +273,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
             styles.modalItem,
             {borderBottomColor: theme.border},
             isLast && {borderBottomWidth: 0},
-            isSelected && {backgroundColor: isDark ? '#1a1a2e' : '#F8F4FF'},
+            isSelected && {backgroundColor: theme.accentSoft},
           ]}
           onPress={() => handleItemPress(item)}>
           <View style={styles.modalItemContainer}>
@@ -286,7 +285,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                 borderColor: theme.brand,
               },
             ]}>
-              {isSelected && <CheckIcon width={12} height={12} color="#fff" />}
+              {isSelected && <CheckIcon width={12} height={12} color={theme.onBrand} />}
             </View>
             <AppText style={[
               styles.modalText,
@@ -310,7 +309,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     });
   };
 
-  const bgColor = isDark ? '#1C1C1E' : '#fff';
+  const bgColor = theme.surface;
 
   const isLocationModal = modalType === 'location';
 
@@ -328,7 +327,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
         ]}>
               {/* 핸들바 */}
               <View style={styles.handleBar}>
-                <View style={[styles.handle, {backgroundColor: isDark ? '#555' : '#D1D1D6'}]} />
+                <View style={[styles.handle, {backgroundColor: theme.borderStrong}]} />
               </View>
 
               {/* 헤더 */}

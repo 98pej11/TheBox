@@ -221,7 +221,7 @@ export default function FindPassword() {
               }}
             />
             {serverError ? (
-              <AppText variant="body" style={styles.errorText}>{serverError}</AppText>
+              <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>{serverError}</AppText>
             ) : null}
           </View>
         </>
@@ -252,12 +252,12 @@ export default function FindPassword() {
                 남은 시간 {formatTime(remainSec)}
               </AppText>
             ) : (
-              <AppText variant="body" style={styles.errorText}>
+              <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>
                 인증 시간이 만료되었습니다. 코드를 다시 받아주세요.
               </AppText>
             )}
             {serverError ? (
-              <AppText variant="body" style={styles.errorText}>{serverError}</AppText>
+              <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>{serverError}</AppText>
             ) : null}
             <TouchableOpacity onPress={handleSendCode} disabled={submitting}>
               <AppText variant="body" color="secondary" style={styles.linkText}>
@@ -288,7 +288,7 @@ export default function FindPassword() {
             }}
           />
           {password.length > 0 && !lengthValid ? (
-            <AppText variant="body" style={styles.errorText}>
+            <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>
               비밀번호는 8자 이상이어야 합니다.
             </AppText>
           ) : null}
@@ -305,19 +305,19 @@ export default function FindPassword() {
             }}
           />
           {confirm.length > 0 && !matchValid ? (
-            <AppText variant="body" style={styles.errorText}>비밀번호가 일치하지 않습니다.</AppText>
+            <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>비밀번호가 일치하지 않습니다.</AppText>
           ) : null}
           {remainSec > 0 ? (
             <AppText variant="body" color="secondary" style={styles.helperText}>
               {formatTime(remainSec)} 안에 완료해 주세요.
             </AppText>
           ) : (
-            <AppText variant="body" style={styles.errorText}>
+            <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>
               인증이 만료되었습니다. 처음부터 다시 시도해 주세요.
             </AppText>
           )}
           {serverError ? (
-            <AppText variant="body" style={styles.errorText}>{serverError}</AppText>
+            <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>{serverError}</AppText>
           ) : null}
         </View>
       </>
@@ -422,7 +422,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   errorText: {
-    color: '#FF3B30',
     lineHeight: 18,
     textAlign: 'center',
   },

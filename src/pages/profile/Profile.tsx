@@ -83,7 +83,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
                 styles.profileImage,
                 // 다크모드에서 이미지 로딩 전/실패 시에도 원형 영역이 보이도록 배경·테두리
                 {
-                  backgroundColor: colorScheme === 'dark' ? '#333' : '#F5F5F5',
+                  backgroundColor: theme.elevated,
                   borderColor: theme.border,
                   borderWidth: 1,
                 },
@@ -94,7 +94,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               style={[
                 styles.defaultProfileContainer,
                 {
-                  backgroundColor: colorScheme === 'dark' ? '#333' : '#F5F5F5',
+                  backgroundColor: theme.elevated,
                   borderColor: theme.border,
                   borderWidth: 1,
                 },
@@ -113,7 +113,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             <TouchableOpacity
               style={[
                 styles.button,
-                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+                {backgroundColor: theme.elevated},
               ]}
               onPress={() => navigation.navigate('ProfileEdit')}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
@@ -123,7 +123,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             <TouchableOpacity
               style={[
                 styles.button,
-                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+                {backgroundColor: theme.elevated},
               ]}
               onPress={handleFriendsButtonPress}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
@@ -133,7 +133,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             <TouchableOpacity
               style={[
                 styles.button,
-                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+                {backgroundColor: theme.elevated},
               ]}
               onPress={() => navigation.navigate('Wishlist')}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
@@ -143,7 +143,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             <TouchableOpacity
               style={[
                 styles.iconButton,
-                {backgroundColor: colorScheme === 'dark' ? '#333' : '#F2F2F2'},
+                {backgroundColor: theme.elevated},
               ]}
               onPress={() => navigation.navigate('AddFriend')}>
               <PlusFriendIcon width={18} height={18} color={theme.text} />
@@ -214,14 +214,12 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: '#F5F5F5',
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
   },
   defaultProfileText: {
     fontSize: 11,
-    color: '#bbb',
     fontWeight: '400',
   },
   buttonContainer: {
@@ -234,7 +232,6 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     paddingVertical: 9,
-    backgroundColor: '#F2F2F2',
     borderRadius: 10,
     alignItems: 'center',
   },
@@ -242,8 +239,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginHorizontal: 0,
     borderWidth: 1,
-    borderColor: '#E5E5E5',
-    backgroundColor: '#fff',
   },
   buttonDisabled: {
     opacity: 0.6,

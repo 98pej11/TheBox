@@ -69,6 +69,7 @@ export const Colors = {
     // 의미색 — 브랜드와 별개. 삭제·탈퇴 등 되돌릴 수 없는 동작에만
     danger: '#C1453C',
     onDanger: '#FFF6F5',
+    dangerSoft: '#FFEBEB',
   },
   dark: {
     // 기본 색상
@@ -121,6 +122,7 @@ export const Colors = {
     // 의미색 — 브랜드와 별개. 삭제·탈퇴 등 되돌릴 수 없는 동작에만
     danger: '#EB9A92',
     onDanger: '#2A1315',
+    dangerSoft: '#2a1416',
   },
 };
 

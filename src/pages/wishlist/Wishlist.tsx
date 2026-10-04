@@ -27,7 +27,6 @@ const Wishlist = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const isDark = colorScheme === 'dark';
 
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -224,13 +223,13 @@ const Wishlist = () => {
           <View
             style={[
               styles.sheet,
-              {backgroundColor: isDark ? '#1C1C1E' : '#fff'},
+              {backgroundColor: theme.surface},
             ]}>
             <View style={styles.handleBar}>
               <View
                 style={[
                   styles.handle,
-                  {backgroundColor: isDark ? '#555' : '#D1D1D6'},
+                  {backgroundColor: theme.borderStrong},
                 ]}
               />
             </View>
@@ -343,13 +342,13 @@ const Wishlist = () => {
           <View
             style={[
               styles.sheet,
-              {backgroundColor: isDark ? '#1C1C1E' : '#fff'},
+              {backgroundColor: theme.surface},
             ]}>
             <View style={styles.handleBar}>
               <View
                 style={[
                   styles.handle,
-                  {backgroundColor: isDark ? '#555' : '#D1D1D6'},
+                  {backgroundColor: theme.borderStrong},
                 ]}
               />
             </View>
@@ -413,7 +412,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   addButtonText: {
-    color: '#fff',
     fontSize: 14,
     fontWeight: '700',
   },

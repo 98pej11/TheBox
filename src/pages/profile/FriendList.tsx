@@ -113,7 +113,7 @@ export default observer(function FriendList() {
           <SearchIcon width={20} height={20} color={theme.textSecondary} />
         </View>
         <TextInput
-          style={[styles.input, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f0f0f0', borderColor: theme.border, color: theme.text}]}
+          style={[styles.input, {backgroundColor: theme.inputBackground, borderColor: theme.border, color: theme.text}]}
           placeholder="search your friend"
           placeholderTextColor={theme.textSecondary}
           value={searchText}
@@ -146,7 +146,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
-    backgroundColor: '#fff',
   },
   inputContainer: {
     padding: 30,
@@ -162,12 +161,9 @@ const styles = StyleSheet.create({
   input: {
     height: 40,
     borderRadius: 25,
-    backgroundColor: '#f0f0f0',
     paddingLeft: 50, // 아이콘을 피하기 위해 텍스트의 왼쪽 여백을 더 추가
     fontSize: 16,
-    color: '#333',
     borderWidth: 1,
-    borderColor: '#ddd',
     width: '100%',
   },
   clearIconContainer: {
@@ -197,7 +193,6 @@ const styles = StyleSheet.create({
   },
   friendName: {
     fontSize: 16,
-    color: '#333',
   },
   actionButtons: {
     flexDirection: 'row',

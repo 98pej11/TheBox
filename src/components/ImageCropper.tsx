@@ -399,7 +399,6 @@ export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
 
 const styles = StyleSheet.create({
   cropContainer: {
-    // backgroundColor: '#f0f0f0',
     // borderRadius: 8,
     overflow: 'hidden',
     alignItems: 'center',
@@ -411,7 +410,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
   },
   landscapeContainer: {
   },
@@ -438,7 +436,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   errorText: {
-    color: '#999',
     fontSize: 16,
     textAlign: 'center',
   },

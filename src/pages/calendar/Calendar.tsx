@@ -118,18 +118,18 @@ const Calendar = () => {
         {/* 년/월 네비게이션 */}
         <View style={styles.monthNavigation}>
           <TouchableOpacity onPress={goToPrevMonth}>
-            <ChevronLeft width={20} height={20} color="#C0C0C0" />
+            <ChevronLeft width={20} height={20} color={theme.textSecondary} />
           </TouchableOpacity>
           <AppText style={[styles.monthTitle, {color: theme.text}]}>
             {year} {MONTHS[month]}
           </AppText>
           <TouchableOpacity onPress={goToNextMonth}>
-            <ChevronRight width={20} height={20} color="#C0C0C0" />
+            <ChevronRight width={20} height={20} color={theme.textSecondary} />
           </TouchableOpacity>
         </View>
 
         {/* 요일 헤더 */}
-        <View style={styles.weekdaysRow}>
+        <View style={[styles.weekdaysRow, {borderBottomColor: theme.border}]}>
           {WEEKDAYS.map((day, index) => (
             <AppText
               key={index}
@@ -209,9 +209,6 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 17,
   },
-  toggleButtonActive: {
-    backgroundColor: '#1a1a1a',
-  },
   toggleText: {
     fontSize: 13,
     fontWeight: '600',
@@ -257,7 +254,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingBottom: 15,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
   },
   weekdayText: {
     fontSize: 14,

@@ -104,7 +104,7 @@ const NotificationSettings = () => {
                 value={settings[item.key]}
                 onValueChange={v => handleToggle(item.key, v)}
                 disabled={pendingKey !== null}
-                trackColor={{false: '#767577', true: theme.buttonPrimary}}
+                trackColor={{false: theme.borderStrong, true: theme.buttonPrimary}}
               />
             </View>
           ))}

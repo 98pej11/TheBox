@@ -89,8 +89,8 @@ const Menu = () => {
               <TouchableOpacity
                 onPress={handleLogout}
                 style={styles.lastMenuItem}>
-                <LogoutIcon width={20} height={20} style={styles.iconMargin} color="#FF3B30" />
-                <AppText style={styles.logoutText}>로그아웃</AppText>
+                <LogoutIcon width={20} height={20} style={styles.iconMargin} color={theme.danger} />
+                <AppText style={[styles.logoutText, {color: theme.danger}]}>로그아웃</AppText>
               </TouchableOpacity>
             </View>
             <View style={[styles.modalContent2, {backgroundColor: theme.modalBackground, borderTopColor: theme.border}]}>
@@ -166,7 +166,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '400',
     paddingVertical: 16,
-    color: '#FF3B30',
   },
   cancelText: {
     fontSize: 15,

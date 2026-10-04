@@ -128,7 +128,7 @@ const PostItem: React.FC<PostItemProps> = ({
         <View
           style={[
             styles.inputContainer,
-            {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'},
+            {backgroundColor: theme.elevated},
           ]}>
           <TextInput
             ref={inputRef}

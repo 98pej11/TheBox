@@ -201,7 +201,7 @@ const PostDeleted = () => {
 
     return (
       <TouchableOpacity
-        style={[styles.gridItem, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}, isSelected && [styles.selectedGridItem, {borderColor: theme.brand}]]}
+        style={[styles.gridItem, {backgroundColor: theme.elevated}, isSelected && [styles.selectedGridItem, {borderColor: theme.brand}]]}
         onPress={() => handlePostPress(item)}
         activeOpacity={0.8}>
         {hasImage ? (
@@ -211,7 +211,7 @@ const PostDeleted = () => {
             resizeMode="cover"
           />
         ) : (
-          <View style={[styles.textPreview, {backgroundColor: colorScheme === 'dark' ? '#1a1a1a' : '#f9f9f9'}]}>
+          <View style={[styles.textPreview, {backgroundColor: theme.surface}]}>
             <AppText style={[styles.textPreviewContent, {color: theme.textSecondary}]} numberOfLines={4}>
               {item.text || '내용 없음'}
             </AppText>
@@ -229,7 +229,7 @@ const PostDeleted = () => {
                 },
               ]}>
               {isSelected ? (
-                <AppText style={styles.selectionNumber}>{selectionNumber}</AppText>
+                <AppText style={[styles.selectionNumber, {color: theme.onBrand}]}>{selectionNumber}</AppText>
               ) : null}
             </View>
           </View>
@@ -289,17 +289,17 @@ const PostDeleted = () => {
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={handleBulkRestore}>
-            <AppText style={styles.restoreButtonText}>복원</AppText>
+            <AppText style={[styles.restoreButtonText, {color: theme.brand}]}>복원</AppText>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={handleBulkPermanentDelete}>
-            <AppText style={styles.deleteButtonText}>삭제</AppText>
+            <AppText style={[styles.deleteButtonText, {color: theme.danger}]}>삭제</AppText>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={toggleSelectionMode}>
-            <AppText style={styles.cancelButtonText}>취소</AppText>
+            <AppText style={[styles.cancelButtonText, {color: theme.textSecondary}]}>취소</AppText>
           </TouchableOpacity>
         </View>
       )}
@@ -353,19 +353,16 @@ const styles = StyleSheet.create({
   restoreButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#34C759',
   },
 
   deleteButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#FF3B30',
   },
 
   cancelButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#8E8E93',
   },
   // 기존 스타일들
   loadingContainer: {
@@ -438,7 +435,6 @@ const styles = StyleSheet.create({
   selectedCircle: {
   },
   selectionNumber: {
-    color: '#fff',
     fontSize: 14,
     fontWeight: '600',
   },

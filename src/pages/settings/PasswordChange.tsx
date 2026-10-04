@@ -123,7 +123,7 @@ const PasswordChange = () => {
             activeOpacity={0.8}
             onPress={handleSubmit}>
             {submitting ? (
-              <ActivityIndicator color="#ffffff" />
+              <ActivityIndicator color={theme.onBrand} />
             ) : (
               <AppText style={S.primaryButtonText}>비밀번호 변경</AppText>
             )}
