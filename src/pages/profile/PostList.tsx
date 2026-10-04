@@ -70,19 +70,24 @@ export default observer(function PostList({type, userId}: PostListProps) {
     });
   };
 
-  const renderItem = ({item}: {item: Post}) =>
-    item.content?.contentUrl ? (
-      <TouchableOpacity
-        style={styles.imageContainer}
-        onPress={() => handlePostPress(item)}
-        activeOpacity={0.8}>
-        <Image
-          source={{uri: normalizeImageUrl(item.content.contentUrl)}}
-          style={styles.image}
-          resizeMode="cover"
-        />
-      </TouchableOpacity>
-    ) : null;
+  // 사진 없는 게시물이 섞이면 칸이 비어 그리드가 어긋나므로 미리 걸러낸다
+  const gridPosts = posts.filter(post => post.content?.contentUrl);
+
+  const renderItem = ({item}: {item: Post}) => (
+    <TouchableOpacity
+      style={styles.imageContainer}
+      onPress={() => handlePostPress(item)}
+      activeOpacity={0.8}>
+      <Image
+        source={{uri: normalizeImageUrl(item.content!.contentUrl)}}
+        style={[
+          styles.image,
+          {borderColor: theme.border, backgroundColor: theme.inputBackground},
+        ]}
+        resizeMode="cover"
+      />
+    </TouchableOpacity>
+  );
 
   return (
     <View style={styles.container}>
@@ -108,14 +113,15 @@ export default observer(function PostList({type, userId}: PostListProps) {
           <ActivityIndicator size="large" color={theme.text} />
         ) : error ? (
           <AppText style={[styles.errorText, {color: theme.danger}]}>오류 발생: {error}</AppText>
-        ) : posts.length === 0 ? (
+        ) : gridPosts.length === 0 ? (
           <AppText style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</AppText>
         ) : (
           <FlatList
-            data={posts}
+            data={gridPosts}
             renderItem={renderItem}
             keyExtractor={item => item.id.toString()}
             numColumns={3}
+            contentContainerStyle={styles.grid}
             ListEmptyComponent={
               <AppText style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</AppText>
             }
@@ -156,14 +162,20 @@ const styles = StyleSheet.create({
     marginTop: 48,
     fontSize: 14,
   },
+  grid: {
+    padding: 2,
+  },
+  // 칸 너비를 1/3로 고정해, 마지막 줄에 1~2개만 있어도 늘어나지 않게 한다
   imageContainer: {
-    flex: 1,
+    width: '33.333%',
     aspectRatio: 1,
-    margin: 1,
+    padding: 2,
   },
   image: {
     width: '100%',
     height: '100%',
-    borderRadius: 2,
+    borderRadius: 8,
+    // 흰 사진도 배경과 구분되도록 가는 테두리를 둔다
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });
