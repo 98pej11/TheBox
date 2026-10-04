@@ -8,7 +8,10 @@ import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import {getPostDetail, deleteSoftPost} from '@/apis';
 import TrashIcon from '@/statics/icons/trash.svg';
-import {MapPin} from 'phosphor-react-native';
+import {MapPin, Flag} from 'phosphor-react-native';
+import {accountStore} from '@/stores/accountStore';
+import {StackNavigationProp} from '@react-navigation/stack';
+import {RootStackParamList} from '@/types/navigationTypes';
 
 const {width} = Dimensions.get('window');
 
@@ -36,7 +39,7 @@ interface RouteParams {
 
 export default observer(function PostDetail() {
   const route = useRoute();
-  const navigation = useNavigation();
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const {postId} = route.params as RouteParams;
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
@@ -155,11 +158,25 @@ export default observer(function PostDetail() {
                   </AppText>
                 </View>
               </View>
-              <TouchableOpacity
-                style={styles.deleteButton}
-                onPress={() => handleDeletePost(post.id)}>
-                <TrashIcon width={20} height={20} color={theme.textSecondary} />
-              </TouchableOpacity>
+              {post.userId === accountStore.userId ? (
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="게시물 삭제"
+                  onPress={() => handleDeletePost(post.id)}>
+                  <TrashIcon width={20} height={20} color={theme.textSecondary} />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="게시물 신고"
+                  onPress={() =>
+                    navigation.navigate('Report', {targetType: 'POST', targetId: post.id})
+                  }>
+                  <Flag size={20} color={theme.textSecondary} />
+                </TouchableOpacity>
+              )}
             </View>
 
             {post.text && <AppText style={[styles.postText, {color: theme.text}]}>{post.text}</AppText>}

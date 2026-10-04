@@ -7,7 +7,7 @@ import {getModalData, LocationOption} from '@/statics/data/modalData';
 
 const KAKAO_REST_API_KEY = '686ea208c99b8ed71e45178b4f6b9df3';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 
 interface SelectionModalProps {
   visible: boolean;
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: StaticColors.scrim,
   },
   modalContent: {
     borderTopLeftRadius: 20,

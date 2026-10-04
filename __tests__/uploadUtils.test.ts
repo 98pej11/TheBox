@@ -8,6 +8,8 @@
 const mockPostMediaPresignedUrl = jest.fn();
 const mockPostImgUpload = jest.fn();
 const mockPostChatFilePresignedUrl = jest.fn();
+const mockPostFeedbackPresignedUrl = jest.fn();
+const mockPostReportPresignedUrl = jest.fn();
 
 jest.mock('@/apis/postMediaPresignedUrl', () => ({
   postMediaPresignedUrl: (...a: any[]) => mockPostMediaPresignedUrl(...a),
@@ -17,6 +19,12 @@ jest.mock('@/apis/postImgUpload', () => ({
 }));
 jest.mock('@/apis/postChatFilePresignedUrl', () => ({
   postChatFilePresignedUrl: (...a: any[]) => mockPostChatFilePresignedUrl(...a),
+}));
+jest.mock('@/apis/postFeedbackPresignedUrl', () => ({
+  postFeedbackPresignedUrl: (...a: any[]) => mockPostFeedbackPresignedUrl(...a),
+}));
+jest.mock('@/apis/postReportPresignedUrl', () => ({
+  postReportPresignedUrl: (...a: any[]) => mockPostReportPresignedUrl(...a),
 }));
 
 /** RN의 FormData는 append한 것을 그대로 들고 있는다 */
@@ -35,6 +43,8 @@ import {
   uploadPostMediaToS3,
   uploadProfileImageToS3,
   uploadChatMediaToS3,
+  uploadFeedbackImageToS3,
+  uploadReportImageToS3,
 } from '../src/utils/uploadUtils';
 
 /** S3 업로드 요청(두 번째 fetch)을 꺼낸다 */
@@ -216,6 +226,83 @@ describe('채팅 미디어 (presigned PUT)', () => {
     await expect(uploadChatMediaToS3('file:///a.jpg', 'image/jpeg')).rejects.toThrow(
       'Pre-signed URL 요청 실패',
     );
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('피드백/문의 첨부 이미지 (presigned POST)', () => {
+  const presigned = {
+    uploadUrl: 'https://s3/bucket',
+    fields: {key: 'feedback/abc.jpg', 'Content-Type': 'image/jpeg', policy: 'p'},
+    mediaKey: 'feedback/abc.jpg',
+  };
+
+  it('mediaKey를 돌려준다 (피드백 생성의 imageKey로 그대로 쓴다)', async () => {
+    mockPostFeedbackPresignedUrl.mockResolvedValue(presigned);
+
+    await expect(
+      uploadFeedbackImageToS3('file:///a.jpg', 'image/jpeg'),
+    ).resolves.toBe('feedback/abc.jpg');
+  });
+
+  it.each([
+    ['image/jpeg', 'jpg'],
+    ['image/png', 'png'],
+    ['image/heic', 'heic'],
+    ['image/webp', 'jpg'],
+  ])('%s → 서버가 허용하는 확장자 %s로 요청한다', async (mime, ext) => {
+    mockPostFeedbackPresignedUrl.mockResolvedValue(presigned);
+
+    await uploadFeedbackImageToS3('file:///a', mime);
+
+    expect(mockPostFeedbackPresignedUrl).toHaveBeenCalledWith(ext);
+  });
+
+  it('multipart POST로 올리고 file 필드가 마지막이다 (S3 규약)', async () => {
+    mockPostFeedbackPresignedUrl.mockResolvedValue(presigned);
+
+    await uploadFeedbackImageToS3('file:///a.jpg', 'image/jpeg');
+
+    const [url, init] = s3Call();
+    expect(url).toBe('https://s3/bucket');
+    expect(init.method).toBe('POST');
+    const entries = init.body.entries;
+    expect(entries[entries.length - 1][0]).toBe('file');
+  });
+
+  it('발급이 실패하면 업로드를 시도하지 않는다', async () => {
+    mockPostFeedbackPresignedUrl.mockResolvedValue({});
+
+    await expect(
+      uploadFeedbackImageToS3('file:///a.jpg', 'image/jpeg'),
+    ).rejects.toThrow('Pre-signed URL 요청 실패');
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('신고 증거 이미지 (presigned POST)', () => {
+  const presigned = {
+    uploadUrl: 'https://s3/bucket',
+    fields: {key: 'reports/abc.png', 'Content-Type': 'image/png', policy: 'p'},
+    mediaKey: 'reports/abc.png',
+  };
+
+  it('reports/ mediaKey를 돌려준다 (신고 생성의 imageKey로 그대로 쓴다)', async () => {
+    mockPostReportPresignedUrl.mockResolvedValue(presigned);
+
+    await expect(
+      uploadReportImageToS3('file:///a.png', 'image/png'),
+    ).resolves.toBe('reports/abc.png');
+    expect(mockPostReportPresignedUrl).toHaveBeenCalledWith('png');
+    expect(mockPostFeedbackPresignedUrl).not.toHaveBeenCalled();
+  });
+
+  it('발급이 실패하면 업로드를 시도하지 않는다', async () => {
+    mockPostReportPresignedUrl.mockResolvedValue({});
+
+    await expect(
+      uploadReportImageToS3('file:///a.png', 'image/png'),
+    ).rejects.toThrow('Pre-signed URL 요청 실패');
     expect(mockFetch).not.toHaveBeenCalled();
   });
 });

@@ -66,6 +66,8 @@ import AccountSettings from '@/pages/settings/AccountSettings';
 import NotificationSettings from '@/pages/settings/NotificationSettings';
 import PasswordChange from '@/pages/settings/PasswordChange';
 import DeleteAccount from '@/pages/settings/DeleteAccount';
+import Support from '@/pages/settings/Support';
+import Report from '@/pages/report/Report';
 import {InAppNotification} from '@/components/InAppNotification';
 import {SSENotificationToast} from '@/components/SSENotificationToast';
 
@@ -104,7 +106,13 @@ const App = observer(() => {
   const initialRoute = accountStore.isLoggedIn ? 'MyFeed' : 'Home';
 
   const handleSSENotificationPress = (notification: SSEToastNotification) => {
-    if (notification.eventType === 'FRIEND_ACCEPT') {
+    if (notification.eventType === 'INQUIRY_REPLIED') {
+      // 답변 전문은 알림 목록에서 확인한다
+      navigationRef.current?.navigate({name: 'Notifications'} as never);
+    } else if (
+      notification.eventType === 'FRIEND_ACCEPT' &&
+      notification.fromUserId != null
+    ) {
       navigationRef.current?.navigate({
         name: 'FriendFeed',
         params: {id: notification.fromUserId},
@@ -325,6 +333,16 @@ const App = observer(() => {
             name="DeleteAccount"
             component={DeleteAccount}
             options={{headerTitle: '회원 탈퇴', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="Support"
+            component={Support}
+            options={{headerTitle: '고객센터', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="Report"
+            component={Report}
+            options={{headerTitle: '신고하기', headerBackTitle: ''}}
           />
         </Stack.Navigator>
       </NavigationContainer>

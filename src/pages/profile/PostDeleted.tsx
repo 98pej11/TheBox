@@ -1,7 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import {View, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator, SafeAreaView, Dimensions, Alert, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
 import {Post, PostsResponse} from '@/types/postTypes';
 import {getPostDeleted, patchPostRestore, deleteHardPost} from '@/apis';
@@ -427,8 +427,8 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#fff',
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    borderColor: StaticColors.onMedia,
+    backgroundColor: StaticColors.scrimLight,
     justifyContent: 'center',
     alignItems: 'center',
   },

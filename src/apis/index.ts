@@ -46,11 +46,19 @@ export {postChatFilePresignedUrl} from './postChatFilePresignedUrl';
 export {postDeviceToken} from './postDeviceToken';
 export {postEmailCode} from './postEmailCode';
 export {postEmailVerification} from './postEmailVerification';
+export {postFeedback} from './postFeedback';
+export type {
+  FeedbackKind,
+  FeedbackCategory,
+  FeedbackReplyChannel,
+} from './postFeedback';
 export {postImgUpload} from './postImgUpload';
 export {postInvite} from './postInvite';
 export {postLogin} from './postLogin';
 export {postPasswordResetEmail} from './postPasswordResetEmail';
 export {postRefreshToken} from './postRefreshToken';
+export {postReport} from './postReport';
+export type {ReportReason, ReportTargetType} from './postReport';
 export {postSignUp} from './postSignUp';
 export {postUpload} from './postUpload';
 export {postWishlistComplete} from './postWishlistComplete';

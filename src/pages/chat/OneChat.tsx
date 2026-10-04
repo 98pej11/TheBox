@@ -8,7 +8,7 @@ import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Message} from '@/types/chat';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
 
 import {useChatRoom} from '@/hooks/useChatRoom';
@@ -20,7 +20,7 @@ import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
 import CopyIcon from '@/statics/icons/Chat/copy.svg';
 import ReplyIcon from '@/statics/icons/Chat/reply.svg';
-import {PencilSimple} from 'phosphor-react-native';
+import {PencilSimple, Flag} from 'phosphor-react-native';
 import TrashIcon from '@/statics/icons/Chat/trash.svg';
 import {formatFullName} from '@/utils/nameUtils';
 
@@ -187,6 +187,17 @@ export default observer(function OneChat() {
         },
       },
     ]);
+  };
+
+  const handleReport = () => {
+    const target = selectedMessage;
+    setShowReactionModal(false);
+    if (target) {
+      navigation.navigate('Report', {
+        targetType: 'CHAT_MESSAGE',
+        targetId: target.messageId,
+      });
+    }
   };
 
   const closeModal = () => {
@@ -378,12 +389,24 @@ export default observer(function OneChat() {
                         style={
                           selectedMessage.isMyMessage
                             ? styles.optionItem
-                            : [styles.optionItem, styles.optionItemLast]
+                            : [styles.optionItem, {borderBottomColor: theme.border}]
                         }
                         onPress={handleCopy}>
                         <CopyIcon width={18} height={18} color={theme.text} />
                         <AppText style={[styles.optionText, {color: theme.text}]}>복사</AppText>
                       </TouchableOpacity>
+
+                      {/* 신고는 상대 메시지에만 노출 */}
+                      {!selectedMessage.isMyMessage && (
+                        <TouchableOpacity
+                          style={[styles.optionItem, styles.optionItemLast]}
+                          onPress={handleReport}>
+                          <Flag size={18} color={theme.danger} />
+                          <AppText style={[styles.optionText, {color: theme.danger}]}>
+                            신고
+                          </AppText>
+                        </TouchableOpacity>
+                      )}
 
                       {/* 수정·삭제는 본인 메시지에만 노출 */}
                       {selectedMessage.isMyMessage && (
@@ -526,7 +549,7 @@ const styles = StyleSheet.create({
   // Modal styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    backgroundColor: StaticColors.scrimStrong,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -607,7 +630,7 @@ const styles = StyleSheet.create({
   attachOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: StaticColors.scrim,
   },
   attachSheet: {
     borderTopLeftRadius: 20,

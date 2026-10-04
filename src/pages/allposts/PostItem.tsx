@@ -2,7 +2,7 @@ import React from 'react';
 import {View, TouchableOpacity, StyleSheet, Image, TextInput, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import {FeedPost} from '@/types/feedTypes';
 import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import MessageIcon from '@/statics/icons/Feed/message.svg';
@@ -80,7 +80,7 @@ const PostItem: React.FC<PostItemProps> = ({
             )}
             {hasLocation && (
               <View style={styles.locationRow}>
-                <MapPin size={12} color="rgba(255,255,255,0.85)" weight="fill" />
+                <MapPin size={12} color={StaticColors.onMediaMuted} weight="fill" />
                 <AppText style={styles.locationText}>{post.locationName}</AppText>
               </View>
             )}
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     left: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.38)',
+    backgroundColor: StaticColors.scrim,
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -160,11 +160,11 @@ const styles = StyleSheet.create({
   overlayName: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#fff',
+    color: StaticColors.onMedia,
   },
   overlayDate: {
     fontSize: 11,
-    color: 'rgba(255,255,255,0.8)',
+    color: StaticColors.onMediaMuted,
     marginTop: 1,
   },
   bottomOverlay: {
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(0,0,0,0.42)',
+    backgroundColor: StaticColors.scrim,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 4,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   postText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#fff',
+    color: StaticColors.onMedia,
     lineHeight: 20,
   },
   locationRow: {
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 12,
-    color: 'rgba(255,255,255,0.85)',
+    color: StaticColors.onMediaMuted,
   },
   interactionRow: {
     flexDirection: 'row',

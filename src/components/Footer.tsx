@@ -1,7 +1,7 @@
 import React from 'react';
 import {View, TouchableOpacity, StyleSheet, useColorScheme} from 'react-native';
 import {AppText} from '@/components/AppText';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import {useNavigation, useNavigationState} from '@react-navigation/native';
 
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.15,
     shadowRadius: 8,

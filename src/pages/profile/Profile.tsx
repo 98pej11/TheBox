@@ -11,6 +11,7 @@ import {friendsStore} from '@/stores/friendsStore';
 import {chatStore} from '@/stores/chatStore';
 import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
+import {Flag} from 'phosphor-react-native';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
 
@@ -127,6 +128,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             </TouchableOpacity>
           </>
         ) : (
+          <>
           <TouchableOpacity
             style={[
               styles.button,
@@ -153,6 +155,18 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               </AppText>
             )}
           </TouchableOpacity>
+          {userId ? (
+            <TouchableOpacity
+              style={[styles.iconButton, {backgroundColor: theme.elevated}]}
+              accessibilityRole="button"
+              accessibilityLabel="사용자 신고"
+              onPress={() =>
+                navigation.navigate('Report', {targetType: 'USER', targetId: userId})
+              }>
+              <Flag size={18} color={theme.text} />
+            </TouchableOpacity>
+          ) : null}
+          </>
         )}
       </View>
     </View>

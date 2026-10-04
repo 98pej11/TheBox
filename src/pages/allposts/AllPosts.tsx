@@ -9,12 +9,11 @@ import postStore from '@/stores/postStore';
 import {FeedPost, FeedMember} from '@/types/feedTypes';
 import {Wordmark} from '@/components/Wordmark';
 import NoticeIcon from '@/statics/icons/Feed/notice.svg';
-// import SearchIcon from '@/statics/icons/Feed/search.svg';
 import Footer from '@/components/Footer';
 import PostItem from './PostItem';
 import {useComments} from '@/hooks/useComments';
 import {useEmojiReactions} from '@/hooks/useEmojiReactions';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import {normalizeImageUrl} from '@/utils/dateUtils';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
@@ -137,11 +136,6 @@ export default observer(function AllPosts() {
       <View style={[styles.header, {backgroundColor: theme.background}]}>
         <Wordmark size="sm" />
         <View style={styles.headerIcons}>
-          {/* 검색 기능이 아직 없어 버튼을 숨겨 둔다
-          <TouchableOpacity style={styles.iconButton}>
-            <SearchIcon color={theme.text} />
-          </TouchableOpacity>
-          */}
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => navigation.navigate('Notifications')}>
@@ -352,7 +346,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 10,
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -413,14 +407,14 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: StaticColors.scrimLight,
   },
   emojiPickerContainer: {
     borderRadius: 50,
     paddingHorizontal: 14,
     paddingTop: 8,
     paddingBottom: 16,
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,

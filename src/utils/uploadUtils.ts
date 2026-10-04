@@ -5,6 +5,11 @@ import {
 } from '@/apis/postMediaPresignedUrl';
 import {postImgUpload} from '@/apis/postImgUpload';
 import {postChatFilePresignedUrl} from '@/apis/postChatFilePresignedUrl';
+import {
+  postFeedbackPresignedUrl,
+  FeedbackFileExtension,
+} from '@/apis/postFeedbackPresignedUrl';
+import {postReportPresignedUrl} from '@/apis/postReportPresignedUrl';
 import {toFileUri} from '@/utils/fileUtils';
 
 // 프로필 이미지 / 채팅 파일용 — 서버가 presigned PUT URL을 발급한다
@@ -134,5 +139,46 @@ export const uploadChatMediaToS3 = async (
   }
 
   await putToS3(fileUri, uploadUrl, contentType);
+  return mediaKey;
+};
+
+// 피드백/문의·신고 presigned-url은 jpg / png / heic만 허용
+const toFeedbackExtension = (mimeType: string): FeedbackFileExtension => {
+  if (mimeType === 'image/png') return 'png';
+  if (mimeType === 'image/heic') return 'heic';
+  return 'jpg';
+};
+
+// 업로드 후 받은 mediaKey를 POST /feedback/create의 imageKey로 전달한다
+export const uploadFeedbackImageToS3 = async (
+  fileUri: string,
+  mimeType: string,
+): Promise<string> => {
+  const {uploadUrl, fields, mediaKey} = await postFeedbackPresignedUrl(
+    toFeedbackExtension(mimeType),
+  );
+
+  if (!uploadUrl || !fields || !mediaKey) {
+    throw new Error('Pre-signed URL 요청 실패');
+  }
+
+  await postToS3(fileUri, uploadUrl, fields, fields['Content-Type'] || mimeType);
+  return mediaKey;
+};
+
+// 업로드 후 받은 mediaKey를 POST /reports/create의 imageKey로 전달한다
+export const uploadReportImageToS3 = async (
+  fileUri: string,
+  mimeType: string,
+): Promise<string> => {
+  const {uploadUrl, fields, mediaKey} = await postReportPresignedUrl(
+    toFeedbackExtension(mimeType),
+  );
+
+  if (!uploadUrl || !fields || !mediaKey) {
+    throw new Error('Pre-signed URL 요청 실패');
+  }
+
+  await postToS3(fileUri, uploadUrl, fields, fields['Content-Type'] || mimeType);
   return mediaKey;
 };
