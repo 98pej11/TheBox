@@ -27,7 +27,7 @@ const EMOJI_OPTIONS = [
   {emoji: '🥲', iconType: 6},
 ];
 
-// 하단 Footer(position:absolute)가 가리는 높이 — RecordHub/PlacesMap과 동일한 값
+// 하단 Footer(position:absolute)가 가리는 높이 — RecordHub와 동일한 값
 const FOOTER_HEIGHT = 80;
 
 const PIN_COLORS = [

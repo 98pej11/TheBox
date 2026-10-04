@@ -4,7 +4,6 @@ import {View, StyleSheet, Image, ScrollView, TouchableOpacity, ActivityIndicator
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useRoute, useNavigation} from '@react-navigation/native';
-import {accountStore} from '@/stores/accountStore';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import {getPostDetail, deleteSoftPost} from '@/apis';
@@ -68,15 +67,6 @@ export default observer(function PostDetail() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
-  const handlePick = (emoji: string) => {
-    setSelectedEmoji(emoji);
-    setIsOpen(false);
   };
 
   const handleCommentChange = (text: string) => {

@@ -1,7 +1,6 @@
 import {useState, useRef} from 'react';
 import {Alert} from 'react-native';
 import postStore from '@/stores/postStore';
-import {patchReaction} from '@/apis';
 
 export const useEmojiReactions = () => {
   const [isLoadingStats, setIsLoadingStats] = useState(false);
@@ -66,14 +65,10 @@ export const useEmojiReactions = () => {
     setEmojiButtonLayout(null);
   };
 
-  // 더 이상 사용하지 않는 함수들 (호환성을 위해 남겨둠)
-  const handleEmojiSelectorClose = closeReactionStatsModal;
-
   return {
     // States
     isLoadingStats,
     currentPostId,
-    isEmojiSelectorOpen: false, // 더 이상 사용하지 않지만 호환성을 위해 유지
     isReactionStatsOpen,
     emojiButtonLayout,
 
@@ -83,7 +78,6 @@ export const useEmojiReactions = () => {
     // Handlers
     handleEmojiButtonPress,
     handleEmojiPick,
-    handleEmojiSelectorClose,
     closeReactionStatsModal,
   };
 };

@@ -55,7 +55,7 @@ class FriendsStore {
 
   async deleteFriend(id: number) {
     try {
-      const response = await deleteFriend(id);
+      await deleteFriend(id);
       runInAction(() => {
         this.friendList = this.friendList.filter(f => f.id !== id);
         this.friendCount = this.friendList.length;

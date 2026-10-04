@@ -68,7 +68,7 @@ export const useImageCrop = () => {
         return event.nativeEvent.touches.length <= 2;
       },
       onMoveShouldSetPanResponderCapture: () => true,
-      onPanResponderGrant: (event, gestureState) => {
+      onPanResponderGrant: () => {
         setIsDragging(true);
         dragStartPosition.current = {
           x: currentPosition.current.x,

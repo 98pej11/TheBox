@@ -432,8 +432,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  selectedCircle: {
-  },
   selectionNumber: {
     fontSize: 14,
     fontWeight: '600',

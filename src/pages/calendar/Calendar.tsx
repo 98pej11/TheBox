@@ -37,21 +37,11 @@ const Calendar = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const [currentDate, setCurrentDate] = useState(new Date()); // 현재 날짜
   const [postCounts, setPostCounts] = useState<{[key: string]: number}>({});
-  const [viewMode, setViewMode] = useState<'calendar' | 'map'>('calendar');
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
   useEffect(() => {
-    // 더미 데이터 (주석 처리)
-    // const m = String(month + 1).padStart(2, '0');
-    // setPostCounts({
-    //   [`${year}-${m}-19`]: 3,
-    //   [`${year}-${m}-14`]: 1,
-    //   [`${year}-${m}-07`]: 5,
-    //   [`${year}-${m}-22`]: 2,
-    // });
-
     const fetchData = async () => {
       try {
         const response = await getCalendarMonth(year, month + 1);
@@ -195,41 +185,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  toggleRow: {
-    alignItems: 'center',
-    paddingTop: 8,
-  },
-  toggle: {
-    flexDirection: 'row',
-    borderRadius: 20,
-    padding: 3,
-  },
-  toggleButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 7,
-    borderRadius: 17,
-  },
-  toggleText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
   calendarWrapper: {
     flex: 1,
     marginTop: 30,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-  },
-  backButton: {
-    fontSize: 24,
-    fontWeight: '300',
-  },
-  globeIcon: {
-    fontSize: 22,
   },
   monthNavigation: {
     flexDirection: 'row',
@@ -238,11 +196,6 @@ const styles = StyleSheet.create({
     paddingVertical: 30,
     marginBottom: 30,
     gap: 20,
-  },
-  navArrow: {
-    fontSize: 20,
-    fontWeight: '300',
-    paddingHorizontal: 10,
   },
   monthTitle: {
     fontSize: 18,

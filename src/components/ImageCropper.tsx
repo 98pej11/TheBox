@@ -5,7 +5,7 @@ import React, {
   useImperativeHandle,
   forwardRef,
 } from 'react';
-import {View, Image, StyleSheet, Dimensions, PanResponder, Animated, useColorScheme, } from 'react-native';
+import {View, StyleSheet, Dimensions, PanResponder, Animated, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {manipulateAsync, SaveFormat} from 'expo-image-manipulator';
 import {Colors} from '@/styles/colors';

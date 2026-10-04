@@ -17,7 +17,6 @@ export default function Email() {
   const S = getStyles(colorScheme);
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
-  const [email, setEmail] = useState('');
   const [isValid, setIsValid] = useState(false);
 
   // 이메일 형식 검사 함수
@@ -28,7 +27,6 @@ export default function Email() {
 
   // 입력값이 변경될 때마다 상태 업데이트 및 유효성 검사
   const handleEmailChange = (text: string) => {
-    setEmail(text);
     setIsValid(validateEmail(text));
     accountStore.setLoginId(text); // store에도 저장
   };

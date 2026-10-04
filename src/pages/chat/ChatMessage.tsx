@@ -381,8 +381,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 20,
   },
-  otherMessageText: {
-  },
   deletedBubble: {
     backgroundColor: 'transparent',
     borderWidth: 1,

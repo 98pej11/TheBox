@@ -6,7 +6,6 @@ import {getStyles} from './Create.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {accountStore} from '@/stores/accountStore';
 import {postEmailVerification} from '@/apis';
-import {runInAction} from 'mobx';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
@@ -46,10 +45,7 @@ export default observer(function Verification() {
               postEmailVerification(
                 accountStore.userInfo.email,
                 accountStore.digitCode,
-              ).then((res: any) => {
-                runInAction(() => {
-                });
-              });
+              );
               if (from === 'email') {
                 navigation.navigate('Password');
               } else if (from === 'number') {

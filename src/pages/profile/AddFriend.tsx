@@ -139,11 +139,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 40,
   },
-  subtitle: {
-    fontSize: 18,
-    fontWeight: '500',
-    marginBottom: 30,
-  },
   buttonGroup: {
     flexDirection: 'row',
     gap: 40,
@@ -163,9 +158,6 @@ const styles = StyleSheet.create({
   linkIconContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  linkIcon: {
-    fontSize: 24,
   },
   linkLabel: {
     fontSize: 14,
@@ -188,10 +180,5 @@ const styles = StyleSheet.create({
   timerText: {
     fontSize: 18,
     fontWeight: '500',
-  },
-  refreshButton: {
-    fontSize: 18,
-    fontWeight: '500',
-    opacity: 0.6,
   },
 });
