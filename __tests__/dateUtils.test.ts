@@ -122,8 +122,8 @@ describe('normalizeImageUrl — CloudFront 이중 슬래시 (백엔드 워크어
   });
 
   it('정상 URL은 그대로 둔다', () => {
-    expect(normalizeImageUrl('http://43.203.49.193:8080/x.png')).toBe(
-      'http://43.203.49.193:8080/x.png',
+    expect(normalizeImageUrl('https://dev-api.joinonus.app/x.png')).toBe(
+      'https://dev-api.joinonus.app/x.png',
     );
   });
 });

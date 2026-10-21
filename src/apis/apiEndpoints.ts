@@ -1,3 +1,7 @@
+// 개발 서버 도메인. HTTP·SSE는 https, 채팅 WebSocket은 wss로 같은 도메인을 쓴다
+export const API_BASE_URL = 'https://dev-api.joinonus.app';
+export const WS_BASE_URL = 'wss://dev-api.joinonus.app';
+
 export const API = {
   // 사용자
   SIGN_IN: '/users/sign-in',

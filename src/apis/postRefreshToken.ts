@@ -1,8 +1,8 @@
 import axios from 'axios';
-import {API} from './apiEndpoints';
+import {API, API_BASE_URL} from './apiEndpoints';
 
 const plainAxios = axios.create({
-  baseURL: 'http://43.203.49.193:8080',
+  baseURL: API_BASE_URL,
   headers: {'Content-Type': 'application/json'},
 });
 

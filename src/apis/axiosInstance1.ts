@@ -2,6 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {accountStore} from '../stores/accountStore';
 import {postRefreshToken} from './postRefreshToken';
+import {API_BASE_URL} from './apiEndpoints';
 import {runInAction} from 'mobx';
 
 let isRefreshing = false;
@@ -22,7 +23,7 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 const axiosInstance1 = axios.create({
-  baseURL: 'http://43.203.49.193:8080',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
