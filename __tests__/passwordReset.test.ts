@@ -1,7 +1,7 @@
 /**
  * 비밀번호 찾기(로그아웃 상태) API 계약 회귀 테스트
  *
- * 실제 서버(43.203.49.193:8080) 응답을 기준으로 잠가 둔다.
+ * 실제 서버 응답을 기준으로 잠가 둔다.
  * - POST /users/password-reset/email  → {"data": null} (계정 유무와 무관하게 200)
  * - POST /users/verifications/email/verify
  * - PATCH /users/password-reset       → 서버는 email이 아니라 loginId를 요구한다

@@ -1,6 +1,6 @@
 import {makeAutoObservable, runInAction} from 'mobx';
+import {WS_BASE_URL} from '@/apis/apiEndpoints';
 
-const WS_BASE_URL = 'ws://43.203.49.193:8080';
 const MAX_RECONNECT_ATTEMPTS = 5;
 const RECONNECT_INTERVAL_MS = 3000;
 

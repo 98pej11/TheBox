@@ -14,7 +14,8 @@ import {Colors} from '@/styles/colors';
 const CONSEQUENCES = [
   '프로필과 계정 정보가 비활성화됩니다.',
   '작성한 게시물과 반응, 친구 관계가 정리됩니다.',
-  '탈퇴한 계정은 복구할 수 없습니다.',
+  '탈퇴 후 30일 동안 계정이 보관되며, 이 기간 안에 다시 로그인하면 복구됩니다.',
+  '30일이 지나면 계정이 완전히 삭제되어 복구할 수 없습니다.',
 ];
 
 const DeleteAccount = () => {
@@ -61,7 +62,7 @@ const DeleteAccount = () => {
     }
     Alert.alert(
       '정말 탈퇴하시겠어요?',
-      '이 작업은 되돌릴 수 없습니다. 계정과 데이터가 삭제됩니다.',
+      '30일 안에 다시 로그인하면 복구할 수 있고, 30일이 지나면 계정과 데이터가 완전히 삭제됩니다.',
       [
         {text: '취소', style: 'cancel'},
         {text: '탈퇴하기', style: 'destructive', onPress: performDelete},

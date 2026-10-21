@@ -47,11 +47,6 @@
 		<true/>
 		<key>NSExceptionDomains</key>
 		<dict>
-			<key>43.203.49.193</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
 			<key>ec2-16-184-17-55.ap-northeast-2.compute.amazonaws.com</key>
 			<dict>
 				<key>NSExceptionAllowsInsecureHTTPLoads</key>

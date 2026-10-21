@@ -1,6 +1,7 @@
 import {SSENotification} from '../types/notificationTypes';
 import {accountStore} from '../stores/accountStore';
 import {postRefreshToken} from '@/apis';
+import {API_BASE_URL} from '@/apis/apiEndpoints';
 import {runInAction} from 'mobx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // @ts-ignore
@@ -8,7 +9,7 @@ import {EventSourcePolyfill} from 'event-source-polyfill';
 
 /**
  * SSE 연결 관리 서비스
- * - GET /notifications/stream (포트 8080)
+ * - GET /notifications/stream
  * - Authorization 헤더 필수
  *
  * event-source-polyfill은 실패 종류에 따라 다른 이벤트를 넘긴다.
@@ -19,7 +20,6 @@ import {EventSourcePolyfill} from 'event-source-polyfill';
  * 두 경우를 구분하지 않으면 polyfill과 재연결이 겹쳐 연결이 중첩된다.
  */
 
-const SSE_BASE_URL = 'http://43.203.49.193:8080';
 const SSE_ENDPOINT = '/notifications/stream';
 
 export type SSEEventHandler = (event: SSENotification) => void;
@@ -63,7 +63,7 @@ export class NotificationSSEService {
 
     this.isConnecting = true;
 
-    const url = `${SSE_BASE_URL}${SSE_ENDPOINT}`;
+    const url = `${API_BASE_URL}${SSE_ENDPOINT}`;
 
     // @ts-ignore
     this.eventSource = new EventSourcePolyfill(url, {

@@ -1,7 +1,7 @@
 # API Specification — TheBox
 
 > **Source of truth:** Python/Django implementation  
-> **Base URL:** `http://43.203.49.193:8080` (production)  
+> **Base URL:** `https://dev-api.joinonus.app` (개발 서버)  
 > **Auth:** `Authorization: Bearer {JWT}` on all endpoints unless noted  
 > **Response envelope:** `{"data": ...}` on success, `{"error": "message"}` on failure  
 > **예외 — 401:** 인증 실패는 DRF 기본 핸들러가 처리해 `{"detail": "..."}` 형식으로 온다 (`{"error"}` 아님)  
