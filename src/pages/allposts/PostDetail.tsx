@@ -12,6 +12,7 @@ import {MapPin, Flag} from 'phosphor-react-native';
 import {accountStore} from '@/stores/accountStore';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
+import {sendPostDM} from '@/hooks/useComments';
 
 const {width} = Dimensions.get('window');
 
@@ -50,6 +51,7 @@ export default observer(function PostDetail() {
 
   // 댓글 관련 상태
   const [commentText, setCommentText] = useState('');
+  const [sendingComment, setSendingComment] = useState(false);
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
@@ -74,10 +76,25 @@ export default observer(function PostDetail() {
     setCommentText(text);
   };
 
-  const handleSendComment = () => {
-    if (commentText.trim()) {
-      // 댓글 전송 로직 구현
+  // 댓글 대신 작성자에게 1:1 DM으로 보낸다 (useComments와 같은 흐름)
+  const handleSendComment = async () => {
+    const text = commentText.trim();
+    if (!text || !post || sendingComment) {
+      return;
+    }
+    if (post.userId === accountStore.userId) {
+      Alert.alert('알림', '내 게시물에는 메시지를 보낼 수 없어요.');
+      return;
+    }
+    setSendingComment(true);
+    try {
+      await sendPostDM(post.userId, post.id, text);
       setCommentText('');
+      Alert.alert('전송 완료', '메시지를 보냈어요. 대화는 메시지 탭에서 이어갈 수 있어요.');
+    } catch {
+      Alert.alert('오류', '메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setSendingComment(false);
     }
   };
 
