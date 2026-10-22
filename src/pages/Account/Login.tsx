@@ -22,11 +22,11 @@ export default observer(function Login() {
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const handleIdChange = (value: string) => {
-    accountStore.loginId = value;
+    accountStore.setLoginId(value);
   };
 
   const handlePasswordChange = (value: string) => {
-    accountStore.password = value;
+    accountStore.setPassword(value);
   };
 
   const handleLogin = async () => {
@@ -38,6 +38,12 @@ export default observer(function Login() {
     try {
       await accountStore.setLogin();
       navigation.navigate('MyFeed');
+      if (accountStore.accountRestored) {
+        Alert.alert(
+          '계정이 복구되었어요',
+          '탈퇴 후 30일 안에 다시 로그인해서 계정이 그대로 복구되었습니다.',
+        );
+      }
     } catch (error) {
       Alert.alert(
         '로그인 실패',
@@ -79,6 +85,9 @@ export default observer(function Login() {
             secureTextEntry={true}
             value={accountStore.password}
             onChangeText={handlePasswordChange}
+            // 키보드 return 키로 바로 로그인한다
+            returnKeyType="go"
+            onSubmitEditing={handleLogin}
           />
         </View>
 
