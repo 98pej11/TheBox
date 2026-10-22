@@ -2,6 +2,7 @@
 import {useState, useCallback} from 'react';
 import {Alert} from 'react-native';
 import * as Location from 'expo-location';
+import {KAKAO_REST_API_KEY} from '@/apis/apiEndpoints';
 
 interface LocationData {
   locationName: string;
@@ -54,7 +55,6 @@ export const useLocation = () => {
     longitude: number,
   ): Promise<LocationData[]> => {
     try {
-      const KAKAO_REST_API_KEY = 'YOUR_KAKAO_REST_API_KEY'; // 실제 카카오 API 키
       const radius = 5000; // 5km
 
       const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=PK6&x=${longitude}&y=${latitude}&radius=${radius}`;
