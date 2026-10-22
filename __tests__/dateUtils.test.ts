@@ -138,3 +138,28 @@ describe('깨진 입력은 빈 문자열로 떨어진다 (화면이 죽지 않�
     expect(formatPostDateTime('garbage')).toEqual({date: '', time: ''});
   });
 });
+
+describe('게시물 시각 — 실기기(Hermes) 환경', () => {
+  // Hermes는 toLocaleString('en-US', {timeZone}) 결과("10/22/2026, 8:00:00 PM")를 new Date()로 못 읽는다.
+  // dayjs timezone 플러그인(.tz)은 이 경로를 타서 오프셋이 깨지고 UTC 시각이 찍혔다 (KST에서 9시간 이전).
+  const realToLocaleString = Date.prototype.toLocaleString;
+  beforeAll(() => {
+    // eslint-disable-next-line no-extend-native
+    Date.prototype.toLocaleString = function () {
+      return 'unparseable';
+    };
+  });
+  afterAll(() => {
+    // eslint-disable-next-line no-extend-native
+    Date.prototype.toLocaleString = realToLocaleString;
+  });
+
+  it.each([
+    ['UTC Z', '2026-10-22T11:00:00Z'],
+    ['UTC +00:00', '2026-10-22T11:00:00+00:00'],
+    ['KST +09:00 (생성 응답)', '2026-10-22T20:00:00+09:00'],
+    ['오프셋 없는 UTC (캘린더 API)', '2026-10-22T11:00:00'],
+  ])('%s → 한국 시각 20:00', (_l, input) => {
+    expect(formatPostDateTime(input)).toEqual({date: '2026. 10. 22.', time: '20:00'});
+  });
+});
