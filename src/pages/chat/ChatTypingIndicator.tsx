@@ -54,7 +54,7 @@ export const ChatTypingIndicator: React.FC = observer(() => {
       animation.start();
       return () => animation.stop();
     }
-  }, [chatStore.isOtherUserTyping]);
+  }, [chatStore.isOtherUserTyping, dotAnim1, dotAnim2, dotAnim3]);
 
   if (!chatStore.isOtherUserTyping) {
     return null;

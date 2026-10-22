@@ -53,7 +53,7 @@ const s3Call = () => mockFetch.mock.calls[mockFetch.mock.calls.length - 1];
 beforeEach(() => {
   jest.clearAllMocks();
   // 기본: 파일 읽기(fetch→blob) 성공, 업로드 성공
-  mockFetch.mockImplementation(async (url: string) => ({
+  mockFetch.mockImplementation(async (_url: string) => ({
     status: 204,
     blob: async () => ({size: 1}),
     text: async () => '',

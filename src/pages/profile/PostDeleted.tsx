@@ -12,7 +12,7 @@ const {width} = Dimensions.get('window');
 const PostDeleted = () => {
   const [deletedPosts, setDeletedPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing] = useState(false);
   const [nextUrl, setNextUrl] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSelectionMode, setIsSelectionMode] = useState(false);
