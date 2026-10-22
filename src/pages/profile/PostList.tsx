@@ -1,9 +1,9 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useCallback, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
 import {View, ActivityIndicator, TouchableOpacity, StyleSheet, FlatList, Image, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {getPost, getFriendPost} from '@/apis';
 import MyPostIcon from '@/statics/icons/my_post.svg';
 import MentionPostIcon from '@/statics/icons/mention_post.svg';
@@ -35,30 +35,56 @@ export default observer(function PostList({type, userId}: PostListProps) {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
-  useEffect(() => {
-    if (!accountStore.isInitialized || !accountStore.accessToken) return;
+  // 이미 목록이 있으면 다시 불러올 때 스피너로 덮지 않는다 (화면 복귀마다 깜빡이지 않도록)
+  const loadedKeyRef = useRef<string | null>(null);
 
-    const fetchPosts = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        if (type === 'my') {
-          const response = await getPost(activeTab);
-          setPosts(response.results || []);
-        } else if (type === 'friend' && userId) {
-          const response = await getFriendPost(userId);
-          setPosts(response.results || []);
+  // 게시물 상세에서 삭제하고 돌아오거나 휴지통에서 복원·새로 올린 뒤에도 반영되도록
+  // 화면에 들어올 때마다 다시 불러온다
+  useFocusEffect(
+    useCallback(() => {
+      if (!accountStore.isInitialized || !accountStore.accessToken) return;
+
+      const key = `${type}:${activeTab}:${userId ?? ''}`;
+      let cancelled = false;
+
+      const fetchPosts = async () => {
+        if (loadedKeyRef.current !== key) {
+          setIsLoading(true);
         }
-      } catch (err: any) {
-        setError('데이터를 불러오는 중 오류가 발생했습니다.');
-        setPosts([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+        setError(null);
+        try {
+          let results: Post[] = [];
+          if (type === 'my') {
+            const response = await getPost(activeTab);
+            results = response.results || [];
+          } else if (type === 'friend' && userId) {
+            const response = await getFriendPost(userId);
+            results = response.results || [];
+          }
+          if (!cancelled) {
+            setPosts(results);
+            loadedKeyRef.current = key;
+          }
+        } catch (err: any) {
+          if (!cancelled) {
+            setError('데이터를 불러오는 중 오류가 발생했습니다.');
+            setPosts([]);
+          }
+        } finally {
+          if (!cancelled) {
+            setIsLoading(false);
+          }
+        }
+      };
 
-    fetchPosts();
-  }, [type, activeTab, userId, accountStore.isInitialized]);
+      fetchPosts();
+      return () => {
+        cancelled = true;
+      };
+      // isInitialized는 observable이라 린트는 불필요하다고 하지만, 초기화가 끝난 뒤 다시 불러오는 조건이다
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [type, activeTab, userId, accountStore.isInitialized]),
+  );
 
   const handleTabPress = (tab: string) => {
     setActiveTab(tab);
