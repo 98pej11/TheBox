@@ -5,7 +5,7 @@ import {observer} from 'mobx-react-lite';
 import * as Location from 'expo-location';
 import {getModalData, LocationOption} from '@/statics/data/modalData';
 
-const KAKAO_REST_API_KEY = '686ea208c99b8ed71e45178b4f6b9df3';
+import {KAKAO_REST_API_KEY} from '@/apis/apiEndpoints';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors, StaticColors} from '@/styles/colors';
 

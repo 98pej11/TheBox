@@ -48,7 +48,7 @@ export default observer(function AllPosts() {
   const emojiReactions = useEmojiReactions();
 
   const feed = postStore.feed;
-  const members = feed?.members ?? [];
+  const members = useMemo(() => feed?.members ?? [], [feed]);
 
   // 호출 시점 기준 24시간 롤링 — 창이 밀리므로 화면에 들어올 때마다 재조회
   useFocusEffect(
@@ -106,7 +106,9 @@ export default observer(function AllPosts() {
           profileImageUrl={item.member.profileImageUrl}
           commentText={comments.commentTexts[item.post.id] || ''}
           onCommentChange={text => comments.handleCommentChange(item.post.id, text)}
-          onSendComment={() => comments.handleSendComment(item.post.id)}
+          onSendComment={() =>
+            comments.handleSendComment(item.post.id, item.member.userId)
+          }
           onEmojiButtonPress={() =>
             emojiReactions.handleEmojiButtonPress(item.post.id)
           }

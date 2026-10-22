@@ -2,6 +2,10 @@
 export const API_BASE_URL = 'https://dev-api.joinonus.app';
 export const WS_BASE_URL = 'wss://dev-api.joinonus.app';
 
+// 카카오 로컬(장소 검색) REST 키 — 저장소에 두지 않고 .env의 EXPO_PUBLIC_KAKAO_REST_API_KEY로 주입한다.
+// 앱 번들에는 포함되므로 카카오 콘솔에서 허용 범위를 제한해 둔다.
+export const KAKAO_REST_API_KEY = process.env.EXPO_PUBLIC_KAKAO_REST_API_KEY ?? '';
+
 export const API = {
   // 사용자
   SIGN_IN: '/users/sign-in',

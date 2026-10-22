@@ -24,10 +24,10 @@ npm run e2e:smoke                      # smoke-feed.yaml 실행
 npm run e2e -- .maestro/원하는파일.yaml   # 특정 플로우 실행
 ```
 
-로그인 플로우는 계정을 환경변수로 주입합니다.
+로그인 플로우는 계정을 `-e`로 주입합니다. 셸 환경변수(`TEST_EMAIL=... npm run e2e`)는 Maestro 플로우에 전달되지 않아 입력칸에 `undefined`가 들어갑니다.
 
 ```bash
-TEST_EMAIL="..." TEST_PASSWORD="..." npm run e2e -- .maestro/login-to-feed.yaml
+npm run e2e -- -e TEST_EMAIL="..." -e TEST_PASSWORD="..." .maestro/login-to-feed.yaml
 ```
 
 ## 플로우 목록
@@ -36,7 +36,7 @@ TEST_EMAIL="..." TEST_PASSWORD="..." npm run e2e -- .maestro/login-to-feed.yaml
 | --- | --- | --- |
 | `smoke-feed.yaml` | 피드 화면 렌더링 확인 (Footer "마이" 탭) | 로그인된 상태 필요 |
 | `smoke-home.yaml` | 로그아웃 상태에서 Home 화면 노출 확인 | 미검증 |
-| `login-to-feed.yaml` | Home → 로그인 → 피드 진입 전체 플로우 | 미검증 |
+| `login-to-feed.yaml` | Home → 로그인 → 피드 진입 전체 플로우 | 검증됨 (2026-10-22, iPhone 16 Pro 시뮬레이터) |
 
 ## 참고
 

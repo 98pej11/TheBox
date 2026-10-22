@@ -31,7 +31,7 @@ export const SSENotificationToast: React.FC<SSENotificationToastProps> =
           useNativeDriver: true,
         }).start();
       }
-    }, [sseNotificationToastStore.visible]);
+    }, [sseNotificationToastStore.visible, translateY]);
 
     const current = sseNotificationToastStore.currentNotification;
     if (!current) return null;

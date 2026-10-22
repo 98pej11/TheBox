@@ -30,7 +30,7 @@ export const InAppNotification: React.FC<InAppNotificationProps> = observer(
           useNativeDriver: true,
         }).start();
       }
-    }, [chatToastStore.visible]);
+    }, [chatToastStore.visible, translateY]);
 
     const current = chatToastStore.currentNotification;
     if (!current) return null;

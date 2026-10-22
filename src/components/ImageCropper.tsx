@@ -29,16 +29,6 @@ export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
-  if (!photo) {
-    return (
-      <View style={styles.cropContainer}>
-        <View style={[styles.imageContainer, {backgroundColor: theme.background}]}>
-          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>이미지가 없습니다.</AppText>
-        </View>
-      </View>
-    );
-  }
-
   // Animated Values - 완전히 안정적으로 관리
   const animatedValues = useRef({
     scale: new Animated.Value(1),
@@ -342,6 +332,17 @@ export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
   }, [photo, getContainerDimensions]);
 
   useImperativeHandle(ref, () => ({getCroppedImageAsync}), [getCroppedImageAsync]);
+
+  // 훅은 모두 위에서 부른 뒤에 분기한다 (조기 return이 훅 순서를 바꾸면 크래시)
+  if (!photo) {
+    return (
+      <View style={styles.cropContainer}>
+        <View style={[styles.imageContainer, {backgroundColor: theme.background}]}>
+          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>이미지가 없습니다.</AppText>
+        </View>
+      </View>
+    );
+  }
 
   const containerStyle = getContainerDimensions();
 

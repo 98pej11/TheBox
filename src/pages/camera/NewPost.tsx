@@ -53,14 +53,6 @@ export default function NewPost() {
     setLocationData,
   } = useModal();
 
-  if (!mediaPath) {
-    return (
-      <View style={[styles.container, {backgroundColor: theme.background}]}>
-        <AppText style={[styles.errorText, {color: theme.text}]}>미디어 파일이 없습니다.</AppText>
-      </View>
-    );
-  }
-
   useEffect(() => {
     friendsStore.fetchFriendList();
 
@@ -77,6 +69,15 @@ export default function NewPost() {
       );
     }
   }, [isVideo, mediaPath]);
+
+  // 훅을 모두 부른 뒤에 분기한다 (조기 return이 훅 순서를 바꾸면 크래시)
+  if (!mediaPath) {
+    return (
+      <View style={[styles.container, {backgroundColor: theme.background}]}>
+        <AppText style={[styles.errorText, {color: theme.text}]}>미디어 파일이 없습니다.</AppText>
+      </View>
+    );
+  }
 
   const handleConfirm = async () => {
     try {

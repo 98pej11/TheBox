@@ -71,6 +71,38 @@ jest.mock('@/stores/postNotificationStore', () => ({
   },
 }));
 
+const mockAppStateListeners: ((s: string) => void)[] = [];
+jest.mock('react-native', () => ({
+  Platform: {OS: 'ios'},
+  AppState: {
+    addEventListener: (_e: string, cb: (s: string) => void) => {
+      mockAppStateListeners.push(cb);
+      return {
+        remove: () => {
+          mockAppStateListeners.splice(mockAppStateListeners.indexOf(cb), 1);
+        },
+      };
+    },
+  },
+}));
+
+const mockNotifications = {
+  getPermissionsAsync: jest.fn(async () => ({status: 'granted'})),
+  requestPermissionsAsync: jest.fn(async () => ({status: 'granted'})),
+  getDevicePushTokenAsync: jest.fn(async () => ({type: 'ios', data: 'apns-token'})),
+};
+jest.mock('expo-notifications', () => ({
+  getPermissionsAsync: () => mockNotifications.getPermissionsAsync(),
+  requestPermissionsAsync: () => mockNotifications.requestPermissionsAsync(),
+  getDevicePushTokenAsync: () => mockNotifications.getDevicePushTokenAsync(),
+}));
+const mockDevice = {isDevice: true};
+jest.mock('expo-device', () => ({
+  get isDevice() {
+    return mockDevice.isDevice;
+  },
+}));
+
 import {AccountStore} from '../src/stores/accountStore';
 
 const ME = {id: 7, imageUrl: '', firstName: '은정', lastName: '박'};
@@ -86,6 +118,8 @@ const fresh = async () => {
 beforeEach(() => {
   jest.clearAllMocks();
   Object.keys(store).forEach(k => delete store[k]);
+  // 다른 테스트의 스토어가 남긴 재시도 구독이 섞이지 않도록 비운다
+  mockAppStateListeners.length = 0;
   mockApis.getMyInfo.mockResolvedValue(ME);
 });
 
@@ -201,11 +235,14 @@ describe('앱 시작 시 저장소 복원', () => {
   });
 });
 
-describe('자동로그인 실패 = 저장소 정리', () => {
-  it('내 정보 조회가 실패하면 저장된 토큰을 지운다', async () => {
+describe('자동로그인 실패', () => {
+  it.each([
+    ['403 (정지 등)', 403],
+    ['404 (탈퇴 등)', 404],
+  ])('서버가 %s로 거절하면 저장된 토큰을 지운다', async (_l, status) => {
     store.accessToken = 'AT';
     store.userId = '7';
-    mockApis.getMyInfo.mockRejectedValue(new Error('401'));
+    mockApis.getMyInfo.mockRejectedValue({response: {status}});
 
     const s = await fresh();
 
@@ -214,7 +251,39 @@ describe('자동로그인 실패 = 저장소 정리', () => {
     expect(store.accessToken).toBeUndefined();
   });
 
-  it('내 정보가 비어 있어도 정리한다', async () => {
+  it.each([
+    ['응답 없음 (서버 꺼짐·네트워크)', {message: 'Network Error'}],
+    ['5xx', {response: {status: 502}}],
+  ])('%s이면 로그인 상태를 유지한다 (02:00~09:00 서버 정지에 로그아웃되지 않도록)', async (_l, error) => {
+    store.accessToken = 'AT';
+    store.userId = '7';
+    mockApis.getMyInfo.mockRejectedValue(error);
+
+    const s = await fresh();
+
+    expect(s.isLoggedIn).toBe(true);
+    expect(store.accessToken).toBe('AT');
+    expect(mockNotificationStore.connectSSE).not.toHaveBeenCalled();
+  });
+
+  it('서버가 돌아온 뒤 앱이 다시 활성화되면 자동로그인을 다시 시도한다', async () => {
+    store.accessToken = 'AT';
+    store.userId = '7';
+    mockApis.getMyInfo.mockRejectedValueOnce({message: 'Network Error'});
+    await fresh();
+
+    expect(mockAppStateListeners).toHaveLength(1);
+    [...mockAppStateListeners].forEach(cb => cb('active'));
+    for (let i = 0; i < 4; i++) {
+      await new Promise<void>(resolve => setImmediate(() => resolve()));
+    }
+
+    expect(mockApis.getMyInfo).toHaveBeenCalledTimes(2);
+    expect(mockNotificationStore.connectSSE).toHaveBeenCalled();
+    expect(mockAppStateListeners).toHaveLength(0);
+  });
+
+  it('내 정보가 비어 있으면 정리한다', async () => {
     store.accessToken = 'AT';
     store.userId = '7';
     mockApis.getMyInfo.mockResolvedValue({id: 0} as any);
@@ -222,6 +291,63 @@ describe('자동로그인 실패 = 저장소 정리', () => {
     const s = await fresh();
 
     expect(s.isLoggedIn).toBe(false);
+  });
+});
+
+describe('탈퇴 계정 복구', () => {
+  it.each([
+    [true, true],
+    [false, false],
+    [undefined, false],
+  ])('로그인 응답 accountRestored=%s → %s', async (restored, expected) => {
+    mockApis.postLogin.mockResolvedValue({accessToken: 'AT', accountRestored: restored});
+    const s = await fresh();
+
+    await s.setLogin();
+
+    expect(s.accountRestored).toBe(expected);
+  });
+});
+
+describe('푸시 디바이스 토큰 등록', () => {
+  it('APNs 기기 토큰을 서버에 등록하고 저장해 둔다', async () => {
+    mockApis.postLogin.mockResolvedValue({accessToken: 'AT', refreshToken: 'RT'});
+    const s = await fresh();
+
+    await s.setLogin();
+
+    expect(mockApis.postDeviceToken).toHaveBeenCalledWith('apns-token');
+    expect(store.fcmToken).toBe('apns-token');
+  });
+
+  it('알림 권한을 거절하면 등록하지 않는다', async () => {
+    mockNotifications.getPermissionsAsync.mockResolvedValueOnce({status: 'undetermined'});
+    mockNotifications.requestPermissionsAsync.mockResolvedValueOnce({status: 'denied'});
+    mockApis.postLogin.mockResolvedValue({accessToken: 'AT'});
+    const s = await fresh();
+
+    await s.setLogin();
+
+    expect(mockApis.postDeviceToken).not.toHaveBeenCalled();
+  });
+
+  it('시뮬레이터에서는 등록하지 않는다 (APNs 토큰이 없다)', async () => {
+    mockDevice.isDevice = false;
+    mockApis.postLogin.mockResolvedValue({accessToken: 'AT'});
+    const s = await fresh();
+
+    await s.setLogin();
+
+    expect(mockApis.postDeviceToken).not.toHaveBeenCalled();
+    mockDevice.isDevice = true;
+  });
+
+  it('토큰 발급이 실패해도 로그인은 성공한다 (푸시 entitlement 없음 등)', async () => {
+    mockNotifications.getDevicePushTokenAsync.mockRejectedValueOnce(new Error('no aps-environment'));
+    mockApis.postLogin.mockResolvedValue({accessToken: 'AT'});
+    const s = await fresh();
+
+    await expect(s.setLogin()).resolves.toBe(true);
   });
 });
 
