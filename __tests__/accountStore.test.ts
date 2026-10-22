@@ -309,12 +309,19 @@ describe('탈퇴 계정 복구', () => {
   });
 });
 
+const flush = async () => {
+  for (let i = 0; i < 4; i++) {
+    await new Promise<void>(resolve => setImmediate(() => resolve()));
+  }
+};
+
 describe('푸시 디바이스 토큰 등록', () => {
   it('APNs 기기 토큰을 서버에 등록하고 저장해 둔다', async () => {
     mockApis.postLogin.mockResolvedValue({accessToken: 'AT', refreshToken: 'RT'});
     const s = await fresh();
 
     await s.setLogin();
+    await flush();
 
     expect(mockApis.postDeviceToken).toHaveBeenCalledWith('apns-token');
     expect(store.fcmToken).toBe('apns-token');
@@ -327,6 +334,7 @@ describe('푸시 디바이스 토큰 등록', () => {
     const s = await fresh();
 
     await s.setLogin();
+    await flush();
 
     expect(mockApis.postDeviceToken).not.toHaveBeenCalled();
   });
@@ -337,6 +345,7 @@ describe('푸시 디바이스 토큰 등록', () => {
     const s = await fresh();
 
     await s.setLogin();
+    await flush();
 
     expect(mockApis.postDeviceToken).not.toHaveBeenCalled();
     mockDevice.isDevice = true;
@@ -344,6 +353,14 @@ describe('푸시 디바이스 토큰 등록', () => {
 
   it('토큰 발급이 실패해도 로그인은 성공한다 (푸시 entitlement 없음 등)', async () => {
     mockNotifications.getDevicePushTokenAsync.mockRejectedValueOnce(new Error('no aps-environment'));
+    mockApis.postLogin.mockResolvedValue({accessToken: 'AT'});
+    const s = await fresh();
+
+    await expect(s.setLogin()).resolves.toBe(true);
+  });
+
+  it('APNs가 응답하지 않아도 로그인은 바로 끝난다 (실기기에서 로그인 화면이 멈추던 문제)', async () => {
+    mockNotifications.getDevicePushTokenAsync.mockReturnValueOnce(new Promise(() => {}));
     mockApis.postLogin.mockResolvedValue({accessToken: 'AT'});
     const s = await fresh();
 
