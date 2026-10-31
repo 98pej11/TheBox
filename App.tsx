@@ -25,6 +25,7 @@ import {
   View,
   ActivityIndicator,
   useColorScheme,
+  LogBox,
 } from 'react-native';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {getTheme} from '@/styles/colors';
@@ -70,6 +71,11 @@ import Support from '@/pages/settings/Support';
 import Report from '@/pages/report/Report';
 import {InAppNotification} from '@/components/InAppNotification';
 import {SSENotificationToast} from '@/components/SSENotificationToast';
+
+// 알림 스트림(SSE)이 끊기면 event-source-polyfill이 재연결을 예약하면서 오류를 직접 console.error로 찍는다.
+// 재연결은 라이브러리와 postNotificationStore가 처리하므로 개발 빌드의 빨간 LogBox만 숨긴다.
+// (axios 네트워크 오류는 "Network Error"라 이 패턴에 걸리지 않는다)
+LogBox.ignoreLogs(['NetworkError', /No activity within \d+ milliseconds/]);
 
 const Stack = createStackNavigator<RootStackParamList>();
 const navigationRef = React.createRef<NavigationContainerRef<RootStackParamList>>();
