@@ -10,6 +10,9 @@ jobs:
   check:
     name: Lint · Type Check · Test
     runs-on: ubuntu-latest
+    env:
+      # dateUtils 테스트가 한국 시각 기준 변환 결과를 검증하므로 러너 시간대를 고정
+      TZ: Asia/Seoul
     steps:
       - name: Checkout
         uses: actions/checkout@v4
