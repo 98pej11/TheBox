@@ -1,6 +1,7 @@
-import {View, TextInput, Alert, useColorScheme} from 'react-native';
+import {View, StyleSheet, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
+import {CheckCircle, CircleIcon} from 'phosphor-react-native';
 
 import {getStyles} from './Create.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
@@ -11,6 +12,7 @@ import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
+import {PasswordInput} from '@/components/PasswordInput';
 
 export default observer(function Password() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -20,31 +22,66 @@ export default observer(function Password() {
   const [check, setCheck] = useState('');
   const [isError, setIsError] = useState(false);
 
-  const isValid = accountStore.password === check;
+  const password = accountStore.password;
+  // 흔한 비밀번호·이름 유사 여부 등은 서버만 판단할 수 있어, 앱은 아래 조건까지만 확인한다
+  const emailLocal = (accountStore.userInfo.email.split('@')[0] || '').toLowerCase();
+  const rules = [
+    {
+      label: '12자 이상',
+      ok: password.length >= 12,
+    },
+    {
+      label: '숫자로만 이루어지지 않음',
+      ok: password.length > 0 && !/^\d+$/.test(password),
+    },
+    {
+      label: '이메일(로그인 아이디)을 포함하지 않음',
+      ok:
+        password.length > 0 &&
+        (emailLocal.length === 0 ||
+          !password.toLowerCase().includes(emailLocal)),
+    },
+  ];
+  const allRulesOk = rules.every(rule => rule.ok);
+  const isMatch = password === check;
+  const isValid = allRulesOk && isMatch && check.length > 0;
 
   useEffect(() => {
-    setIsError(!isValid && check.length > 0);
-  }, [accountStore.password, check]);
+    setIsError(!isMatch && check.length > 0);
+  }, [isMatch, check]);
 
   return (
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
           <AppText variant="title">choose a password</AppText>
-          <TextInput
-            style={[S.inputField, isError && {borderColor: theme.danger}]}
+          <PasswordInput
+            containerStyle={[S.inputField, isError && {borderColor: theme.danger}]}
             placeholder="password"
             placeholderTextColor={theme.placeholder}
-            secureTextEntry={true}
-            keyboardType="default"
+            value={password}
             onChangeText={text => accountStore.setPassword(text)}
           />
-          <TextInput
-            style={[S.inputField, isError && {borderColor: theme.danger}]}
+          <View style={styles.ruleBox}>
+            {rules.map(rule => (
+              <View key={rule.label} style={styles.ruleRow}>
+                {rule.ok ? (
+                  <CheckCircle size={16} weight="fill" color={theme.brand} />
+                ) : (
+                  <CircleIcon size={16} color={theme.textSecondary} />
+                )}
+                <AppText
+                  variant="body"
+                  style={{color: rule.ok ? theme.text : theme.textSecondary}}>
+                  {rule.label}
+                </AppText>
+              </View>
+            ))}
+          </View>
+          <PasswordInput
+            containerStyle={[S.inputField, isError && {borderColor: theme.danger}]}
             placeholder="password check"
             placeholderTextColor={theme.placeholder}
-            secureTextEntry={true}
-            keyboardType="default"
             value={check}
             onChangeText={text => setCheck(text)}
           />
@@ -58,17 +95,24 @@ export default observer(function Password() {
           <Button
             variant={isValid ? 'primary' : 'secondary'}
             disabled={!isValid}
-            onPress={() => {
-              if (accountStore.password.length < 8) {
-                Alert.alert('your password must be of least 8 characters');
-                return;
-              }
-              navigation.navigate('Name');
-            }}>
+            onPress={() => navigation.navigate('Name')}>
             Continue
           </Button>
         </View>
       </View>
     </KeyboardAvoidingWrapper>
   );
+});
+
+const styles = StyleSheet.create({
+  ruleBox: {
+    alignSelf: 'stretch',
+    gap: 6,
+    paddingHorizontal: 15,
+  },
+  ruleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
 });
