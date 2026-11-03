@@ -8,6 +8,9 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 
 type CameraScreenRouteProp = RouteProp<RootStackParamList, 'CameraScreen'>;
+
+// 서버가 5초 초과 영상 업로드를 400으로 거부함
+const MAX_VIDEO_DURATION = 5;
 import CameraSwitchIcon from '@/statics/icons/Camera/camera_switch.svg';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 import CameraUploadIcon from '@/statics/icons/Camera/camera_upload.svg';
@@ -182,10 +185,16 @@ export default function CameraScreen() {
       setRecordingTime(0);
 
       recordingTimerRef.current = setInterval(() => {
-        setRecordingTime(prev => prev + 1);
+        setRecordingTime(prev => Math.min(prev + 1, MAX_VIDEO_DURATION));
       }, 1000);
 
-      const video = await camera.current.recordAsync();
+      const video = await camera.current.recordAsync({
+        maxDuration: MAX_VIDEO_DURATION,
+      });
+      setIsRecording(false);
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+      }
       if (video) {
         setCapturedVideo(video.uri);
         setTimeout(() => {
@@ -269,9 +278,7 @@ export default function CameraScreen() {
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs
-      .toString()
-      .padStart(2, '0')}`;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   if (!permission?.granted) {
@@ -394,7 +401,7 @@ export default function CameraScreen() {
           ]}>
           <View style={styles.recordingDot} />
           <AppText style={styles.recordingText}>
-            REC {formatTime(recordingTime)}
+            REC {formatTime(recordingTime)} / {formatTime(MAX_VIDEO_DURATION)}
           </AppText>
         </View>
       )}
