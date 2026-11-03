@@ -50,6 +50,15 @@ target 'ProjectTests' do
       # :ccache_enabled => true
     )
 
+    # Xcode 27은 너무 낮은 배포 타겟의 pod를 빌드하지 못하므로 앱과 같은 15.1로 올린다
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.1
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+        end
+      end
+    end
+
     # Workaround: Apple Clang 21 (Xcode 26.4+) enforces stricter consteval
     # rules that break fmt's FMT_USE_CONSTEVAL detection (fmtlib/fmt#4740).
     # Remove once react-native bumps its bundled fmt past 12.1.0.
