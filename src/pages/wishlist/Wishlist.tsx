@@ -452,6 +452,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 14,
     fontSize: 14,
+    // 기본 폰트에 한글 글리프가 빠져 □로 보이는 기기가 있어 앱 한글 폰트를 명시한다
+    fontFamily: 'NotoSansKR_400Regular',
   },
   locationButton: {
     height: 44,
