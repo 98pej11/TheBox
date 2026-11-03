@@ -1,5 +1,5 @@
-import React from 'react';
-import {View, TouchableOpacity, StyleSheet, Image, TextInput, useColorScheme, } from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {View, TouchableOpacity, StyleSheet, Image, TextInput, Animated, Keyboard, Dimensions, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import {Colors, StaticColors} from '@/styles/colors';
@@ -47,8 +47,49 @@ const PostItem: React.FC<PostItemProps> = ({
   const hasLocation = Boolean(post.locationName);
   const {date} = formatPostDateTime(post.createdAt);
 
+  // 입력창이 키보드에 가려지지 않게, 이 카드의 입력창에 포커스된 동안
+  // 카드 전체를 겹치는 만큼 위로 밀어 올린다. 페이징 FlatList 전체를
+  // KeyboardAvoidingView로 감싸면 pageHeight가 변해 페이지가 어긋나서
+  // 포커스된 카드만 움직인다.
+  const shift = useRef(new Animated.Value(0)).current;
+  const isFocused = useRef(false);
+  const cardRef = useRef<View>(null);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardWillShow', e => {
+      if (!isFocused.current) {
+        return;
+      }
+      cardRef.current?.measureInWindow((_x, y) => {
+        const keyboardTop =
+          Dimensions.get('window').height - e.endCoordinates.height;
+        const overlap = y + pageHeight - keyboardTop;
+        if (overlap > 0) {
+          Animated.timing(shift, {
+            toValue: -(overlap + 8),
+            duration: e.duration || 250,
+            useNativeDriver: true,
+          }).start();
+        }
+      });
+    });
+    const hideSub = Keyboard.addListener('keyboardWillHide', e => {
+      Animated.timing(shift, {
+        toValue: 0,
+        duration: e?.duration || 250,
+        useNativeDriver: true,
+      }).start();
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [shift, pageHeight]);
+
   return (
-    <View style={{height: pageHeight}}>
+    <Animated.View
+      ref={cardRef}
+      style={{height: pageHeight, transform: [{translateY: shift}]}}>
       {/* 이미지 영역 */}
       <View style={[styles.imageArea, {height: imageHeight}]}>
         {post.contentUrl ? (
@@ -122,13 +163,19 @@ const PostItem: React.FC<PostItemProps> = ({
             onChangeText={onCommentChange}
             returnKeyType="send"
             onSubmitEditing={onSendComment}
+            onFocus={() => {
+              isFocused.current = true;
+            }}
+            onBlur={() => {
+              isFocused.current = false;
+            }}
           />
           <TouchableOpacity onPress={onSendComment} style={styles.sendButton}>
             <SendIcon width={18} height={18} color={theme.text} />
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 };
 
