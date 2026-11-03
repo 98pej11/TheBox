@@ -20,7 +20,7 @@
           "backgroundColor": "#101119"
         }
       },
-      "bundleIdentifier": "com.thebox.app",
+      "bundleIdentifier": "com.eunjung.thebox",
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to take photos and scan QR codes.",
         "NSPhotoLibraryUsageDescription": "This app accesses your photos to upload images.",
@@ -37,7 +37,7 @@
           "backgroundColor": "#101119"
         }
       },
-      "package": "com.thebox.app",
+      "package": "com.eunjung.thebox",
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
