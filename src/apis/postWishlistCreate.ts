@@ -13,8 +13,6 @@ interface CreateWishlistRequest {
 export const postWishlistCreate = async (
   request: CreateWishlistRequest,
 ): Promise<WishlistItem> => {
-  const response = await axiosInstance1.post(API.CREATE_WISHLIST, {
-    data: request,
-  });
+  const response = await axiosInstance1.post(API.CREATE_WISHLIST, request);
   return response.data.data;
 };

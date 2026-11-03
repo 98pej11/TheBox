@@ -7,7 +7,7 @@ export const postWishlistComplete = async (
   postId: number,
 ): Promise<WishlistItem> => {
   const response = await axiosInstance1.post(API.COMPLETE_WISHLIST(itemId), {
-    data: {postId},
+    postId,
   });
   return response.data.data;
 };
