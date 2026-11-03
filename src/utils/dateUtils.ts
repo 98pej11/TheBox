@@ -11,7 +11,10 @@ const toLocal = (utcString: string) => {
   if (!parsed.isValid()) {
     throw new Error(`Invalid date string: ${utcString}`);
   }
-  return parsed.tz(userTz);
+  // .tz(userTz)는 쓰지 않는다 — dayjs timezone 플러그인은 toLocaleString 결과를 new Date()로 다시 읽는데
+  // Hermes(실기기)는 그 형식을 못 읽어 오프셋이 깨지고 UTC 시각이 그대로 찍힌다(KST에서 9시간 이전).
+  // userTz가 곧 기기 시간대이므로 JS Date 오프셋을 쓰는 .local()로 같은 결과를 얻는다.
+  return parsed.local();
 };
 
 // "HH:mm" — 채팅 메시지 시간

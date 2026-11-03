@@ -153,7 +153,8 @@ export class AccountStore {
         // SSE는 알림 로드 실패와 관계없이 연결 시도
         postNotificationStore.connectSSE();
 
-        await this.registerDeviceToken();
+        // 푸시 등록은 권한 팝업·APNs 응답을 기다리므로 로그인을 막지 않게 기다리지 않는다
+        this.registerDeviceToken();
 
         return true;
       }
@@ -202,7 +203,8 @@ export class AccountStore {
         // SSE는 알림 로드 실패와 관계없이 연결 시도
         postNotificationStore.connectSSE();
 
-        await this.registerDeviceToken();
+        // 푸시 등록은 권한 팝업·APNs 응답을 기다리므로 로그인을 막지 않게 기다리지 않는다
+        this.registerDeviceToken();
 
         return true;
       } else {
