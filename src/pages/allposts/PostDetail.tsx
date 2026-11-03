@@ -10,6 +10,9 @@ import {getPostDetail, deleteSoftPost} from '@/apis';
 import TrashIcon from '@/statics/icons/trash.svg';
 import {MapPin, Flag} from 'phosphor-react-native';
 import {accountStore} from '@/stores/accountStore';
+import {friendsStore} from '@/stores/friendsStore';
+import {Avatar} from '@/components/Avatar';
+import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {sendPostDM} from '@/hooks/useComments';
@@ -32,6 +35,9 @@ interface Post {
   text: string;
   tagIds: number[];
   categories: string[];
+  // 서버가 게시물 상세 응답에 작성자 정보를 추가하면 바로 사용한다 (백엔드 확인 중)
+  firstName?: string;
+  profileImageUrl?: string;
 }
 
 interface RouteParams {
@@ -151,6 +157,22 @@ export default observer(function PostDetail() {
 
   const {date, time} = formatPostDateTime(post.content.createdAt);
 
+  // 서버 상세 응답에 작성자 정보가 없어, 내 정보·친구 목록에서 찾는다 (서버가 주면 그 값을 우선)
+  const isMine = post.userId === accountStore.userId;
+  const friend = friendsStore.getFriend(post.userId);
+  const authorName =
+    post.firstName ||
+    (isMine
+      ? accountStore.myInfo?.firstName || accountStore.userInfo.firstName
+      : friend?.firstName) ||
+    '';
+  const authorImage =
+    post.profileImageUrl ||
+    (isMine
+      ? accountStore.myInfo?.imageUrl || accountStore.userProfile.profileImageUrl
+      : friend?.imageUrl) ||
+    '';
+
   const isVideoContent = (contentUrl: string): boolean => {
     const mimeType = getMimeTypeFromPath(contentUrl);
     return mimeType.startsWith('video/');
@@ -158,18 +180,28 @@ export default observer(function PostDetail() {
 
   return (
     <SafeAreaView style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
-      <View style={[styles.container, {backgroundColor: theme.background}]}>
-        <ScrollView style={[styles.container, {backgroundColor: theme.background}]}>
+      <KeyboardAvoidingWrapper>
+        <View style={[styles.container, {backgroundColor: theme.background}]}>
+        <ScrollView
+          style={[styles.container, {backgroundColor: theme.background}]}
+          // 키보드가 떠 있어도 전송 버튼 등 다른 곳을 바로 누를 수 있게 한다
+          keyboardShouldPersistTaps="handled">
           <View style={[styles.postContainer, {backgroundColor: theme.background}]}>
             <View style={styles.postHeader}>
               <View style={styles.userInfo}>
-                <View style={[styles.avatar, {backgroundColor: theme.inputBackground}]}>
-                  <AppText style={[styles.avatarText, {color: theme.text}]}>
-                    {post.userId.toString().charAt(0)}
-                  </AppText>
-                </View>
+                {authorImage ? (
+                  <Avatar uri={authorImage} size={40} style={styles.avatarSpacing} />
+                ) : (
+                  <View style={[styles.avatar, {backgroundColor: theme.inputBackground}]}>
+                    <AppText style={[styles.avatarText, {color: theme.text}]}>
+                      {authorName ? authorName.charAt(0) : '?'}
+                    </AppText>
+                  </View>
+                )}
                 <View style={styles.userDetails}>
-                  <AppText style={[styles.username, {color: theme.text}]}>{post.userId}</AppText>
+                  <AppText style={[styles.username, {color: theme.text}]}>
+                    {authorName || '알 수 없는 사용자'}
+                  </AppText>
                   <AppText style={[styles.postMeta, {color: theme.textSecondary}]}>
                     {date} {'>'} {time} {'>'} {post.categories.join(', ')}
                   </AppText>
@@ -246,7 +278,8 @@ export default observer(function PostDetail() {
             </View>
           </View>
         </ScrollView>
-      </View>
+        </View>
+      </KeyboardAvoidingWrapper>
     </SafeAreaView>
   );
 });
@@ -292,6 +325,9 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  avatarSpacing: {
+    marginRight: 12,
   },
   userDetails: {
     // flex: 1,
