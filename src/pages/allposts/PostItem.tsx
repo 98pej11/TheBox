@@ -1,25 +1,25 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Image,
-  Dimensions,
-  TextInput,
-  useColorScheme,
-} from 'react-native';
-import {Colors} from '@/styles/colors';
-import {Post} from '@/types/postTypes';
-import {getMimeTypeFromPath} from '@/utils/fileUtils';
+import {View, TouchableOpacity, StyleSheet, Image, TextInput, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
+import {observer} from 'mobx-react-lite';
+import {Colors, StaticColors} from '@/styles/colors';
+import {FeedPost} from '@/types/feedTypes';
+import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import MessageIcon from '@/statics/icons/Feed/message.svg';
 import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
 import SendIcon from '@/statics/icons/Feed/send.svg';
+import {MapPin} from 'phosphor-react-native';
+import {Avatar} from '@/components/Avatar';
 
-const {width} = Dimensions.get('window');
+const INTERACTION_HEIGHT = 64;
+// 사진을 화면 끝까지 붙이지 않고 양옆에 여백을 준다 (카드처럼 보이게)
+const CARD_MARGIN = 12;
 
 interface PostItemProps {
-  item: Post;
+  post: FeedPost;
+  pageHeight: number;
+  userName: string;
+  profileImageUrl?: string | null;
   commentText: string;
   onCommentChange: (text: string) => void;
   onSendComment: () => void;
@@ -29,7 +29,10 @@ interface PostItemProps {
 }
 
 const PostItem: React.FC<PostItemProps> = ({
-  item,
+  post,
+  pageHeight,
+  userName,
+  profileImageUrl,
   commentText,
   onCommentChange,
   onSendComment,
@@ -39,72 +42,77 @@ const PostItem: React.FC<PostItemProps> = ({
 }) => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-
-  const isVideoContent = (contentUrl: string): boolean => {
-    const mimeType = getMimeTypeFromPath(contentUrl);
-    return mimeType.startsWith('video/');
-  };
+  const imageHeight = pageHeight - INTERACTION_HEIGHT;
+  const hasText = Boolean(post.text);
+  const hasLocation = Boolean(post.locationName);
+  const {date} = formatPostDateTime(post.createdAt);
 
   return (
-    <View style={[styles.postContainer, {backgroundColor: theme.background}]}>
-      <View style={styles.postHeader}>
-        <View style={styles.userInfo}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {item.userId.toString().charAt(0)}
-            </Text>
-          </View>
-          <View style={styles.userDetails}>
-            <Text style={[styles.username, {color: theme.text}]}>{item.userId}</Text>
-            <Text style={[styles.postMeta, {color: theme.textSecondary}]}>
-              {item.content.date} {'>'} {item.content.time} {'>'}{' '}
-              {item.categories.join(', ')}
-            </Text>
+    <View style={{height: pageHeight}}>
+      {/* 이미지 영역 */}
+      <View style={[styles.imageArea, {height: imageHeight}]}>
+        {post.contentUrl ? (
+          <Image
+            source={{uri: normalizeImageUrl(post.contentUrl)}}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={[styles.image, {backgroundColor: theme.inputBackground}]} />
+        )}
+
+        {/* 사용자 정보 오버레이 — 좌상단 */}
+        <View style={styles.userOverlay}>
+          <Avatar uri={profileImageUrl ? normalizeImageUrl(profileImageUrl) : null} size={28} />
+          <View>
+            <AppText style={styles.overlayName}>{userName}</AppText>
+            <AppText style={styles.overlayDate}>{date}</AppText>
           </View>
         </View>
+
+        {/* 텍스트 + 위치 오버레이 — 하단 */}
+        {(hasText || hasLocation) && (
+          <View style={styles.bottomOverlay}>
+            {hasText && (
+              <AppText style={styles.postText} numberOfLines={2}>
+                {post.text}
+              </AppText>
+            )}
+            {hasLocation && (
+              <View style={styles.locationRow}>
+                <MapPin size={12} color={StaticColors.onMediaMuted} weight="fill" />
+                <AppText style={styles.locationText}>{post.locationName}</AppText>
+              </View>
+            )}
+          </View>
+        )}
       </View>
 
-      {item.text && <Text style={[styles.postText, {color: theme.text}]}>{item.text}</Text>}
-
-      {item.content.contentUrl && (
-        <View style={styles.contentContainer}>
-          {!isVideoContent(item.content.contentUrl) ? (
-            <>
-              <Image
-                source={{
-                  uri: item.content.contentUrl,
-                }}
-                style={styles.contentImage}
-                resizeMode="cover"
-              />
-            </>
-          ) : (
-            <View style={styles.videoPlaceholder}>
-              <Text style={styles.videoText}>Video Content</Text>
-            </View>
-          )}
-        </View>
-      )}
-
-      {item.location.locationName && (
-        <Text style={[styles.location, {color: theme.textSecondary}]}>📍 {item.location.locationName}</Text>
-      )}
-
-      <View style={[styles.interactionContainer, {borderTopColor: theme.border}]}>
+      {/* 인터랙션 바 */}
+      <View
+        style={[
+          styles.interactionRow,
+          {
+            height: INTERACTION_HEIGHT,
+            backgroundColor: theme.background,
+            borderTopColor: theme.border,
+          },
+        ]}>
         <TouchableOpacity
           ref={emojiButtonRef}
           onPress={onEmojiButtonPress}
-          delayLongPress={200}>
-          <View style={styles.messageIconContainer}>
-            {item.hasReactions ? (
-              <MessageFilledIcon width={22} height={22} color={theme.text} />
-            ) : (
-              <MessageIcon width={22} height={22} color={theme.text} />
-            )}
-          </View>
+          style={styles.emojiButton}>
+          {post.hasReactions ? (
+            <MessageFilledIcon width={22} height={22} color={theme.text} />
+          ) : (
+            <MessageIcon width={22} height={22} color={theme.text} />
+          )}
         </TouchableOpacity>
-
-        <View style={[styles.inputContainer, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}]}>
+        <View
+          style={[
+            styles.inputContainer,
+            {backgroundColor: theme.elevated},
+          ]}>
           <TextInput
             ref={inputRef}
             style={[styles.textInput, {color: theme.text}]}
@@ -112,13 +120,11 @@ const PostItem: React.FC<PostItemProps> = ({
             placeholderTextColor={theme.textSecondary}
             value={commentText}
             onChangeText={onCommentChange}
-            multiline
-            maxLength={500}
             returnKeyType="send"
             onSubmitEditing={onSendComment}
           />
-          <TouchableOpacity style={styles.sendButton} onPress={onSendComment}>
-            <SendIcon width={20} height={20} color={theme.text} />
+          <TouchableOpacity onPress={onSendComment} style={styles.sendButton}>
+            <SendIcon width={18} height={18} color={theme.text} />
           </TouchableOpacity>
         </View>
       </View>
@@ -127,116 +133,92 @@ const PostItem: React.FC<PostItemProps> = ({
 };
 
 const styles = StyleSheet.create({
-  postContainer: {
-    backgroundColor: '#fff',
-    paddingVertical: 20,
-    paddingHorizontal: 16,
-  },
-  postHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  userInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  avatar: {
-    width: 40,
-    height: 40,
+  imageArea: {
+    position: 'relative',
+    marginHorizontal: CARD_MARGIN,
     borderRadius: 20,
-    backgroundColor: '#E1E1E1',
-    justifyContent: 'center',
+    // 라운드 밖으로 삐져나오는 이미지·오버레이를 잘라낸다
+    overflow: 'hidden',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  userOverlay: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    flexDirection: 'row',
     alignItems: 'center',
-    marginRight: 12,
+    backgroundColor: StaticColors.scrim,
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    gap: 8,
+    zIndex: 2,
   },
-  avatarText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#666',
+  overlayName: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: StaticColors.onMedia,
   },
-  userDetails: {
-    flex: 1,
+  overlayDate: {
+    fontSize: 11,
+    color: StaticColors.onMediaMuted,
+    marginTop: 1,
   },
-  username: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#000',
-  },
-  postMeta: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 2,
+  bottomOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: StaticColors.scrim,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 4,
   },
   postText: {
     fontSize: 14,
-    color: '#000',
-    marginBottom: 12,
+    fontWeight: '500',
+    color: StaticColors.onMedia,
     lineHeight: 20,
   },
-  contentContainer: {
-    marginBottom: 12,
-  },
-  contentImage: {
-    width: width - 32,
-    height: ((width - 32) * 4) / 3,
-    borderRadius: 8,
-  },
-  videoPlaceholder: {
-    width: width - 32,
-    height: ((width - 32) * 4) / 3,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  videoText: {
-    fontSize: 16,
-    color: '#666',
-  },
-  location: {
-    fontSize: 12,
-    color: '#666',
-    marginBottom: 12,
-  },
-  interactionContainer: {
+  locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    gap: 4,
+  },
+  locationText: {
+    fontSize: 12,
+    color: StaticColors.onMediaMuted,
+  },
+  interactionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 10,
+  },
+  emojiButton: {
+    padding: 4,
   },
   inputContainer: {
-    flexDirection: 'row',
     flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
     borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    minHeight: 40,
-    borderWidth: 1,
-    borderColor: 'transparent',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    gap: 8,
   },
   textInput: {
     flex: 1,
-    color: '#000',
     fontSize: 14,
     paddingVertical: 0,
-    maxHeight: 100,
   },
   sendButton: {
-    marginLeft: 8,
-    padding: 4,
-  },
-  messageIconContainer: {
-    paddingLeft: 4,
-    marginRight: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    minWidth: 28,
-    minHeight: 28,
+    padding: 2,
   },
 });
 
-export default PostItem;
+export default observer(PostItem);

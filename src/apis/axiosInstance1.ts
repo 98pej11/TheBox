@@ -2,6 +2,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {accountStore} from '../stores/accountStore';
 import {postRefreshToken} from './postRefreshToken';
+import {API_BASE_URL} from './apiEndpoints';
 import {runInAction} from 'mobx';
 
 let isRefreshing = false;
@@ -22,7 +23,7 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 const axiosInstance1 = axios.create({
-  baseURL: 'http://43.203.49.193:8080',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -52,6 +53,9 @@ const skipRefreshUrls = [
   '/api/auth/verify-code',
   '/users/sign-in',
   '/users/refresh',
+  // 로그아웃 상태에서 호출하는 비밀번호 찾기/이메일 인증 API
+  '/users/password-reset',
+  '/users/verifications/email',
 ];
 
 axiosInstance1.interceptors.response.use(

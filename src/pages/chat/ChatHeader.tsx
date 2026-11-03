@@ -1,55 +1,74 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
+import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {ChatRoomResponse} from '@/types/chat';
+import {Colors} from '@/styles/colors';
+import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 interface ChatHeaderProps {
   chatRoom: ChatRoomResponse | null;
   onBackPress: () => void;
+  onPokePress?: () => void;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
   chatRoom,
   onBackPress,
+  onPokePress,
 }) => {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
+
   return (
-    <View style={styles.header}>
+    <View
+      style={[
+        styles.header,
+        {backgroundColor: theme.background, borderBottomColor: theme.border},
+      ]}>
       <TouchableOpacity style={styles.backButton} onPress={onBackPress}>
-        <Text style={styles.backIcon}>‹</Text>
+        <AppText style={[styles.backIcon, {color: theme.text}]}>‹</AppText>
       </TouchableOpacity>
 
       <View style={styles.headerCenter}>
-        {chatRoom?.userSummary.profileImageUrl ? (
-          <Image
-            source={{uri: chatRoom.userSummary.profileImageUrl}}
-            style={styles.headerProfileImage}
-          />
-        ) : (
-          <View style={styles.defaultHeaderProfile}>
-            <Text style={styles.headerProfileInitial}>
-              {chatRoom?.userSummary.firstName?.charAt(0).toUpperCase() || 'U'}
-            </Text>
-          </View>
-        )}
+        <Avatar
+          uri={chatRoom?.userSummary.profileImageUrl}
+          size={32}
+          style={styles.headerProfileImage}
+        />
         <View>
-          <Text style={styles.headerTitle}>
+          <AppText style={[styles.headerTitle, {color: theme.text}]}>
             {chatRoom
-              ? `${chatRoom.userSummary.lastName} ${chatRoom.userSummary.firstName}`
+              ? formatFullName(chatRoom.userSummary)
               : '채팅'}
-          </Text>
+          </AppText>
         </View>
       </View>
+
+      {onPokePress && (
+        <TouchableOpacity
+          style={styles.pokeButton}
+          activeOpacity={0.6}
+          onPress={onPokePress}>
+          <MaterialCommunityIcons
+            name="hand-pointing-right"
+            size={24}
+            color={theme.text}
+          />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
 
+// 색상은 theme에서 런타임으로 주입한다 — 여기엔 레이아웃만 둔다
 const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    backgroundColor: '#fff',
   },
   backButton: {
     padding: 8,
@@ -57,7 +76,6 @@ const styles = StyleSheet.create({
   backIcon: {
     fontSize: 32,
     fontWeight: '300',
-    color: '#000',
   },
   headerCenter: {
     flex: 1,
@@ -71,23 +89,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     marginRight: 10,
   },
-  defaultHeaderProfile: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#E0E0E0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  headerProfileInitial: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#666',
-  },
   headerTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#000',
+  },
+  pokeButton: {
+    padding: 8,
   },
 });

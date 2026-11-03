@@ -1,3 +1,9 @@
+// expo-camera가 주는 uri(photo.uri / video.uri)는 이미 file://로 시작한다.
+// 여기에 file://를 또 붙이면 file://file:///... 이 되어 로드가 실패하므로
+// 경로를 URI로 쓸 때는 항상 이 함수를 거친다.
+export const toFileUri = (path: string): string =>
+  path.startsWith('file://') ? path : `file://${path}`;
+
 export const getMimeTypeFromPath = (filePath: string): string => {
   const extension = filePath.split('.').pop()?.toLowerCase();
   switch (extension) {

@@ -1,6 +1,5 @@
 import React from 'react';
-import {View, TouchableOpacity, Text, StyleSheet, useColorScheme} from 'react-native';
-import {friendsStore} from '@/stores/friendsStore';
+import {View, TouchableOpacity, StyleSheet, useColorScheme} from 'react-native';
 import {Colors} from '@/styles/colors';
 import CategoryIcon from '@/statics/icons/NewPost/category.svg';
 import TagIcon from '@/statics/icons/NewPost/tag.svg';
@@ -24,22 +23,6 @@ export const SelectionButtons: React.FC<SelectionButtonsProps> = ({
 }) => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-
-  // 선택된 친구 ID들을 이름으로 변환
-  const getSelectedFriendNames = (friendIds: number[]): string => {
-    if (!friendIds || friendIds.length === 0) {
-      return 'Mention';
-    }
-
-    const friendNames = friendIds
-      .map(id => {
-        const friend = friendsStore.friendList?.find(f => f.id === id);
-        return friend ? friend.lastName + friend.firstName : `ID:${id}`;
-      })
-      .filter(name => name !== null);
-
-    return friendNames.length > 0 ? friendNames.join(', ') : 'Mention';
-  };
 
   // 카테고리 선택 여부 확인
   const isCategorySelected = selectedItems.category.length > 0;

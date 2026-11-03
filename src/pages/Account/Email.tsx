@@ -1,4 +1,4 @@
-import {TouchableOpacity, View, Text, TextInput, useColorScheme} from 'react-native';
+import {View, TextInput, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
@@ -8,6 +8,8 @@ import {accountStore} from '@/stores/accountStore';
 import {useState} from 'react';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {AppText} from '@/components/AppText';
 
 export default function Email() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -15,7 +17,6 @@ export default function Email() {
   const S = getStyles(colorScheme);
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
-  const [email, setEmail] = useState('');
   const [isValid, setIsValid] = useState(false);
 
   // 이메일 형식 검사 함수
@@ -26,7 +27,6 @@ export default function Email() {
 
   // 입력값이 변경될 때마다 상태 업데이트 및 유효성 검사
   const handleEmailChange = (text: string) => {
-    setEmail(text);
     setIsValid(validateEmail(text));
     accountStore.setLoginId(text); // store에도 저장
   };
@@ -35,7 +35,7 @@ export default function Email() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <Text style={S.textA}>what's your email</Text>
+          <AppText variant="title">what's your email</AppText>
           <TextInput
             style={S.inputField}
             placeholder="Email"
@@ -46,18 +46,21 @@ export default function Email() {
           />
         </View>
         <View style={S.buttonBox}>
-          <Text style={S.textB}>Terms of service and policy</Text>
-          <TouchableOpacity
-            style={isValid ? S.buttonA : S.buttonB}
+          <AppText
+            variant="body"
+            color="secondary"
+            style={{textDecorationLine: 'underline'}}>
+            Terms of service and policy
+          </AppText>
+          <Button
+            variant={isValid ? 'primary' : 'secondary'}
             disabled={!isValid}
             onPress={() => {
               accountStore.sendEmailCode();
               navigation.navigate('Verification', {from: 'email'});
             }}>
-            <Text style={isValid ? S.buttonTextA : S.buttonTextB}>
-              Continue
-            </Text>
-          </TouchableOpacity>
+            Continue
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingWrapper>

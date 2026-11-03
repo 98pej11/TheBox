@@ -1,25 +1,17 @@
 import React, {useEffect, useRef} from 'react';
 import {formatRelativeTimeEn} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-  Image,
-  useColorScheme,
-  Animated,
-  Alert,
-} from 'react-native';
+import {View, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image, useColorScheme, Animated, Alert, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 import {friendsStore} from '@/stores/friendsStore';
-import {Notification, PostReactionPayload} from '@/types/notificationTypes';
-import {Colors} from '@/styles/colors';
+import {chatStore} from '@/stores/chatStore';
+import {getChatRooms} from '@/apis';
+import {Notification, PostReactionPayload, PokePayload, InquiryRepliedPayload} from '@/types/notificationTypes';
+import {Colors, StaticColors} from '@/styles/colors';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import TrashIcon from '@/statics/icons/Chat/trash.svg';
@@ -82,9 +74,9 @@ export default observer(function Notifications() {
   ) => {
     return (
       <TouchableOpacity
-        style={styles.deleteAction}
+        style={[styles.deleteAction, {backgroundColor: theme.danger}]}
         onPress={() => handleDelete(item)}>
-        <TrashIcon width={24} height={24} color="#fff" />
+        <TrashIcon width={24} height={24} color={theme.onDanger} />
       </TouchableOpacity>
     );
   };
@@ -100,6 +92,20 @@ export default observer(function Notifications() {
         if (friendId) {
           navigation.navigate('FriendFeed', {id: friendId});
         }
+      } else if (item.eventType === 'INQUIRY_REPLIED') {
+        // 답장 전문이 payload에 들어 있어 이동할 화면 없이 바로 보여준다
+        const payload = item.payload as InquiryRepliedPayload;
+        Alert.alert('문의 답변', payload.replyText);
+      } else if (item.eventType === 'POKE') {
+        const payload = item.payload as PokePayload;
+        const chatRooms = await getChatRooms();
+        const targetRoom = chatRooms.find(
+          room => room.chatRoomId === payload.chatRoomId,
+        );
+        if (targetRoom) {
+          chatStore.setSelectedChatRoom(targetRoom);
+          navigation.navigate('ChatRoom', {});
+        }
       } else {
         const payload = item.payload as PostReactionPayload;
         navigation.navigate('PostDetail', {postId: payload.postId});
@@ -111,6 +117,11 @@ export default observer(function Notifications() {
 
   const renderNotification = ({item}: {item: Notification}) => {
     const isFriendAccept = item.eventType === 'FRIEND_ACCEPT';
+    const isPoke = item.eventType === 'POKE';
+    const isInquiryReply = item.eventType === 'INQUIRY_REPLIED';
+    const replyText = isInquiryReply
+      ? (item.payload as InquiryRepliedPayload).replyText
+      : undefined;
     const reactionPayload = item.payload as PostReactionPayload;
     const firstEmoji = reactionPayload.topReactionEmojis?.[0] ?? reactionPayload.reactionEmojis?.[0];
     const emoji = EMOJI_MAP[firstEmoji] || '❤️';
@@ -149,27 +160,40 @@ export default observer(function Notifications() {
             {profileImage ? (
               <Image source={{uri: profileImage}} style={styles.avatar} />
             ) : (
-              <View style={[styles.avatar, styles.avatarPlaceholder]} />
+              <View
+                style={[
+                  styles.avatar,
+                  styles.avatarPlaceholder,
+                  {backgroundColor: theme.inputBackground},
+                ]}
+              />
             )}
-            <View style={styles.emojiBadge}>
-              <Text style={styles.emojiBadgeText}>
-                {isFriendAccept ? '👋' : emoji}
-              </Text>
+            <View style={[styles.emojiBadge, {backgroundColor: theme.cardBackground}]}>
+              <AppText style={styles.emojiBadgeText}>
+                {isFriendAccept ? '👋' : isPoke ? '👉' : isInquiryReply ? '💬' : emoji}
+              </AppText>
             </View>
           </View>
 
           {/* 중앙: 텍스트 */}
           <View style={styles.textContainer}>
-            <Text style={[styles.message, {color: theme.text}]}>
+            <AppText style={[styles.message, {color: theme.text}]}>
               {item.message}
-            </Text>
-            <Text style={[styles.timeText, {color: theme.textSecondary}]}>
+            </AppText>
+            {replyText ? (
+              <AppText
+                style={[styles.replyText, {color: theme.textSecondary}]}
+                numberOfLines={2}>
+                {replyText}
+              </AppText>
+            ) : null}
+            <AppText style={[styles.timeText, {color: theme.textSecondary}]}>
               {formatTime(item.latestAt)}
-            </Text>
+            </AppText>
           </View>
 
           {/* 읽지 않은 알림 표시 */}
-          {!item.isRead && <View style={styles.unreadDot} />}
+          {!item.isRead && <View style={[styles.unreadDot, {backgroundColor: theme.accent}]} />}
         </TouchableOpacity>
       </Swipeable>
     );
@@ -187,20 +211,20 @@ export default observer(function Notifications() {
     <GestureHandlerRootView style={[styles.container, {backgroundColor: theme.background}]}>
       {postNotificationStore.error ? (
         <View style={styles.errorContainer}>
-          <Text style={[styles.errorText, {color: theme.textSecondary}]}>
+          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>
             {postNotificationStore.error}
-          </Text>
+          </AppText>
           <TouchableOpacity
-            style={styles.retryButton}
+            style={[styles.retryButton, {backgroundColor: theme.buttonPrimary}]}
             onPress={() => postNotificationStore.fetchNotifications()}>
-            <Text style={styles.retryText}>Retry</Text>
+            <AppText style={[styles.retryText, {color: theme.onBrand}]}>Retry</AppText>
           </TouchableOpacity>
         </View>
       ) : postNotificationStore.notifications.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Text style={[styles.emptyText, {color: theme.textSecondary}]}>
+          <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
             No notifications yet
-          </Text>
+          </AppText>
         </View>
       ) : (
         <FlatList
@@ -233,11 +257,9 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingHorizontal: 30,
     paddingVertical: 10,
-    backgroundColor: '#000',
     borderRadius: 8,
   },
   retryText: {
-    color: '#fff',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -267,8 +289,11 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
   },
-  avatarPlaceholder: {
-    backgroundColor: '#e0e0e0',
+  avatarPlaceholder: {},
+  replyText: {
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 2,
   },
   emojiBadge: {
     position: 'absolute',
@@ -277,10 +302,9 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#fff',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOffset: {width: 0, height: 1},
     shadowOpacity: 0.2,
     shadowRadius: 2,
@@ -305,11 +329,9 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#0095f6',
     marginLeft: 8,
   },
   deleteAction: {
-    backgroundColor: '#FF3B30',
     justifyContent: 'center',
     alignItems: 'center',
     width: 80,

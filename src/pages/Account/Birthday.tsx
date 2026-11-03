@@ -1,4 +1,4 @@
-import {TouchableOpacity, View, Text, Alert, useColorScheme} from 'react-native';
+import {View, Alert, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {Picker} from '@react-native-picker/picker';
@@ -10,6 +10,8 @@ import {accountStore} from '@/stores/accountStore';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {AppText} from '@/components/AppText';
 
 export default observer(function Birthday() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -28,7 +30,7 @@ export default observer(function Birthday() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <Text style={S.textA}>what's your birthday</Text>
+          <AppText variant="title">what's your birthday</AppText>
           <View style={S.pickerBox}>
             <Picker
               selectedValue={selectedYear}
@@ -43,7 +45,7 @@ export default observer(function Birthday() {
                 />
               ))}
             </Picker>
-            <Text style={S.separator}>/</Text>
+            <AppText variant="title" style={{marginHorizontal: 10}}>/</AppText>
             <Picker
               selectedValue={selectedMonth}
               onValueChange={itemValue => setSelectedMonth(itemValue)}
@@ -57,7 +59,7 @@ export default observer(function Birthday() {
                 />
               ))}
             </Picker>
-            <Text style={S.separator}>/</Text>
+            <AppText variant="title" style={{marginHorizontal: 10}}>/</AppText>
             <Picker
               selectedValue={selectedDay}
               onValueChange={itemValue => setSelectedDay(itemValue)}
@@ -74,8 +76,8 @@ export default observer(function Birthday() {
           </View>
         </View>
         <View style={S.buttonBox}>
-          <TouchableOpacity
-            style={S.buttonA}
+          <Button
+            variant="primary"
             onPress={() => {
               accountStore.setSignUp();
               Alert.alert('Registration successful.');
@@ -84,8 +86,8 @@ export default observer(function Birthday() {
                 routes: [{name: 'Home'}],
               });
             }}>
-            <Text style={S.buttonTextA}>Continue</Text>
-          </TouchableOpacity>
+            Continue
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingWrapper>

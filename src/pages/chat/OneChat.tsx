@@ -1,25 +1,15 @@
 import React, {useEffect, useRef, useState, useCallback} from 'react';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  FlatList,
-  SafeAreaView,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  StyleSheet,
-  Keyboard,
-  Modal,
-  Dimensions,
-} from 'react-native';
+import {View, TouchableOpacity, TouchableWithoutFeedback, FlatList, SafeAreaView, KeyboardAvoidingView, Platform, ActivityIndicator, StyleSheet, Keyboard, Modal, Dimensions, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import * as Clipboard from 'expo-clipboard';
+import * as ImagePicker from 'expo-image-picker';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Message} from '@/types/chat';
+import {Colors, StaticColors} from '@/styles/colors';
+import {getMimeTypeFromPath} from '@/utils/fileUtils';
 
 import {useChatRoom} from '@/hooks/useChatRoom';
 import {ChatHeader} from '@/pages/chat/ChatHeader';
@@ -30,22 +20,31 @@ import {chatStore} from '@/stores/chatStore';
 import {websocketStore} from '@/stores/websocketStore';
 import CopyIcon from '@/statics/icons/Chat/copy.svg';
 import ReplyIcon from '@/statics/icons/Chat/reply.svg';
+import {PencilSimple, Flag} from 'phosphor-react-native';
+import TrashIcon from '@/statics/icons/Chat/trash.svg';
+import {formatFullName} from '@/utils/nameUtils';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 const EMOJI_OPTIONS = ['❤️', '😊', '🥳', '😮', '😍', '🥲'];
 
 export default observer(function OneChat() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const flatListRef = useRef<FlatList>(null);
 
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
   const [showReactionModal, setShowReactionModal] = useState(false);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
 
   const {
     messageText,
     loading,
     error,
+    setMessageText,
     handleSendMessage,
+    handleSendMedia,
+    handleSendPoke,
     handleMessageTextChange,
     initializeChatRoom,
   } = useChatRoom();
@@ -90,6 +89,43 @@ export default observer(function OneChat() {
     };
   }, []);
 
+  const handleAttachPress = () => {
+    setShowAttachMenu(true);
+  };
+
+  const sendPickedAsset = (asset: ImagePicker.ImagePickerAsset) => {
+    const mimeType = asset.mimeType || getMimeTypeFromPath(asset.uri);
+    handleSendMedia(asset.uri, mimeType);
+  };
+
+  const handlePickFromLibrary = async () => {
+    setShowAttachMenu(false);
+    const {status} = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') return;
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      quality: 0.8,
+    });
+
+    if (result.canceled || result.assets.length === 0) return;
+    sendPickedAsset(result.assets[0]);
+  };
+
+  const handleTakePhoto = async () => {
+    setShowAttachMenu(false);
+    const {status} = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') return;
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      quality: 0.8,
+    });
+
+    if (result.canceled || result.assets.length === 0) return;
+    sendPickedAsset(result.assets[0]);
+  };
+
   const handleMessageLongPress = useCallback((message: Message) => {
     setSelectedMessage(message);
     setShowReactionModal(true);
@@ -98,20 +134,15 @@ export default observer(function OneChat() {
   const handleEmojiSelect = (emojiIndex: number) => {
     if (!chatStore.selectedChatRoom || !selectedMessage) return;
 
-    websocketStore.send({
-      eventType: 'REACTION',
-      roomKey: chatStore.selectedChatRoom.roomKey,
-      userId: chatStore.currentUserId,
-      originId: selectedMessage.messageId,
-      reactionType: emojiIndex,
-    });
+    // 서버 reaction 값은 1부터 시작 (EMOJI_OPTIONS 배열 인덱스는 0부터)
+    websocketStore.sendReaction(selectedMessage.messageId, emojiIndex + 1);
 
     setShowReactionModal(false);
     setSelectedMessage(null);
   };
 
   const handleCopy = () => {
-    if (selectedMessage) {
+    if (selectedMessage?.content) {
       Clipboard.setStringAsync(selectedMessage.content);
     }
     setShowReactionModal(false);
@@ -126,6 +157,49 @@ export default observer(function OneChat() {
     setSelectedMessage(null);
   };
 
+  // 입력창을 편집 모드로 전환 — 실제 전송은 useChatRoom.handleSendMessage에서
+  const handleEdit = () => {
+    if (selectedMessage) {
+      chatStore.setEditTarget(selectedMessage);
+      // POKE 등 content가 없는 메시지 타입 대비
+      setMessageText(selectedMessage.content ?? '');
+    }
+    setShowReactionModal(false);
+    setSelectedMessage(null);
+  };
+
+  const handleDelete = () => {
+    const target = selectedMessage;
+    setShowReactionModal(false);
+    setSelectedMessage(null);
+
+    if (!target) return;
+
+    Alert.alert('메시지 삭제', '이 메시지를 삭제할까요?', [
+      {text: '취소', style: 'cancel'},
+      {
+        text: '삭제',
+        style: 'destructive',
+        onPress: () => {
+          if (!websocketStore.sendDelete(target.messageId)) {
+            Alert.alert('알림', '연결 중입니다. 잠시 후 다시 시도해 주세요.');
+          }
+        },
+      },
+    ]);
+  };
+
+  const handleReport = () => {
+    const target = selectedMessage;
+    setShowReactionModal(false);
+    if (target) {
+      navigation.navigate('Report', {
+        targetType: 'CHAT_MESSAGE',
+        targetId: target.messageId,
+      });
+    }
+  };
+
   const closeModal = () => {
     setShowReactionModal(false);
     setSelectedMessage(null);
@@ -133,25 +207,29 @@ export default observer(function OneChat() {
 
   const renderEmpty = () => (
     <View style={styles.emptyChatContainer}>
-      <Text style={styles.emptyChatText}>
+      <AppText style={[styles.emptyChatText, {color: theme.textSecondary}]}>
         {chatStore.selectedChatRoom
-          ? `${chatStore.selectedChatRoom.userSummary.lastName} ${chatStore.selectedChatRoom.userSummary.firstName}님과의 대화를 시작해보세요!`
+          ? `${formatFullName(
+              chatStore.selectedChatRoom.userSummary,
+            )}님과의 대화를 시작해보세요!`
           : '대화를 시작해보세요!'}
-      </Text>
+      </AppText>
     </View>
   );
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <SafeAreaView style={styles.safeArea} />
+      <View style={[styles.container, {backgroundColor: theme.background}]}>
+        <SafeAreaView style={{backgroundColor: theme.background}} />
         <ChatHeader
           chatRoom={chatStore.selectedChatRoom}
           onBackPress={() => navigation.goBack()}
         />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#8426ee" />
-          <Text style={styles.loadingText}>채팅방을 불러오는 중...</Text>
+          <ActivityIndicator size="large" color={theme.brand} />
+          <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>
+            채팅방을 불러오는 중...
+          </AppText>
         </View>
       </View>
     );
@@ -159,18 +237,18 @@ export default observer(function OneChat() {
 
   if (error) {
     return (
-      <View style={styles.container}>
-        <SafeAreaView style={styles.safeArea} />
+      <View style={[styles.container, {backgroundColor: theme.background}]}>
+        <SafeAreaView style={{backgroundColor: theme.background}} />
         <ChatHeader
           chatRoom={chatStore.selectedChatRoom}
           onBackPress={() => navigation.goBack()}
         />
         <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error}</Text>
+          <AppText style={[styles.errorText, {color: theme.danger}]}>{error}</AppText>
           <TouchableOpacity
-            style={styles.retryButton}
+            style={[styles.retryButton, {backgroundColor: theme.brand}]}
             onPress={initializeChatRoom}>
-            <Text style={styles.retryText}>다시 시도</Text>
+            <AppText style={[styles.retryText, {color: theme.onBrand}]}>다시 시도</AppText>
           </TouchableOpacity>
         </View>
       </View>
@@ -178,19 +256,21 @@ export default observer(function OneChat() {
   }
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.safeArea} />
+    <View style={[styles.container, {backgroundColor: theme.background}]}>
+      <SafeAreaView style={{backgroundColor: theme.background}} />
 
       <ChatHeader
         chatRoom={chatStore.selectedChatRoom}
         onBackPress={() => navigation.goBack()}
+        onPokePress={handleSendPoke}
       />
 
       <KeyboardAvoidingView
         style={styles.chatArea}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}>
-        <View style={styles.messagesContainer}>
+        <View
+          style={[styles.messagesContainer, {backgroundColor: theme.background}]}>
           <FlatList
             ref={flatListRef}
             data={chatStore.currentRoomMessages}
@@ -224,6 +304,7 @@ export default observer(function OneChat() {
           isConnected={chatStore.isConnected}
           onChangeText={handleMessageTextChange}
           onSend={handleSendMessage}
+          onCameraPress={handleAttachPress}
         />
       </KeyboardAvoidingView>
 
@@ -237,15 +318,22 @@ export default observer(function OneChat() {
           <View style={styles.modalOverlay}>
             <TouchableWithoutFeedback>
               <View style={styles.centeredContent}>
-                <View style={styles.emojiBar}>
-                  <Text style={styles.emojiBarTitle}>공감을 남기려면 길게 누르세요</Text>
+                <View
+                  style={[
+                    styles.emojiBar,
+                    {backgroundColor: theme.modalBackground},
+                  ]}>
+                  <AppText
+                    style={[styles.emojiBarTitle, {color: theme.textSecondary}]}>
+                    공감을 남기려면 눌러주세요
+                  </AppText>
                   <View style={styles.emojiRow}>
                     {EMOJI_OPTIONS.map((emoji, idx) => (
                       <TouchableOpacity
                         key={idx}
                         style={styles.emojiButton}
                         onPress={() => handleEmojiSelect(idx)}>
-                        <Text style={styles.emojiText}>{emoji}</Text>
+                        <AppText style={styles.emojiText}>{emoji}</AppText>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -264,35 +352,83 @@ export default observer(function OneChat() {
                         style={[
                           styles.messageBubblePreview,
                           selectedMessage.isMyMessage
-                            ? styles.myMessageBubble
-                            : styles.otherMessageBubble,
+                            ? [
+                              styles.myMessageBubble,
+                              {backgroundColor: theme.bubbleMe},
+                            ]
+                            : [
+                                styles.otherMessageBubble,
+                                {backgroundColor: theme.inputBackground},
+                              ],
                         ]}>
-                        <Text
+                        <AppText
                           style={[
                             styles.messageTextPreview,
                             selectedMessage.isMyMessage
-                              ? styles.myMessageText
-                              : styles.otherMessageText,
+                              ? {color: theme.bubbleMeText}
+                              : {color: theme.text},
                           ]}>
                           {selectedMessage.content}
-                        </Text>
+                        </AppText>
                       </View>
                     </View>
 
-                    <View style={[styles.optionsMenu, {maxWidth: 150}]}>
+                    <View
+                      style={[
+                        styles.optionsMenu,
+                        {maxWidth: 150, backgroundColor: theme.cardBackground},
+                      ]}>
                       <TouchableOpacity
-                        style={styles.optionItem}
+                        style={[styles.optionItem, {borderBottomColor: theme.border}]}
                         onPress={handleReply}>
-                        <ReplyIcon width={18} height={18} color="#000" />
-                        <Text style={styles.optionText}>답글 달기</Text>
+                        <ReplyIcon width={18} height={18} color={theme.text} />
+                        <AppText style={[styles.optionText, {color: theme.text}]}>답글 달기</AppText>
                       </TouchableOpacity>
 
                       <TouchableOpacity
-                        style={[styles.optionItem, styles.optionItemLast]}
+                        style={
+                          selectedMessage.isMyMessage
+                            ? styles.optionItem
+                            : [styles.optionItem, {borderBottomColor: theme.border}]
+                        }
                         onPress={handleCopy}>
-                        <CopyIcon width={18} height={18} color="#000" />
-                        <Text style={styles.optionText}>복사</Text>
+                        <CopyIcon width={18} height={18} color={theme.text} />
+                        <AppText style={[styles.optionText, {color: theme.text}]}>복사</AppText>
                       </TouchableOpacity>
+
+                      {/* 신고는 상대 메시지에만 노출 */}
+                      {!selectedMessage.isMyMessage && (
+                        <TouchableOpacity
+                          style={[styles.optionItem, styles.optionItemLast]}
+                          onPress={handleReport}>
+                          <Flag size={18} color={theme.danger} />
+                          <AppText style={[styles.optionText, {color: theme.danger}]}>
+                            신고
+                          </AppText>
+                        </TouchableOpacity>
+                      )}
+
+                      {/* 수정·삭제는 본인 메시지에만 노출 */}
+                      {selectedMessage.isMyMessage && (
+                        <>
+                          <TouchableOpacity
+                            style={[styles.optionItem, {borderBottomColor: theme.border}]}
+                            onPress={handleEdit}>
+                            <PencilSimple size={18} color={theme.text} />
+                            <AppText style={[styles.optionText, {color: theme.text}]}>수정</AppText>
+                          </TouchableOpacity>
+
+                          <TouchableOpacity
+                            style={[styles.optionItem, styles.optionItemLast]}
+                            onPress={handleDelete}>
+                            <TrashIcon width={18} height={18} color={theme.danger} />
+                            <AppText
+                              style={[styles.optionText, {color: theme.danger}]}>
+                              삭제
+                            </AppText>
+                          </TouchableOpacity>
+                        </>
+                      )}
                     </View>
                   </View>
                 )}
@@ -301,24 +437,64 @@ export default observer(function OneChat() {
           </View>
         </TouchableWithoutFeedback>
       </Modal>
+
+      {/* 첨부 선택(사진첩/카메라) */}
+      <Modal
+        transparent
+        visible={showAttachMenu}
+        animationType="slide"
+        onRequestClose={() => setShowAttachMenu(false)}>
+        <View style={styles.attachOverlay}>
+          <TouchableWithoutFeedback onPress={() => setShowAttachMenu(false)}>
+            <View style={{flex: 1}} />
+          </TouchableWithoutFeedback>
+          <View
+            style={[
+              styles.attachSheet,
+              {backgroundColor: theme.cardBackground},
+            ]}>
+            <View style={styles.attachHandleBar}>
+              <View
+                style={[
+                  styles.attachHandle,
+                  {backgroundColor: theme.inputBorder},
+                ]}
+              />
+            </View>
+            <TouchableOpacity
+              style={[styles.attachOption, {borderTopColor: theme.border}]}
+              onPress={handlePickFromLibrary}>
+              <AppText style={[styles.attachOptionText, {color: theme.text}]}>사진첩</AppText>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.attachOption, {borderTopColor: theme.border}]}
+              onPress={handleTakePhoto}>
+              <AppText style={[styles.attachOptionText, {color: theme.text}]}>카메라</AppText>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.attachOption, styles.attachCancel, {borderTopColor: theme.border}]}
+              onPress={() => setShowAttachMenu(false)}>
+              <AppText style={[styles.attachOptionText, styles.attachCancelText, {color: theme.textSecondary}]}>
+                취소
+              </AppText>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 });
 
+// 색상은 전부 theme에서 런타임 주입 — Dusk는 brand가 라이트/다크에서 다르다
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  safeArea: {
-    backgroundColor: '#fff',
   },
   chatArea: {
     flex: 1,
   },
   messagesContainer: {
     flex: 1,
-    backgroundColor: '#f8f8f8',
   },
   messagesList: {
     flex: 1,
@@ -339,7 +515,6 @@ const styles = StyleSheet.create({
   },
   emptyChatText: {
     fontSize: 16,
-    color: '#666',
     textAlign: 'center',
     lineHeight: 24,
   },
@@ -351,7 +526,6 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 10,
     fontSize: 16,
-    color: '#666',
   },
   errorContainer: {
     flex: 1,
@@ -361,24 +535,21 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: '#ff4444',
     marginBottom: 20,
     textAlign: 'center',
   },
   retryButton: {
-    backgroundColor: '#8426ee',
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
   },
   retryText: {
-    color: '#fff',
     fontWeight: 'bold',
   },
   // Modal styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    backgroundColor: StaticColors.scrimStrong,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -387,7 +558,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emojiBar: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 30,
     paddingVertical: 10,
     paddingHorizontal: 16,
@@ -396,7 +566,6 @@ const styles = StyleSheet.create({
   },
   emojiBarTitle: {
     fontSize: 10,
-    color: '#666',
     textAlign: 'center',
     marginBottom: 10,
   },
@@ -430,25 +599,16 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   myMessageBubble: {
-    backgroundColor: '#8426ee',
     borderBottomRightRadius: 5,
   },
   otherMessageBubble: {
-    backgroundColor: '#E5E5EA',
     borderBottomLeftRadius: 5,
   },
   messageTextPreview: {
     fontSize: 16,
     lineHeight: 20,
   },
-  myMessageText: {
-    color: '#fff',
-  },
-  otherMessageText: {
-    color: '#000',
-  },
   optionsMenu: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 16,
     overflow: 'hidden',
     minWidth: 140,
@@ -459,7 +619,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 18,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
     gap: 12,
   },
   optionItemLast: {
@@ -467,6 +626,40 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: 15,
-    color: '#000',
+  },
+  attachOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: StaticColors.scrim,
+  },
+  attachSheet: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingBottom: 34,
+  },
+  attachHandleBar: {
+    alignItems: 'center',
+    paddingTop: 10,
+    paddingBottom: 4,
+  },
+  attachHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+  },
+  attachOption: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  attachOptionText: {
+    fontSize: 16,
+  },
+  attachCancel: {
+    marginTop: 8,
+    borderTopWidth: 0,
+  },
+  attachCancelText: {
+    fontWeight: '600',
   },
 });

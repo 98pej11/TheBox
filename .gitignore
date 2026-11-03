@@ -22,6 +22,9 @@ DerivedData
 *.xcuserstate
 **/.xcode.env.local
 
+# 개인 서명 설정 (팀 ID 등) — ios/Local.xcconfig.example를 복사해서 만든다
+ios/Local.xcconfig
+
 # Android/IntelliJ
 #
 build/
@@ -78,3 +81,12 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# 내부 기획/인프라 문서 — 커밋하지 않음 (백엔드 레포와 동일한 관례, docs/infra.md 참고)
+docs/
+CLAUDE.md
+secrets/
+.env
+
+# 테스트용 샘플 사진
+/sample-photos/

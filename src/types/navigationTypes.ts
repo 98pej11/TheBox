@@ -1,8 +1,7 @@
 // types.ts 또는 navigationTypes.ts
 export type RootStackParamList = {
   Home: undefined;
-  Map: undefined;
-  Calendar: undefined;
+  Record: undefined;
   // Details: {id: number};
   // Profile: {username: string};
   Verification: {from: string};
@@ -10,14 +9,16 @@ export type RootStackParamList = {
   Email: undefined;
   Name: undefined;
   Login: undefined;
+  FindPassword: undefined;
   PhoneNumber: undefined;
   Birthday: undefined;
   MyFeed: undefined;
   ProfileEdit: undefined;
   FriendList: undefined;
   FriendFeed: {id: number};
-  CameraScreen: undefined;
-  NewPost: {photo?: string; video?: string};
+  CameraScreen: {wishlistItemId?: number} | undefined;
+  NewPost: {photo?: string; video?: string; wishlistItemId?: number};
+  Wishlist: undefined;
   AllPosts: undefined;
   PostDetail: {postId: number};
   PostDeleted: undefined;
@@ -27,4 +28,13 @@ export type RootStackParamList = {
   AddFriend: undefined;
   QRScanner: undefined;
   CalendarDay: {date: string};
+  AccountSettings: undefined;
+  NotificationSettings: undefined;
+  PasswordChange: undefined;
+  DeleteAccount: undefined;
+  Support: undefined;
+  Report: {
+    targetType: 'POST' | 'CHAT_MESSAGE' | 'USER';
+    targetId: number;
+  };
 };

@@ -3,7 +3,8 @@ import {NotificationEventType} from '../types/notificationTypes';
 
 export interface SSEToastNotification {
   eventType: NotificationEventType;
-  fromUserId: number;
+  // 문의 답변처럼 보낸 사용자가 없는 알림은 비어 있다
+  fromUserId?: number;
   fromUserName: string;
   message: string;
   postId?: number;
@@ -12,7 +13,7 @@ export interface SSEToastNotification {
 class SSENotificationToastStore {
   visible: boolean = false;
   currentNotification: SSEToastNotification | null = null;
-  private hideTimeout: NodeJS.Timeout | null = null;
+  private hideTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     makeAutoObservable(this);

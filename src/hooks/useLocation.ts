@@ -2,23 +2,12 @@
 import {useState, useCallback} from 'react';
 import {Alert} from 'react-native';
 import * as Location from 'expo-location';
+import {KAKAO_REST_API_KEY} from '@/apis/apiEndpoints';
 
 interface LocationData {
   locationName: string;
   latitude: number;
   longitude: number;
-}
-
-interface NearbyPlace {
-  place_id: string;
-  name: string;
-  vicinity: string;
-  geometry: {
-    location: {
-      lat: number;
-      lng: number;
-    };
-  };
 }
 
 export const useLocation = () => {
@@ -60,48 +49,12 @@ export const useLocation = () => {
     };
   };
 
-  // Google Places API로 근처 장소 검색
-  const searchNearbyPlaces = async (
-    latitude: number,
-    longitude: number,
-  ): Promise<LocationData[]> => {
-    try {
-      const GOOGLE_PLACES_API_KEY = 'YOUR_GOOGLE_PLACES_API_KEY'; // 여기에 실제 API 키 입력
-      const radius = 5000; // 5km 반경
-      const type = 'point_of_interest'; // 관심 장소
-
-      const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=${radius}&type=${type}&key=${GOOGLE_PLACES_API_KEY}`;
-
-      const response = await fetch(url);
-      const data = await response.json();
-
-      if (data.status === 'OK') {
-        const places: LocationData[] = data.results
-          .slice(0, 10)
-          .map((place: NearbyPlace) => ({
-            locationName: place.name,
-            latitude: place.geometry.location.lat,
-            longitude: place.geometry.location.lng,
-          }));
-
-        return places;
-      } else {
-        console.error('Google Places API 오류:', data.status);
-        return [];
-      }
-    } catch (error) {
-      console.error('근처 장소 검색 실패:', error);
-      return [];
-    }
-  };
-
-  // 카카오 로컬 API로 근처 장소 검색 (대안)
+  // 카카오 로컬 API로 근처 장소 검색
   const searchNearbyPlacesKakao = async (
     latitude: number,
     longitude: number,
   ): Promise<LocationData[]> => {
     try {
-      const KAKAO_REST_API_KEY = 'YOUR_KAKAO_REST_API_KEY'; // 실제 카카오 API 키
       const radius = 5000; // 5km
 
       const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=PK6&x=${longitude}&y=${latitude}&radius=${radius}`;
@@ -156,7 +109,7 @@ export const useLocation = () => {
       setCurrentLocation(current);
 
       // 3. 근처 장소 검색
-      const places = await searchNearbyPlacesKakao(latitude, longitude); // 또는 searchNearbyPlaces
+      const places = await searchNearbyPlacesKakao(latitude, longitude);
 
       // 현재 위치를 맨 앞에 추가
       const allPlaces = [current, ...places];

@@ -1,7 +1,6 @@
 import axiosInstance1 from './axiosInstance1';
 import {NotificationsResponse} from '../types/notificationTypes';
 import {API} from './apiEndpoints';
-import {USE_DUMMY_DATA, DUMMY_NOTIFICATIONS} from './dummyData';
 
 /**
  * 알림 목록 조회 API
@@ -10,17 +9,8 @@ import {USE_DUMMY_DATA, DUMMY_NOTIFICATIONS} from './dummyData';
  * - Authorization 헤더 필수
  */
 export const getNotifications = async (): Promise<NotificationsResponse> => {
-  try {
-    const response = await axiosInstance1.get<NotificationsResponse>(
-      API.GET_NOTIFICATIONS,
-    );
-    const data = response.data;
-    if (USE_DUMMY_DATA && (!data?.data || data.data.length === 0)) {
-      return DUMMY_NOTIFICATIONS;
-    }
-    return data;
-  } catch {
-    if (USE_DUMMY_DATA) return DUMMY_NOTIFICATIONS;
-    throw new Error('getNotifications failed');
-  }
+  const response = await axiosInstance1.get<NotificationsResponse>(
+    API.GET_NOTIFICATIONS,
+  );
+  return response.data;
 };

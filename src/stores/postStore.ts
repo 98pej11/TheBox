@@ -1,6 +1,13 @@
 import {makeAutoObservable, runInAction} from 'mobx';
-import {getPost, getFriendPost, getAllPosts, getReaction, patchReaction} from '@/apis';
+import {
+  getPost,
+  getFriendPost,
+  getPostsFeed,
+  getReaction,
+  patchReaction,
+} from '@/apis';
 import {Post, PostsResponse, ReactionStat} from '@/types/postTypes';
+import {FeedResponse} from '@/types/feedTypes';
 
 // 응답 데이터의 타입 정의
 class PostStore {
@@ -12,8 +19,32 @@ class PostStore {
   error: string | null = null;
   reactionStat: ReactionStat | null = null;
 
+  // 24시간 롤링 피드 (사람별 그룹핑)
+  feed: FeedResponse | null = null;
+  isFeedLoading: boolean = false;
+
   constructor() {
     makeAutoObservable(this);
+  }
+
+  // 24시간 롤링 피드 조회 (호출 시점 기준 지난 24시간)
+  async fetchFeed() {
+    this.isFeedLoading = true;
+    this.error = null;
+
+    try {
+      const response = await getPostsFeed();
+
+      runInAction(() => {
+        this.feed = response;
+        this.isFeedLoading = false;
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.error = '피드를 불러오는 중 오류가 발생했습니다.';
+        this.isFeedLoading = false;
+      });
+    }
   }
 
   async fetchMyPosts(tab: string) {
@@ -60,58 +91,6 @@ class PostStore {
     }
   }
 
-  // 전체 데이터를 불러오는 함수
-  async fetchAllPosts() {
-    this.isLoading = true;
-    this.error = null;
-
-    try {
-      const response = await getAllPosts();
-
-      runInAction(() => {
-        const {results, next, previous}: PostsResponse = response.data;
-        this.posts = results;
-        this.next = next;
-        this.previous = previous;
-        this.isLoading = false;
-      });
-    } catch (error) {
-      runInAction(() => {
-        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
-        this.isLoading = false;
-        this.posts = [];
-      });
-    }
-  }
-
-  // 무한스크롤: 더 많은 게시물 불러오기
-  async fetchMoreAllPosts() {
-    if (!this.next || this.isLoadingMore) {
-      return;
-    }
-
-    this.isLoadingMore = true;
-    this.error = null;
-
-    try {
-      const response = await fetch(this.next);
-      const data = await response.json();
-
-      runInAction(() => {
-        const {results, next, previous}: PostsResponse = data;
-        this.posts = [...this.posts, ...results];
-        this.next = next;
-        this.previous = previous;
-        this.isLoadingMore = false;
-      });
-    } catch (error) {
-      runInAction(() => {
-        this.error = '추가 데이터를 불러오는 중 오류가 발생했습니다.';
-        this.isLoadingMore = false;
-      });
-    }
-  }
-
   // 각 타입별 무한스크롤 함수들도 추가 가능
   async fetchMoreMyPosts(tab: string) {
     if (!this.next || this.isLoadingMore) {
@@ -122,11 +101,10 @@ class PostStore {
     this.error = null;
 
     try {
-      const response = await fetch(this.next);
-      const data = await response.json();
+      const response = await getPost(tab, this.next);
 
       runInAction(() => {
-        const {results, next, previous}: PostsResponse = data;
+        const {results, next, previous}: PostsResponse = response;
         this.posts = [...this.posts, ...results];
         this.next = next;
         this.previous = previous;
@@ -149,11 +127,10 @@ class PostStore {
     this.error = null;
 
     try {
-      const response = await fetch(this.next);
-      const data = await response.json();
+      const response = await getFriendPost(userId, this.next);
 
       runInAction(() => {
-        const {results, next, previous}: PostsResponse = data;
+        const {results, next, previous}: PostsResponse = response;
         this.posts = [...this.posts, ...results];
         this.next = next;
         this.previous = previous;
@@ -198,6 +175,13 @@ class PostStore {
         const post = this.posts.find(p => p.id === postId);
         if (post) {
           post.hasReactions = response.hasReactions;
+        }
+        // 피드 게시물도 함께 동기화 (피드 게시물은 this.posts에 없음)
+        const feedPost = this.feed?.members
+          .flatMap(m => m.posts)
+          .find(p => p.id === postId);
+        if (feedPost) {
+          feedPost.hasReactions = response.hasReactions;
         }
       });
     } catch (error) {

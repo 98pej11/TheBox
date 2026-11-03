@@ -1,6 +1,13 @@
+import {Alert} from 'react-native';
 import {makeAutoObservable, runInAction} from 'mobx';
 import {ChatRoomResponse, Message} from '@/types/chat';
 import {accountStore} from '@/stores/accountStore';
+
+// 서버가 eventType 없이 {"error": "..."} 프레임으로 돌려주는 실패 사유 → 사용자 문구
+const ERROR_MESSAGES: Record<string, string> = {
+  'Cannot edit this message': '이 메시지는 수정할 수 없습니다.',
+  'Cannot delete this message': '이 메시지는 삭제할 수 없습니다.',
+};
 
 class ChatStore {
   selectedChatRoom: ChatRoomResponse | null = null;
@@ -8,8 +15,10 @@ class ChatStore {
   currentUserId: number | null = null;
   messageHandler: ((data: any) => void) | null = null;
   typingUsers: Set<number> = new Set();
-  typingTimeouts: Map<number, NodeJS.Timeout> = new Map();
+  typingTimeouts: Map<number, ReturnType<typeof setTimeout>> = new Map();
   replyTarget: Message | null = null;
+  // 수정 중인 메시지 — 있으면 입력창이 편집 모드로 전환된다
+  editTarget: Message | null = null;
 
   constructor() {
     makeAutoObservable(this, {
@@ -56,18 +65,38 @@ class ChatStore {
   };
 
   handleWebSocketMessage = (data: any) => {
+    // 처리 실패 시 서버는 eventType 없이 {"error": "..."} 프레임만 보낸다.
+    // 브로드캐스트가 없으므로 알리지 않으면 화면이 그대로라 먹통처럼 보인다.
+    if (!data?.eventType) {
+      if (data?.error) {
+        this.handleErrorFrame(String(data.error));
+      }
+      return;
+    }
+
     switch (data.eventType) {
       case 'SEND':
-      case 'CHAT_MESSAGE':
-      case 'MESSAGE':
         this.handleNewMessage(data);
         this.handleNotificationMessage(data);
         break;
       case 'REACTION':
         this.handleMessageReaction(data);
         break;
+      case 'READ':
+        this.handleReadEvent(data);
+        break;
       case 'TYPING':
         this.handleTyping(data);
+        break;
+      case 'POKE':
+        this.handlePoke(data);
+        this.handleNotificationMessage(data);
+        break;
+      case 'EDIT':
+        this.handleMessageEdit(data);
+        break;
+      case 'DELETE':
+        this.handleMessageDelete(data);
         break;
       default:
         break;
@@ -142,32 +171,139 @@ class ChatStore {
           new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
       );
     });
+
+    // 방을 보고 있는 상태에서 받은 상대 메시지는 즉시 읽음 처리
+    if (!isMyMessage && this.selectedChatRoom) {
+      const {websocketStore} = require('@/stores/websocketStore');
+      websocketStore.sendRead([messageId]);
+    }
+  };
+
+  // 같은 messageId로 재클릭이 오면 새 말풍선을 추가하지 않고 표시 시각만 갱신한다
+  private handlePoke = (data: any) => {
+    const messageId = Number(data.messageId);
+    if (!messageId) return;
+
+    const userId = Number(data.userId || 0);
+    const isMyMessage = userId === this.currentUserId;
+
+    runInAction(() => {
+      const existing = this.messages.find(m => m.messageId === messageId);
+      if (existing) {
+        existing.updatedAt = this.normalizeTimestamp(data.updatedAt || data.createdAt);
+        return;
+      }
+
+      const message: Message = {
+        messageId,
+        userId,
+        isMyMessage,
+        messageType: 'POKE',
+        originTarget: null,
+        content: null,
+        createdAt: this.normalizeTimestamp(data.createdAt),
+        updatedAt: this.normalizeTimestamp(data.updatedAt || data.createdAt),
+      };
+      this.messages.push(message);
+      this.messages.sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
+    });
   };
 
   private handleMessageReaction = (eventData: any) => {
-    const messageId = Number(eventData.originId || eventData.messageId);
-    const reactionType = Number(eventData.reactionType);
+    const messageId = Number(eventData.messageId);
+    const reaction = Number(eventData.reaction);
 
     if (!messageId) return;
 
     runInAction(() => {
       const message = this.messages.find(m => m.messageId === messageId);
       if (message) {
-        message.reaction = reactionType;
+        // 서버 토글 규칙: isDelete=true면 기존 반응이 꺼진 것
+        message.reaction = eventData.isDelete ? undefined : reaction;
       }
+    });
+  };
+
+  // 수정/삭제 등이 거부되면 요청자에게만 error 프레임이 온다 — 알리고 편집 모드를 푼다
+  private handleErrorFrame = (error: string) => {
+    Alert.alert('알림', ERROR_MESSAGES[error] ?? '요청을 처리하지 못했습니다.');
+
+    // 수정이 거부됐는데 입력창이 편집 모드로 남아 있으면 계속 재전송하게 된다
+    if (error === 'Cannot edit this message') {
+      runInAction(() => {
+        this.editTarget = null;
+      });
+    }
+  };
+
+  // 서버가 EDIT 브로드캐스트를 보내주면 본문을 갈아끼운다
+  private handleMessageEdit = (eventData: any) => {
+    const messageId = Number(eventData.messageId);
+    if (!messageId) return;
+
+    runInAction(() => {
+      const message = this.messages.find(m => m.messageId === messageId);
+      if (message) {
+        message.content = String(eventData.content ?? message.content);
+        // 서버 EDIT 브로드캐스트는 {eventType, messageId, content}뿐 —
+        // 수정 시각은 안 주고, 목록 조회 시 isEdit(boolean)으로만 내려온다
+        message.isEdit = true;
+      }
+      // 수정 중이던 메시지가 반영됐으면 편집 모드 해제
+      if (this.editTarget?.messageId === messageId) {
+        this.editTarget = null;
+      }
+    });
+  };
+
+  // 서버가 DELETE 브로드캐스트를 보내주면 tombstone으로 남긴다
+  private handleMessageDelete = (eventData: any) => {
+    const messageId = Number(eventData.messageId);
+    if (!messageId) return;
+
+    runInAction(() => {
+      const message = this.messages.find(m => m.messageId === messageId);
+      if (message) {
+        message.isDelete = true;
+      }
+      if (this.editTarget?.messageId === messageId) {
+        this.editTarget = null;
+      }
+      if (this.replyTarget?.messageId === messageId) {
+        this.replyTarget = null;
+      }
+    });
+  };
+
+  private handleReadEvent = (eventData: any) => {
+    const messageIds: number[] = Array.isArray(eventData.messageIds)
+      ? eventData.messageIds.map(Number)
+      : [];
+
+    if (messageIds.length === 0) return;
+
+    runInAction(() => {
+      this.messages.forEach(message => {
+        if (messageIds.includes(message.messageId)) {
+          message.isRead = true;
+        }
+      });
     });
   };
 
   private handleNotificationMessage = (data: any) => {
     const userId = Number(data.userId || 0);
 
-    // 본인이 보낸 메시지는 알림 표시 안 함
+    // 본인이 보낸 메시지는 알림 표시 안 함 (서버는 보낸 사람에게도 브로드캐스트를 돌려준다)
     if (userId === this.currentUserId) {
       return;
     }
 
-    // 현재 열려있는 채팅방의 메시지는 알림 표시 안 함
-    if (this.selectedChatRoom && data.roomKey === this.selectedChatRoom.roomKey) {
+    // WebSocket은 현재 열려 있는 방에만 연결되므로, 방이 열려 있으면 그 방의 메시지다
+    if (this.selectedChatRoom) {
       return;
     }
 
@@ -181,18 +317,17 @@ class ChatStore {
       roomKey: data.roomKey,
       userId,
       userName,
-      content: data.content,
+      content: data.eventType === 'POKE' ? '콕' : data.content,
       messageId: Number(data.messageId),
       profileUrl,
     });
   };
 
+  // 서버는 +00:00처럼 오프셋을 이미 포함해서 보낸다 — dayjs.utc()가 그대로
+  // 파싱하므로 변형하면 안 된다(과거엔 여기서 'Z'를 덧붙이다가 "...+00:00Z"
+  // 같은 잘못된 문자열을 만들어 Invalid Date가 뜨는 버그가 있었다)
   private normalizeTimestamp(createdAt: string | undefined): string {
-    if (!createdAt) return new Date().toISOString();
-    if (createdAt.includes('T')) {
-      return createdAt.endsWith('Z') ? createdAt : createdAt + 'Z';
-    }
-    return createdAt.replace(' ', 'T') + 'Z';
+    return createdAt || new Date().toISOString();
   }
 
   get currentRoomMessages() {
@@ -233,10 +368,21 @@ class ChatStore {
 
   setReplyTarget = (message: Message | null) => {
     this.replyTarget = message;
+    // 답글과 수정은 동시에 진행할 수 없다
+    if (message) this.editTarget = null;
   };
 
   clearReplyTarget = () => {
     this.replyTarget = null;
+  };
+
+  setEditTarget = (message: Message | null) => {
+    this.editTarget = message;
+    if (message) this.replyTarget = null;
+  };
+
+  clearEditTarget = () => {
+    this.editTarget = null;
   };
 }
 

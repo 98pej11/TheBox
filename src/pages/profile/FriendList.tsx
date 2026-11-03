@@ -1,15 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  TextInput,
-  Image,
-  FlatList,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, TextInput, FlatList, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import Footer from '@/components/Footer';
 import {Colors} from '@/styles/colors';
 import SearchIcon from '@/statics/icons/search.svg';
@@ -17,11 +8,15 @@ import XIcon from '@/statics/icons/x.svg';
 import SendIcon from '@/statics/icons/send_friend.svg';
 import DeleteIcon from '@/statics/icons/delete_friend.svg';
 import {friendsStore} from '@/stores/friendsStore';
+import {chatStore} from '@/stores/chatStore';
+import {createChatRoom} from '@/apis';
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Friend} from '@/types/friendTypes';
+import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 export default observer(function FriendList() {
   const [searchText, setSearchText] = useState('');
@@ -38,7 +33,7 @@ export default observer(function FriendList() {
   const filteredFriends = searchText === ''
     ? friendsStore.friendList
     : friendsStore.friendList.filter(friend =>
-        `${friend.lastName} ${friend.firstName}`
+        formatFullName(friend)
           .toLowerCase()
           .includes(searchText.toLowerCase()),
       );
@@ -48,7 +43,31 @@ export default observer(function FriendList() {
     navigation.navigate('FriendFeed', {id: friend.id});
   };
 
-  const handleSend = (id: number) => {
+  const handleSend = async (id: number) => {
+    try {
+      const newRoomData = await createChatRoom(id);
+      const friend = friendsStore.getFriend(id);
+      chatStore.setSelectedChatRoom({
+        chatRoomId: newRoomData.chatRoomId,
+        roomKey: newRoomData.roomKey,
+        userSummary: {
+          userId: id,
+          firstName: friend?.firstName ?? '',
+          lastName: friend?.lastName ?? '',
+          profileImageUrl: friend?.imageUrl ?? null,
+        },
+        lastMessage: null,
+      });
+      navigation.navigate('ChatRoom', {});
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const serverMessage = error?.response?.data?.error;
+      console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
+      Alert.alert(
+        '채팅방을 열지 못했습니다',
+        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
+      );
+    }
   };
 
   const handleDelete = (id: number) => {
@@ -68,10 +87,10 @@ export default observer(function FriendList() {
       <TouchableOpacity
         style={styles.friendInfo}
         onPress={() => handleFriendPress(item)}>
-        <Image source={{uri: item.imageUrl}} style={styles.profileImage} />
-        <Text style={[styles.friendName, {color: theme.text}]}>
-          {item.lastName} {item.firstName}
-        </Text>
+        <Avatar uri={item.imageUrl} size={40} style={styles.profileImage} />
+        <AppText style={[styles.friendName, {color: theme.text}]}>
+          {formatFullName(item)}
+        </AppText>
       </TouchableOpacity>
       <View style={styles.actionButtons}>
         <TouchableOpacity
@@ -95,7 +114,7 @@ export default observer(function FriendList() {
           <SearchIcon width={20} height={20} color={theme.textSecondary} />
         </View>
         <TextInput
-          style={[styles.input, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f0f0f0', borderColor: theme.border, color: theme.text}]}
+          style={[styles.input, {backgroundColor: theme.inputBackground, borderColor: theme.border, color: theme.text}]}
           placeholder="search your friend"
           placeholderTextColor={theme.textSecondary}
           value={searchText}
@@ -110,9 +129,9 @@ export default observer(function FriendList() {
         )}
       </View>
       <View>
-        <Text style={[styles.listTitle, {color: theme.text}]}>
+        <AppText style={[styles.listTitle, {color: theme.text}]}>
           Your Friends ({filteredFriends.length}/{friendsStore.friendCount})
-        </Text>
+        </AppText>
         <FlatList
           data={filteredFriends}
           renderItem={renderFriendItem}
@@ -128,7 +147,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
-    backgroundColor: '#fff',
   },
   inputContainer: {
     padding: 30,
@@ -144,12 +162,9 @@ const styles = StyleSheet.create({
   input: {
     height: 40,
     borderRadius: 25,
-    backgroundColor: '#f0f0f0',
     paddingLeft: 50, // 아이콘을 피하기 위해 텍스트의 왼쪽 여백을 더 추가
     fontSize: 16,
-    color: '#333',
     borderWidth: 1,
-    borderColor: '#ddd',
     width: '100%',
   },
   clearIconContainer: {
@@ -179,7 +194,6 @@ const styles = StyleSheet.create({
   },
   friendName: {
     fontSize: 16,
-    color: '#333',
   },
   actionButtons: {
     flexDirection: 'row',

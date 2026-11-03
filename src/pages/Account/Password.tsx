@@ -1,4 +1,4 @@
-import {TouchableOpacity, View, Text, TextInput, Alert, useColorScheme} from 'react-native';
+import {View, TextInput, Alert, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
@@ -9,6 +9,8 @@ import {useEffect, useState} from 'react';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {AppText} from '@/components/AppText';
 
 export default observer(function Password() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -28,9 +30,9 @@ export default observer(function Password() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <Text style={S.textA}>choose a password</Text>
+          <AppText variant="title">choose a password</AppText>
           <TextInput
-            style={[S.inputField, isError && {borderColor: 'red'}]}
+            style={[S.inputField, isError && {borderColor: theme.danger}]}
             placeholder="password"
             placeholderTextColor={theme.placeholder}
             secureTextEntry={true}
@@ -38,7 +40,7 @@ export default observer(function Password() {
             onChangeText={text => accountStore.setPassword(text)}
           />
           <TextInput
-            style={[S.inputField, isError && {borderColor: 'red'}]}
+            style={[S.inputField, isError && {borderColor: theme.danger}]}
             placeholder="password check"
             placeholderTextColor={theme.placeholder}
             secureTextEntry={true}
@@ -47,14 +49,14 @@ export default observer(function Password() {
             onChangeText={text => setCheck(text)}
           />
           {isError && (
-            <Text style={{color: 'red', marginTop: 3}}>
+            <AppText variant="body" style={{color: theme.danger, marginTop: 3}}>
               Passwords do not match
-            </Text>
+            </AppText>
           )}
         </View>
         <View style={S.buttonBox}>
-          <TouchableOpacity
-            style={isValid ? S.buttonA : S.buttonB}
+          <Button
+            variant={isValid ? 'primary' : 'secondary'}
             disabled={!isValid}
             onPress={() => {
               if (accountStore.password.length < 8) {
@@ -63,10 +65,8 @@ export default observer(function Password() {
               }
               navigation.navigate('Name');
             }}>
-            <Text style={isValid ? S.buttonTextA : S.buttonTextB}>
-              Continue
-            </Text>
-          </TouchableOpacity>
+            Continue
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingWrapper>

@@ -1,18 +1,13 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {postAddFriend} from '@/apis';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
+import {StaticColors} from '@/styles/colors';
 
 export default function QRScanner() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -53,7 +48,7 @@ export default function QRScanner() {
       ]);
     } catch (error: any) {
       const errorMessage =
-        error?.response?.data?.message || 'Failed to add friend.';
+        error?.response?.data?.error || 'Failed to add friend.';
 
       Alert.alert('Notice', errorMessage, [
         ...(friendId != null
@@ -76,7 +71,7 @@ export default function QRScanner() {
   if (!permission?.granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.message}>Camera permission is required.</Text>
+        <AppText style={styles.message}>Camera permission is required.</AppText>
       </View>
     );
   }
@@ -105,21 +100,21 @@ export default function QRScanner() {
           <View style={styles.sideOverlay} />
         </View>
         <View style={styles.bottomOverlay}>
-          <Text style={styles.guideText}>QR scan</Text>
+          <AppText style={styles.guideText}>QR scan</AppText>
         </View>
       </View>
 
       {isProcessing && (
         <View style={styles.processingOverlay}>
-          <ActivityIndicator size="large" color="#fff" />
-          <Text style={styles.processingText}>Adding friend...</Text>
+          <ActivityIndicator size="large" color={StaticColors.onMedia} />
+          <AppText style={styles.processingText}>Adding friend...</AppText>
         </View>
       )}
 
       <TouchableOpacity
         style={styles.closeButton}
         onPress={() => navigation.goBack()}>
-        <CameraCloseIcon color="#fff" />
+        <CameraCloseIcon color={StaticColors.onMedia} />
       </TouchableOpacity>
     </View>
   );
@@ -128,16 +123,16 @@ export default function QRScanner() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'black',
+    backgroundColor: StaticColors.mediaBackground,
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'black',
+    backgroundColor: StaticColors.mediaBackground,
   },
   message: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 16,
   },
   overlay: {
@@ -145,14 +140,14 @@ const styles = StyleSheet.create({
   },
   topOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: StaticColors.scrimStrong,
   },
   middleRow: {
     flexDirection: 'row',
   },
   sideOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: StaticColors.scrimStrong,
   },
   scanArea: {
     width: 250,
@@ -163,7 +158,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 30,
     height: 30,
-    borderColor: '#fff',
+    borderColor: StaticColors.onMedia,
   },
   topLeft: {
     top: 0,
@@ -191,24 +186,24 @@ const styles = StyleSheet.create({
   },
   bottomOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    backgroundColor: StaticColors.scrimStrong,
     justifyContent: 'flex-start',
     alignItems: 'center',
     paddingTop: 30,
   },
   guideText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 16,
     fontWeight: '500',
   },
   processingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    backgroundColor: StaticColors.scrimStrong,
     justifyContent: 'center',
     alignItems: 'center',
   },
   processingText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 16,
     marginTop: 16,
   },

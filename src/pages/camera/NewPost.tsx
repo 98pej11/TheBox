@@ -1,28 +1,21 @@
 import React, {useState, useRef, useEffect} from 'react';
-import {
-  View,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  Text,
-  Image,
-  useColorScheme,
-} from 'react-native';
+import {View, StyleSheet, TextInput, TouchableOpacity, Image, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import {Colors} from '@/styles/colors';
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {friendsStore} from '@/stores/friendsStore';
-import {putFileUpload, postUpload} from '@/apis';
-import {ImageCropper} from '@/components/ImageCropper';
+import {postUpload, postWishlistComplete} from '@/apis';
+import {ImageCropper, ImageCropperHandle} from '@/components/ImageCropper';
 import {VideoCropper} from '@/components/VideoCropper';
 import {SelectionButtons} from '@/components/SelectionButtons';
 import {SelectionModal} from '@/components/SelectionModal';
 import {useModal} from '@/hooks/useModal';
 import {useImageCrop} from '@/hooks/useImageCrop';
-import {getMimeTypeFromPath, generateFileName} from '@/utils/fileUtils';
-import {uploadImageToS3} from '@/utils/uploadUtils';
+import {getMimeTypeFromPath, toFileUri} from '@/utils/fileUtils';
+import {uploadPostMediaToS3} from '@/utils/uploadUtils';
 
 type NewPostRouteProp = RouteProp<RootStackParamList, 'NewPost'>;
 
@@ -31,7 +24,7 @@ export default function NewPost() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const {photo, video} = route.params;
+  const {photo, video, wishlistItemId} = route.params;
   const mediaPath = photo || video;
   const isVideo = !!video;
 
@@ -39,7 +32,9 @@ export default function NewPost() {
     'portrait' | 'landscape'
   >('portrait');
   const [text, setText] = useState('');
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const scrollViewRef = useRef<any>(null);
+  const cropperRef = useRef<ImageCropperHandle>(null);
 
   const {isDragging} = useImageCrop();
   const {
@@ -58,20 +53,12 @@ export default function NewPost() {
     setLocationData,
   } = useModal();
 
-  if (!mediaPath) {
-    return (
-      <View style={[styles.container, {backgroundColor: theme.background}]}>
-        <Text style={[styles.errorText, {color: theme.text}]}>미디어 파일이 없습니다.</Text>
-      </View>
-    );
-  }
-
   useEffect(() => {
     friendsStore.fetchFriendList();
 
     if (!isVideo && mediaPath) {
       Image.getSize(
-        `file://${mediaPath}`,
+        toFileUri(mediaPath),
         (width, height) => {
           const orientation = width > height ? 'landscape' : 'portrait';
           setImageOrientation(orientation);
@@ -83,35 +70,42 @@ export default function NewPost() {
     }
   }, [isVideo, mediaPath]);
 
+  // 훅을 모두 부른 뒤에 분기한다 (조기 return이 훅 순서를 바꾸면 크래시)
+  if (!mediaPath) {
+    return (
+      <View style={[styles.container, {backgroundColor: theme.background}]}>
+        <AppText style={[styles.errorText, {color: theme.text}]}>미디어 파일이 없습니다.</AppText>
+      </View>
+    );
+  }
+
   const handleConfirm = async () => {
     try {
-      const mimeType = getMimeTypeFromPath(mediaPath!);
-      const fileName = generateFileName(mimeType);
+      let uploadPath = mediaPath!;
+      let mimeType = getMimeTypeFromPath(mediaPath!);
 
-      const fileUri = mediaPath;
-      const response = await fetch(fileUri);
-      const blob = await response.blob();
-      const fileSize = blob.size;
-
-      const filePath = await uploadImageToS3(
-        fileUri,
-        fileName,
-        fileSize,
-        mimeType,
-        putFileUpload,
-      );
-
-      if (!filePath) {
-        throw new Error('파일 업로드 실패');
+      // 이미지는 사용자가 맞춘 크롭/줌을 실제로 반영해 업로드한다.
+      // 크롭 결과는 항상 JPEG로 저장되므로 contentType도 image/jpeg로 맞춘다.
+      // 실패하면 null이 와서 원본을 그대로 올린다.
+      if (!isVideo) {
+        const croppedUri = await cropperRef.current?.getCroppedImageAsync();
+        if (croppedUri) {
+          uploadPath = croppedUri;
+          mimeType = 'image/jpeg';
+        }
       }
 
-      const contentData = {
-        contentType: mimeType,
-        contentUrl: filePath,
-      };
+      // 서버가 mediaKey 소유자/재사용 여부를 검증하므로 contentUrl에는 mediaKey를 그대로 넣는다
+      const mediaKey = await uploadPostMediaToS3(uploadPath, mimeType);
 
       const postData: any = {
-        content: contentData,
+        content: {
+          contentType: mimeType,
+          contentUrl: mediaKey,
+        },
+        shotAt: new Date().toISOString(),
+        mediaDuration: isVideo ? videoDuration : null,
+        frameCount: 1,
       };
 
       if (text && text.trim() !== '') {
@@ -126,10 +120,42 @@ export default function NewPost() {
         postData.categories = selectedItems.category;
       }
 
-      await postUpload(postData);
+      if (selectedItems.location && selectedItems.location.length > 0) {
+        postData.location = selectedItems.location[0];
+      }
+
+      const result = await postUpload(postData);
+
+      if (wishlistItemId) {
+        try {
+          await postWishlistComplete(wishlistItemId, result.data.id);
+        } catch (completeError: any) {
+          // 게시물 업로드는 이미 성공했으므로 완료 연결 실패로 흐름을 막지 않는다.
+          // 다만 조용히 넘어가면 "사진은 올라갔는데 위시는 그대로"인 이유를
+          // 사용자가 알 길이 없으므로 결과만 알린다.
+          const completeMessage = completeError?.response?.data?.error;
+          console.error(
+            '위시리스트 완료 연결 실패:',
+            completeError?.response?.status,
+            completeError?.response?.data,
+          );
+          Alert.alert(
+            '위시리스트 완료 처리만 실패했습니다',
+            completeMessage ||
+              '사진은 정상적으로 게시됐습니다. 위시리스트 항목은 그대로 남아 있으니 잠시 후 다시 시도해주세요.',
+          );
+        }
+      }
+
       navigation.navigate('AllPosts');
-    } catch (error) {
-      console.error('업로드 실패:', error);
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const serverMessage = error?.response?.data?.error;
+      console.error('업로드 실패:', status, error?.response?.data, error?.message);
+      Alert.alert(
+        '게시글을 업로드하지 못했습니다',
+        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
+      );
     }
   };
 
@@ -147,16 +173,20 @@ export default function NewPost() {
       <SelectionButtons selectedItems={selectedItems} onOpenModal={openModal} />
 
       {isVideo ? (
-        <VideoCropper video={mediaPath!} />
+        <VideoCropper video={mediaPath!} onDurationChange={setVideoDuration} />
       ) : (
-        <ImageCropper photo={mediaPath!} imageOrientation={imageOrientation} />
+        <ImageCropper
+          ref={cropperRef}
+          photo={mediaPath!}
+          imageOrientation={imageOrientation}
+        />
       )}
 
       <TextInput
         style={[
           styles.textInput,
           {
-            backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
+            backgroundColor: theme.surface,
             borderColor: theme.border,
             color: theme.text,
           },
@@ -169,8 +199,10 @@ export default function NewPost() {
       />
 
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
-          <Text style={styles.buttonText}>Upload</Text>
+        <TouchableOpacity
+          style={[styles.confirmButton, {backgroundColor: theme.brand}]}
+          onPress={handleConfirm}>
+          <AppText style={[styles.buttonText, {color: theme.onBrand}]}>Upload</AppText>
         </TouchableOpacity>
       </View>
 
@@ -228,7 +260,6 @@ export default function NewPost() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
   },
   scrollContainer: {
     flexGrow: 1,
@@ -243,7 +274,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlignVertical: 'top',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
     borderRadius: 8,
   },
   buttonContainer: {
@@ -252,19 +282,16 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   confirmButton: {
-    backgroundColor: '#1FA1FF',
     paddingVertical: 12,
     paddingHorizontal: 60,
     borderRadius: 60,
     alignItems: 'center',
   },
   buttonText: {
-    color: '#fff',
     fontSize: 14,
     fontWeight: '500',
   },
   errorText: {
-    color: '#ff0000',
     fontSize: 16,
     textAlign: 'center',
     marginTop: 50,

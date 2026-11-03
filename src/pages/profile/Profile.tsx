@@ -1,14 +1,6 @@
 import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  Linking,
-  TouchableOpacity,
-  ActivityIndicator,
-  useColorScheme,
-} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -16,8 +8,12 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {observer} from 'mobx-react-lite';
 import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
+import {chatStore} from '@/stores/chatStore';
 import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
+import {Flag} from 'phosphor-react-native';
+import {formatFullName} from '@/utils/nameUtils';
+import {Avatar} from '@/components/Avatar';
 
 interface ProfileProps {
   isOwnProfile: boolean;
@@ -35,15 +31,6 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     ? accountStore.userProfile
     : friendsStore.userProfile;
 
-  const hasProfileImage = userProfile.profileImageUrl !== '';
-  const profileMessage = userProfile.profileMessage || '-';
-  const hasProfileLink = userProfile.profileLink !== '';
-
-  const handleLinkPress = () => {
-    if (hasProfileLink) {
-      Linking.openURL(userProfile.profileLink);
-    }
-  };
 
   const handleFriendsButtonPress = () => {
     navigation.navigate('FriendList');
@@ -55,11 +42,27 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     try {
       setCreatingRoom(true);
       const newRoomData = await createChatRoom(userId);
-      navigation.navigate('ChatRoom', {
-        roomId: newRoomData.chatRoomId,
+      const friend = friendsStore.getFriend(userId);
+      chatStore.setSelectedChatRoom({
+        chatRoomId: newRoomData.chatRoomId,
+        roomKey: newRoomData.roomKey,
+        userSummary: {
+          userId,
+          firstName: friend?.firstName ?? friendsStore.userInfo.firstName,
+          lastName: friend?.lastName ?? friendsStore.userInfo.lastName,
+          profileImageUrl: friend?.imageUrl ?? friendsStore.userProfile.profileImageUrl ?? null,
+        },
+        lastMessage: null,
       });
-    } catch (error) {
-      console.error('채팅룸 생성 실패:', error);
+      navigation.navigate('ChatRoom', {});
+    } catch (error: any) {
+      const status = error?.response?.status;
+      const serverMessage = error?.response?.data?.error;
+      console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
+      Alert.alert(
+        '채팅방을 열지 못했습니다',
+        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
+      );
     } finally {
       setCreatingRoom(false);
     }
@@ -67,36 +70,20 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.totalBox, !hasProfileLink && styles.totalBoxNoLink]}>
+      <View style={styles.totalBox}>
         <View>
-          <Text style={[styles.nickname, {color: theme.text}]}>
-            {userInfo.lastName} {userInfo.firstName}
-          </Text>
-          <Text style={[styles.introduce, {color: theme.text}]}>
-            {profileMessage}
-          </Text>
+          <AppText style={[styles.nickname, {color: theme.text}]}>
+            {formatFullName(userInfo)}
+          </AppText>
         </View>
         <View style={[styles.profileBox, {backgroundColor: theme.background}]}>
-          {hasProfileImage ? (
-            <Image
-              source={{uri: userProfile.profileImageUrl}}
-              style={styles.profileImage}
-            />
-          ) : (
-            <View style={styles.defaultProfileContainer}>
-              <Text style={styles.defaultProfileText}>no profile</Text>
-            </View>
-          )}
+          <Avatar
+            uri={userProfile.profileImageUrl}
+            size={88}
+            style={{borderWidth: 1, borderColor: theme.border}}
+          />
         </View>
       </View>
-
-      {hasProfileLink && (
-        <View style={styles.linkContainer}>
-          <Text style={styles.linkText} onPress={handleLinkPress}>
-            {userProfile.profileLink}
-          </Text>
-        </View>
-      )}
 
       <View style={styles.buttonContainer}>
         {isOwnProfile ? (
@@ -104,33 +91,44 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             <TouchableOpacity
               style={[
                 styles.button,
-                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+                {backgroundColor: theme.elevated},
               ]}
               onPress={() => navigation.navigate('ProfileEdit')}>
-              <Text style={[styles.buttonText, {color: theme.text}]}>
+              <AppText style={[styles.buttonText, {color: theme.text}]}>
                 프로필 관리
-              </Text>
+              </AppText>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
                 styles.button,
-                {backgroundColor: colorScheme === 'dark' ? '#333' : '#ebebeb'},
+                {backgroundColor: theme.elevated},
               ]}
               onPress={handleFriendsButtonPress}>
-              <Text style={[styles.buttonText, {color: theme.text}]}>
+              <AppText style={[styles.buttonText, {color: theme.text}]}>
                 친구 관리
-              </Text>
+              </AppText>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.button,
+                {backgroundColor: theme.elevated},
+              ]}
+              onPress={() => navigation.navigate('Wishlist')}>
+              <AppText style={[styles.buttonText, {color: theme.text}]}>
+                위시리스트
+              </AppText>
             </TouchableOpacity>
             <TouchableOpacity
               style={[
                 styles.iconButton,
-                {backgroundColor: colorScheme === 'dark' ? '#333' : '#F2F2F2'},
+                {backgroundColor: theme.elevated},
               ]}
               onPress={() => navigation.navigate('AddFriend')}>
               <PlusFriendIcon width={18} height={18} color={theme.text} />
             </TouchableOpacity>
           </>
         ) : (
+          <>
           <TouchableOpacity
             style={[
               styles.button,
@@ -143,20 +141,32 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             {creatingRoom ? (
               <View style={styles.loadingContainer}>
                 <ActivityIndicator size="small" color={theme.text} />
-                <Text
+                <AppText
                   style={[
                     styles.buttonText,
                     {marginLeft: 8, color: theme.text},
                   ]}>
                   생성 중...
-                </Text>
+                </AppText>
               </View>
             ) : (
-              <Text style={[styles.buttonText, {color: theme.text}]}>
+              <AppText style={[styles.buttonText, {color: theme.text}]}>
                 메세지 보내기
-              </Text>
+              </AppText>
             )}
           </TouchableOpacity>
+          {userId ? (
+            <TouchableOpacity
+              style={[styles.iconButton, {backgroundColor: theme.elevated}]}
+              accessibilityRole="button"
+              accessibilityLabel="사용자 신고"
+              onPress={() =>
+                navigation.navigate('Report', {targetType: 'USER', targetId: userId})
+              }>
+              <Flag size={18} color={theme.text} />
+            </TouchableOpacity>
+          ) : null}
+          </>
         )}
       </View>
     </View>
@@ -178,8 +188,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  totalBoxNoLink: {
     marginBottom: 10,
   },
   profileBox: {
@@ -187,38 +195,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
     height: 88,
-  },
-  profileImage: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-  },
-  defaultProfileContainer: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: '#F5F5F5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  defaultProfileText: {
-    fontSize: 11,
-    color: '#bbb',
-    fontWeight: '400',
-  },
-  introduce: {
-    fontSize: 14,
-    fontWeight: '400',
-    marginTop: 2,
-  },
-  linkContainer: {
-    paddingHorizontal: 28,
-    marginBottom: 14,
-  },
-  linkText: {
-    fontSize: 13,
-    color: '#5B8DEF',
   },
   buttonContainer: {
     paddingHorizontal: 24,
@@ -230,7 +206,6 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     paddingVertical: 9,
-    backgroundColor: '#F2F2F2',
     borderRadius: 10,
     alignItems: 'center',
   },
@@ -238,8 +213,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginHorizontal: 0,
     borderWidth: 1,
-    borderColor: '#E5E5E5',
-    backgroundColor: '#fff',
   },
   buttonDisabled: {
     opacity: 0.6,

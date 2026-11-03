@@ -1,0 +1,1178 @@
+<title>Onus · Onlore 컬러 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+:root{
+  color-scheme: light dark;
+  --ground:#F4F4F1;
+  --surface:#FFFFFF;
+  --sunken:#ECECE7;
+  --ink:#17171A;
+  --ink-2:#53535C;
+  --ink-3:#8A8A93;
+  --line:#E3E3DD;
+  --line-2:#CFCFC7;
+  --shadow:0 1px 2px rgba(20,20,25,.05), 0 10px 30px -16px rgba(20,20,25,.28);
+  --phone-shadow:0 2px 4px rgba(20,20,25,.08), 0 24px 48px -20px rgba(20,20,25,.4);
+  --tint:var(--tint-l);
+  --radius:14px;
+  --maxw:1120px;
+  --fs-display:clamp(2.1rem,1.2rem + 3.4vw,3.6rem);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#101013;
+    --surface:#191920;
+    --sunken:#212129;
+    --ink:#F2F2F0;
+    --ink-2:#AFAFBA;
+    --ink-3:#7C7C88;
+    --line:#282830;
+    --line-2:#3A3A45;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -16px rgba(0,0,0,.8);
+    --phone-shadow:0 2px 4px rgba(0,0,0,.5), 0 24px 48px -20px rgba(0,0,0,.9);
+    --tint:var(--tint-d);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#101013;
+  --surface:#191920;
+  --sunken:#212129;
+  --ink:#F2F2F0;
+  --ink-2:#AFAFBA;
+  --ink-3:#7C7C88;
+  --line:#282830;
+  --line-2:#3A3A45;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -16px rgba(0,0,0,.8);
+  --phone-shadow:0 2px 4px rgba(0,0,0,.5), 0 24px 48px -20px rgba(0,0,0,.9);
+  --tint:var(--tint-d);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,-apple-system,sans-serif;
+  font-size:15px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+h1,h2,h3{text-wrap:balance;margin:0}
+a{color:var(--tint)}
+:focus-visible{outline:2px solid var(--tint);outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+
+/* ── masthead ───────────────────────────── */
+.masthead{padding:56px 0 34px}
+.masthead h1{
+  font-family:Syne,"IBM Plex Sans KR",sans-serif;
+  font-weight:800;font-size:var(--fs-display);line-height:1.02;
+  letter-spacing:-.02em;margin:14px 0 0;
+}
+.masthead h1 em{font-style:normal;color:var(--tint)}
+.lede{max-width:60ch;color:var(--ink-2);margin:16px 0 0;font-size:16px}
+.meta{
+  display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink-3);
+}
+.meta b{font-weight:500;color:var(--ink-2)}
+
+/* ── control bar ────────────────────────── */
+.bar{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb, var(--ground) 86%, transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.bar-in{
+  max-width:var(--maxw);margin:0 auto;padding:10px 24px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;
+}
+.grp{display:flex;align-items:center;gap:8px;min-width:0}
+.grp > .eyebrow{flex:none}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--sunken);padding:3px;border-radius:999px}
+.seg button{
+  font:inherit;font-size:12.5px;font-weight:500;
+  border:0;background:transparent;color:var(--ink-2);
+  padding:5px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  transition:background .14s ease,color .14s ease;
+}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--tint);color:var(--ground)}
+
+/* ── sections ───────────────────────────── */
+section{padding:52px 0;border-top:1px solid var(--line)}
+section > .wrap > header{margin-bottom:28px}
+section h2{
+  font-family:Syne,"IBM Plex Sans KR",sans-serif;
+  font-weight:700;font-size:1.55rem;letter-spacing:-.015em;margin-top:10px;
+}
+section header p{color:var(--ink-2);max-width:58ch;margin:8px 0 0}
+
+/* ── naming ─────────────────────────────── */
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.name-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 24px 22px;display:flex;flex-direction:column;gap:16px;
+  transition:border-color .16s ease;
+}
+.name-card[data-on="true"]{border-color:var(--tint);box-shadow:var(--shadow)}
+.wordmark{
+  font-family:Syne,sans-serif;font-weight:800;font-size:2.7rem;line-height:1;
+  letter-spacing:-.035em;color:var(--ink);
+}
+.name-card[data-on="true"] .wordmark{color:var(--tint)}
+.pron{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-3);margin-top:8px}
+.name-card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:13.5px}
+.name-card dt{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);padding-top:4px;white-space:nowrap;
+}
+.name-card dd{margin:0;color:var(--ink-2)}
+.name-card dd.risk{color:var(--ink)}
+.pick{
+  margin-top:auto;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  border:1px solid var(--line-2);background:transparent;color:var(--ink-2);
+  padding:9px 16px;border-radius:999px;align-self:flex-start;
+  transition:all .14s ease;
+}
+.pick:hover{border-color:var(--tint);color:var(--tint)}
+.name-card[data-on="true"] .pick{background:var(--tint);border-color:var(--tint);color:var(--ground)}
+
+/* ── palettes ───────────────────────────── */
+.pals{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:16px}
+.pal{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:border-color .16s ease;
+}
+.pal[data-on="true"]{border-color:var(--tint);box-shadow:var(--shadow)}
+.chips{display:flex;height:70px}
+.chip{flex:1;position:relative}
+.chip span{
+  position:absolute;left:6px;bottom:6px;
+  font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:0;
+}
+.pal-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.pal-title{display:flex;align-items:baseline;gap:9px}
+.pal-title h3{font-family:Syne,sans-serif;font-weight:700;font-size:1.15rem;letter-spacing:-.01em}
+.pal-title .ko{font-size:12.5px;color:var(--ink-3)}
+.pal-mood{font-size:13.5px;color:var(--ink-2);margin:0}
+.pal-notes{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:12.5px}
+.pal-notes li{display:grid;grid-template-columns:auto 1fr;gap:9px;color:var(--ink-2)}
+.pal-notes b{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:500;padding-top:3px;
+}
+.pal .pick{margin-top:4px}
+
+/* ── phones: 실제 RN 값(390×844)을 그대로 쓰고 한 번만 축소한다 ── */
+.phones{display:flex;gap:26px;overflow-x:auto;padding:6px 2px 24px;scroll-snap-type:x proximity}
+.phone-slot{scroll-snap-align:start;flex:none;width:264px;display:flex;flex-direction:column;gap:12px}
+.phone-cap{font-size:12.5px;color:var(--ink-2)}
+.phone-cap b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+.phone{
+  width:264px;height:553px;border-radius:38px;padding:8px;flex:none;
+  background:linear-gradient(160deg,var(--line-2),var(--line));
+  box-shadow:var(--phone-shadow);
+}
+.viewport{
+  width:248px;height:537px;border-radius:31px;overflow:hidden;position:relative;
+  background:var(--a-bg);
+}
+.notch{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  width:76px;height:18px;border-radius:999px;background:rgba(0,0,0,.78);z-index:30;
+}
+.device{
+  width:390px;height:844px;transform:scale(.6358974);transform-origin:0 0;
+  position:relative;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--a-bg);color:var(--a-text);
+  font-size:14px;line-height:1.35;
+}
+.device svg{display:block}
+
+/* 상태바 */
+.sb{
+  height:54px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 28px 6px;font-size:15px;font-weight:600;letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;
+}
+.sb .rgt{display:flex;gap:5px;align-items:center;font-size:12px}
+
+/* 하단 탭바 — Footer.tsx: absolute, paddingTop 10 / paddingBottom 34 */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:20;
+  display:flex;justify-content:space-evenly;align-items:flex-end;
+  padding-top:10px;padding-bottom:34px;background:var(--a-bg);
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:#999;font-size:10px;font-weight:500;
+}
+.tab.on{color:var(--a-text)}
+.tab .mini{width:28px;height:28px;border-radius:14px;background:var(--a-elev);display:grid;place-items:center;color:var(--a-muted)}
+.camslot{flex:1;display:grid;place-items:center;margin-top:-28px}
+.fab{
+  width:56px;height:56px;border-radius:28px;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--a-grad-from),var(--a-grad-to));
+  color:var(--a-grad-on);
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+
+/* ── 온보딩 (Home.tsx) ── */
+.logo-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.wordmark-app{
+  font-family:Syne,sans-serif;font-weight:800;font-size:44px;line-height:1;
+  letter-spacing:-.04em;color:var(--a-text);
+}
+.home-btns{padding:0 70px 50px;display:flex;flex-direction:column;gap:16px}
+.home-btns > div{height:50px;border-radius:40px;display:grid;place-items:center;font-size:16px;margin-bottom:10px}
+.btn-a{background:var(--a-brand);color:var(--a-on-brand)}
+.btn-b{background:var(--a-surface);border:1px solid var(--a-border-strong);color:var(--a-muted)}
+
+/* ── 전체피드 (AllPosts + PostItem) ── */
+.feed-hd{
+  flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 20px;background:var(--a-bg);
+  box-shadow:0 1px 2px rgba(0,0,0,.10);z-index:2;
+}
+.feed-hd .mark-sm{
+  font-family:Syne,sans-serif;font-weight:800;font-size:19px;letter-spacing:-.03em;color:var(--a-text);
+}
+.hd-icons{display:flex;align-items:center;gap:4px;color:var(--a-text)}
+.hd-icons > span{padding:6px;margin-left:10px;display:block}
+.summary{flex:none;font-size:12px;padding:10px 20px 0;color:var(--a-muted)}
+.chiprow{flex:none;display:flex;gap:8px;padding:12px 20px;overflow:hidden}
+.uchip{
+  flex:none;padding:8px 16px;border-radius:20px;font-size:14px;font-weight:500;
+  background:var(--a-elev);color:var(--a-text);
+}
+.uchip.on{background:var(--c-bg);color:var(--c-tx);font-weight:600}
+.uchip.dim{opacity:.45}
+.feedarea{flex:1;display:flex;flex-direction:column;margin-bottom:80px;min-height:0}
+.imgarea{flex:1;margin:0 12px;border-radius:20px;overflow:hidden;position:relative;min-height:0}
+.photo{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(120% 86% at 18% 10%, #E5BE92 0%, rgba(229,190,146,0) 54%),
+    radial-gradient(96% 76% at 86% 26%, #A0788C 0%, rgba(160,120,140,0) 58%),
+    radial-gradient(150% 100% at 46% 104%, #2A2538 12%, rgba(42,37,56,0) 72%),
+    linear-gradient(168deg,#443E5E 0%,#1E1A2A 100%);
+}
+.photo::after{
+  content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(112deg,rgba(255,255,255,.045) 0 1px,transparent 1px 9px);
+}
+.ov-user{
+  position:absolute;top:16px;left:16px;z-index:2;
+  display:flex;align-items:center;gap:8px;
+  background:rgba(0,0,0,.38);border-radius:20px;padding:7px 10px;
+}
+.ov-user .uav{
+  width:28px;height:28px;border-radius:14px;flex:none;display:grid;place-items:center;
+  font-size:13px;font-weight:700;background:var(--c-bg);color:var(--c-tx);
+}
+.ov-user b{display:block;font-size:13px;font-weight:600;color:#fff;line-height:1.25}
+.ov-user span{display:block;font-size:11px;color:rgba(255,255,255,.8);margin-top:1px}
+.ov-bottom{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;
+  background:rgba(0,0,0,.42);padding:12px 16px;display:flex;flex-direction:column;gap:4px;
+}
+.ov-bottom p{margin:0;font-size:14px;font-weight:500;color:#fff;line-height:20px}
+.ov-bottom span{font-size:12px;color:rgba(255,255,255,.85)}
+.irow{
+  height:64px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;
+  background:var(--a-bg);border-top:1px solid var(--a-border);color:var(--a-text);
+}
+.irow .icobtn{padding:4px;display:block;flex:none;color:var(--a-text)}
+.pill-input{
+  flex:1;min-width:0;display:flex;align-items:center;gap:8px;
+  background:var(--a-elev);border-radius:20px;padding:6px 14px;
+}
+.pill-input span{flex:1;min-width:0;font-size:14px;color:var(--a-muted);overflow:hidden;white-space:nowrap}
+
+/* ── 채팅방 (ChatHeader + ChatMessage + ChatInput) ── */
+.chat-hd{
+  flex:none;display:flex;align-items:center;padding:4px 12px;
+  background:var(--a-bg);border-bottom:1px solid var(--a-border);
+}
+.chat-hd .back{padding:8px;font-size:32px;font-weight:300;line-height:1;color:var(--a-text)}
+.chat-hd .ctr{flex:1;display:flex;align-items:center;margin-left:10px;min-width:0}
+.chat-hd .cav{
+  width:32px;height:32px;border-radius:16px;margin-right:10px;flex:none;
+  display:grid;place-items:center;font-size:14px;font-weight:700;
+  background:var(--a-elev);color:var(--a-muted);
+}
+.chat-hd .ttl{font-size:18px;font-weight:600;color:var(--a-text)}
+.chat-hd .poke{padding:8px;color:var(--a-text)}
+.chat-body{flex:1;min-height:0;padding:14px 0 0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.datesep{display:flex;justify-content:center;margin-bottom:20px}
+.datesep span{
+  font-size:12px;padding:4px 12px;border-radius:12px;
+  background:var(--a-elev);color:var(--a-muted);
+}
+.mrow{display:flex;align-items:flex-end;margin-bottom:15px;padding:0 15px}
+.mrow.other{justify-content:flex-start}
+.mrow.mine{justify-content:flex-end}
+.mrow .mav{
+  width:32px;height:32px;border-radius:16px;margin-right:10px;flex:none;
+  display:grid;place-items:center;font-size:12px;font-weight:700;
+  background:var(--c-bg);color:var(--c-tx);
+}
+.bt{display:flex;align-items:flex-end;max-width:76%}
+.bub{
+  max-width:100%;padding:10px 15px;border-radius:20px;font-size:16px;line-height:20px;
+  position:relative;
+}
+.bub.you{background:var(--a-elev);color:var(--a-text);border-bottom-left-radius:5px}
+.bub.me{background:var(--a-bubble-me);color:var(--a-bubble-me-text);border-bottom-right-radius:5px}
+.bt .t{font-size:10px;color:var(--a-muted);flex:none}
+.mrow.other .t{margin-left:6px}
+.mrow.mine .t{margin-right:6px}
+.bub .rx{
+  position:absolute;bottom:-15px;right:8px;
+  background:var(--a-surface);border-radius:20px;padding:4px 6px;font-size:12px;line-height:1;
+}
+.chat-in{
+  flex:none;display:flex;align-items:center;padding:12px 15px 40px;
+  background:var(--a-bg);border-top:1px solid var(--a-border);
+}
+.chat-in .plus{
+  width:40px;height:40px;border-radius:20px;margin-right:10px;flex:none;
+  display:grid;place-items:center;font-size:24px;line-height:1;
+  background:var(--a-elev);color:var(--a-muted);
+}
+.chat-in .ti{
+  flex:1;min-width:0;border-radius:20px;padding:10px 15px;margin-right:10px;
+  background:var(--a-elev);color:var(--a-muted);font-size:16px;
+  overflow:hidden;white-space:nowrap;
+}
+.chat-in .sendb{
+  width:40px;height:40px;border-radius:20px;flex:none;display:grid;place-items:center;
+  background:var(--a-brand);color:var(--a-on-brand);font-size:20px;line-height:1;
+}
+
+/* ── 마이피드 (Menu + Profile + PostList) ── */
+.menu-hd{
+  flex:none;display:flex;justify-content:flex-end;align-items:center;gap:16px;
+  padding:14px 24px;color:var(--a-text);
+}
+.prof-row{
+  flex:none;display:flex;justify-content:space-between;align-items:center;
+  padding:12px 24px 0;margin-bottom:10px;
+}
+.prof-row .nick{font-size:20px;font-weight:700;color:var(--a-text)}
+.prof-row .pav{
+  width:88px;height:88px;border-radius:44px;flex:none;display:grid;place-items:center;
+  background:var(--a-elev);border:1px solid var(--a-border);
+  font-size:11px;color:var(--a-muted);
+}
+.prof-btns{flex:none;display:flex;gap:8px;padding:0 24px;margin-top:14px}
+.pbtn{
+  flex:1;padding:9px 0;border-radius:10px;text-align:center;
+  font-size:13px;font-weight:600;
+  background:var(--a-elev);color:var(--a-text);
+}
+.ptabs{flex:none;display:flex;margin-top:12px;border-bottom:1px solid var(--a-border)}
+.ptab{
+  flex:1;padding:14px 0;display:grid;place-items:center;color:var(--a-text);opacity:.4;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+}
+.ptab.on{opacity:1;border-bottom-color:var(--a-text)}
+.pgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:1px;overflow:hidden;align-content:start}
+.pgrid i{
+  display:block;aspect-ratio:1;border-radius:2px;
+  background:
+    radial-gradient(110% 90% at 22% 14%, #E5BE92 0%, rgba(229,190,146,0) 56%),
+    linear-gradient(160deg,#4C456C 0%,#1E1A2A 100%);
+}
+.pgrid i:nth-child(2){filter:hue-rotate(38deg)}
+.pgrid i:nth-child(3){filter:hue-rotate(-52deg)}
+.pgrid i:nth-child(4){filter:hue-rotate(-24deg) saturate(.8)}
+.pgrid i:nth-child(5){filter:hue-rotate(96deg)}
+.pgrid i:nth-child(6){filter:hue-rotate(14deg) brightness(1.08)}
+.pgrid i:nth-child(7){filter:hue-rotate(-90deg)}
+.pgrid i:nth-child(8){filter:hue-rotate(60deg) saturate(.7)}
+.pgrid i:nth-child(9){filter:hue-rotate(160deg)}
+
+/* 기존 유저 컬러(PIN_COLORS) 스트립 */
+.pins{
+  margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.pins .pin{
+  padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:600;
+  font-family:"IBM Plex Mono",monospace;
+}
+.pins-note{margin:16px 0 0;color:var(--ink-2);max-width:58ch;font-size:13.5px}
+
+/* ── 앱 아이콘 ─────────────────────────── */
+.icon-row{
+  display:flex;flex-wrap:wrap;align-items:flex-end;gap:28px;
+  padding:26px;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--surface);
+}
+.icon-unit{display:flex;flex-direction:column;align-items:center;gap:10px}
+.icon-unit .sz{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.06em;color:var(--ink-3);
+}
+.tile{
+  display:grid;place-items:center;flex:none;
+  background:var(--al-bg);border:1px solid var(--line);
+}
+.tile.big{width:128px;height:128px;border-radius:29px}
+.tile.mid{width:60px;height:60px;border-radius:14px}
+.tile.sml{width:29px;height:29px;border-radius:7px}
+.tile.dk{background:var(--ad-bg);border-color:transparent}
+.lockup{
+  display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:12px;
+  background:var(--al-bg);border:1px solid var(--line);align-self:center;
+}
+.lockup .lk-name{
+  font-family:Syne,sans-serif;font-weight:800;font-size:26px;letter-spacing:-.035em;
+  color:var(--al-text);
+}
+.grad-note{
+  margin:18px 0 0;color:var(--ink-2);font-size:13.5px;max-width:62ch;
+}
+.grad-note b{color:var(--ink)}
+.grad-bar{
+  display:flex;margin-top:16px;border-radius:10px;overflow:hidden;
+  border:1px solid var(--line);
+}
+.grad-bar .ramp{
+  flex:1;height:52px;
+  background:linear-gradient(90deg,var(--al-gradFrom),var(--al-gradTo));
+}
+.grad-bar .stop{
+  flex:none;width:112px;height:52px;display:grid;place-items:center;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;
+}
+
+/* ── tokens ─────────────────────────────── */
+.tok-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:500;
+  background:var(--sunken);
+}
+td.key{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink);white-space:nowrap}
+td.use{color:var(--ink-2)}
+td.hex{font-family:"IBM Plex Mono",monospace;font-size:12px;white-space:nowrap}
+td.hex i{
+  display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;
+  margin-right:8px;border:1px solid var(--line-2);
+}
+pre{
+  margin:20px 0 0;padding:18px 20px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);
+  overflow-x:auto;font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.6;
+  color:var(--ink-2);
+}
+pre b{color:var(--ink);font-weight:500}
+
+/* ── next steps ─────────────────────────── */
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:2px}
+.steps li{
+  counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:14px;
+  padding:13px 0;border-bottom:1px solid var(--line);align-items:baseline;
+}
+.steps li:last-child{border-bottom:0}
+.steps li::before{
+  content:counter(s,decimal-leading-zero);
+  font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--tint);
+}
+.steps li span{color:var(--ink-2);font-size:13.5px}
+.steps li b{color:var(--ink);font-weight:600;display:block;font-size:14px}
+code.inl{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;
+  background:var(--sunken);padding:1px 5px;border-radius:4px;color:var(--ink);
+}
+
+/* ── 결정 ───────────────────────────────── */
+.decide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.decide-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;
+}
+.dc-no{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--tint);
+}
+.decide-card h3{font-family:Syne,sans-serif;font-weight:700;font-size:1.1rem;letter-spacing:-.01em}
+.dc-opts{
+  margin:0;font-size:14px;font-weight:600;color:var(--ink);
+  padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+.dc-note{margin:0;font-size:13px;color:var(--ink-2)}
+.dc-note b{color:var(--ink)}
+
+footer{padding:36px 0 64px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12.5px}
+
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .bar-in{padding:10px 18px;gap:8px 14px}
+  .masthead{padding:38px 0 26px}
+  section{padding:40px 0}
+}
+</style>
+
+<script>
+window.PALETTES = {
+  sorbet: {
+    label:"Sorbet", ko:"소르베", pair:"더스티 로즈 × 살구",
+    mood:"햇빛에 조금 바랜 색. 따뜻하지만 들뜨지 않고, 오래 열어둬도 눈이 안 피곤한 방향.",
+    fit:"Onus",
+    good:"저채도 중에서도 온도가 가장 높아 '친구끼리'라는 인상이 색만으로 전달됨.",
+    risk:"뷰티·웨딩 카테고리가 많이 쓰는 톤이라 자칫 여성향으로 읽힐 수 있음.",
+    tint:{ l:"#9A5260", d:"#E3A3A9", on:"#FFF8F6" },
+    chips:[["#A85A66","브랜드"],["#E0A87E","액센트"],["#F5DCC8","소프트"],["#FBF7F5","배경"],["#2E2427","잉크"]],
+    light:{ bg:"#FBF7F5", surface:"#FFFFFF", elev:"#F3EAE6", text:"#2E2427", muted:"#8A777B",
+            border:"#EEE4DF", borderStrong:"#D9C9C4", brand:"#A85A66", onBrand:"#FFF8F6", accent:"#E0A87E", accentSoft:"#F5DCC8",
+            gradFrom:"#F0B9A6", gradTo:"#DFA0B0", gradOn:"#2E2427",
+            bubbleMe:"#A85A66", bubbleMeText:"#FFF8F6", bubbleYou:"#F1E7E3" },
+    dark:{  bg:"#191315", surface:"#221A1D", elev:"#2C2225", text:"#F5EAE9", muted:"#A89094",
+            border:"#342A2D", borderStrong:"#4A3B3F", brand:"#E3A3A9", onBrand:"#2A1B1E", accent:"#E8BE9A", accentSoft:"#3A2A23",
+            gradFrom:"#F0B9A6", gradTo:"#DFA0B0", gradOn:"#2A1B1E",
+            bubbleMe:"#E3A3A9", bubbleMeText:"#2A1B1E", bubbleYou:"#2C2225" },
+  },
+  blush: {
+    label:"Blush", ko:"블러시", pair:"연핑크 × 라일락",
+    mood:"가장 가볍고 말랑한 쪽. Sorbet이 바랜 장미라면 이쪽은 아직 덜 핀 꽃 색.",
+    fit:"Onus",
+    good:"여덟 중 제일 어리고 친근한 인상. 10대 후반~20대 초반 타깃에 가장 직접적으로 꽂힘.",
+    risk:"Sorbet과 같은 핑크 계열 — 회의에서 둘 중 하나는 먼저 접어야 논의가 빨라짐.",
+    tint:{ l:"#A8537F", d:"#F0A8C4", on:"#FFF6FA" },
+    chips:[["#A8537F","브랜드"],["#8D7FBD","액센트"],["#F6DCE7","소프트"],["#FDF6F9","배경"],["#2B1F27","잉크"]],
+    light:{ bg:"#FDF6F9", surface:"#FFFFFF", elev:"#F7E6EE", text:"#2B1F27", muted:"#8A7481",
+            border:"#F2E1EA", borderStrong:"#E0C6D4", brand:"#A8537F", onBrand:"#FFF6FA", accent:"#8D7FBD", accentSoft:"#F6DCE7",
+            gradFrom:"#F7BBD3", gradTo:"#BBA9E2", gradOn:"#2B1F27",
+            bubbleMe:"#A8537F", bubbleMeText:"#FFF6FA", bubbleYou:"#F7E6EE" },
+    dark:{  bg:"#170F14", surface:"#1F151C", elev:"#2A1C25", text:"#F7EAF1", muted:"#AB8F9E",
+            border:"#33232D", borderStrong:"#4A3340", brand:"#F0A8C4", onBrand:"#2A1119", accent:"#B5A6E0", accentSoft:"#3A2333",
+            gradFrom:"#F7BBD3", gradTo:"#BBA9E2", gradOn:"#2A1119",
+            bubbleMe:"#F0A8C4", bubbleMeText:"#2A1119", bubbleYou:"#2A1C25" },
+  },
+  butter: {
+    label:"Butter", ko:"버터", pair:"연노랑 × 더스티 블루",
+    mood:"오래된 종이 같은 연노랑. 쌓아두고 다시 꺼내 보는 기록이라는 성격과 가장 잘 붙음.",
+    fit:"Onlore",
+    good:"배경에 아주 옅게 깔았을 때 '종이' 느낌이 남 — 피드가 아카이브로 쌓이는 구조와 맞음.",
+    risk:"노랑은 브랜드 색이 못 됨(흰 글씨 대비 미달). 브랜드는 올리브로 눌러야 해서, 기대한 만큼 '노란 앱'이 되진 않습니다.",
+    tint:{ l:"#7A6A28", d:"#E3CE87", on:"#FDFBF2" },
+    chips:[["#7A6A28","브랜드"],["#6E8CA8","액센트"],["#F5E7C2","소프트"],["#FBF8F0","배경"],["#2A2718","잉크"]],
+    light:{ bg:"#FBF8F0", surface:"#FFFFFF", elev:"#F2EBD9", text:"#2A2718", muted:"#837D66",
+            border:"#EBE4D1", borderStrong:"#D7CCB0", brand:"#7A6A28", onBrand:"#FDFBF2", accent:"#6E8CA8", accentSoft:"#F5E7C2",
+            gradFrom:"#F0DDA0", gradTo:"#BFD0B6", gradOn:"#2A2718",
+            bubbleMe:"#7A6A28", bubbleMeText:"#FDFBF2", bubbleYou:"#F2EBD9" },
+    dark:{  bg:"#14130C", surface:"#1C1B12", elev:"#26241A", text:"#F2EFE2", muted:"#9C9781",
+            border:"#2F2D20", borderStrong:"#474330", brand:"#E3CE87", onBrand:"#1E1B0E", accent:"#9DB6CE", accentSoft:"#3A3218",
+            gradFrom:"#F0DDA0", gradTo:"#BFD0B6", gradOn:"#1E1B0E",
+            bubbleMe:"#E3CE87", bubbleMeText:"#1E1B0E", bubbleYou:"#26241A" },
+  },
+  latte: {
+    label:"Latte", ko:"라떼", pair:"베이지 × 흐린 청록",
+    mood:"색을 거의 안 쓰는 쪽. 화면에 사진과 글자만 남기는 가장 조용한 방향.",
+    fit:"Onlore",
+    good:"가장 오래 안 질림. 사진 색이 무엇이든 배경이 받쳐주기만 하고 끼어들지 않음.",
+    risk:"베이지는 요즘 가장 흔한 앱 톤이라, 로고를 잘못 얹으면 '어디서 본 앱'이 되기 쉬움.",
+    tint:{ l:"#6F5646", d:"#D8BFA5", on:"#FDFAF6" },
+    chips:[["#7A6152","브랜드"],["#5F8A85","액센트"],["#EAE0D2","소프트"],["#FAF7F2","배경"],["#2A2420","잉크"]],
+    light:{ bg:"#FAF7F2", surface:"#FFFFFF", elev:"#F0E9DF", text:"#2A2420", muted:"#877C70",
+            border:"#EAE2D7", borderStrong:"#D6C9B8", brand:"#7A6152", onBrand:"#FDFAF6", accent:"#5F8A85", accentSoft:"#EAE0D2",
+            gradFrom:"#E8D5BE", gradTo:"#AFC9C4", gradOn:"#2A2420",
+            bubbleMe:"#7A6152", bubbleMeText:"#FDFAF6", bubbleYou:"#F0E9DF" },
+    dark:{  bg:"#14110E", surface:"#1D1915", elev:"#27221C", text:"#F2EDE6", muted:"#A09486",
+            border:"#312A23", borderStrong:"#483E33", brand:"#D8BFA5", onBrand:"#221B14", accent:"#8FBAB4", accentSoft:"#332A20",
+            gradFrom:"#E8D5BE", gradTo:"#AFC9C4", gradOn:"#221B14",
+            bubbleMe:"#D8BFA5", bubbleMeText:"#221B14", bubbleYou:"#27221C" },
+  },
+  sage: {
+    label:"Sage", ko:"세이지", pair:"뮤트 세이지 × 허니",
+    mood:"먼지 낀 연두. 색이 가장 뒤로 물러나서, 화면에 사진만 남는 방향.",
+    fit:"Onus · Onlore 둘 다",
+    good:"어떤 사진 위에 올려도 색이 싸우지 않음 — 피드가 전부 사진인 이 앱에 가장 안전한 중립.",
+    risk:"조용한 만큼 심심함. 온보딩처럼 브랜드 색이 단독으로 서는 화면이 약해짐.",
+    tint:{ l:"#4E6B58", d:"#A8C8AE", on:"#F6FAF6" },
+    chips:[["#5C7A66","브랜드"],["#C9A24E","액센트"],["#DFE8D6","소프트"],["#F7F8F4","배경"],["#232A25","잉크"]],
+    light:{ bg:"#F7F8F4", surface:"#FFFFFF", elev:"#E9EDE5", text:"#232A25", muted:"#77837A",
+            border:"#E2E7DD", borderStrong:"#CBD4C4", brand:"#5C7A66", onBrand:"#F6FAF6", accent:"#C9A24E", accentSoft:"#DFE8D6",
+            gradFrom:"#BFD9BE", gradTo:"#E0C79B", gradOn:"#232A25",
+            bubbleMe:"#5C7A66", bubbleMeText:"#F6FAF6", bubbleYou:"#E9EDE5" },
+    dark:{  bg:"#121611", surface:"#1A1F19", elev:"#232922", text:"#EAF0E8", muted:"#93A095",
+            border:"#2B3229", borderStrong:"#3D4739", brand:"#A8C8AE", onBrand:"#182018", accent:"#DEC088", accentSoft:"#252E22",
+            gradFrom:"#BFD9BE", gradTo:"#E0C79B", gradOn:"#182018",
+            bubbleMe:"#A8C8AE", bubbleMeText:"#182018", bubbleYou:"#232922" },
+  },
+  mint: {
+    label:"Mint", ko:"민트", pair:"민트 × 소프트 코랄",
+    mood:"연두보다 한참 차가운 쪽. 여덟 중 가장 '깨끗하다'는 인상이 먼저 오는 방향.",
+    fit:"Onus · Onlore 둘 다",
+    good:"사진에 흔한 살색·노을색과 색상환에서 정반대라, 어떤 사진 위에 올려도 색이 안 섞임.",
+    risk:"헬스케어·핀테크가 자주 쓰는 톤 — SNS 치고는 차갑고 사무적으로 읽힐 수 있음.",
+    tint:{ l:"#2F7268", d:"#8FD4C4", on:"#F4FBF9" },
+    chips:[["#3A8276","브랜드"],["#D98070","액센트"],["#CCE7E0","소프트"],["#F4F9F7","배경"],["#1B2A27","잉크"]],
+    light:{ bg:"#F4F9F7", surface:"#FFFFFF", elev:"#E4F0EC", text:"#1B2A27", muted:"#6E8380",
+            border:"#DCEAE5", borderStrong:"#C3D9D3", brand:"#3A8276", onBrand:"#F4FBF9", accent:"#D98070", accentSoft:"#CCE7E0",
+            gradFrom:"#8FD4C4", gradTo:"#E8A497", gradOn:"#1B2A27",
+            bubbleMe:"#3A8276", bubbleMeText:"#F4FBF9", bubbleYou:"#E4F0EC" },
+    dark:{  bg:"#0B1413", surface:"#131E1C", elev:"#1C2A27", text:"#E6F2EF", muted:"#8AA09C",
+            border:"#243430", borderStrong:"#37514B", brand:"#8FD4C4", onBrand:"#0E201C", accent:"#E8A497", accentSoft:"#1E3A35",
+            gradFrom:"#8FD4C4", gradTo:"#E8A497", gradOn:"#0E201C",
+            bubbleMe:"#8FD4C4", bubbleMeText:"#0E201C", bubbleYou:"#1C2A27" },
+  },
+  pin: {
+    label:"Pin", ko:"핀", pair:"민트 → 라벤더 그라데이션",
+    mood:"핀 마크에 그대로 얹히는 두 색. 하나의 색이 아니라 색이 흐르는 구간을 브랜드로 삼는 방향.",
+    fit:"Onus · Onlore 둘 다",
+    good:"지도 핀이라는 형태와 그라데이션이 한 몸이라, 로고가 정해지면 팔레트가 자동으로 따라옴.",
+    risk:"그라데이션은 작은 UI에선 단색으로 뭉갬. 아이콘·마크 전용이고, 버튼·말풍선은 아래 단색 브랜드로 가야 합니다.",
+    tint:{ l:"#3F7488", d:"#9BD3CA", on:"#F4FAFA" },
+    chips:[["#7FC8BE","그라데 시작"],["#9BA7DD","그라데 끝"],["#D3E0E6","소프트"],["#F8F4EF","배경"],["#22262B","잉크"]],
+    light:{ bg:"#F8F4EF", surface:"#FFFFFF", elev:"#EFEAE3", text:"#22262B", muted:"#79807F",
+            border:"#E9E2D9", borderStrong:"#D5CCC0", brand:"#4A7C93", onBrand:"#F4FAFA", accent:"#7FC8BE", accentSoft:"#D3E0E6",
+            gradFrom:"#7FC8BE", gradTo:"#9BA7DD", gradOn:"#22262B",
+            bubbleMe:"#4A7C93", bubbleMeText:"#F4FAFA", bubbleYou:"#EFEAE3" },
+    dark:{  bg:"#0D1114", surface:"#161B1F", elev:"#1F262B", text:"#E9EFF1", muted:"#8B979C",
+            border:"#283136", borderStrong:"#3C4950", brand:"#9BD3CA", onBrand:"#10201F", accent:"#9BD3CA", accentSoft:"#22343A",
+            gradFrom:"#8FD2C8", gradTo:"#A9B4E6", gradOn:"#10201F",
+            bubbleMe:"#9BD3CA", bubbleMeText:"#10201F", bubbleYou:"#1F262B" },
+  },
+  dusk: {
+    label:"Dusk", ko:"더스크", pair:"더스티 라벤더 × 살구빛 노을",
+    mood:"해 지고 불 켜지기 전 10분의 색. 밤에 열어보는 아카이브라는 서사와 맞물리는 방향.",
+    fit:"Onlore",
+    good:"저채도인데도 고유함이 남음. 파랑 계열이라 지금의 #007AFF에서 넘어오는 이질감도 가장 적음.",
+    risk:"라벤더는 브랜드 색으로 흔치 않은 만큼 팀 안에서 호불호가 갈릴 확률이 높음.",
+    tint:{ l:"#565C90", d:"#AEB4E0", on:"#F8F8FC" },
+    chips:[["#61679C","브랜드"],["#D99A7A","액센트"],["#DEE0F2","소프트"],["#F6F6FA","배경"],["#20222F","잉크"]],
+    light:{ bg:"#F6F6FA", surface:"#FFFFFF", elev:"#E9EAF3", text:"#20222F", muted:"#757892",
+            border:"#E3E4EE", borderStrong:"#CACDDE", brand:"#61679C", onBrand:"#F8F8FC", accent:"#D99A7A", accentSoft:"#DEE0F2",
+            gradFrom:"#B6BCE6", gradTo:"#E9BCA2", gradOn:"#20222F",
+            bubbleMe:"#61679C", bubbleMeText:"#F8F8FC", bubbleYou:"#E9EAF3" },
+    dark:{  bg:"#101119", surface:"#181A26", elev:"#212434", text:"#E9EAF2", muted:"#8C90A8",
+            border:"#292D3E", borderStrong:"#3B4058", brand:"#AEB4E0", onBrand:"#1A1C2A", accent:"#E3AE8E", accentSoft:"#242840",
+            gradFrom:"#B6BCE6", gradTo:"#E9BCA2", gradOn:"#1A1C2A",
+            bubbleMe:"#AEB4E0", bubbleMeText:"#1A1C2A", bubbleYou:"#212434" },
+  },
+};
+
+(function seed(){
+  var css = "";
+  function vars(p){
+    var t = p.tint, L = p.light, D = p.dark, s = "";
+    s += "--tint-l:"+t.l+";--tint-d:"+t.d+";--on-tint:"+t.on+";";
+    for (var k in L) s += "--al-"+k+":"+L[k]+";";
+    for (var k in D) s += "--ad-"+k+":"+D[k]+";";
+    return s;
+  }
+  var def = window.PALETTES.sorbet;
+  css += ":root{"+vars(def)+"}";
+  for (var id in window.PALETTES) css += ':root[data-palette="'+id+'"]{'+vars(window.PALETTES[id])+"}";
+  css += '.stage[data-app="light"]{--a-bg:var(--al-bg);--a-surface:var(--al-surface);--a-elev:var(--al-elev);'
+       + '--a-text:var(--al-text);--a-muted:var(--al-muted);--a-border:var(--al-border);'
+       + '--a-brand:var(--al-brand);--a-on-brand:var(--al-onBrand);--a-accent:var(--al-accent);--a-accent-soft:var(--al-accentSoft);--a-border-strong:var(--al-borderStrong);--a-grad-from:var(--al-gradFrom);--a-grad-to:var(--al-gradTo);--a-grad-on:var(--al-gradOn);'
+       + '--a-bubble-me:var(--al-bubbleMe);--a-bubble-me-text:var(--al-bubbleMeText);--a-bubble-you:var(--al-bubbleYou);}';
+  css += '.stage[data-app="dark"]{--a-bg:var(--ad-bg);--a-surface:var(--ad-surface);--a-elev:var(--ad-elev);'
+       + '--a-text:var(--ad-text);--a-muted:var(--ad-muted);--a-border:var(--ad-border);'
+       + '--a-brand:var(--ad-brand);--a-on-brand:var(--ad-onBrand);--a-accent:var(--ad-accent);--a-accent-soft:var(--ad-accentSoft);--a-border-strong:var(--ad-borderStrong);--a-grad-from:var(--ad-gradFrom);--a-grad-to:var(--ad-gradTo);--a-grad-on:var(--ad-gradOn);'
+       + '--a-bubble-me:var(--ad-bubbleMe);--a-bubble-me-text:var(--ad-bubbleMeText);--a-bubble-you:var(--ad-bubbleYou);}';
+  var el = document.createElement("style");
+  el.textContent = css;
+  document.head.appendChild(el);
+
+  var saved = null, savedName = null;
+  try { saved = localStorage.getItem("pal"); savedName = localStorage.getItem("nm"); } catch (e) {}
+  document.documentElement.dataset.palette = window.PALETTES[saved] ? saved : "sorbet";
+  window.__name0 = (savedName === "onlore" || savedName === "onus") ? savedName : "onlore";
+})();
+</script>
+
+<div class="wrap masthead">
+  <p class="eyebrow">TheBox · 리브랜딩 · 2026.09.19</p>
+  <h1>이름 둘, <em>팔레트 여덟</em>.<br>회의에서 하나씩 지웁니다.</h1>
+  <p class="lede">
+    로고를 그리기 전에 먼저 정해야 하는 두 가지 — 앱 이름과 색 방향. 여덟 팔레트 모두 채도를
+    낮춘 파스텔 계열입니다. 피드가 전부 사진인 앱이라 UI 색이 사진보다 튀면 안 되기
+    때문입니다. 실제 화면(온보딩·피드·채팅·프로필)에 그대로 입혀 놨으니, 위 바에서 팔레트와
+    이름을 바꿔가며 비교해 주세요. 정해야 할 항목은 맨 아래에 정리해 뒀습니다.
+  </p>
+  <div class="meta">
+    <span><b>작성</b> 박은정</span>
+    <span><b>브랜치</b> feat/design-naming-palette</span>
+    <span><b>결정 기한</b> 다음 회의</span>
+    <span><b>공유</b> 링크 있는 사람 누구나</span>
+    <span><b>고정</b> 저채도 · 타이포그래피는 이번 라운드 변수 아님</span>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="grp">
+      <span class="eyebrow">팔레트</span>
+      <div class="seg" id="seg-pal" role="group" aria-label="팔레트 선택">
+        <button type="button" data-pal="sorbet">Sorbet</button>
+        <button type="button" data-pal="blush">Blush</button>
+        <button type="button" data-pal="butter">Butter</button>
+        <button type="button" data-pal="latte">Latte</button>
+        <button type="button" data-pal="sage">Sage</button>
+        <button type="button" data-pal="mint">Mint</button>
+        <button type="button" data-pal="pin">Pin</button>
+        <button type="button" data-pal="dusk">Dusk</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="eyebrow">이름</span>
+      <div class="seg" id="seg-name" role="group" aria-label="이름 선택">
+        <button type="button" data-name="onus">Onus</button>
+        <button type="button" data-name="onlore">Onlore</button>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="eyebrow">앱 테마</span>
+      <div class="seg" id="seg-app" role="group" aria-label="앱 테마 선택">
+        <button type="button" data-app="light">Light</button>
+        <button type="button" data-app="dark">Dark</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="naming">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">01 — 네이밍</p>
+      <h2>Onus vs. Onlore</h2>
+      <p>둘 다 <b>On</b>을 어근으로 쓰고, 친구 사이의 사적인 공유를 가리킵니다. 갈리는 지점은
+        “즉시 읽히는가”와 “고유한가”입니다.</p>
+    </header>
+    <div class="names">
+      <article class="name-card" data-name-card="onus">
+        <div>
+          <div class="wordmark">Onus</div>
+          <div class="pron">/ˈoʊ.nəs/ · 오너스</div>
+        </div>
+        <dl>
+          <dt>어원</dt><dd>“On us” — 우리끼리, 그리고 “우리가 쏠게”. 발음 유희로 친밀함과 공유를 한 번에 담음.</dd>
+          <dt>강점</dt><dd>4글자 · 2음절. 한 번 듣고 따라 쓸 수 있고 앱 아이콘 안에서 워드마크가 통째로 들어감.</dd>
+          <dt>리스크</dt><dd class="risk">영어 사전상 onus는 “부담, 책임”. 영어권 사용자에겐 이 뜻이 먼저 읽히고, 스토어 검색에서도 이 뜻의 결과와 섞임.</dd>
+          <dt>어울림</dt><dd>Sorbet · Blush · Mint</dd>
+        </dl>
+        <button type="button" class="pick" data-name="onus">이 이름으로 미리보기</button>
+      </article>
+      <article class="name-card" data-name-card="onlore">
+        <div>
+          <div class="wordmark">Onlore</div>
+          <div class="pron">/ɒnˈlɔː/ · 온로어</div>
+        </div>
+        <dl>
+          <dt>어원</dt><dd>On(연결된·진행 중) + Lore(크루끼리만 아는 뒷이야기). “우리끼리 계속 쌓여가는 이야기”.</dd>
+          <dt>강점</dt><dd>만들어낸 말이라 상표·도메인·핸들 충돌이 적고, 피드가 아카이브로 쌓이는 제품 구조와 뜻이 정확히 맞음.</dd>
+          <dt>리스크</dt><dd class="risk">lore 슬랭을 모르면 뜻이 안 읽힘. 구전 시 On lore / Onlor 로 잘못 적힐 여지.</dd>
+          <dt>어울림</dt><dd>Dusk · Butter · Latte</dd>
+        </dl>
+        <button type="button" class="pick" data-name="onlore">이 이름으로 미리보기</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="palettes">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">02 — 컬러 방향</p>
+      <h2>여덟 가지 방향</h2>
+      <p>여덟 다 저채도입니다. 색상환에서 갈리지, 쨍한 정도로 갈리지 않습니다.
+        <b>웜</b> Sorbet · Blush · Butter · Latte &nbsp;/&nbsp; <b>쿨</b> Sage · Mint · Dusk &nbsp;/&nbsp; <b>그라데</b> Pin.
+        각 안은 브랜드 1색 +
+        액센트 1색 + 파스텔 소프트 톤 + 중립 배경/잉크로 구성되고, 액센트는 라이브·온라인·리액션처럼
+        “지금 일어나는 일”에만 씁니다.</p>
+      <p>다만 브랜드 색만은 파스텔 그대로 쓸 수 없습니다. 버튼 위 흰 글씨 대비가 4.5:1에 못 미쳐서,
+        라이트 모드 브랜드 색은 같은 색상을 한 단계 눌러 앉힌 중간 톤으로 잡았습니다. 파스텔 톤 자체는
+        다크 모드 브랜드 색과 아바타·칩 배경에서 그대로 살아납니다.</p>
+    </header>
+    <div class="pals" id="pals"></div>
+
+    <p class="pins-note"><b>이미 앱에 들어가 있는 파스텔이 하나 더 있습니다.</b>
+      친구별 색(<code class="inl">PIN_COLORS</code>)으로, 전체피드의 필터 칩·아바타와 지도 핀에
+      쓰이고 있습니다. 브랜드 색은 이 여섯 개와 한 화면에 같이 서야 하니, 셋 중 무엇을 고르든
+      이 파스텔들과 부딪히지 않는지가 판단 기준 하나가 됩니다.</p>
+    <div class="pins">
+      <span class="pin" style="background:#A8D8B9;color:#2E5339">#A8D8B9</span>
+      <span class="pin" style="background:#A8C8E8;color:#28425E">#A8C8E8</span>
+      <span class="pin" style="background:#C5B3E6;color:#463263">#C5B3E6</span>
+      <span class="pin" style="background:#F5D5A8;color:#6B4E1E">#F5D5A8</span>
+      <span class="pin" style="background:#F2B8C6;color:#6E2B3D">#F2B8C6</span>
+      <span class="pin" style="background:#B8DEDE;color:#2C5454">#B8DEDE</span>
+    </div>
+  </div>
+</section>
+
+<section id="icon">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">03 — 앱 아이콘</p>
+      <h2>Pin Drop</h2>
+      <p>위는 둥글고 아래는 한 점으로 뾰족한 핀. 팔레트를 바꾸면 그라데이션이 따라 바뀝니다.
+        맨 오른쪽 하나는 다크 배경에서의 같은 마크입니다.</p>
+    </header>
+    <div class="icon-row">
+      <div class="icon-unit"><div class="tile big"><svg width="86" height="103" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="pi1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--al-gradFrom)"/><stop offset="1" stop-color="var(--al-gradTo)"/></linearGradient></defs><path d="M50 3C25.7 3 6 22.7 6 47c0 28.8 44 70 44 70s44-41.2 44-70C94 22.7 74.3 3 50 3z" fill="url(#pi1)"/><circle cx="50" cy="46" r="18.5" fill="rgba(255,255,255,.62)"/></svg></div><span class="sz">1024 · 스토어</span></div>
+      <div class="icon-unit"><div class="tile mid"><svg width="40" height="48" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="pi2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--al-gradFrom)"/><stop offset="1" stop-color="var(--al-gradTo)"/></linearGradient></defs><path d="M50 3C25.7 3 6 22.7 6 47c0 28.8 44 70 44 70s44-41.2 44-70C94 22.7 74.3 3 50 3z" fill="url(#pi2)"/><circle cx="50" cy="46" r="18.5" fill="rgba(255,255,255,.62)"/></svg></div><span class="sz">120 · 홈화면</span></div>
+      <div class="icon-unit"><div class="tile sml"><svg width="19" height="23" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="pi3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--al-gradFrom)"/><stop offset="1" stop-color="var(--al-gradTo)"/></linearGradient></defs><path d="M50 3C25.7 3 6 22.7 6 47c0 28.8 44 70 44 70s44-41.2 44-70C94 22.7 74.3 3 50 3z" fill="url(#pi3)"/><circle cx="50" cy="46" r="18.5" fill="rgba(255,255,255,.62)"/></svg></div><span class="sz">58 · 설정</span></div>
+      <div class="icon-unit"><div class="tile big dk"><svg width="86" height="103" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="pi4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--ad-gradFrom)"/><stop offset="1" stop-color="var(--ad-gradTo)"/></linearGradient></defs><path d="M50 3C25.7 3 6 22.7 6 47c0 28.8 44 70 44 70s44-41.2 44-70C94 22.7 74.3 3 50 3z" fill="url(#pi4)"/><circle cx="50" cy="46" r="18.5" fill="rgba(255,255,255,.62)"/></svg></div><span class="sz">다크</span></div>
+      <div class="lockup"><svg width="30" height="36" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="pi5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--al-gradFrom)"/><stop offset="1" stop-color="var(--al-gradTo)"/></linearGradient></defs><path d="M50 3C25.7 3 6 22.7 6 47c0 28.8 44 70 44 70s44-41.2 44-70C94 22.7 74.3 3 50 3z" fill="url(#pi5)"/><circle cx="50" cy="46" r="18.5" fill="rgba(255,255,255,.62)"/></svg><span class="lk-name" data-mark>Onlore</span></div>
+    </div>
+    <div class="grad-bar">
+      <span class="stop" id="grad-a"></span>
+      <span class="ramp"></span>
+      <span class="stop" id="grad-b"></span>
+    </div>
+    <p class="grad-note"><b>그라데이션을 쓸 수 있는 자리와 없는 자리가 갈립니다.</b>
+      파스텔 두 색을 잇는 그라데이션은 위에 흰 글씨를 못 올립니다(대비 미달). 그래서 이 시안에서는
+      아이콘 · 마크 · 하단 카메라 버튼처럼 <b>글자가 얹히지 않는 면</b>에만 그라데이션을 쓰고,
+      1차 버튼과 내 말풍선은 각 팔레트의 단색 브랜드 색으로 갑니다. 58px 아이콘에서 그라데이션이
+      거의 단색으로 뭉개지는 것도 위에서 바로 확인하실 수 있습니다.</p>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">04 — 화면 시안</p>
+      <h2>실제 화면에 입혀보면</h2>
+      <p>구현된 컴포넌트의 실제 수치를 그대로 옮겼습니다 — 390×844 좌표로 그린 뒤 한 번만 축소한
+        것이라, 여백·radius·폰트 크기가 코드와 1:1입니다. 사진만 자리표시용 그라데이션이고 나머지
+        색은 전부 위에서 고른 팔레트 토큰에서 나옵니다.</p>
+    </header>
+  </div>
+  <div class="wrap">
+    <div class="phones stage" id="stage" data-app="light">
+
+      <div class="phone-slot">
+        <div class="phone"><div class="viewport"><div class="notch"></div><div class="device">
+          <div class="sb"><span>11:42</span><span class="rgt">●●● ▮</span></div>
+          <div class="logo-wrap"><svg width="86" height="103" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="pgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a-grad-from)"/><stop offset="1" stop-color="var(--a-grad-to)"/></linearGradient></defs><path d="M50 3C25.7 3 6 22.7 6 47c0 28.8 44 70 44 70s44-41.2 44-70C94 22.7 74.3 3 50 3z" fill="url(#pgA)"/><circle cx="50" cy="46" r="18.5" fill="rgba(255,255,255,.62)"/></svg><div class="wordmark-app" data-mark>Onlore</div></div>
+          <div class="home-btns">
+            <div class="btn-a">Sign In</div>
+            <div class="btn-b">Create on Account</div>
+          </div>
+        </div></div></div>
+        <div class="phone-cap"><b>Home — 온보딩</b>로고 자리(현재 71×18 SVG 워드마크)에 후보 이름을 넣었습니다. 버튼 문구는 코드 그대로 — “Create <u>on</u> Account” 오타가 지금 화면에 그대로 나갑니다.</div>
+      </div>
+
+      <div class="phone-slot">
+        <div class="phone"><div class="viewport"><div class="notch"></div><div class="device">
+          <div class="sb"><span>11:42</span><span class="rgt">●●● ▮</span></div>
+          <div class="feed-hd">
+            <div class="mark-sm" data-mark>Onlore</div>
+            <div class="hd-icons"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg></span><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 10a6 6 0 1112 0c0 4 1.4 5.2 2 6H4c.6-.8 2-2 2-6z" stroke-linejoin="round"/><path d="M10 20a2.2 2.2 0 004 0" stroke-linecap="round"/></svg></span></div>
+          </div>
+          <div class="summary">친구 7명 중 4명이 최근 24시간 내 게시했어요</div>
+          <div class="chiprow">
+            <div class="uchip on" style="--c-bg:#A8D8B9;--c-tx:#2E5339">김지수</div>
+            <div class="uchip">박민재</div>
+            <div class="uchip">이서연</div>
+            <div class="uchip dim">최하람</div>
+          </div>
+          <div class="feedarea">
+            <div class="imgarea">
+              <div class="photo"></div>
+              <div class="ov-user">
+                <div class="uav" style="--c-bg:#A8D8B9;--c-tx:#2E5339">김</div>
+                <div><b>김지수</b><span>9월 19일</span></div>
+              </div>
+              <div class="ov-bottom">
+                <p>야자 끝나고 편의점 도착</p>
+                <span>📍 성수동 24시</span>
+              </div>
+            </div>
+            <div class="irow">
+              <span class="icobtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5h16v11H9l-5 3.5V5.5z" stroke-linejoin="round"/></svg></span>
+              <div class="pill-input"><span>send message..</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 3L3 10.5l7.5 2.7L13.5 21 21 3z" stroke-linejoin="round"/></svg></div>
+            </div>
+          </div>
+          <div class="tabbar"><div class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s6.5-6 6.5-10.5a6.5 6.5 0 10-13 0C5.5 15 12 21 12 21z" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="2.4"/></svg><span>기록</span></div><div class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5h16v11H9l-5 3.5V5.5z" stroke-linejoin="round"/></svg><span>메시지</span></div><div class="camslot"><div class="fab"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5h3.5L8 6h8l1.5 2.5H21v11H3v-11z" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.6"/></svg></div></div><div class="tab on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.9"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6" stroke-linecap="round"/></svg><span>전체피드</span></div><div class="tab"><div class="mini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.9"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6" stroke-linecap="round"/></svg></div><span>마이</span></div></div>
+        </div></div></div>
+        <div class="phone-cap"><b>AllPosts — 전체피드</b>사진은 좌우 12px 여백에 radius 20 카드. 친구 칩은 <code class="inl">PIN_COLORS</code> 파스텔이 이미 들어가 있는 자리입니다.</div>
+      </div>
+
+      <div class="phone-slot">
+        <div class="phone"><div class="viewport"><div class="notch"></div><div class="device">
+          <div class="sb"><span>11:42</span><span class="rgt">●●● ▮</span></div>
+          <div class="chat-hd">
+            <div class="back">‹</div>
+            <div class="ctr"><div class="cav">김</div><div class="ttl">김지수</div></div>
+            <div class="poke"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 11V6.6a1.6 1.6 0 113.2 0V11m0-1.2a1.6 1.6 0 113.2 0V11m0-.6a1.6 1.6 0 113.2 0V15c0 3.3-2.2 5.6-5.4 5.6-2.6 0-4-1.2-5.4-3.3L4 14.2a1.6 1.6 0 012.5-2L8 13.6" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="chat-body">
+            <div class="datesep"><span>2026년 9월 19일</span></div>
+            <div class="mrow other">
+              <div class="mav" style="--c-bg:#A8D8B9;--c-tx:#2E5339">김</div>
+              <div class="bt"><div class="bub you">사진 올렸어 봐봐</div><span class="t">오후 11:41</span></div>
+            </div>
+            <div class="mrow mine">
+              <div class="bt"><span class="t">오후 11:42</span><div class="bub me">미쳤다 ㅋㅋㅋㅋ<span class="rx">❤️</span></div></div>
+            </div>
+            <div class="mrow other">
+              <div class="mav" style="--c-bg:#A8D8B9;--c-tx:#2E5339">김</div>
+              <div class="bt"><div class="bub you">내일도 그때 거기?</div><span class="t">오후 11:43</span></div>
+            </div>
+            <div class="mrow mine">
+              <div class="bt"><span class="t">오후 11:43</span><div class="bub me">ㅇㅇ 7시</div></div>
+            </div>
+          </div>
+          <div class="chat-in">
+            <div class="plus">+</div>
+            <div class="ti">메시지를 입력하세요...</div>
+            <div class="sendb">➤</div>
+          </div>
+        </div></div></div>
+        <div class="phone-cap"><b>ChatRoom — 1:1 채팅</b>시간은 말풍선 바깥, 리액션은 말풍선 우하단에 겹칩니다. 내 말풍선·전송 버튼·답글 바가 지금 <code class="inl">#8426ee</code> 고정인 자리.</div>
+      </div>
+
+      <div class="phone-slot">
+        <div class="phone"><div class="viewport"><div class="notch"></div><div class="device">
+          <div class="sb"><span>11:42</span><span class="rgt">●●● ▮</span></div>
+          <div class="menu-hd"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5h3.5L8 6h8l1.5 2.5H21v11H3v-11z" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.6"/></svg><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+          <div class="prof-row">
+            <div class="nick">박은정</div>
+            <div class="pav">no profile</div>
+          </div>
+          <div class="prof-btns">
+            <div class="pbtn">프로필 관리</div>
+            <div class="pbtn">친구 관리</div>
+          </div>
+          <div class="ptabs">
+            <div class="ptab on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></div>
+            <div class="ptab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M16 8v5.2a2.8 2.8 0 005.2-1.3A9.2 9.2 0 1017.6 19" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="pgrid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="tabbar"><div class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s6.5-6 6.5-10.5a6.5 6.5 0 10-13 0C5.5 15 12 21 12 21z" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="2.4"/></svg><span>기록</span></div><div class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5h16v11H9l-5 3.5V5.5z" stroke-linejoin="round"/></svg><span>메시지</span></div><div class="camslot"><div class="fab"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8.5h3.5L8 6h8l1.5 2.5H21v11H3v-11z" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.6"/></svg></div></div><div class="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8.5" r="3.9"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6" stroke-linecap="round"/></svg><span>전체피드</span></div><div class="tab on"><div class="mini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.9"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6" stroke-linecap="round"/></svg></div><span>마이</span></div></div>
+        </div></div></div>
+        <div class="phone-cap"><b>MyFeed — 마이피드</b>Menu + Profile + PostList 조합. 브랜드 색이 한 군데도 안 쓰이는, 지금 구조상 가장 무채색인 화면입니다.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="tokens">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">05 — 토큰</p>
+      <h2>고르면 바로 코드로</h2>
+      <p>현재 <code class="inl">src/styles/colors.ts</code>의 키를 유지하면서 브랜드/액센트/버블
+        계열만 추가한 구조입니다. 아래 표와 스니펫은 선택한 팔레트를 따라갑니다.</p>
+    </header>
+    <div class="tok-wrap">
+      <table>
+        <thead><tr><th>토큰</th><th>용도</th><th>Light</th><th>Dark</th></tr></thead>
+        <tbody id="tok-body"></tbody>
+      </table>
+    </div>
+    <pre id="snippet"></pre>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">06 — 확정 이후</p>
+      <h2>다음에 할 일</h2>
+    </header>
+    <ol class="steps">
+      <li><b>팔레트 1안 + 이름 1안 확정</b><span>이 문서의 투표 결과로 회의에서 마무리.</span></li>
+      <li><b>워드마크 · 앱 아이콘 마감</b><span>핀 마크는 방향이 잡혔으니, 확정 팔레트의 그라데이션으로 벡터 정리 + 58/120/1024 사이즈 검수.</span></li>
+      <li><b>colors.ts 토큰 확장</b><span>위 표 그대로 <code class="inl">brand / accent / bubble</code> 계열 추가.</span></li>
+      <li><b>하드코딩 색 정리</b><span>컴포넌트에 직접 박혀 있는 <code class="inl">#8426ee</code>(<code class="inl">ChatMessage.tsx</code>·<code class="inl">ChatInput.tsx</code>), <code class="inl">#007AFF</code>(<code class="inl">Home.styles.tsx</code>·<code class="inl">buttonPrimary</code>), 푸터 카메라 버튼의 <code class="inl">#000</code>, 프로필 버튼의 <code class="inl">#ebebeb</code>/<code class="inl">#333</code>을 토큰으로 치환.</span></li>
+      <li><b>PIN_COLORS 한 곳으로</b><span>친구 색 배열이 <code class="inl">AllPosts.tsx</code>와 <code class="inl">PlacesMap.tsx</code>에 같은 내용으로 두 번 선언돼 있습니다. 디자인 시스템으로 옮길 때 하나로 합치기.</span></li>
+      <li><b>스플래시 · 어댑티브 아이콘</b><span><code class="inl">app.json</code>의 <code class="inl">backgroundColor: "#ffffff"</code> 두 곳 교체.</span></li>
+      <li><b>디자인 시스템 문서화</b><span>색이 정해지면 타이포 스케일 · 간격 · 컴포넌트 규칙까지 이어서 정리.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decide">
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">07 — 결정</p>
+      <h2>회의에서 정할 세 가지</h2>
+      <p>순서가 있습니다. 이름이 정해져야 워드마크가 나오고, 팔레트가 정해져야 그라데이션을
+        어디까지 쓸지 판단할 수 있습니다.</p>
+    </header>
+    <div class="decide-grid">
+      <div class="decide-card">
+        <span class="dc-no">하나</span>
+        <h3>이름</h3>
+        <p class="dc-opts">Onus &nbsp;/&nbsp; Onlore</p>
+        <p class="dc-note">Onus의 “부담·책임”이라는 1차 의미를 감수할지가 사실상의 갈림길입니다.
+          감수하지 않기로 하면 그 자리에서 Onlore로 끝납니다.</p>
+      </div>
+      <div class="decide-card">
+        <span class="dc-no">둘</span>
+        <h3>팔레트</h3>
+        <p class="dc-opts">여덟 안 중 하나</p>
+        <p class="dc-note">여덟 개를 한 번에 놓고 고르면 안 좁혀집니다. 웜(Sorbet · Blush ·
+          Butter · Latte) / 쿨(Sage · Mint · Dusk) / 그라데(Pin) 중 <b>계열을 먼저 하나</b>
+          버리는 쪽이 빠릅니다. Sorbet과 Blush는 같은 핑크라 둘 중 하나는 바로 접어도 됩니다.</p>
+      </div>
+      <div class="decide-card">
+        <span class="dc-no">셋</span>
+        <h3>그라데이션 범위</h3>
+        <p class="dc-opts">아이콘 전용 &nbsp;/&nbsp; UI까지 확장</p>
+        <p class="dc-note">이 시안은 “아이콘 · 마크 · 카메라 버튼까지만”으로 잡혀 있습니다.
+          버튼과 말풍선까지 그라데이션을 쓰려면 파스텔이 아니라 더 진한 두 색이 필요하고,
+          그러면 저채도라는 전제 자체가 흔들립니다.</p>
+      </div>
+    </div>
+    <p class="grad-note" style="margin-top:22px">상단 바에서 팔레트 · 이름 · 앱 테마를 바꿔가며
+      보시고, 고른 조합을 알려주시면 <b>토큰 확장 → 하드코딩 색 정리 → 디자인 시스템 문서화</b>
+      순서로 바로 이어서 진행하겠습니다.</p>
+  </div>
+</section>
+
+<footer class="wrap">
+  TheBox → Onus / Onlore · 네이밍 &amp; 컬러 시안 · 사진은 자리표시용 그라데이션입니다.
+</footer>
+
+<script>
+(function () {
+  var P = window.PALETTES;
+  var root = document.documentElement;
+  var stage = document.getElementById("stage");
+  var state = { pal: root.dataset.palette, name: window.__name0, app: "light" };
+
+  var TOKENS = [
+    ["background",      "화면 바탕",                    "bg"],
+    ["cardBackground",  "헤더·탭바·카드 표면",          "surface"],
+    ["inputBackground", "입력창·칩·받은 말풍선",        "elev"],
+    ["text",            "본문",                         "text"],
+    ["textSecondary",   "보조 텍스트·시간·플레이스홀더", "muted"],
+    ["border",          "구분선·헤어라인",               "border"],
+    ["borderStrong",    "2차 버튼 외곽선",               "borderStrong"],
+    ["brand",           "1차 버튼·선택 상태·워드마크",   "brand"],
+    ["onBrand",         "브랜드 위에 올라가는 텍스트",   "onBrand"],
+    ["accent",          "온라인 점·위치 배지·라이브",    "accent"],
+    ["accentSoft",      "아바타·칩 배경 (파스텔 톤)",    "accentSoft"],
+    ["gradFrom",        "브랜드 그라데이션 시작",        "gradFrom"],
+    ["gradTo",          "브랜드 그라데이션 끝",          "gradTo"],
+    ["gradOn",          "그라데이션 위 아이콘·글자",     "gradOn"],
+    ["bubbleMe",        "내 말풍선",                    "bubbleMe"],
+    ["bubbleMeText",    "내 말풍선 텍스트",              "bubbleMeText"],
+    ["bubbleYou",       "상대 말풍선",                  "bubbleYou"],
+  ];
+
+  /* ---- palette cards ---- */
+  var palsEl = document.getElementById("pals");
+  Object.keys(P).forEach(function (id) {
+    var p = P[id];
+    var card = document.createElement("article");
+    card.className = "pal";
+    card.dataset.palCard = id;
+    var chips = p.chips.map(function (c) {
+      var dark = isDark(c[0]);
+      return '<div class="chip" style="background:' + c[0] + '">'
+           + '<span style="color:' + (dark ? "rgba(255,255,255,.82)" : "rgba(0,0,0,.6)") + '">' + c[0] + "</span></div>";
+    }).join("");
+    card.innerHTML =
+      '<div class="chips">' + chips + "</div>" +
+      '<div class="pal-body">' +
+        '<div class="pal-title"><h3>' + p.label + '</h3><span class="ko">' + p.ko + " · " + p.pair + "</span></div>" +
+        '<p class="pal-mood">' + p.mood + "</p>" +
+        '<ul class="pal-notes">' +
+          "<li><b>강점</b><span>" + p.good + "</span></li>" +
+          "<li><b>리스크</b><span>" + p.risk + "</span></li>" +
+          "<li><b>어울림</b><span>" + p.fit + "</span></li>" +
+        "</ul>" +
+        '<button type="button" class="pick" data-pal="' + id + '">이 팔레트로 미리보기</button>' +
+      "</div>";
+    palsEl.appendChild(card);
+  });
+
+  function isDark(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 150;
+  }
+
+  /* ---- render ---- */
+  function renderTokens() {
+    var p = P[state.pal];
+    var body = document.getElementById("tok-body");
+    body.innerHTML = TOKENS.map(function (t) {
+      return "<tr><td class=\"key\">" + t[0] + "</td><td class=\"use\">" + t[1] + "</td>"
+        + '<td class="hex"><i style="background:' + p.light[t[2]] + '"></i>' + p.light[t[2]] + "</td>"
+        + '<td class="hex"><i style="background:' + p.dark[t[2]] + '"></i>' + p.dark[t[2]] + "</td></tr>";
+    }).join("");
+
+    var lines = ["<b>// src/styles/colors.ts — " + p.label + " (" + p.ko + ")</b>", "export const Colors = {"];
+    ["light", "dark"].forEach(function (mode, i) {
+      lines.push("  " + mode + ": {");
+      TOKENS.forEach(function (t) { lines.push("    " + t[0] + ": '" + p[mode][t[2]] + "',"); });
+      lines.push("  }" + (i === 0 ? "," : ","));
+    });
+    lines.push("};");
+    document.getElementById("snippet").innerHTML = lines.join("\n");
+  }
+
+  function apply() {
+    root.dataset.palette = state.pal;
+    stage.dataset.app = state.app;
+    document.querySelectorAll("[data-mark]").forEach(function (el) {
+      el.textContent = state.name === "onus" ? "Onus" : "Onlore";
+    });
+    document.querySelectorAll("#seg-pal button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.pal === state.pal));
+    });
+    document.querySelectorAll("#seg-name button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.name === state.name));
+    });
+    document.querySelectorAll("#seg-app button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.app === state.app));
+    });
+    document.querySelectorAll("[data-pal-card]").forEach(function (c) {
+      c.dataset.on = String(c.dataset.palCard === state.pal);
+    });
+    document.querySelectorAll("[data-name-card]").forEach(function (c) {
+      c.dataset.on = String(c.dataset.nameCard === state.name);
+    });
+    var gp = P[state.pal];
+    document.getElementById("grad-a").textContent = gp.light.gradFrom;
+    document.getElementById("grad-b").textContent = gp.light.gradTo;
+    document.getElementById("grad-a").style.background = gp.light.gradFrom;
+    document.getElementById("grad-b").style.background = gp.light.gradTo;
+    document.getElementById("grad-a").style.color = gp.light.gradOn;
+    document.getElementById("grad-b").style.color = gp.light.gradOn;
+    renderTokens();
+    try {
+      localStorage.setItem("pal", state.pal);
+      localStorage.setItem("nm", state.name);
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-pal],button[data-name],button[data-app]");
+    if (!b) return;
+    if (b.dataset.pal) state.pal = b.dataset.pal;
+    if (b.dataset.name) state.name = b.dataset.name;
+    if (b.dataset.app) state.app = b.dataset.app;
+    apply();
+  });
+
+  apply();
+
+})();
+</script>

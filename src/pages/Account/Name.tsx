@@ -1,4 +1,4 @@
-import {TouchableOpacity, View, Text, TextInput, useColorScheme} from 'react-native';
+import {View, TextInput, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 
@@ -8,6 +8,8 @@ import {accountStore} from '@/stores/accountStore';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {AppText} from '@/components/AppText';
 
 export default observer(function Name() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -22,7 +24,7 @@ export default observer(function Name() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <Text style={S.textA}>what's your name</Text>
+          <AppText variant="title">what's your name</AppText>
           <TextInput
             style={S.inputField}
             placeholder="first name"
@@ -41,16 +43,14 @@ export default observer(function Name() {
           />
         </View>
         <View style={S.buttonBox}>
-          <TouchableOpacity
-            style={isValid ? S.buttonA : S.buttonB}
+          <Button
+            variant={isValid ? 'primary' : 'secondary'}
             disabled={!isValid}
             onPress={() => {
               navigation.navigate('Birthday');
             }}>
-            <Text style={isValid ? S.buttonTextA : S.buttonTextB}>
-              Continue
-            </Text>
-          </TouchableOpacity>
+            Continue
+          </Button>
         </View>
       </View>
     </KeyboardAvoidingWrapper>

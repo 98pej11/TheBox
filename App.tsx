@@ -8,7 +8,15 @@ dayjs.extend(relativeTime);
 
 import React, {useEffect} from 'react';
 import {observer} from 'mobx-react-lite';
-import {NavigationContainer} from '@react-navigation/native';
+import {
+  useFonts,
+  NotoSansKR_400Regular,
+  NotoSansKR_500Medium,
+  NotoSansKR_600SemiBold,
+  NotoSansKR_700Bold,
+} from '@expo-google-fonts/noto-sans-kr';
+import {Syne_800ExtraBold} from '@expo-google-fonts/syne';
+import {NavigationContainer, DefaultTheme, DarkTheme} from '@react-navigation/native';
 import {createStackNavigator} from '@react-navigation/stack';
 import {NavigationContainerRef} from '@react-navigation/native';
 import {
@@ -17,8 +25,10 @@ import {
   View,
   ActivityIndicator,
   useColorScheme,
+  LogBox,
 } from 'react-native';
 import {RootStackParamList} from '@/types/navigationTypes';
+import {getTheme} from '@/styles/colors';
 
 import {accountStore} from '@/stores/accountStore';
 import {chatStore} from '@/stores/chatStore';
@@ -30,6 +40,7 @@ import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
 
 import Home from '@/pages/Home/Home';
 import Login from '@/pages/Account/Login';
+import FindPassword from '@/pages/Account/FindPassword';
 import PhoneNumber from '@/pages/Account/PhoneNumber';
 import Verification from '@/pages/Account/Verification';
 import Email from '@/pages/Account/Email';
@@ -48,12 +59,23 @@ import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
 import AddFriend from '@/pages/profile/AddFriend';
-import Map from '@/pages/map/Map';
-import Calendar from '@/pages/calendar/Calendar';
+import Wishlist from '@/pages/wishlist/Wishlist';
+import RecordHub from '@/pages/record/RecordHub';
 import CalendarDay from '@/pages/calendar/CalendarDay';
 import Notifications from '@/pages/notifications/Notifications';
+import AccountSettings from '@/pages/settings/AccountSettings';
+import NotificationSettings from '@/pages/settings/NotificationSettings';
+import PasswordChange from '@/pages/settings/PasswordChange';
+import DeleteAccount from '@/pages/settings/DeleteAccount';
+import Support from '@/pages/settings/Support';
+import Report from '@/pages/report/Report';
 import {InAppNotification} from '@/components/InAppNotification';
 import {SSENotificationToast} from '@/components/SSENotificationToast';
+
+// 알림 스트림(SSE)이 끊기면 event-source-polyfill이 재연결을 예약하면서 오류를 직접 console.error로 찍는다.
+// 재연결은 라이브러리와 postNotificationStore가 처리하므로 개발 빌드의 빨간 LogBox만 숨긴다.
+// (axios 네트워크 오류는 "Network Error"라 이 패턴에 걸리지 않는다)
+LogBox.ignoreLogs(['NetworkError', /No activity within \d+ milliseconds/]);
 
 const Stack = createStackNavigator<RootStackParamList>();
 const navigationRef = React.createRef<NavigationContainerRef<RootStackParamList>>();
@@ -61,7 +83,16 @@ setNavigationRef(navigationRef);
 
 const App = observer(() => {
   const colorScheme = useColorScheme();
-  const backgroundColor = colorScheme === 'dark' ? '#000000' : '#ffffff';
+  const theme = getTheme(colorScheme);
+  const backgroundColor = theme.background;
+
+  const [fontsLoaded] = useFonts({
+    NotoSansKR_400Regular,
+    NotoSansKR_500Medium,
+    NotoSansKR_600SemiBold,
+    NotoSansKR_700Bold,
+    Syne_800ExtraBold,
+  });
 
   useEffect(() => {
     return () => {
@@ -69,11 +100,11 @@ const App = observer(() => {
     };
   }, []);
 
-  // accountStore 초기화 대기 (observer가 자동 반응)
-  if (!accountStore.isInitialized) {
+  // 폰트 로드 + accountStore 초기화 대기 (observer가 자동 반응)
+  if (!fontsLoaded || !accountStore.isInitialized) {
     return (
       <View style={[styles.loadingContainer, {backgroundColor}]}>
-        <ActivityIndicator size="large" color="#8426ee" />
+        <ActivityIndicator size="large" color={theme.brand} />
       </View>
     );
   }
@@ -81,7 +112,13 @@ const App = observer(() => {
   const initialRoute = accountStore.isLoggedIn ? 'MyFeed' : 'Home';
 
   const handleSSENotificationPress = (notification: SSEToastNotification) => {
-    if (notification.eventType === 'FRIEND_ACCEPT') {
+    if (notification.eventType === 'INQUIRY_REPLIED') {
+      // 답변 전문은 알림 목록에서 확인한다
+      navigationRef.current?.navigate({name: 'Notifications'} as never);
+    } else if (
+      notification.eventType === 'FRIEND_ACCEPT' &&
+      notification.fromUserId != null
+    ) {
       navigationRef.current?.navigate({
         name: 'FriendFeed',
         params: {id: notification.fromUserId},
@@ -113,12 +150,26 @@ const App = observer(() => {
     backgroundColor,
   };
 
-  const globalHeaderTintColor = colorScheme === 'dark' ? '#ffffff' : '#000000';
+  const globalHeaderTintColor = theme.text;
+
+  // 화면 전환 중 드러나는 네비게이터 기본 배경까지 팔레트를 따르게 한다
+  const baseNavigationTheme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...baseNavigationTheme,
+    colors: {
+      ...baseNavigationTheme.colors,
+      primary: theme.brand,
+      background: theme.background,
+      card: theme.background,
+      text: theme.text,
+      border: theme.border,
+    },
+  };
 
   return (
     <View style={[styles.container, {backgroundColor}]}>
       <SafeAreaView style={[styles.topSafeArea, {backgroundColor}]} />
-      <NavigationContainer ref={navigationRef} linking={linking}>
+      <NavigationContainer ref={navigationRef} linking={linking} theme={navigationTheme}>
         <Stack.Navigator
           initialRouteName={initialRoute}
           screenOptions={{
@@ -135,6 +186,11 @@ const App = observer(() => {
             name="Login"
             component={Login}
             options={{headerTitle: 'Login', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="FindPassword"
+            component={FindPassword}
+            options={{headerTitle: '비밀번호 찾기', headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Email"
@@ -180,6 +236,11 @@ const App = observer(() => {
             name="FriendList"
             component={FriendList}
             options={{headerTitle: 'Friends', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="Wishlist"
+            component={Wishlist}
+            options={{headerTitle: '위시리스트', headerBackTitle: ''}}
           />
           <Stack.Screen
             name="FriendFeed"
@@ -242,13 +303,8 @@ const App = observer(() => {
             }}
           />
           <Stack.Screen
-            name="Map"
-            component={Map}
-            options={{headerShown: false}}
-          />
-          <Stack.Screen
-            name="Calendar"
-            component={Calendar}
+            name="Record"
+            component={RecordHub}
             options={{headerShown: false}}
           />
           <Stack.Screen
@@ -263,6 +319,36 @@ const App = observer(() => {
               headerTitle: route.params.date,
               headerBackTitle: '',
             })}
+          />
+          <Stack.Screen
+            name="AccountSettings"
+            component={AccountSettings}
+            options={{headerTitle: '계정 관리', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="NotificationSettings"
+            component={NotificationSettings}
+            options={{headerTitle: '알림 설정', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="PasswordChange"
+            component={PasswordChange}
+            options={{headerTitle: '비밀번호 변경', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="DeleteAccount"
+            component={DeleteAccount}
+            options={{headerTitle: '회원 탈퇴', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="Support"
+            component={Support}
+            options={{headerTitle: '고객센터', headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="Report"
+            component={Report}
+            options={{headerTitle: '신고하기', headerBackTitle: ''}}
           />
         </Stack.Navigator>
       </NavigationContainer>

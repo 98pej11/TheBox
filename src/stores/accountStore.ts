@@ -1,4 +1,7 @@
 import {action, runInAction, makeAutoObservable} from 'mobx';
+import {AppState, NativeEventSubscription, Platform} from 'react-native';
+import * as Notifications from 'expo-notifications';
+import * as Device from 'expo-device';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {postLogin, postSignUp, postEmailCode, getMyProfile, getMyInfo, postDeviceToken, deleteDeviceToken} from '@/apis';
 import {UserInfo, UserProfile} from '../types/accountTypes';
@@ -6,7 +9,11 @@ import {friendsStore} from './friendsStore';
 import {Friend} from '../types/friendTypes';
 import {chatStore} from '@/stores/chatStore';
 
-class AccountStore {
+// 응답이 없거나(네트워크·서버 꺼짐) 5xx면 일시적인 실패로 보고 세션을 유지한다
+const isTransientError = (error: any) =>
+  !error?.response || error.response.status >= 500;
+
+export class AccountStore {
   loginId: string = '';
   password: string = '';
   userId: number | null = null;
@@ -32,9 +39,14 @@ class AccountStore {
     lastName: '',
   };
   isInitialized: boolean = false;
+  // 탈퇴 후 30일 안에 다시 로그인해 계정이 복구됐는지 (마지막 로그인 응답 기준)
+  accountRestored: boolean = false;
 
   constructor() {
-    makeAutoObservable(this, {setLogin: action});
+    makeAutoObservable<this, 'retrySubscription'>(this, {
+      setLogin: action,
+      retrySubscription: false,
+    });
     this.loadFromStorage();
   }
 
@@ -69,17 +81,23 @@ class AccountStore {
 
   async registerDeviceToken() {
     try {
-      // TODO: Firebase 설정 완료 후 아래 주석 해제하고 임시 토큰 제거
-      // const authStatus = await messaging().requestPermission();
-      // const enabled =
-      //   authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
-      //   authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-      // if (!enabled) return;
-      // const token = await messaging().getToken();
-      const token = 'test-device-token-12345';
+      // iOS 전용, Firebase 없이 APNs 기기 토큰을 그대로 서버에 등록한다
+      if (Platform.OS !== 'ios' || !Device.isDevice) {
+        return;
+      }
+      const {status: existing} = await Notifications.getPermissionsAsync();
+      const {status} =
+        existing === 'granted'
+          ? {status: existing}
+          : await Notifications.requestPermissionsAsync();
+      if (status !== 'granted') {
+        return;
+      }
+      const {data: token} = await Notifications.getDevicePushTokenAsync();
       await postDeviceToken(token);
       await AsyncStorage.setItem('fcmToken', token);
     } catch (error) {
+      // 권한 거부·푸시 entitlement 없음 등은 앱 사용을 막지 않는다
     }
   }
 
@@ -105,6 +123,7 @@ class AccountStore {
       runInAction(() => {
         this.accessToken = res.accessToken;
         this.refreshToken = res.refreshToken || '';
+        this.accountRestored = res.accountRestored === true;
       });
 
       await AsyncStorage.setItem('accessToken', res.accessToken);
@@ -131,7 +150,11 @@ class AccountStore {
           // error handled silently
         }
 
-        await this.registerDeviceToken();
+        // SSE는 알림 로드 실패와 관계없이 연결 시도
+        postNotificationStore.connectSSE();
+
+        // 푸시 등록은 권한 팝업·APNs 응답을 기다리므로 로그인을 막지 않게 기다리지 않는다
+        this.registerDeviceToken();
 
         return true;
       }
@@ -145,7 +168,22 @@ class AccountStore {
 
   async autoLogin() {
     try {
-      await Promise.all([this.fetchMyInfo(), friendsStore.fetchFriendList()]);
+      // fetchMyInfo는 에러를 삼키므로 여기서는 getMyInfo를 직접 불러 실패 원인을 구분한다
+      try {
+        const info: Friend = await getMyInfo();
+        runInAction(() => {
+          this.myInfo = info;
+        });
+      } catch (error: any) {
+        // 서버가 꺼져 있거나(02:00~09:00) 네트워크/5xx 오류면 저장된 세션을 그대로 둔다.
+        // 토큰 만료(401)는 axios 인터셉터가 갱신하고, 갱신마저 실패하면 인터셉터가 세션을 지운다.
+        if (isTransientError(error)) {
+          this.retryAutoLoginOnForeground();
+          return true;
+        }
+        throw error;
+      }
+      await friendsStore.fetchFriendList();
 
       if (this.myInfo?.id && this.accessToken) {
         runInAction(() => {
@@ -165,7 +203,8 @@ class AccountStore {
         // SSE는 알림 로드 실패와 관계없이 연결 시도
         postNotificationStore.connectSSE();
 
-        await this.registerDeviceToken();
+        // 푸시 등록은 권한 팝업·APNs 응답을 기다리므로 로그인을 막지 않게 기다리지 않는다
+        this.registerDeviceToken();
 
         return true;
       } else {
@@ -177,6 +216,22 @@ class AccountStore {
       await this.clearStorageOnly();
       return false;
     }
+  }
+
+  // 서버가 돌아왔을 때 내 정보·알림·SSE를 다시 붙이도록, 앱이 다시 활성화되면 한 번 재시도한다
+  private retrySubscription: NativeEventSubscription | null = null;
+  private retryAutoLoginOnForeground() {
+    if (this.retrySubscription) {
+      return;
+    }
+    this.retrySubscription = AppState.addEventListener('change', state => {
+      if (state !== 'active' || !this.accessToken) {
+        return;
+      }
+      this.retrySubscription?.remove();
+      this.retrySubscription = null;
+      this.autoLogin();
+    });
   }
 
   async clearStorageOnly() {
@@ -200,6 +255,12 @@ class AccountStore {
       const {websocketStore} = require('@/stores/websocketStore');
       chatStore.unsubscribeFromMessages();
       websocketStore.disconnect();
+
+      const {
+        postNotificationStore,
+      } = require('@/stores/postNotificationStore');
+      postNotificationStore.disconnectSSE();
+      postNotificationStore.clearAll();
 
       await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'userId']);
 
@@ -252,10 +313,7 @@ class AccountStore {
 
   async sendEmailCode() {
     try {
-      const res = await postEmailCode(this.userInfo.email);
-      runInAction(() => {
-        this.digitCode = res.data;
-      });
+      await postEmailCode(this.userInfo.email);
     } catch (error) {
       // error handled silently
     }

@@ -1,22 +1,13 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  useColorScheme,
-  ActivityIndicator,
-} from 'react-native';
+import {Modal, View, TouchableOpacity, TouchableWithoutFeedback, StyleSheet, ScrollView, TextInput, useColorScheme, ActivityIndicator, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import * as Location from 'expo-location';
 import {getModalData, LocationOption} from '@/statics/data/modalData';
+
+import {KAKAO_REST_API_KEY} from '@/apis/apiEndpoints';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
-import {Colors} from '@/styles/colors';
-import {friendsStore} from '@/stores/friendsStore';
+import {Colors, StaticColors} from '@/styles/colors';
 
 interface SelectionModalProps {
   visible: boolean;
@@ -45,10 +36,8 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   onCancel,
   onToggleItem,
 }) => {
-  const _friendList = friendsStore.friendList;
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-  const isDark = colorScheme === 'dark';
   const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [nearbyPlaces, setNearbyPlaces] = useState<LocationOption[]>([]);
@@ -79,68 +68,49 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
       });
 
       const {latitude, longitude} = location.coords;
-
-      // 역지오코딩으로 현재 위치 주소 가져오기
-      const reverseGeocode = await Location.reverseGeocodeAsync({
-        latitude,
-        longitude,
-      });
-
       const places: LocationOption[] = [];
 
-      // 현재 위치
-      if (reverseGeocode.length > 0) {
-        const addr = reverseGeocode[0];
-        const currentName = [addr.district, addr.street, addr.name]
-          .filter(Boolean)
-          .join(' ') || '현재 위치';
-        places.push({
-          locationName: currentName,
-          latitude,
-          longitude,
-          isCurrentLocation: true,
-        });
-      } else {
-        places.push({
-          locationName: '현재 위치',
-          latitude,
-          longitude,
-          isCurrentLocation: true,
-        });
+      // 현재 위치 이름은 역지오코딩으로
+      try {
+        const reverseGeocode = await Location.reverseGeocodeAsync({latitude, longitude});
+        if (reverseGeocode.length > 0) {
+          const addr = reverseGeocode[0];
+          const currentName =
+            [addr.district, addr.street, addr.name].filter(Boolean).join(' ') || '현재 위치';
+          places.push({locationName: currentName, latitude, longitude, isCurrentLocation: true});
+        } else {
+          places.push({locationName: '현재 위치', latitude, longitude, isCurrentLocation: true});
+        }
+      } catch {
+        places.push({locationName: '현재 위치', latitude, longitude, isCurrentLocation: true});
       }
 
-      // 주변 반경으로 약간씩 다른 위치 검색 (역지오코딩 활용)
-      const offsets = [
-        {lat: 0.002, lng: 0.002},
-        {lat: -0.002, lng: 0.001},
-        {lat: 0.001, lng: -0.002},
-        {lat: -0.001, lng: -0.001},
-        {lat: 0.003, lng: 0},
-      ];
+      // 카카오 API로 주변 장소 검색 (음식점, 카페, 관광명소, 문화시설, 지하철역)
+      const categories = ['FD6', 'CE7', 'AT4', 'CT1', 'SW8'];
+      const allPlaces: LocationOption[] = [];
 
-      for (const offset of offsets) {
+      for (const category of categories) {
         try {
-          const nearbyGeocode = await Location.reverseGeocodeAsync({
-            latitude: latitude + offset.lat,
-            longitude: longitude + offset.lng,
+          const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=${category}&x=${longitude}&y=${latitude}&radius=1000&size=5&sort=distance`;
+          const response = await fetch(url, {
+            headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`},
           });
-          if (nearbyGeocode.length > 0) {
-            const addr = nearbyGeocode[0];
-            const name = [addr.district, addr.street, addr.name]
-              .filter(Boolean)
-              .join(' ');
-            if (name && !places.find(p => p.locationName === name)) {
-              places.push({
-                locationName: name,
-                latitude: latitude + offset.lat,
-                longitude: longitude + offset.lng,
-              });
+          const data = await response.json();
+          if (data.documents?.length > 0) {
+            for (const place of data.documents) {
+              if (!allPlaces.find(p => p.locationName === place.place_name)) {
+                allPlaces.push({
+                  locationName: place.place_name,
+                  latitude: parseFloat(place.y),
+                  longitude: parseFloat(place.x),
+                });
+              }
             }
           }
         } catch {}
       }
 
-      setNearbyPlaces(places);
+      setNearbyPlaces([...places, ...allPlaces.slice(0, 15)]);
     } catch (error) {
       setNearbyPlaces([{
         locationName: '현재 위치',
@@ -168,47 +138,18 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     searchTimerRef.current = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const results = await Location.geocodeAsync(locationSearchText.trim());
-        const places: LocationOption[] = [];
-
-        for (const result of results.slice(0, 5)) {
-          try {
-            const reverseResults = await Location.reverseGeocodeAsync({
-              latitude: result.latitude,
-              longitude: result.longitude,
-            });
-            if (reverseResults.length > 0) {
-              const addr = reverseResults[0];
-              const name = [addr.region, addr.city, addr.district, addr.street, addr.name]
-                .filter(Boolean)
-                .join(' ');
-              if (name && !places.find(p => p.locationName === name)) {
-                places.push({
-                  locationName: name,
-                  latitude: result.latitude,
-                  longitude: result.longitude,
-                });
-              }
-            }
-          } catch {}
-        }
-
-        // 기존 nearbyPlaces에서도 필터링
-        const filtered = nearbyPlaces.filter(p =>
-          p.locationName.includes(locationSearchText.trim()),
-        );
-
-        // 합치고 중복 제거
-        const combined = [...filtered];
-        for (const place of places) {
-          if (!combined.find(c => c.locationName === place.locationName)) {
-            combined.push(place);
-          }
-        }
-
-        setSearchResults(combined);
+        const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(locationSearchText.trim())}&size=15`;
+        const response = await fetch(url, {
+          headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`},
+        });
+        const data = await response.json();
+        const places: LocationOption[] = (data.documents || []).map((place: any) => ({
+          locationName: place.place_name,
+          latitude: parseFloat(place.y),
+          longitude: parseFloat(place.x),
+        }));
+        setSearchResults(places);
       } catch {
-        // 검색 실패 시 기존 목록에서 필터링만
         setSearchResults(
           nearbyPlaces.filter(p =>
             p.locationName.includes(locationSearchText.trim()),
@@ -295,10 +236,10 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     if (modalType === 'location' && isSearching) {
       return (
         <View style={styles.emptyContainer}>
-          <ActivityIndicator size="small" color="#8426ee" />
-          <Text style={[styles.emptyText, {color: theme.textSecondary, marginTop: 8}]}>
+          <ActivityIndicator size="small" color={theme.brand} />
+          <AppText style={[styles.emptyText, {color: theme.textSecondary, marginTop: 8}]}>
             검색 중...
-          </Text>
+          </AppText>
         </View>
       );
     }
@@ -307,13 +248,13 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     if (!items || items.length === 0) {
       return (
         <View style={styles.emptyContainer}>
-          <Text style={[styles.emptyText, {color: theme.textSecondary}]}>
+          <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
             {modalType === 'location' && locationSearchText.trim()
               ? '검색 결과가 없습니다'
               : modalType === 'location'
               ? '주변 장소를 찾는 중...'
               : '항목이 없습니다'}
-          </Text>
+          </AppText>
         </View>
       );
     }
@@ -328,27 +269,37 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
           key={index}
           style={[
             styles.modalItem,
-            {borderBottomColor: isDark ? '#333' : '#F0F0F0'},
+            {borderBottomColor: theme.border},
             isLast && {borderBottomWidth: 0},
-            isSelected && {backgroundColor: isDark ? '#1a1a2e' : '#F8F4FF'},
+            isSelected && {backgroundColor: theme.accentSoft},
           ]}
           onPress={() => handleItemPress(item)}>
           <View style={styles.modalItemContainer}>
             <View style={[
               styles.checkCircle,
-              isSelected && styles.checkCircleSelected,
+              {borderColor: theme.inputBorder},
+              isSelected && {
+                backgroundColor: theme.brand,
+                borderColor: theme.brand,
+              },
             ]}>
-              {isSelected && <CheckIcon width={12} height={12} color="#fff" />}
+              {isSelected && <CheckIcon width={12} height={12} color={theme.onBrand} />}
             </View>
-            <Text style={[
+            <AppText style={[
               styles.modalText,
               {color: theme.text},
               isSelected && {fontWeight: '600'},
             ]}>
               {displayText}
-            </Text>
+            </AppText>
             {modalType === 'location' && item.isCurrentLocation && (
-              <Text style={styles.currentLocationBadge}>현위치</Text>
+              <AppText
+                style={[
+                  styles.currentLocationBadge,
+                  {color: theme.brand, backgroundColor: theme.accentSoft},
+                ]}>
+                현위치
+              </AppText>
             )}
           </View>
         </TouchableOpacity>
@@ -356,7 +307,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     });
   };
 
-  const bgColor = isDark ? '#1C1C1E' : '#fff';
+  const bgColor = theme.surface;
 
   const isLocationModal = modalType === 'location';
 
@@ -374,14 +325,14 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
         ]}>
               {/* 핸들바 */}
               <View style={styles.handleBar}>
-                <View style={[styles.handle, {backgroundColor: isDark ? '#555' : '#D1D1D6'}]} />
+                <View style={[styles.handle, {backgroundColor: theme.borderStrong}]} />
               </View>
 
               {/* 헤더 */}
               <View style={styles.header}>
-                <Text style={[styles.headerText, {color: theme.text}]}>
+                <AppText style={[styles.headerText, {color: theme.text}]}>
                   {getModalTitle()}
-                </Text>
+                </AppText>
               </View>
 
               {/* 위치 검색 입력 */}
@@ -391,7 +342,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                     style={[
                       styles.searchInput,
                       {
-                        backgroundColor: isDark ? '#2C2C2E' : '#F2F2F7',
+                        backgroundColor: theme.inputBackground,
                         color: theme.text,
                       },
                     ]}
@@ -410,10 +361,10 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                 keyboardShouldPersistTaps="handled">
                 {isLoadingLocation ? (
                   <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="small" color="#8426ee" />
-                    <Text style={[styles.loadingText, {color: theme.textSecondary}]}>
+                    <ActivityIndicator size="small" color={theme.brand} />
+                    <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>
                       주변 장소를 찾고 있어요
-                    </Text>
+                    </AppText>
                   </View>
                 ) : (
                   renderModalItems()
@@ -421,15 +372,17 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
               </ScrollView>
 
               {/* 하단 버튼 */}
-              <View style={[styles.bottomButtons, {borderTopColor: isDark ? '#333' : '#F0F0F0'}]}>
+              <View style={[styles.bottomButtons, {borderTopColor: theme.border}]}>
                 <TouchableOpacity style={styles.bottomButton} onPress={onCancel}>
-                  <Text style={[styles.cancelButtonText, {color: theme.textSecondary}]}>
+                  <AppText style={[styles.cancelButtonText, {color: theme.textSecondary}]}>
                     취소
-                  </Text>
+                  </AppText>
                 </TouchableOpacity>
-                <View style={[styles.buttonDivider, {backgroundColor: isDark ? '#333' : '#F0F0F0'}]} />
+                <View style={[styles.buttonDivider, {backgroundColor: theme.border}]} />
                 <TouchableOpacity style={styles.bottomButton} onPress={onConfirm}>
-                  <Text style={styles.confirmButtonText}>확인</Text>
+                  <AppText style={[styles.confirmButtonText, {color: theme.brand}]}>
+                    확인
+                  </AppText>
                 </TouchableOpacity>
               </View>
             </View>
@@ -442,7 +395,7 @@ const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: StaticColors.scrim,
   },
   modalContent: {
     borderTopLeftRadius: 20,
@@ -500,14 +453,9 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: '#D1D1D6',
     marginRight: 14,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  checkCircleSelected: {
-    backgroundColor: '#8426ee',
-    borderColor: '#8426ee',
   },
   modalText: {
     fontSize: 15,
@@ -518,9 +466,7 @@ const styles = StyleSheet.create({
   },
   currentLocationBadge: {
     fontSize: 11,
-    color: '#8426ee',
     fontWeight: '600',
-    backgroundColor: '#F3EAFF',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
@@ -562,6 +508,5 @@ const styles = StyleSheet.create({
   confirmButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#8426ee',
   },
 });

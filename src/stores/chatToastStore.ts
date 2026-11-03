@@ -12,8 +12,8 @@ interface InAppNotification {
 class ChatToastStore {
   visible: boolean = false;
   currentNotification: InAppNotification | null = null;
-  private hideTimeout: NodeJS.Timeout | null = null;
-  private cleanupTimeout: NodeJS.Timeout | null = null;
+  private hideTimeout: ReturnType<typeof setTimeout> | null = null;
+  private cleanupTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     makeAutoObservable(this, {

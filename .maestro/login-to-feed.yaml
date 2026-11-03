@@ -1,0 +1,14 @@
+appId: com.eunjung.thebox
+---
+- launchApp
+- tapOn: "Sign In"
+- tapOn: "Number or Email"
+- inputText: "${TEST_EMAIL}"
+- tapOn: "Password"
+- inputText: "${TEST_PASSWORD}"
+# 키보드가 열린 채로 Continue를 누르면 Maestro가 키보드 닫힌 때의 버튼 좌표(스페이스바 자리)를 눌러
+# 비밀번호에 공백이 들어가고, iOS에서는 hideKeyboard도 안 된다 — 키보드 return(go)으로 로그인한다
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "마이"
+    timeout: 20000

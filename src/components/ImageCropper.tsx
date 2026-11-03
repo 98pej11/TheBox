@@ -1,15 +1,15 @@
-import React, {useRef, useState, useCallback} from 'react';
-import {
-  View,
-  Image,
-  Text,
-  StyleSheet,
-  Dimensions,
-  PanResponder,
-  Animated,
-  useColorScheme,
-} from 'react-native';
-import {Colors} from '@/styles/colors';
+import React, {
+  useRef,
+  useState,
+  useCallback,
+  useImperativeHandle,
+  forwardRef,
+} from 'react';
+import {View, StyleSheet, Dimensions, PanResponder, Animated, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
+import {manipulateAsync, SaveFormat} from 'expo-image-manipulator';
+import {Colors, StaticColors} from '@/styles/colors';
+import {toFileUri} from '@/utils/fileUtils';
 
 interface ImageCropperProps {
   photo?: string;
@@ -18,24 +18,16 @@ interface ImageCropperProps {
   onGestureEnd?: () => void;
 }
 
-export const ImageCropper: React.FC<ImageCropperProps> = ({
-  photo,
-  imageOrientation = 'portrait',
-  onGestureStart,
-  onGestureEnd,
-}) => {
+// NewPost가 업로드 직전 사용자가 맞춘 크롭 결과를 뽑아쓰기 위한 핸들
+export interface ImageCropperHandle {
+  // 크롭 성공 시 결과 파일 uri, 실패/측정불가 시 null (호출부가 원본으로 폴백)
+  getCroppedImageAsync: () => Promise<string | null>;
+}
+
+export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
+  ({photo, imageOrientation = 'portrait', onGestureStart, onGestureEnd}, ref) => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
-
-  if (!photo) {
-    return (
-      <View style={styles.cropContainer}>
-        <View style={[styles.imageContainer, {backgroundColor: theme.background}]}>
-          <Text style={[styles.errorText, {color: theme.textSecondary}]}>이미지가 없습니다.</Text>
-        </View>
-      </View>
-    );
-  }
 
   // Animated Values - 완전히 안정적으로 관리
   const animatedValues = useRef({
@@ -46,7 +38,9 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
 
   // 현재 상태값들 (표시용) - 최소한으로만 업데이트
   const [currentScale, setCurrentScale] = useState(1);
-  const scaleUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const scaleUpdateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 원본 이미지 실제 픽셀 크기 — onLoad에서 채움 (크롭 좌표 계산에 필요)
+  const imageNaturalSize = useRef<{width: number; height: number} | null>(null);
 
   // 제스처 상태 관리 - 모든 상태를 하나의 객체로 통합
   const gesture = useRef({
@@ -282,6 +276,74 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
     }),
   ).current;
 
+  // 화면에 보이는 크롭 창(컨테이너 뷰포트)을 원본 이미지 픽셀 좌표로 역산해
+  // 그 영역만 잘라낸 새 이미지를 만든다. resizeMode="cover" 기준.
+  const getCroppedImageAsync = useCallback(async (): Promise<string | null> => {
+    try {
+      if (!photo) return null;
+      const nat = imageNaturalSize.current;
+      if (!nat || !nat.width || !nat.height) return null; // 크기 못 재면 원본 사용
+
+      const container = getContainerDimensions();
+      const cw = container.width;
+      const ch = container.height;
+      const iw = nat.width;
+      const ih = nat.height;
+
+      const S = gesture.current.scale || 1;
+      const tx = gesture.current.translateX || 0;
+      const ty = gesture.current.translateY || 0;
+
+      // cover: 컨테이너를 덮도록 이미지를 키운 배율. 여기에 사용자 줌 S를 곱한 게 총 배율.
+      const coverScale = Math.max(cw / iw, ch / ih);
+      const totalScale = coverScale * S;
+
+      let cropW = cw / totalScale;
+      let cropH = ch / totalScale;
+      // 이미지 중심 기준으로, 사용자가 이동(tx,ty)한 만큼 크롭 원점을 옮긴다
+      let originX = iw / 2 - cropW / 2 - tx / totalScale;
+      let originY = ih / 2 - cropH / 2 - ty / totalScale;
+
+      // 경계 클램프 (원본 밖으로 나가지 않게)
+      cropW = Math.min(cropW, iw);
+      cropH = Math.min(cropH, ih);
+      originX = Math.max(0, Math.min(originX, iw - cropW));
+      originY = Math.max(0, Math.min(originY, ih - cropH));
+
+      const result = await manipulateAsync(
+        toFileUri(photo),
+        [
+          {
+            crop: {
+              originX: Math.round(originX),
+              originY: Math.round(originY),
+              width: Math.round(cropW),
+              height: Math.round(cropH),
+            },
+          },
+        ],
+        {compress: 0.9, format: SaveFormat.JPEG},
+      );
+      return result.uri;
+    } catch (e) {
+      console.error('크롭 실패, 원본 사용:', e);
+      return null;
+    }
+  }, [photo, getContainerDimensions]);
+
+  useImperativeHandle(ref, () => ({getCroppedImageAsync}), [getCroppedImageAsync]);
+
+  // 훅은 모두 위에서 부른 뒤에 분기한다 (조기 return이 훅 순서를 바꾸면 크래시)
+  if (!photo) {
+    return (
+      <View style={styles.cropContainer}>
+        <View style={[styles.imageContainer, {backgroundColor: theme.background}]}>
+          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>이미지가 없습니다.</AppText>
+        </View>
+      </View>
+    );
+  }
+
   const containerStyle = getContainerDimensions();
 
   return (
@@ -291,11 +353,23 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
           styles.imageContainer,
           containerStyle,
           {backgroundColor: theme.background},
-          imageOrientation === 'landscape' && styles.landscapeContainer,
+          imageOrientation === 'landscape' && [
+            styles.landscapeContainer,
+            {borderColor: theme.brand},
+          ],
         ]}
         {...panResponder.panHandlers}>
         <Animated.Image
-          source={{uri: 'file://' + photo}}
+          source={{uri: toFileUri(photo)}}
+          onLoad={e => {
+            const src = e.nativeEvent?.source;
+            if (src?.width && src?.height) {
+              imageNaturalSize.current = {
+                width: src.width,
+                height: src.height,
+              };
+            }
+          }}
           style={[
             {
               width: '100%',
@@ -316,16 +390,16 @@ export const ImageCropper: React.FC<ImageCropperProps> = ({
       {/* 줌 레벨 표시 */}
       {currentScale > 1.05 && (
         <View style={styles.zoomIndicator}>
-          <Text style={styles.zoomText}>{currentScale.toFixed(1)}x</Text>
+          <AppText style={styles.zoomText}>{currentScale.toFixed(1)}x</AppText>
         </View>
       )}
     </View>
   );
-};
+  },
+);
 
 const styles = StyleSheet.create({
   cropContainer: {
-    // backgroundColor: '#f0f0f0',
     // borderRadius: 8,
     overflow: 'hidden',
     alignItems: 'center',
@@ -337,20 +411,18 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
   },
   landscapeContainer: {
-    borderColor: '#007AFF',
   },
   zoomIndicator: {
     position: 'absolute',
     bottom: 12,
     right: 12,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: StaticColors.scrimStrong,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 6,
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -360,12 +432,11 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   zoomText: {
-    color: '#fff',
+    color: StaticColors.onMedia,
     fontSize: 13,
     fontWeight: '600',
   },
   errorText: {
-    color: '#999',
     fontSize: 16,
     textAlign: 'center',
   },

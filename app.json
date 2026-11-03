@@ -8,12 +8,19 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "jsEngine": "hermes",
+    "newArchEnabled": false,
     "splash": {
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#F6F6FA"
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.thebox.app",
+      "splash": {
+        "backgroundColor": "#F6F6FA",
+        "dark": {
+          "backgroundColor": "#101119"
+        }
+      },
+      "bundleIdentifier": "com.eunjung.thebox",
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to take photos and scan QR codes.",
         "NSPhotoLibraryUsageDescription": "This app accesses your photos to upload images.",
@@ -22,9 +29,15 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#F6F6FA"
       },
-      "package": "com.thebox.app",
+      "splash": {
+        "backgroundColor": "#F6F6FA",
+        "dark": {
+          "backgroundColor": "#101119"
+        }
+      },
+      "package": "com.eunjung.thebox",
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",

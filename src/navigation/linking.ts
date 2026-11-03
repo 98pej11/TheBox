@@ -5,10 +5,10 @@ import {accountStore} from '@/stores/accountStore';
 import {postAddFriend} from '@/apis/postAddFriend';
 import {NavigationContainerRef} from '@react-navigation/native';
 
-let navigationRef: React.RefObject<NavigationContainerRef<RootStackParamList>> | null = null;
+let navigationRef: React.RefObject<NavigationContainerRef<RootStackParamList> | null> | null = null;
 
 export const setNavigationRef = (
-  ref: React.RefObject<NavigationContainerRef<RootStackParamList>>,
+  ref: React.RefObject<NavigationContainerRef<RootStackParamList> | null>,
 ) => {
   navigationRef = ref;
 };
@@ -21,7 +21,7 @@ const handleProfileDeepLink = async (url: string) => {
 
   let waited = 0;
   while (!accountStore.isInitialized && waited < 5000) {
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise<void>(resolve => setTimeout(resolve, 100));
     waited += 100;
   }
 

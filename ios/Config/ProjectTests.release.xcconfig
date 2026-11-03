@@ -1,0 +1,4 @@
+// CocoaPods 설정을 포함한 뒤, 개인 서명 값(Local.xcconfig)을 선택적으로 포함한다.
+// Local.xcconfig는 git에 올라가지 않는다 — ios/Local.xcconfig.example 참고.
+#include "../Pods/Target Support Files/Pods-Project-ProjectTests/Pods-Project-ProjectTests.release.xcconfig"
+#include? "../Local.xcconfig"

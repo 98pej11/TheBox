@@ -1,26 +1,18 @@
 import React, {useEffect, useState, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-  TextInput,
-  Dimensions,
-  SafeAreaView,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, StyleSheet, Image, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Dimensions, SafeAreaView, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useRoute, useNavigation} from '@react-navigation/native';
-import {accountStore} from '@/stores/accountStore';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
-import {formatPostDateTime} from '@/utils/dateUtils';
+import {formatPostDateTime, normalizeImageUrl} from '@/utils/dateUtils';
 import {getPostDetail, deleteSoftPost} from '@/apis';
 import TrashIcon from '@/statics/icons/trash.svg';
+import {MapPin, Flag} from 'phosphor-react-native';
+import {accountStore} from '@/stores/accountStore';
+import {StackNavigationProp} from '@react-navigation/stack';
+import {RootStackParamList} from '@/types/navigationTypes';
+import {sendPostDM} from '@/hooks/useComments';
 
 const {width} = Dimensions.get('window');
 
@@ -48,7 +40,7 @@ interface RouteParams {
 
 export default observer(function PostDetail() {
   const route = useRoute();
-  const navigation = useNavigation();
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const {postId} = route.params as RouteParams;
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
@@ -59,8 +51,7 @@ export default observer(function PostDetail() {
 
   // 댓글 관련 상태
   const [commentText, setCommentText] = useState('');
-  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
+  const [sendingComment, setSendingComment] = useState(false);
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
@@ -81,23 +72,29 @@ export default observer(function PostDetail() {
     }
   };
 
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
-  const handlePick = (emoji: string) => {
-    setSelectedEmoji(emoji);
-    setIsOpen(false);
-  };
-
   const handleCommentChange = (text: string) => {
     setCommentText(text);
   };
 
-  const handleSendComment = () => {
-    if (commentText.trim()) {
-      // 댓글 전송 로직 구현
+  // 댓글 대신 작성자에게 1:1 DM으로 보낸다 (useComments와 같은 흐름)
+  const handleSendComment = async () => {
+    const text = commentText.trim();
+    if (!text || !post || sendingComment) {
+      return;
+    }
+    if (post.userId === accountStore.userId) {
+      Alert.alert('알림', '내 게시물에는 메시지를 보낼 수 없어요.');
+      return;
+    }
+    setSendingComment(true);
+    try {
+      await sendPostDM(post.userId, post.id, text);
       setCommentText('');
+      Alert.alert('전송 완료', '메시지를 보냈어요. 대화는 메시지 탭에서 이어갈 수 있어요.');
+    } catch {
+      Alert.alert('오류', '메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setSendingComment(false);
     }
   };
 
@@ -143,9 +140,9 @@ export default observer(function PostDetail() {
       <SafeAreaView style={[styles.topSafeArea, {backgroundColor: theme.background}]}>
         <View style={[styles.container, {backgroundColor: theme.background}]}>
           <View style={styles.loadingContainer}>
-            <Text style={styles.errorText}>
+            <AppText style={[styles.errorText, {color: theme.danger}]}>
               {error || '게시물을 찾을 수 없습니다.'}
-            </Text>
+            </AppText>
           </View>
         </View>
       </SafeAreaView>
@@ -166,55 +163,68 @@ export default observer(function PostDetail() {
           <View style={[styles.postContainer, {backgroundColor: theme.background}]}>
             <View style={styles.postHeader}>
               <View style={styles.userInfo}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>
+                <View style={[styles.avatar, {backgroundColor: theme.inputBackground}]}>
+                  <AppText style={[styles.avatarText, {color: theme.text}]}>
                     {post.userId.toString().charAt(0)}
-                  </Text>
+                  </AppText>
                 </View>
                 <View style={styles.userDetails}>
-                  <Text style={[styles.username, {color: theme.text}]}>{post.userId}</Text>
-                  <Text style={[styles.postMeta, {color: theme.textSecondary}]}>
+                  <AppText style={[styles.username, {color: theme.text}]}>{post.userId}</AppText>
+                  <AppText style={[styles.postMeta, {color: theme.textSecondary}]}>
                     {date} {'>'} {time} {'>'} {post.categories.join(', ')}
-                  </Text>
+                  </AppText>
                 </View>
               </View>
-              <TouchableOpacity
-                style={styles.deleteButton}
-                onPress={() => handleDeletePost(post.id)}>
-                <TrashIcon width={20} height={20} color={theme.textSecondary} />
-              </TouchableOpacity>
+              {post.userId === accountStore.userId ? (
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="게시물 삭제"
+                  onPress={() => handleDeletePost(post.id)}>
+                  <TrashIcon width={20} height={20} color={theme.textSecondary} />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="게시물 신고"
+                  onPress={() =>
+                    navigation.navigate('Report', {targetType: 'POST', targetId: post.id})
+                  }>
+                  <Flag size={20} color={theme.textSecondary} />
+                </TouchableOpacity>
+              )}
             </View>
 
-            {post.text && <Text style={[styles.postText, {color: theme.text}]}>{post.text}</Text>}
+            {post.text && <AppText style={[styles.postText, {color: theme.text}]}>{post.text}</AppText>}
 
             {post.content.contentUrl && (
               <View style={styles.contentContainer}>
                 {!isVideoContent(post.content.contentUrl) ? (
                   <Image
-                    source={{uri: post.content.contentUrl}}
+                    source={{uri: normalizeImageUrl(post.content.contentUrl)}}
                     style={styles.contentImage}
                     resizeMode="cover"
                   />
                 ) : (
-                  <View style={styles.videoPlaceholder}>
-                    <Text style={styles.videoText}>Video Content</Text>
+                  <View style={[styles.videoPlaceholder, {backgroundColor: theme.inputBackground}]}>
+                    <AppText style={[styles.videoText, {color: theme.textSecondary}]}>Video Content</AppText>
                   </View>
                 )}
               </View>
             )}
 
             {post.location.locationName && (
-              <Text style={[styles.location, {color: theme.textSecondary}]}>
-                📍 {post.location.locationName}
-              </Text>
+              <View style={styles.locationRow}>
+                <MapPin size={12} color={theme.textSecondary} weight="fill" />
+                <AppText style={[styles.location, {color: theme.textSecondary}]}>
+                  {post.location.locationName}
+                </AppText>
+              </View>
             )}
 
             <View style={[styles.interactionContainer, {borderTopColor: theme.border}]}>
-              <TouchableOpacity onPress={() => setIsOpen(true)}>
-                <Text style={styles.emojiButton}>{selectedEmoji || '❔'}</Text>
-              </TouchableOpacity>
-
-              <View style={[styles.inputContainer, {backgroundColor: colorScheme === 'dark' ? '#262626' : '#f5f5f5'}]}>
+              <View style={[styles.inputContainer, {backgroundColor: theme.inputBackground}]}>
                 <TextInput
                   ref={inputRef}
                   style={[styles.textInput, {color: theme.text}]}
@@ -230,7 +240,7 @@ export default observer(function PostDetail() {
                 {/* <TouchableOpacity
                   style={styles.sendButton}
                   onPress={handleSendComment}>
-                  <SendIcon width={20} height={20} />
+                  <SendIcon width={20} height={20} color={theme.text} />
                 </TouchableOpacity> */}
               </View>
             </View>
@@ -244,37 +254,9 @@ export default observer(function PostDetail() {
 const styles = StyleSheet.create({
   topSafeArea: {
     flex: 1,
-    backgroundColor: '#fff',
   },
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  backButton: {
-    fontSize: 16,
-    color: '#007AFF',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#000',
-  },
-  headerIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   loadingContainer: {
     flex: 1,
@@ -283,11 +265,9 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 16,
-    color: 'red',
     textAlign: 'center',
   },
   postContainer: {
-    backgroundColor: '#fff',
     paddingVertical: 20,
     paddingHorizontal: 16,
   },
@@ -305,7 +285,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#E1E1E1',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -313,7 +292,6 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#666',
   },
   userDetails: {
     // flex: 1,
@@ -321,16 +299,13 @@ const styles = StyleSheet.create({
   username: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#000',
   },
   postMeta: {
     fontSize: 12,
-    color: '#666',
     marginTop: 2,
   },
   postText: {
     fontSize: 14,
-    color: '#000',
     marginBottom: 12,
     lineHeight: 20,
   },
@@ -345,37 +320,32 @@ const styles = StyleSheet.create({
   videoPlaceholder: {
     width: width - 32,
     height: ((width - 32) * 4) / 3,
-    backgroundColor: '#f0f0f0',
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
   videoText: {
     fontSize: 16,
-    color: '#666',
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 12,
   },
   location: {
     fontSize: 12,
-    color: '#666',
-    marginBottom: 12,
   },
   interactionContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
-  },
-  emojiButton: {
-    fontSize: 20,
-    marginRight: 12,
-    padding: 4,
   },
   inputContainer: {
     flexDirection: 'row',
     flex: 1,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -385,7 +355,6 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    color: '#000',
     fontSize: 14,
     paddingVertical: 0,
     maxHeight: 100,

@@ -1,7 +1,6 @@
 import {
   TouchableOpacity,
   View,
-  Text,
   TextInput,
   StyleSheet,
   Alert,
@@ -14,6 +13,8 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {observer} from 'mobx-react-lite';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {AppText} from '@/components/AppText';
 
 export default observer(function Login() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -21,11 +22,11 @@ export default observer(function Login() {
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const handleIdChange = (value: string) => {
-    accountStore.loginId = value;
+    accountStore.setLoginId(value);
   };
 
   const handlePasswordChange = (value: string) => {
-    accountStore.password = value;
+    accountStore.setPassword(value);
   };
 
   const handleLogin = async () => {
@@ -37,11 +38,31 @@ export default observer(function Login() {
     try {
       await accountStore.setLogin();
       navigation.navigate('MyFeed');
-    } catch (error) {
-      Alert.alert(
-        '로그인 실패',
-        '이메일 또는 비밀번호가 올바르지 않습니다.\n다시 입력해주세요.',
-      );
+      if (accountStore.accountRestored) {
+        Alert.alert(
+          '계정이 복구되었어요',
+          '탈퇴 후 30일 안에 다시 로그인해서 계정이 그대로 복구되었습니다.',
+        );
+      }
+    } catch (error: any) {
+      // 응답 자체가 없으면 서버 꺼짐(02:00~09:00)·네트워크 끊김, 5xx는 서버 오류,
+      // 그 외(401 등)만 자격 증명 문제로 안내한다
+      if (!error?.response) {
+        Alert.alert(
+          '연결 실패',
+          '서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.',
+        );
+      } else if (error.response.status >= 500) {
+        Alert.alert(
+          '서버 오류',
+          '서버에 일시적인 문제가 있습니다.\n잠시 후 다시 시도해주세요.',
+        );
+      } else {
+        Alert.alert(
+          '로그인 실패',
+          '이메일 또는 비밀번호가 올바르지 않습니다.\n다시 입력해주세요.',
+        );
+      }
     }
   };
 
@@ -78,33 +99,31 @@ export default observer(function Login() {
             secureTextEntry={true}
             value={accountStore.password}
             onChangeText={handlePasswordChange}
+            // 키보드 return 키로 바로 로그인한다
+            returnKeyType="go"
+            onSubmitEditing={handleLogin}
           />
         </View>
+
+        <TouchableOpacity
+          style={styles.findPasswordButton}
+          onPress={() => navigation.navigate('FindPassword')}>
+          <AppText variant="body" color="secondary">
+            비밀번호를 잊으셨나요?
+          </AppText>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.buttonBox}>
-        <TouchableOpacity
-          style={[
-            styles.buttonB,
-            {
-              backgroundColor: theme.buttonSecondary,
-              borderColor: theme.buttonSecondaryBorder,
-            },
-          ]}
-          onPress={handleLogin}>
-          <Text style={[styles.buttonTextB, {color: theme.buttonTextSecondary}]}>
-            Continue
-          </Text>
-        </TouchableOpacity>
+        <Button variant="secondary" onPress={handleLogin}>
+          Continue
+        </Button>
       </View>
     </KeyboardAvoidingWrapper>
   );
 });
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   content: {
     flex: 1,
     justifyContent: 'center',
@@ -114,6 +133,10 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 5,
     paddingHorizontal: 70,
+  },
+  findPasswordButton: {
+    alignSelf: 'center',
+    marginTop: 12,
   },
   buttonBox: {
     width: '100%',
@@ -128,21 +151,5 @@ const styles = StyleSheet.create({
     borderRadius: 40,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  buttonB: {
-    borderWidth: 1,
-    height: 50,
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonTextA: {
-    color: 'white',
-    fontSize: 16,
-  },
-  buttonTextB: {
-    fontSize: 16,
   },
 });

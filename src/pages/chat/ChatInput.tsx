@@ -1,14 +1,10 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  StyleSheet,
-  Platform,
-} from 'react-native';
+import {View, TouchableOpacity, TextInput, StyleSheet, Platform, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import {chatStore} from '@/stores/chatStore';
+import {Colors} from '@/styles/colors';
+import {Plus, X, PaperPlaneRight} from 'phosphor-react-native';
 
 interface ChatInputProps {
   messageText: string;
@@ -20,53 +16,107 @@ interface ChatInputProps {
 
 export const ChatInput: React.FC<ChatInputProps> = observer(
   ({messageText, isConnected, onChangeText, onSend, onCameraPress}) => {
+    const colorScheme = useColorScheme();
+    const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
     const hasReplyTarget = chatStore.replyTarget !== null;
+    const hasEditTarget = chatStore.editTarget !== null;
 
     return (
-      <View style={styles.inputContainer}>
+      <View
+        style={[
+          styles.inputContainer,
+          {backgroundColor: theme.background, borderTopColor: theme.border},
+        ]}>
+        {/* 수정 대상 프리뷰 — 답글과 동시에 뜨지 않는다 */}
+        {hasEditTarget && (
+          <View
+            style={[
+              styles.replyPreviewContainer,
+              {backgroundColor: theme.inputBackground},
+            ]}>
+            <View style={[styles.replyBar, {backgroundColor: theme.brand}]} />
+            <View style={styles.replyContent}>
+              <AppText style={[styles.replyLabel, {color: theme.brand}]}>
+                메시지 수정 중
+              </AppText>
+              <AppText
+                style={[styles.replyText, {color: theme.textSecondary}]}
+                numberOfLines={1}>
+                {chatStore.editTarget?.content}
+              </AppText>
+            </View>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => {
+                chatStore.clearEditTarget();
+                onChangeText('');
+              }}>
+              <X size={18} color={theme.textSecondary} />
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* 답글 대상 프리뷰 */}
         {hasReplyTarget && (
-          <View style={styles.replyPreviewContainer}>
+          <View
+            style={[
+              styles.replyPreviewContainer,
+              {backgroundColor: theme.inputBackground},
+            ]}>
             <View style={styles.replyBar} />
             <View style={styles.replyContent}>
-              <Text style={styles.replyLabel}>답글 중</Text>
-              <Text style={styles.replyText} numberOfLines={1}>
+              <AppText style={[styles.replyLabel, {color: theme.brand}]}>답글 중</AppText>
+              <AppText
+                style={[styles.replyText, {color: theme.textSecondary}]}
+                numberOfLines={1}>
                 {chatStore.replyTarget?.content}
-              </Text>
+              </AppText>
             </View>
             <TouchableOpacity
               style={styles.closeButton}
               onPress={() => chatStore.clearReplyTarget()}>
-              <Text style={styles.closeIcon}>✕</Text>
+              <X size={18} color={theme.textSecondary} />
             </TouchableOpacity>
           </View>
         )}
 
         <View style={styles.messageInputRow}>
-          <TouchableOpacity style={styles.cameraButton} onPress={onCameraPress}>
-            <Text style={styles.cameraIcon}>+</Text>
+          <TouchableOpacity
+            style={[
+              styles.cameraButton,
+              {backgroundColor: theme.inputBackground},
+            ]}
+            onPress={onCameraPress}>
+            <Plus size={24} color={theme.textSecondary} />
           </TouchableOpacity>
 
-          <View style={styles.textInputContainer}>
+          <View
+            style={[
+              styles.textInputContainer,
+              {backgroundColor: theme.inputBackground},
+            ]}>
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, {color: theme.text}]}
               placeholder="메시지를 입력하세요..."
               value={messageText}
               onChangeText={onChangeText}
               multiline
-              placeholderTextColor="#999"
+              placeholderTextColor={theme.placeholder}
             />
           </View>
 
           <TouchableOpacity
             style={[
               styles.sendButton,
-              (!messageText.trim() || !isConnected) &&
-                styles.sendButtonDisabled,
+              {backgroundColor: theme.brand},
+              // 비활성 회색은 라이트/다크에서 각각 배경에 묻히지 않아야 한다
+              (!messageText.trim() || !isConnected) && {
+                backgroundColor: theme.inputBorder,
+              },
             ]}
             onPress={onSend}
             disabled={!messageText.trim() || !isConnected}>
-            <Text style={styles.sendIcon}>➤</Text>
+            <PaperPlaneRight size={20} color={theme.onBrand} weight="fill" />
           </TouchableOpacity>
         </View>
       </View>
@@ -74,11 +124,10 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
   },
 );
 
+// 색상은 전부 theme에서 런타임 주입 — Dusk는 brand가 라이트/다크에서 다르므로 고정색을 두지 않는다
 const styles = StyleSheet.create({
   inputContainer: {
-    backgroundColor: '#fff',
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
     paddingHorizontal: 15,
     paddingVertical: 12,
     paddingBottom: Platform.OS === 'ios' ? 40 : 12,
@@ -86,7 +135,6 @@ const styles = StyleSheet.create({
   // 👇 추가: 답글 프리뷰 스타일
   replyPreviewContainer: {
     flexDirection: 'row',
-    backgroundColor: '#f8f8f8',
     borderRadius: 12,
     padding: 10,
     marginBottom: 10,
@@ -95,7 +143,6 @@ const styles = StyleSheet.create({
   replyBar: {
     width: 3,
     height: '100%',
-    backgroundColor: '#8426ee',
     borderRadius: 2,
     marginRight: 10,
   },
@@ -104,21 +151,15 @@ const styles = StyleSheet.create({
   },
   replyLabel: {
     fontSize: 11,
-    color: '#8426ee',
     fontWeight: '600',
     marginBottom: 2,
   },
   replyText: {
     fontSize: 13,
-    color: '#666',
   },
   closeButton: {
     padding: 5,
     marginLeft: 10,
-  },
-  closeIcon: {
-    fontSize: 18,
-    color: '#999',
   },
   messageInputRow: {
     flexDirection: 'row',
@@ -128,18 +169,12 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#f0f0f0',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
   },
-  cameraIcon: {
-    fontSize: 24,
-    color: '#666',
-  },
   textInputContainer: {
     flex: 1,
-    backgroundColor: '#f8f8f8',
     borderRadius: 20,
     paddingHorizontal: 15,
     paddingVertical: 10,
@@ -148,7 +183,6 @@ const styles = StyleSheet.create({
   },
   textInput: {
     fontSize: 16,
-    color: '#000',
     maxHeight: 80,
     textAlignVertical: 'center',
     paddingTop: 0,
@@ -157,15 +191,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#8426ee',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  sendButtonDisabled: {
-    backgroundColor: '#ccc',
-  },
-  sendIcon: {
-    fontSize: 20,
-    color: '#fff',
   },
 });

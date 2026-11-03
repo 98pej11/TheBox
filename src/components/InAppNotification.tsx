@@ -1,14 +1,8 @@
 import React, {useEffect, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Animated,
-  Platform,
-  Image,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, Animated, Platform, Image, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
+import {getTheme, StaticColors} from '@/styles/colors';
 import {chatToastStore} from '@/stores/chatToastStore';
 
 interface InAppNotificationProps {
@@ -18,6 +12,7 @@ interface InAppNotificationProps {
 export const InAppNotification: React.FC<InAppNotificationProps> = observer(
   ({onPress}) => {
     const translateY = useRef(new Animated.Value(-120)).current;
+    const theme = getTheme(useColorScheme());
 
     useEffect(() => {
       if (chatToastStore.visible) {
@@ -35,7 +30,7 @@ export const InAppNotification: React.FC<InAppNotificationProps> = observer(
           useNativeDriver: true,
         }).start();
       }
-    }, [chatToastStore.visible]);
+    }, [chatToastStore.visible, translateY]);
 
     const current = chatToastStore.currentNotification;
     if (!current) return null;
@@ -50,28 +45,28 @@ export const InAppNotification: React.FC<InAppNotificationProps> = observer(
     return (
       <Animated.View style={[styles.container, {transform: [{translateY}]}]}>
         <TouchableOpacity
-          style={styles.notification}
+          style={[styles.notification, {backgroundColor: theme.surface}]}
           activeOpacity={0.9}
           onPress={handlePress}>
           <View style={styles.content}>
             {/* 프로필 원형 */}
-            <View style={styles.avatar}>
+            <View style={[styles.avatar, {backgroundColor: theme.elevated}]}>
               {profileUrl ? (
                 <Image source={{uri: profileUrl}} style={styles.avatarImage} />
               ) : (
-                <Text style={styles.avatarText}>
+                <AppText style={[styles.avatarText, {color: theme.textSecondary}]}>
                   {userName?.charAt(0).toUpperCase() || 'U'}
-                </Text>
+                </AppText>
               )}
             </View>
             {/* 텍스트 */}
             <View style={styles.textContainer}>
-              <Text style={styles.userName} numberOfLines={1}>
+              <AppText style={[styles.userName, {color: theme.text}]} numberOfLines={1}>
                 {userName || '새 메시지'}
-              </Text>
-              <Text style={styles.message} numberOfLines={2}>
+              </AppText>
+              <AppText style={[styles.message, {color: theme.textSecondary}]} numberOfLines={2}>
                 {content}
-              </Text>
+              </AppText>
             </View>
           </View>
         </TouchableOpacity>
@@ -89,13 +84,12 @@ const styles = StyleSheet.create({
     zIndex: 9999,
   },
   notification: {
-    backgroundColor: '#fff',
     borderRadius: 50, // 둥근 카드
     paddingVertical: 12,
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: StaticColors.shadow,
     shadowOpacity: 0.15,
     shadowOffset: {width: 0, height: 3},
     shadowRadius: 5,
@@ -109,7 +103,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#ccc',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -120,7 +113,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   avatarText: {
-    color: '#fff',
     fontWeight: 'bold',
     fontSize: 16,
   },
@@ -130,12 +122,10 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111',
     marginBottom: 2,
   },
   message: {
     fontSize: 14,
-    color: '#555',
     lineHeight: 18,
   },
 });

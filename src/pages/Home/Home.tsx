@@ -1,11 +1,11 @@
-import {TouchableOpacity, View, Text, useColorScheme} from 'react-native';
+import {View, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {styles as S} from './Home.styles';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {Colors} from '@/styles/colors';
-
-import Logo from '@/statics/icons/Feed/logo.svg';
+import {Button} from '@/components/Button';
+import {Wordmark} from '@/components/Wordmark';
 
 export default function Home() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -15,27 +15,17 @@ export default function Home() {
   return (
     <View style={[S.container, {backgroundColor: theme.background}]}>
       <View style={S.logoContainer}>
-        <Logo fill={theme.text} color={theme.text} />
+        <Wordmark />
       </View>
       <View style={S.buttonBox}>
-        <TouchableOpacity
-          style={S.buttonA}
-          onPress={() => navigation.navigate('Login')}>
-          <Text style={S.buttonTextA}>Sign In</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            S.buttonB,
-            {
-              backgroundColor: theme.buttonSecondary,
-              borderColor: theme.buttonSecondaryBorder,
-            },
-          ]}
+        <Button variant="primary" onPress={() => navigation.navigate('Login')}>
+          Sign In
+        </Button>
+        <Button
+          variant="secondary"
           onPress={() => navigation.navigate('Email')}>
-          <Text style={[S.buttonTextB, {color: theme.buttonTextSecondary}]}>
-            Create on Account
-          </Text>
-        </TouchableOpacity>
+          Create on Account
+        </Button>
       </View>
     </View>
   );

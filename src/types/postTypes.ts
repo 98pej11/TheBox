@@ -1,8 +1,7 @@
 export interface PostContent {
   contentType: string;
   contentUrl: string;
-  date: string;
-  time: string;
+  createdAt: string;
 }
 
 export interface Location {
@@ -28,24 +27,12 @@ export interface PostsResponse {
   results: Post[];
 }
 
-export interface PostRequestData {
-  contentUrl: string;
-  location: {
-    locationName: string;
-    latitude: number;
-    longitude: number;
-  };
-  text: string;
-  tagIds: number[];
-  categories: string[];
-}
-
+// 서버는 리액션 카운트를 노출하지 않는다 — 아이콘별 isMine만 내려준다
 export interface ReactionStat {
   postId: number;
   hasReactions: boolean;
   reactions: {
     iconType: number;
-    count: number;
     isMine: boolean;
   }[];
 }

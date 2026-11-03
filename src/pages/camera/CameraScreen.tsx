@@ -1,24 +1,22 @@
 import React, {useRef, useState, useEffect} from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  Image,
-  Dimensions,
-  PanResponder,
-} from 'react-native';
+import {View, StyleSheet, TouchableOpacity, Image, Dimensions, PanResponder, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {CameraView, CameraType, useCameraPermissions} from 'expo-camera';
 import {Video, ResizeMode} from 'expo-av';
-import {useNavigation} from '@react-navigation/native';
+import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
+
+type CameraScreenRouteProp = RouteProp<RootStackParamList, 'CameraScreen'>;
+
+// 서버가 5초 초과 영상 업로드를 400으로 거부함
+const MAX_VIDEO_DURATION = 5;
 import CameraSwitchIcon from '@/statics/icons/Camera/camera_switch.svg';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 import CameraUploadIcon from '@/statics/icons/Camera/camera_upload.svg';
 import CameraRevertIcon from '@/statics/icons/Camera/camera_revert.svg';
 import CameraFlashIcon from '@/statics/icons/Camera/camera_flash.svg';
+import {StaticColors} from '@/styles/colors';
 
 export default function CameraScreen() {
   const [cameraType, setCameraType] = useState<CameraType>('back');
@@ -44,8 +42,10 @@ export default function CameraScreen() {
   const camera = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
+  const route = useRoute<CameraScreenRouteProp>();
+  const wishlistItemId = route.params?.wishlistItemId;
 
-  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const recordingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pinchState = useRef<{
     initialDistance: number | null;
@@ -54,7 +54,6 @@ export default function CameraScreen() {
 
   useEffect(() => {
     const updateLayout = (result: any) => {
-      const {width, height} = result.window;
       setScreenData(result.window);
     };
 
@@ -186,10 +185,16 @@ export default function CameraScreen() {
       setRecordingTime(0);
 
       recordingTimerRef.current = setInterval(() => {
-        setRecordingTime(prev => prev + 1);
+        setRecordingTime(prev => Math.min(prev + 1, MAX_VIDEO_DURATION));
       }, 1000);
 
-      const video = await camera.current.recordAsync();
+      const video = await camera.current.recordAsync({
+        maxDuration: MAX_VIDEO_DURATION,
+      });
+      setIsRecording(false);
+      if (recordingTimerRef.current) {
+        clearInterval(recordingTimerRef.current);
+      }
       if (video) {
         setCapturedVideo(video.uri);
         setTimeout(() => {
@@ -264,24 +269,22 @@ export default function CameraScreen() {
 
   const handleConfirm = () => {
     if (capturedPhoto) {
-      navigation.navigate('NewPost', {photo: capturedPhoto});
+      navigation.navigate('NewPost', {photo: capturedPhoto, wishlistItemId});
     } else if (capturedVideo) {
-      navigation.navigate('NewPost', {video: capturedVideo});
+      navigation.navigate('NewPost', {video: capturedVideo, wishlistItemId});
     }
   };
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs
-      .toString()
-      .padStart(2, '0')}`;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   if (!permission?.granted) {
     return (
       <View style={styles.center}>
-        <Text style={styles.message}>Camera permission is required.</Text>
+        <AppText style={styles.message}>Camera permission is required.</AppText>
       </View>
     );
   }
@@ -339,9 +342,9 @@ export default function CameraScreen() {
                   right: 20,
                 },
               ]}>
-              <Text style={styles.videoDurationText}>
+              <AppText style={styles.videoDurationText}>
                 {formatTime(recordingTime)}
-              </Text>
+              </AppText>
             </View>
           </View>
         ) : null}
@@ -349,14 +352,14 @@ export default function CameraScreen() {
           <View style={[styles.buttonBox]}>
             <TouchableOpacity onPress={handleRetake}>
               <View style={{alignItems: 'center', gap: 3}}>
-                <CameraRevertIcon color="#fff" />
-                <Text style={styles.bottomText}>retake</Text>
+                <CameraRevertIcon color={StaticColors.onMedia} />
+                <AppText style={styles.bottomText}>retake</AppText>
               </View>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleConfirm}>
               <View style={{alignItems: 'center', gap: 3}}>
-                <CameraUploadIcon color="#fff" />
-                <Text style={styles.bottomText}>upload</Text>
+                <CameraUploadIcon color={StaticColors.onMedia} />
+                <AppText style={styles.bottomText}>upload</AppText>
               </View>
             </TouchableOpacity>
           </View>
@@ -397,9 +400,9 @@ export default function CameraScreen() {
             },
           ]}>
           <View style={styles.recordingDot} />
-          <Text style={styles.recordingText}>
-            REC {formatTime(recordingTime)}
-          </Text>
+          <AppText style={styles.recordingText}>
+            REC {formatTime(recordingTime)} / {formatTime(MAX_VIDEO_DURATION)}
+          </AppText>
         </View>
       )}
 
@@ -411,27 +414,27 @@ export default function CameraScreen() {
               top: cameraLayout.marginTop + cameraLayout.height / 2 - 20,
             },
           ]}>
-          <Text style={styles.zoomText}>{(zoom * 10).toFixed(1)}x</Text>
+          <AppText style={styles.zoomText}>{(zoom * 10).toFixed(1)}x</AppText>
         </View>
       )}
 
       <TouchableOpacity
         style={styles.closeButton}
         onPress={() => navigation.goBack()}>
-        <CameraCloseIcon color="#fff" />
+        <CameraCloseIcon color={StaticColors.onMedia} />
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.switchButton} onPress={toggleCameraType}>
-        <CameraSwitchIcon color="#fff" />
+        <CameraSwitchIcon color={StaticColors.onMedia} />
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.flashButton} onPress={toggleFlashMode}>
-        <CameraFlashIcon color="#fff" />
+        <CameraFlashIcon color={StaticColors.onMedia} />
         {flashMode !== 'off' && (
           <View style={styles.flashModeIndicator}>
-            <Text style={styles.flashModeText}>
+            <AppText style={styles.flashModeText}>
               {flashMode === 'auto' ? 'A' : 'O'}
-            </Text>
+            </AppText>
           </View>
         )}
       </TouchableOpacity>
@@ -449,13 +452,13 @@ export default function CameraScreen() {
             recordingMode === 'photo' && styles.modeButtonActive,
           ]}
           onPress={() => !isRecording && setRecordingMode('photo')}>
-          <Text
+          <AppText
             style={[
               styles.modeText,
               recordingMode === 'photo' && styles.modeTextActive,
             ]}>
             PHOTO
-          </Text>
+          </AppText>
         </TouchableOpacity>
         <TouchableOpacity
           style={[
@@ -463,13 +466,13 @@ export default function CameraScreen() {
             recordingMode === 'video' && styles.modeButtonActive,
           ]}
           onPress={() => !isRecording && setRecordingMode('video')}>
-          <Text
+          <AppText
             style={[
               styles.modeText,
               recordingMode === 'video' && styles.modeTextActive,
             ]}>
             VIDEO
-          </Text>
+          </AppText>
         </TouchableOpacity>
       </View>
 
@@ -493,11 +496,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'black',
+    backgroundColor: StaticColors.mediaBackground,
   },
-  message: {color: 'white', fontSize: 16},
+  message: {color: StaticColors.onMedia, fontSize: 16},
 
-  container: {flex: 1, backgroundColor: 'black'},
+  container: {flex: 1, backgroundColor: StaticColors.mediaBackground},
   cameraContainer: {
     width: '100%',
     alignItems: 'center',
@@ -518,11 +521,11 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'white',
+    backgroundColor: StaticColors.onMedia,
     marginRight: 8,
   },
   recordingText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 12,
     fontWeight: 'bold',
   },
@@ -530,13 +533,13 @@ const styles = StyleSheet.create({
   zoomIndicator: {
     position: 'absolute',
     alignSelf: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: StaticColors.scrimStrong,
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 20,
   },
   zoomText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -545,7 +548,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     alignSelf: 'center',
     flexDirection: 'row',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: StaticColors.scrim,
     borderRadius: 25,
     padding: 4,
   },
@@ -555,15 +558,15 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   modeButtonActive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: StaticColors.onMediaMuted,
   },
   modeText: {
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: StaticColors.onMediaMuted,
     fontSize: 12,
     fontWeight: 'bold',
   },
   modeTextActive: {
-    color: 'black',
+    color: StaticColors.onMediaInverse,
   },
 
   shutterButton: {
@@ -574,7 +577,7 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: 35,
     borderWidth: 10,
-    borderColor: '#fff',
+    borderColor: StaticColors.onMedia,
     backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
@@ -619,15 +622,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  flashIconText: {
-    color: 'white',
-    fontSize: 20,
-  },
   flashModeIndicator: {
     position: 'absolute',
     top: -5,
     right: -5,
-    backgroundColor: 'white',
+    backgroundColor: StaticColors.onMedia,
     borderRadius: 8,
     width: 16,
     height: 16,
@@ -635,44 +634,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   flashModeText: {
-    color: 'black',
+    color: StaticColors.onMediaInverse,
     fontSize: 10,
     fontWeight: 'bold',
   },
 
   previewImage: {
-    backgroundColor: '#000',
+    backgroundColor: StaticColors.mediaBackground,
     position: 'relative',
     alignSelf: 'center',
     resizeMode: 'cover',
   },
-  video: {
-    width: '100%',
-    height: '100%',
-  },
-  playButton: {
-    position: 'absolute',
-    left: '50%',
-    transform: [{translateX: -25}],
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  playButtonText: {
-    fontSize: 20,
-  },
   videoDuration: {
     position: 'absolute',
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: StaticColors.scrimStrong,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   videoDurationText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 12,
     fontWeight: 'bold',
   },
@@ -685,7 +666,7 @@ const styles = StyleSheet.create({
     bottom: 100,
   },
   bottomText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 14,
   },
 });

@@ -1,35 +1,22 @@
 import React, {useState} from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  useColorScheme,
-} from 'react-native';
+import {View, TouchableOpacity, StyleSheet, ScrollView, Alert, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import * as ImagePicker from 'expo-image-picker';
-import {putMyProfile, postImgUpload} from '@/apis';
+import {putMyProfile} from '@/apis';
 import {observer} from 'mobx-react-lite';
 import {useNavigation} from '@react-navigation/native';
 import {accountStore} from '@/stores/accountStore';
-import {uploadImageToS3} from '@/utils/uploadUtils';
+import {uploadProfileImageToS3} from '@/utils/uploadUtils';
+import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {Colors} from '@/styles/colors';
+import {Button} from '@/components/Button';
+import {Avatar} from '@/components/Avatar';
 
 const ProfileEdit = observer(() => {
   const navigation = useNavigation();
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
-  const [nickname, setNickname] = useState(accountStore.loginId || '');
-  const [profileMessage, setProfileMessage] = useState(
-    accountStore.userProfile.profileMessage || '',
-  );
-  const [profileLink, setProfileLink] = useState(
-    accountStore.userProfile.profileLink || '',
-  );
   const [profileImageUri, setProfileImageUri] = useState(
     accountStore.userProfile.profileImageUrl || '',
   );
@@ -44,23 +31,13 @@ const ProfileEdit = observer(() => {
 
     const selectedAsset = result.assets[0];
     const uri = selectedAsset.uri;
-    const fileSize = selectedAsset.fileSize || 0;
-    let fileName = selectedAsset.fileName || `profile_${Date.now()}.jpg`;
-
-    if (fileName.length > 50) {
-      const extension = fileName.split('.').pop();
-      fileName = `profile_${Date.now()}.${extension}`;
-    }
+    const fileName = selectedAsset.fileName || `profile_${Date.now()}.jpg`;
+    const contentType = selectedAsset.mimeType || getMimeTypeFromPath(fileName);
 
     try {
-      const filePath = await uploadImageToS3(
-        uri,
-        fileName,
-        fileSize,
-        'PROFILE_IMAGE',
-        postImgUpload,
-      );
-      setProfileImageUri(filePath);
+      // 업로드 후 받은 CDN imageUrl을 PATCH /users/me의 profileImageUrl로 저장한다
+      const imageUrl = await uploadProfileImageToS3(uri, contentType);
+      setProfileImageUri(imageUrl);
     } catch (error) {
       console.error('Profile image upload failed:', error);
     }
@@ -68,8 +45,8 @@ const ProfileEdit = observer(() => {
 
   const handleSave = async () => {
     try {
-      await putMyProfile(profileImageUri, profileMessage, profileLink);
-      accountStore.updateProfile(profileImageUri, profileMessage, profileLink);
+      await putMyProfile(profileImageUri, '', '');
+      accountStore.updateProfile(profileImageUri, '', '');
       navigation.goBack();
     } catch (error) {
       console.error('Failed to save profile:', error);
@@ -80,82 +57,21 @@ const ProfileEdit = observer(() => {
     <ScrollView style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.profileImageContainer}>
         <TouchableOpacity onPress={openGallery}>
-          {profileImageUri ? (
-            <Image
-              source={{uri: profileImageUri}}
-              style={[styles.profileImage, {borderColor: theme.border}]}
-            />
-          ) : (
-            <View style={styles.defaultProfileContainer}>
-              <Text style={styles.defaultProfileText}>no profile</Text>
-            </View>
-          )}
+          <Avatar
+            uri={profileImageUri}
+            size={120}
+            style={{borderWidth: 2, borderColor: theme.border}}
+          />
         </TouchableOpacity>
-        <Text style={styles.imageText}>사진 수정</Text>
+        <AppText style={[styles.imageText, {color: theme.brand}]}>사진 수정</AppText>
       </View>
 
-      <View style={styles.form}>
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, {color: theme.text}]}>닉네임</Text>
-          <TextInput
-            value={nickname}
-            onChangeText={setNickname}
-            style={[
-              styles.input,
-              {
-                borderColor: theme.border,
-                color: theme.text,
-                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
-              },
-            ]}
-            placeholder="닉네임을 입력하세요"
-            placeholderTextColor={theme.textSecondary}
-          />
-        </View>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, {color: theme.text}]}>소개글</Text>
-          <TextInput
-            value={profileMessage}
-            onChangeText={setProfileMessage}
-            style={[
-              styles.input,
-              {
-                height: 100,
-                textAlignVertical: 'top',
-                borderColor: theme.border,
-                color: theme.text,
-                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
-              },
-            ]}
-            placeholder="소개글을 입력하세요"
-            placeholderTextColor={theme.textSecondary}
-            multiline
-          />
-        </View>
-
-        <View style={styles.row}>
-          <Text style={[styles.rowLabel, {color: theme.text}]}>링크</Text>
-          <TextInput
-            value={profileLink}
-            onChangeText={setProfileLink}
-            style={[
-              styles.input,
-              {
-                borderColor: theme.border,
-                color: theme.text,
-                backgroundColor: colorScheme === 'dark' ? '#262626' : '#fff',
-              },
-            ]}
-            placeholder="링크를 입력하세요"
-            placeholderTextColor={theme.textSecondary}
-          />
-        </View>
-      </View>
-
-      <TouchableOpacity style={styles.buttonA} onPress={handleSave}>
-        <Text style={styles.buttonTextA}>Confirm</Text>
-      </TouchableOpacity>
+      <Button
+        variant="primary"
+        style={styles.confirmButton}
+        onPress={handleSave}>
+        Confirm
+      </Button>
     </ScrollView>
   );
 });
@@ -164,79 +80,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#fff',
   },
   profileImageContainer: {
     alignItems: 'center',
     marginBottom: 20,
   },
-  profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 2,
-    borderColor: '#ddd',
-  },
-  defaultProfileContainer: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: '#EFEFEF',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
-  },
-  defaultProfileText: {
-    fontSize: 14,
-    color: '#777',
-    fontWeight: '500',
-  },
   imageText: {
-    color: '#007AFF', // 하늘색
     fontWeight: 'bold',
     marginTop: 10,
     marginBottom: 20,
   },
-  form: {
-    marginBottom: 30,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  rowLabel: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
-    marginRight: 10,
-    width: 80,
-  },
-  input: {
-    flex: 1,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 5,
-    fontSize: 16,
-    color: '#333',
-  },
-  buttonA: {
-    color: '#fff',
-    backgroundColor: '#007AFF',
-    height: 50,
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
+  confirmButton: {
     alignSelf: 'center', // 가로 면적을 줄이기 위해 'stretch' 대신 'center'로 변경
-    width: '40%', // 버튼 가로 크기를 80%로 설정
-  },
-  buttonTextA: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
+    width: '40%',
   },
 });
 

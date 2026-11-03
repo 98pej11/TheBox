@@ -1,14 +1,7 @@
 import React, {useState, useEffect} from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  useColorScheme,
-} from 'react-native';
+import {StyleSheet, View, TouchableOpacity, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
-import Footer from '@/components/Footer';
 import ChevronLeft from '@/statics/icons/Calendar/chevron-left.svg';
 import ChevronRight from '@/statics/icons/Calendar/chevron-right.svg';
 import {useNavigation} from '@react-navigation/native';
@@ -49,15 +42,6 @@ const Calendar = () => {
   const month = currentDate.getMonth();
 
   useEffect(() => {
-    // 더미 데이터 (주석 처리)
-    // const m = String(month + 1).padStart(2, '0');
-    // setPostCounts({
-    //   [`${year}-${m}-19`]: 3,
-    //   [`${year}-${m}-14`]: 1,
-    //   [`${year}-${m}-07`]: 5,
-    //   [`${year}-${m}-22`]: 2,
-    // });
-
     const fetchData = async () => {
       try {
         const response = await getCalendarMonth(year, month + 1);
@@ -118,26 +102,26 @@ const Calendar = () => {
   };
 
   return (
-    <SafeAreaView
+    <View
       style={[styles.container, {backgroundColor: theme.background}]}>
       <View style={styles.calendarWrapper}>
         {/* 년/월 네비게이션 */}
         <View style={styles.monthNavigation}>
           <TouchableOpacity onPress={goToPrevMonth}>
-            <ChevronLeft width={20} height={20} color="#C0C0C0" />
+            <ChevronLeft width={20} height={20} color={theme.textSecondary} />
           </TouchableOpacity>
-          <Text style={[styles.monthTitle, {color: theme.text}]}>
+          <AppText style={[styles.monthTitle, {color: theme.text}]}>
             {year} {MONTHS[month]}
-          </Text>
+          </AppText>
           <TouchableOpacity onPress={goToNextMonth}>
-            <ChevronRight width={20} height={20} color="#C0C0C0" />
+            <ChevronRight width={20} height={20} color={theme.textSecondary} />
           </TouchableOpacity>
         </View>
 
         {/* 요일 헤더 */}
-        <View style={styles.weekdaysRow}>
+        <View style={[styles.weekdaysRow, {borderBottomColor: theme.border}]}>
           {WEEKDAYS.map((day, index) => (
-            <Text
+            <AppText
               key={index}
               style={[
                 styles.weekdayText,
@@ -149,7 +133,7 @@ const Calendar = () => {
                 },
               ]}>
               {day}
-            </Text>
+            </AppText>
           ))}
         </View>
 
@@ -168,22 +152,22 @@ const Calendar = () => {
                     onPress={() =>
                       navigation.navigate('CalendarDay', {date: dateKey})
                     }>
-                    <Text
+                    <AppText
                       style={[
                         styles.dayText,
                         {color: isWeekend ? theme.textSecondary : theme.text},
                       ]}>
                       {day}
-                    </Text>
+                    </AppText>
                     {postCount && (
                       <View
                         style={[
                           styles.badge,
                           {backgroundColor: getBadgeColor(postCount)},
                         ]}>
-                        <Text style={styles.badgeText}>
+                        <AppText style={styles.badgeText}>
                           {postCount >= 5 ? '5+' : postCount}
-                        </Text>
+                        </AppText>
                       </View>
                     )}
                   </TouchableOpacity>
@@ -193,9 +177,7 @@ const Calendar = () => {
           })}
         </View>
       </View>
-
-      <Footer />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -205,22 +187,7 @@ const styles = StyleSheet.create({
   },
   calendarWrapper: {
     flex: 1,
-    justifyContent: 'center',
-    marginBottom: 80,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-  },
-  backButton: {
-    fontSize: 24,
-    fontWeight: '300',
-  },
-  globeIcon: {
-    fontSize: 22,
+    marginTop: 30,
   },
   monthNavigation: {
     flexDirection: 'row',
@@ -229,11 +196,6 @@ const styles = StyleSheet.create({
     paddingVertical: 30,
     marginBottom: 30,
     gap: 20,
-  },
-  navArrow: {
-    fontSize: 20,
-    fontWeight: '300',
-    paddingHorizontal: 10,
   },
   monthTitle: {
     fontSize: 18,
@@ -245,7 +207,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingBottom: 15,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E5E5',
   },
   weekdayText: {
     fontSize: 14,

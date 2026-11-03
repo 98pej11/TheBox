@@ -1,29 +1,25 @@
 // components/VideoCropper.tsx
 import React, {useState, useRef, useCallback} from 'react';
-import {
-  View,
-  StyleSheet,
-  Dimensions,
-  TouchableOpacity,
-  Text,
-  PanResponder,
-  Animated,
-  useColorScheme,
-} from 'react-native';
+import {View, StyleSheet, Dimensions, TouchableOpacity, PanResponder, Animated, useColorScheme, } from 'react-native';
+import {AppText} from '@/components/AppText';
 import {Video, ResizeMode} from 'expo-av';
-import {Colors} from '@/styles/colors';
+import {Colors, StaticColors} from '@/styles/colors';
 import VolumeOnIcon from '@/statics/icons/NewPost/volume_on.svg';
 import VolumeOffIcon from '@/statics/icons/NewPost/volume_off.svg';
 import PlayIcon from '@/statics/icons/NewPost/play.svg';
 import PauseIcon from '@/statics/icons/NewPost/pause.svg';
 interface VideoCropperProps {
   video: string;
+  onDurationChange?: (durationSeconds: number) => void;
 }
 
 const {width: screenWidth} = Dimensions.get('window');
 const CONTAINER_HEIGHT = (screenWidth * 4) / 3; // 4:3 비율
 
-export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
+export const VideoCropper: React.FC<VideoCropperProps> = ({
+  video,
+  onDurationChange,
+}) => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
   const [isPlaying, setIsPlaying] = useState(true);
@@ -41,9 +37,9 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
   }).current;
 
   // 제스처 관련 - ref로 관리하여 stale closure 방지
-  const [isGesturing, setIsGesturing] = useState(false);
+  const [, setIsGesturing] = useState(false);
   const [currentScale, setCurrentScale] = useState(1);
-  const scaleUpdateTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const scaleUpdateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const gesture = useRef({
     scale: 1,
@@ -61,7 +57,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
   });
 
   // 컨트롤 자동 숨김 타이머
-  const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const controlsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const getDistance = useCallback((touch1: any, touch2: any) => {
     const dx = touch1.pageX - touch2.pageX;
@@ -294,6 +290,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
               if (status.isLoaded) {
                 if (status.durationMillis) {
                   setDuration(status.durationMillis / 1000);
+                  onDurationChange?.(status.durationMillis / 1000);
                 }
                 setCurrentTime((status.positionMillis || 0) / 1000);
                 if (status.didJustFinish) {
@@ -308,7 +305,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
         {/* 줌 레벨 표시 */}
         {currentScale > 1.05 && (
           <View style={styles.scaleIndicator}>
-            <Text style={styles.scaleText}>{currentScale.toFixed(1)}x</Text>
+            <AppText style={styles.scaleText}>{currentScale.toFixed(1)}x</AppText>
           </View>
         )}
 
@@ -324,15 +321,15 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
             {/* 중앙 재생/일시정지 버튼 */}
             <TouchableOpacity onPress={togglePlayPause}>
               {isPlaying ? (
-                <PauseIcon width={30} height={30} color="#fff" />
+                <PauseIcon width={30} height={30} color={StaticColors.onMedia} />
               ) : (
-                <PlayIcon width={30} height={30} color="#fff" />
+                <PlayIcon width={30} height={30} color={StaticColors.onMedia} />
               )}
             </TouchableOpacity>
 
             {/* 하단 컨트롤바 */}
             <View style={styles.bottomControls}>
-              <Text style={styles.timeText}>{formatTime(currentTime)}</Text>
+              <AppText style={styles.timeText}>{formatTime(currentTime)}</AppText>
 
               {/* 진행바 */}
               <TouchableOpacity
@@ -342,6 +339,7 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
                   <View
                     style={[
                       styles.progressFill,
+                      {backgroundColor: theme.brand},
                       {
                         width:
                           duration > 0
@@ -353,15 +351,15 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
                 </View>
               </TouchableOpacity>
 
-              <Text style={styles.timeText}>{formatTime(duration)}</Text>
+              <AppText style={styles.timeText}>{formatTime(duration)}</AppText>
 
               {/* 볼륨 버튼 */}
               <TouchableOpacity
                 style={styles.volumeButton}
                 onPress={toggleVolume}>
-                <Text style={styles.volumeText}>
-                  {volume > 0 ? <VolumeOnIcon color="#fff" /> : <VolumeOffIcon color="#fff" />}
-                </Text>
+                <AppText style={styles.volumeText}>
+                  {volume > 0 ? <VolumeOnIcon color={StaticColors.onMedia} /> : <VolumeOffIcon color={StaticColors.onMedia} />}
+                </AppText>
               </TouchableOpacity>
             </View>
           </Animated.View>
@@ -375,13 +373,13 @@ export const VideoCropper: React.FC<VideoCropperProps> = ({video}) => {
 const styles = StyleSheet.create({
   container: {
     width: screenWidth,
-    backgroundColor: '#000',
+    backgroundColor: StaticColors.mediaBackground,
     marginHorizontal: -16, // NewPost의 padding 상쇄
   },
   videoContainer: {
     width: screenWidth,
     height: CONTAINER_HEIGHT,
-    backgroundColor: '#000',
+    backgroundColor: StaticColors.mediaBackground,
     position: 'relative',
     overflow: 'hidden',
   },
@@ -399,13 +397,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 20,
     right: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    backgroundColor: StaticColors.scrimStrong,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 15,
   },
   scaleText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 14,
     fontWeight: 'bold',
   },
@@ -417,7 +415,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    backgroundColor: StaticColors.scrimLight,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -430,13 +428,13 @@ const styles = StyleSheet.create({
     right: 20,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+    backgroundColor: StaticColors.scrimLight,
     paddingHorizontal: 15,
     paddingVertical: 10,
     borderRadius: 25,
   },
   timeText: {
-    color: 'white',
+    color: StaticColors.onMedia,
     fontSize: 12,
     fontWeight: 'bold',
     minWidth: 40,
@@ -449,12 +447,11 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    backgroundColor: StaticColors.onMediaFaint,
     borderRadius: 2,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#1FA1FF',
     borderRadius: 2,
   },
 
