@@ -331,11 +331,8 @@ export class AccountStore {
   }
 
   async setSignUp() {
-    try {
-      await postSignUp(this.loginId, this.password, this.userInfo);
-    } catch (error) {
-      // error handled silently
-    }
+    // 에러를 삼키면 가입이 실패해도 화면이 "성공"으로 안내한다 — 호출한 화면에서 처리한다
+    await postSignUp(this.loginId, this.password, this.userInfo);
   }
 
   async fetchMyProfile() {
