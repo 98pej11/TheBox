@@ -227,7 +227,9 @@ const App = observer(() => {
           <Stack.Screen
             name="MyFeed"
             component={Feed}
-            options={{headerShown: false}}
+            // 탭 화면: 가장자리 스와이프 뒤로 가기가 쌓인 스택을 따라
+            // 예측 불가한 화면으로 이동하므로 끈다 (다른 탭 화면도 동일)
+            options={{headerShown: false, gestureEnabled: false}}
           />
           <Stack.Screen
             name="ProfileEdit"
@@ -270,7 +272,7 @@ const App = observer(() => {
           <Stack.Screen
             name="AllPosts"
             component={AllPosts}
-            options={{headerShown: false}}
+            options={{headerShown: false, gestureEnabled: false}}
           />
           <Stack.Screen
             name="PostDetail"
@@ -285,7 +287,7 @@ const App = observer(() => {
           <Stack.Screen
             name="Chat"
             component={ChatRooms}
-            options={{headerShown: false}}
+            options={{headerShown: false, gestureEnabled: false}}
           />
           <Stack.Screen
             name="ChatRoom"
@@ -315,7 +317,7 @@ const App = observer(() => {
           <Stack.Screen
             name="Record"
             component={RecordHub}
-            options={{headerShown: false}}
+            options={{headerShown: false, gestureEnabled: false}}
           />
           <Stack.Screen
             name="QRScanner"
