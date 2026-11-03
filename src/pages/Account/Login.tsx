@@ -15,6 +15,7 @@ import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
+import {PasswordInput} from '@/components/PasswordInput';
 
 export default observer(function Login() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -45,22 +46,32 @@ export default observer(function Login() {
         );
       }
     } catch (error: any) {
-      // 응답 자체가 없으면 서버 꺼짐(02:00~09:00)·네트워크 끊김, 5xx는 서버 오류,
-      // 그 외(401 등)만 자격 증명 문제로 안내한다
+      const status = error?.response?.status;
       if (!error?.response) {
-        Alert.alert(
-          '연결 실패',
-          '서버에 연결할 수 없습니다.\n인터넷 연결을 확인한 뒤 다시 시도해주세요.',
-        );
-      } else if (error.response.status >= 500) {
+        // 타임아웃·네트워크 끊김·서버 꺼짐(02:00~09:00)은 응답 자체가 없다
+        Alert.alert('연결 실패', '인터넷 연결을 확인해 주세요.');
+      } else if (status >= 500) {
         Alert.alert(
           '서버 오류',
-          '서버에 일시적인 문제가 있습니다.\n잠시 후 다시 시도해주세요.',
+          '서버에 문제가 있어요.\n잠시 뒤에 다시 시도해 주세요.',
         );
-      } else {
+      } else if (status === 429) {
+        Alert.alert(
+          '로그인 시도 제한',
+          '시도한 횟수가 많아요.\n잠시 뒤에 다시 해 주세요.',
+        );
+      } else if (status === 400 || status === 401) {
+        // 서버가 보안상 아이디 없음/비밀번호 틀림을 같은 응답으로 준다
         Alert.alert(
           '로그인 실패',
           '이메일 또는 비밀번호가 올바르지 않습니다.\n다시 입력해주세요.',
+        );
+      } else {
+        // 계정 비활성화·잠김 등은 이유 코드가 아직 없어 서버 문구를 그대로 보여준다
+        Alert.alert(
+          '로그인 실패',
+          error.response.data?.message ||
+            '이메일 또는 비밀번호가 올바르지 않습니다.\n다시 입력해주세요.',
         );
       }
     }
@@ -85,18 +96,16 @@ export default observer(function Login() {
             value={accountStore.loginId}
             onChangeText={handleIdChange}
           />
-          <TextInput
-            style={[
+          <PasswordInput
+            containerStyle={[
               styles.inputField,
               {
                 backgroundColor: theme.inputBackground,
                 borderColor: theme.inputBorder,
-                color: theme.text,
               },
             ]}
             placeholder="Password"
             placeholderTextColor={theme.placeholder}
-            secureTextEntry={true}
             value={accountStore.password}
             onChangeText={handlePasswordChange}
             // 키보드 return 키로 바로 로그인한다
