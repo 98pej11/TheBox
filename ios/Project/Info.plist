@@ -26,9 +26,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>thebox</string>
+			<string>onus</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>onus</string>
 				<string>thebox</string>
 			</array>
 		</dict>
