@@ -4,7 +4,7 @@
     "slug": "thebox",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "thebox",
+    "scheme": ["onus", "thebox"],
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "jsEngine": "hermes",

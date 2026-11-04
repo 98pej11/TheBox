@@ -59,7 +59,7 @@ export default function AddFriend() {
 
   const handleCopyLink = () => {
     if (!inviteToken) return;
-    Clipboard.setStringAsync(`thebox://invite/${inviteToken}`);
+    Clipboard.setStringAsync(`onus://invite/${inviteToken}`);
     setCopied(true);
     Alert.alert('복사 완료', '링크가 클립보드에 복사되었습니다.');
     setTimeout(() => setCopied(false), 2000);
@@ -113,7 +113,7 @@ export default function AddFriend() {
           {backgroundColor: theme.surface},
         ]}>
         <QRCode
-          value={inviteToken ? `thebox://invite/${inviteToken}` : ' '}
+          value={inviteToken ? `onus://invite/${inviteToken}` : ' '}
           size={200}
           backgroundColor={theme.surface}
           color={theme.text}
