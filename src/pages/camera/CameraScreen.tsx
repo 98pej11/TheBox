@@ -79,6 +79,13 @@ export default function CameraScreen() {
     };
   }, []);
 
+  // 아래로 쓸어내려 닫기는 촬영 대기 화면에서만 — 녹화가 끊기거나 찍은 결과를 잃지 않게 한다
+  useEffect(() => {
+    navigation.setOptions({
+      gestureEnabled: !isRecording && !capturedPhoto && !capturedVideo,
+    });
+  }, [navigation, isRecording, capturedPhoto, capturedVideo]);
+
   const getCameraLayout = () => {
     const width = screenData.width;
     const height = (width * 4) / 3;

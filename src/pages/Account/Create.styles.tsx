@@ -60,6 +60,7 @@ export const getStyles = (colorScheme: ColorSchemeName) => {
       color: theme.text,
     },
     pickerBox: {
+      alignSelf: 'stretch',
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',

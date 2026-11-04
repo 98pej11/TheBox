@@ -1,5 +1,5 @@
 import React, {useCallback, useRef, useState} from 'react';
-import {View, TextInput, TouchableOpacity, TouchableWithoutFeedback, FlatList, Modal, Alert, ActivityIndicator, useColorScheme, } from 'react-native';
+import {View, TextInput, TouchableOpacity, TouchableWithoutFeedback, FlatList, Modal, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import * as Location from 'expo-location';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
@@ -216,7 +216,10 @@ const Wishlist = () => {
         visible={addModalVisible}
         onRequestClose={closeAddModal}
         animationType="slide">
-        <View style={styles.modalOverlay}>
+        {/* 키보드가 올라오면 바텀시트를 키보드 위로 밀어 입력창이 가려지지 않게 한다 */}
+        <KeyboardAvoidingView
+          style={styles.modalOverlay}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <TouchableWithoutFeedback onPress={closeAddModal}>
             <View style={{flex: 1}} />
           </TouchableWithoutFeedback>
@@ -326,7 +329,7 @@ const Wishlist = () => {
               {isSaving ? '저장 중...' : '저장'}
             </Button>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* 항목 액션 모달 */}

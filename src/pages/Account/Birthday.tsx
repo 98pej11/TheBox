@@ -13,6 +13,12 @@ import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
 
+// 서버는 14세 미만만 거절하고 과거 연도는 막지 않아, 앱에서 1900년부터로 제한한다
+const MIN_YEAR = 1900;
+
+const daysInMonth = (year: string, month: string) =>
+  new Date(Number(year), Number(month), 0).getDate();
+
 export default observer(function Birthday() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const colorScheme = useColorScheme();
@@ -21,10 +27,53 @@ export default observer(function Birthday() {
   const [selectedYear, setSelectedYear] = useState('2000');
   const [selectedMonth, setSelectedMonth] = useState('1');
   const [selectedDay, setSelectedDay] = useState('1');
+  const [submitting, setSubmitting] = useState(false);
 
-  const years = Array.from({length: 24}, (_, i) => 2000 + i);
+  const currentYear = new Date().getFullYear();
+  const years = Array.from(
+    {length: currentYear - MIN_YEAR + 1},
+    (_, i) => MIN_YEAR + i,
+  );
   const months = Array.from({length: 12}, (_, i) => i + 1);
-  const days = Array.from({length: 31}, (_, i) => i + 1);
+  // 2월 31일처럼 없는 날짜가 나오지 않게 연·월에 맞는 일 수만 보여준다
+  const dayCount = daysInMonth(selectedYear, selectedMonth);
+  const days = Array.from({length: dayCount}, (_, i) => i + 1);
+
+  const clampDay = (year: string, month: string) => {
+    const max = daysInMonth(year, month);
+    if (Number(selectedDay) > max) {
+      setSelectedDay(String(max));
+    }
+  };
+
+  const handleSignUp = async () => {
+    if (submitting) {
+      return;
+    }
+    // 고른 생년월일을 가입 요청(birthDay)에 넣는다 — 저장하지 않으면 서버가 400으로 거절한다
+    const month = selectedMonth.padStart(2, '0');
+    const day = selectedDay.padStart(2, '0');
+    accountStore.userInfo.birthday = `${selectedYear}-${month}-${day}`;
+
+    setSubmitting(true);
+    try {
+      await accountStore.setSignUp();
+      Alert.alert('Registration successful.');
+      navigation.reset({
+        index: 0,
+        routes: [{name: 'Home'}],
+      });
+    } catch (error: any) {
+      // 흔한 비밀번호 등 서버만 아는 거절 사유는 서버 문구를 그대로 보여준다
+      Alert.alert(
+        '가입 실패',
+        error?.response?.data?.message ||
+          '가입에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <KeyboardAvoidingWrapper>
@@ -34,8 +83,12 @@ export default observer(function Birthday() {
           <View style={S.pickerBox}>
             <Picker
               selectedValue={selectedYear}
-              onValueChange={itemValue => setSelectedYear(itemValue)}
-              style={{width: '40%', color: theme.text}}>
+              onValueChange={itemValue => {
+                setSelectedYear(itemValue);
+                clampDay(itemValue, selectedMonth);
+              }}
+              // 연도(4자리)가 "20..."처럼 잘리지 않게 가장 넓은 칸을 준다
+              style={{flex: 1.4, color: theme.text}}>
               {years.map(year => (
                 <Picker.Item
                   key={year}
@@ -45,11 +98,14 @@ export default observer(function Birthday() {
                 />
               ))}
             </Picker>
-            <AppText variant="title" style={{marginHorizontal: 10}}>/</AppText>
+            <AppText variant="title" style={{marginHorizontal: 4}}>/</AppText>
             <Picker
               selectedValue={selectedMonth}
-              onValueChange={itemValue => setSelectedMonth(itemValue)}
-              style={{width: '30%', color: theme.text}}>
+              onValueChange={itemValue => {
+                setSelectedMonth(itemValue);
+                clampDay(selectedYear, itemValue);
+              }}
+              style={{flex: 1, color: theme.text}}>
               {months.map(month => (
                 <Picker.Item
                   key={month}
@@ -59,11 +115,11 @@ export default observer(function Birthday() {
                 />
               ))}
             </Picker>
-            <AppText variant="title" style={{marginHorizontal: 10}}>/</AppText>
+            <AppText variant="title" style={{marginHorizontal: 4}}>/</AppText>
             <Picker
               selectedValue={selectedDay}
               onValueChange={itemValue => setSelectedDay(itemValue)}
-              style={{width: '30%', color: theme.text}}>
+              style={{flex: 1, color: theme.text}}>
               {days.map(day => (
                 <Picker.Item
                   key={day}
@@ -76,16 +132,7 @@ export default observer(function Birthday() {
           </View>
         </View>
         <View style={S.buttonBox}>
-          <Button
-            variant="primary"
-            onPress={() => {
-              accountStore.setSignUp();
-              Alert.alert('Registration successful.');
-              navigation.reset({
-                index: 0,
-                routes: [{name: 'Home'}],
-              });
-            }}>
+          <Button variant="primary" disabled={submitting} onPress={handleSignUp}>
             Continue
           </Button>
         </View>

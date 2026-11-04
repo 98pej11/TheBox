@@ -17,11 +17,13 @@ import {
 } from '@expo-google-fonts/noto-sans-kr';
 import {Syne_800ExtraBold} from '@expo-google-fonts/syne';
 import {NavigationContainer, DefaultTheme, DarkTheme} from '@react-navigation/native';
-import {createStackNavigator} from '@react-navigation/stack';
+import {createStackNavigator, TransitionPresets} from '@react-navigation/stack';
+import {CaretLeft} from 'phosphor-react-native';
 import {NavigationContainerRef} from '@react-navigation/native';
 import {
   SafeAreaView,
   StyleSheet,
+  TouchableOpacity,
   View,
   ActivityIndicator,
   useColorScheme,
@@ -225,7 +227,9 @@ const App = observer(() => {
           <Stack.Screen
             name="MyFeed"
             component={Feed}
-            options={{headerShown: false}}
+            // 탭 화면: 가장자리 스와이프 뒤로 가기가 쌓인 스택을 따라
+            // 예측 불가한 화면으로 이동하므로 끈다 (다른 탭 화면도 동일)
+            options={{headerShown: false, gestureEnabled: false}}
           />
           <Stack.Screen
             name="ProfileEdit"
@@ -250,7 +254,15 @@ const App = observer(() => {
           <Stack.Screen
             name="CameraScreen"
             component={CameraScreen}
-            options={{headerShown: false}}
+            options={{
+              headerShown: false,
+              // 아래로 쓸어내려 닫기 — 미리보기·녹화 중에는 CameraScreen이 gestureEnabled를 끈다
+              ...TransitionPresets.ModalSlideFromBottomIOS,
+              gestureEnabled: true,
+              // 화면 위쪽 절반(미리보기 영역)에서 시작한 스와이프만 받는다.
+              // 하단 셔터·모드 버튼 근처는 제외해 오동작을 막는다
+              gestureResponseDistance: 450,
+            }}
           />
           <Stack.Screen
             name="NewPost"
@@ -260,7 +272,7 @@ const App = observer(() => {
           <Stack.Screen
             name="AllPosts"
             component={AllPosts}
-            options={{headerShown: false}}
+            options={{headerShown: false, gestureEnabled: false}}
           />
           <Stack.Screen
             name="PostDetail"
@@ -275,7 +287,7 @@ const App = observer(() => {
           <Stack.Screen
             name="Chat"
             component={ChatRooms}
-            options={{headerShown: false}}
+            options={{headerShown: false, gestureEnabled: false}}
           />
           <Stack.Screen
             name="ChatRoom"
@@ -305,7 +317,7 @@ const App = observer(() => {
           <Stack.Screen
             name="Record"
             component={RecordHub}
-            options={{headerShown: false}}
+            options={{headerShown: false, gestureEnabled: false}}
           />
           <Stack.Screen
             name="QRScanner"
@@ -343,7 +355,27 @@ const App = observer(() => {
           <Stack.Screen
             name="Support"
             component={Support}
-            options={{headerTitle: '고객센터', headerBackTitle: ''}}
+            options={({navigation}) => ({
+              headerTitle: '고객센터',
+              headerBackTitle: '',
+              // 뒤로 갈 곳이 없으면(알림 등으로 바로 진입) 마이피드로 보낸다
+              headerLeft: () => (
+                <TouchableOpacity
+                  style={styles.headerBackButton}
+                  hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
+                  accessibilityRole="button"
+                  accessibilityLabel="뒤로 가기"
+                  onPress={() => {
+                    if (navigation.canGoBack()) {
+                      navigation.goBack();
+                    } else {
+                      navigation.reset({index: 0, routes: [{name: 'MyFeed'}]});
+                    }
+                  }}>
+                  <CaretLeft size={24} color={globalHeaderTintColor} />
+                </TouchableOpacity>
+              ),
+            })}
           />
           <Stack.Screen
             name="Report"
@@ -361,6 +393,9 @@ const App = observer(() => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  headerBackButton: {
+    paddingHorizontal: 16,
   },
   topSafeArea: {},
   loadingContainer: {
