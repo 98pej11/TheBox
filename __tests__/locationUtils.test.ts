@@ -5,7 +5,7 @@ jest.mock('expo-location', () => ({reverseGeocodeAsync: jest.fn()}));
 
 const reverseGeocode = Location.reverseGeocodeAsync as jest.Mock;
 const mockKakao = (documents: any) =>
-  (global.fetch = jest.fn().mockResolvedValue({json: async () => ({documents})}) as any);
+  ((globalThis as any).fetch = jest.fn().mockResolvedValue({json: async () => ({documents})}) as any);
 
 describe('formatGeocodedAddress', () => {
   const base = {district: null, street: null, name: null} as any;
@@ -48,7 +48,7 @@ describe('getAddressName', () => {
 
   it('카카오가 응답 없으면 5초 뒤 기기 역지오코딩으로 넘어감', async () => {
     jest.useFakeTimers();
-    global.fetch = jest.fn(
+    (globalThis as any).fetch = jest.fn(
       (_url, {signal}) =>
         new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))),
     ) as any;
@@ -60,7 +60,7 @@ describe('getAddressName', () => {
   });
 
   it('모두 실패하면 좌표 문자열 (고정 문구 저장 금지)', async () => {
-    global.fetch = jest.fn().mockRejectedValue(new Error('offline')) as any;
+    (globalThis as any).fetch = jest.fn().mockRejectedValue(new Error('offline')) as any;
     reverseGeocode.mockRejectedValue(new Error('offline'));
     expect(await getAddressName(37.123456, 127.654321)).toBe('37.12346, 127.65432');
   });
