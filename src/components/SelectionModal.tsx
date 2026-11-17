@@ -8,6 +8,7 @@ import {getModalData, LocationOption} from '@/statics/data/modalData';
 import {KAKAO_REST_API_KEY} from '@/apis/apiEndpoints';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors, StaticColors} from '@/styles/colors';
+import {alertLocationPermission, getAddressName} from '@/utils/locationUtils';
 
 interface SelectionModalProps {
   visible: boolean;
@@ -59,7 +60,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     try {
       const {status} = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setIsLoadingLocation(false);
+        alertLocationPermission();
         return;
       }
 
@@ -70,20 +71,12 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
       const {latitude, longitude} = location.coords;
       const places: LocationOption[] = [];
 
-      // 현재 위치 이름은 역지오코딩으로
-      try {
-        const reverseGeocode = await Location.reverseGeocodeAsync({latitude, longitude});
-        if (reverseGeocode.length > 0) {
-          const addr = reverseGeocode[0];
-          const currentName =
-            [addr.district, addr.street, addr.name].filter(Boolean).join(' ') || '현재 위치';
-          places.push({locationName: currentName, latitude, longitude, isCurrentLocation: true});
-        } else {
-          places.push({locationName: '현재 위치', latitude, longitude, isCurrentLocation: true});
-        }
-      } catch {
-        places.push({locationName: '현재 위치', latitude, longitude, isCurrentLocation: true});
-      }
+      places.push({
+        locationName: await getAddressName(latitude, longitude),
+        latitude,
+        longitude,
+        isCurrentLocation: true,
+      });
 
       // 카카오 API로 주변 장소 검색 (음식점, 카페, 관광명소, 문화시설, 지하철역)
       const categories = ['FD6', 'CE7', 'AT4', 'CT1', 'SW8'];
@@ -111,13 +104,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
       }
 
       setNearbyPlaces([...places, ...allPlaces.slice(0, 15)]);
-    } catch (error) {
-      setNearbyPlaces([{
-        locationName: '현재 위치',
-        latitude: 0,
-        longitude: 0,
-        isCurrentLocation: true,
-      }]);
+    } catch {
+      // 좌표를 못 받으면 (0, 0) 같은 가짜 위치를 넣지 않고 검색만 쓰게 한다
+      setNearbyPlaces([]);
     } finally {
       setIsLoadingLocation(false);
     }

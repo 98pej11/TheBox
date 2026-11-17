@@ -16,6 +16,7 @@ import {
 import {StyleSheet} from 'react-native';
 import {Button} from '@/components/Button';
 import {Card} from '@/components/Card';
+import {alertLocationPermission, getAddressName} from '@/utils/locationUtils';
 
 interface NewLocation {
   locationName: string;
@@ -79,20 +80,16 @@ const Wishlist = () => {
     setIsLocating(true);
     try {
       const {status} = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return;
+      if (status !== 'granted') {
+        alertLocationPermission();
+        return;
+      }
 
       const location = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.High,
       });
       const {latitude, longitude} = location.coords;
-      const reverseGeocode = await Location.reverseGeocodeAsync({
-        latitude,
-        longitude,
-      });
-      const addr = reverseGeocode[0];
-      const locationName =
-        [addr?.district, addr?.street, addr?.name].filter(Boolean).join(' ') ||
-        '현재 위치';
+      const locationName = await getAddressName(latitude, longitude);
 
       setNewLocation({locationName, latitude, longitude});
     } catch {
