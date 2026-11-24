@@ -6,6 +6,8 @@ import type {LocationOption} from '@/statics/data/modalData';
 export const getPlaceSearch = async (query: string): Promise<LocationOption[]> => {
   const response = await axiosInstance1.get(API.GET_PLACE_SEARCH, {
     params: {query, size: 15},
+    // 서버가 응답하지 않으면 iOS 기본 60초 대신 10초 뒤 대체 목록을 보여준다
+    timeout: 10000,
   });
   return response.data.data.places;
 };
