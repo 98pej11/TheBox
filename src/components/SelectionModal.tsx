@@ -5,7 +5,7 @@ import {observer} from 'mobx-react-lite';
 import * as Location from 'expo-location';
 import {getModalData, LocationOption} from '@/statics/data/modalData';
 
-import {KAKAO_REST_API_KEY} from '@/apis/apiEndpoints';
+import {getNearbyPlaces, getPlaceSearch} from '@/apis';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors, StaticColors} from '@/styles/colors';
 import {alertLocationPermission, getAddressName} from '@/utils/locationUtils';
@@ -78,32 +78,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
         isCurrentLocation: true,
       });
 
-      // 카카오 API로 주변 장소 검색 (음식점, 카페, 관광명소, 문화시설, 지하철역)
-      const categories = ['FD6', 'CE7', 'AT4', 'CT1', 'SW8'];
-      const allPlaces: LocationOption[] = [];
-
-      for (const category of categories) {
-        try {
-          const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=${category}&x=${longitude}&y=${latitude}&radius=1000&size=5&sort=distance`;
-          const response = await fetch(url, {
-            headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`},
-          });
-          const data = await response.json();
-          if (data.documents?.length > 0) {
-            for (const place of data.documents) {
-              if (!allPlaces.find(p => p.locationName === place.place_name)) {
-                allPlaces.push({
-                  locationName: place.place_name,
-                  latitude: parseFloat(place.y),
-                  longitude: parseFloat(place.x),
-                });
-              }
-            }
-          }
-        } catch {}
-      }
-
-      setNearbyPlaces([...places, ...allPlaces.slice(0, 15)]);
+      // 주변 장소를 못 받아도 현재 위치만으로 고를 수 있게 둔다
+      const nearby = await getNearbyPlaces(latitude, longitude).catch(() => []);
+      setNearbyPlaces([...places, ...nearby]);
     } catch {
       // 좌표를 못 받으면 (0, 0) 같은 가짜 위치를 넣지 않고 검색만 쓰게 한다
       setNearbyPlaces([]);
@@ -127,17 +104,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     searchTimerRef.current = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(locationSearchText.trim())}&size=15`;
-        const response = await fetch(url, {
-          headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`},
-        });
-        const data = await response.json();
-        const places: LocationOption[] = (data.documents || []).map((place: any) => ({
-          locationName: place.place_name,
-          latitude: parseFloat(place.y),
-          longitude: parseFloat(place.x),
-        }));
-        setSearchResults(places);
+        setSearchResults(await getPlaceSearch(locationSearchText.trim()));
       } catch {
         setSearchResults(
           nearbyPlaces.filter(p =>
