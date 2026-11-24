@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef} from 'react';
+import React, {useState, useEffect} from 'react';
 import {Modal, View, TouchableOpacity, TouchableWithoutFeedback, StyleSheet, ScrollView, TextInput, useColorScheme, ActivityIndicator, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
@@ -44,13 +44,14 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   const [nearbyPlaces, setNearbyPlaces] = useState<LocationOption[]>([]);
   const [searchResults, setSearchResults] = useState<LocationOption[]>([]);
   const [locationSearchText, setLocationSearchText] = useState('');
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 위치 모달 열릴 때 주변 장소 자동 검색 + 상태 초기화
   useEffect(() => {
     if (visible && modalType === 'location') {
       setLocationSearchText('');
       setSearchResults([]);
+      // 권한 거부 등으로 새로 못 받았을 때 이전에 연 위치의 목록이 남지 않게 비운다
+      setNearbyPlaces([]);
       fetchNearbyPlaces();
     }
   }, [visible, modalType]);
@@ -64,9 +65,15 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
         return;
       }
 
-      const location = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
-      });
+      // 실내에선 High 정확도 측위가 수 초 걸려서, 1분 안에 받은 100m 이내 위치가 있으면 그걸 바로 쓴다
+      const location =
+        (await Location.getLastKnownPositionAsync({
+          maxAge: 60_000,
+          requiredAccuracy: 100,
+        })) ??
+        (await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.High,
+        }));
 
       const {latitude, longitude} = location.coords;
       const places: LocationOption[] = [];
@@ -92,34 +99,32 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   // 검색어 변경 시 지오코딩 검색 (debounce)
   useEffect(() => {
     if (modalType !== 'location') return;
-    if (!locationSearchText.trim()) {
+    const query = locationSearchText.trim();
+    if (!query) {
       setSearchResults([]);
+      setIsSearching(false);
       return;
     }
 
-    if (searchTimerRef.current) {
-      clearTimeout(searchTimerRef.current);
-    }
-
-    searchTimerRef.current = setTimeout(async () => {
+    // 검색어가 바뀐 뒤 늦게 도착한 이전 검색어의 응답이 최신 결과를 덮지 않게 한다
+    let stale = false;
+    const timer = setTimeout(async () => {
       setIsSearching(true);
+      let places: LocationOption[];
       try {
-        setSearchResults(await getPlaceSearch(locationSearchText.trim()));
+        places = await getPlaceSearch(query);
       } catch {
-        setSearchResults(
-          nearbyPlaces.filter(p =>
-            p.locationName.includes(locationSearchText.trim()),
-          ),
-        );
-      } finally {
+        places = nearbyPlaces.filter(p => p.locationName.includes(query));
+      }
+      if (!stale) {
+        setSearchResults(places);
         setIsSearching(false);
       }
     }, 500);
 
     return () => {
-      if (searchTimerRef.current) {
-        clearTimeout(searchTimerRef.current);
-      }
+      stale = true;
+      clearTimeout(timer);
     };
   }, [locationSearchText]);
 
@@ -208,7 +213,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
             {modalType === 'location' && locationSearchText.trim()
               ? '검색 결과가 없습니다'
               : modalType === 'location'
-              ? '주변 장소를 찾는 중...'
+              ? '주변 장소를 찾지 못했어요. 장소를 검색해 보세요'
               : '항목이 없습니다'}
           </AppText>
         </View>
@@ -292,7 +297,8 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
               </View>
 
               {/* 위치 검색 입력 */}
-              {modalType === 'location' && !isLoadingLocation && (
+              {/* 위치를 잡는 동안에도 바로 검색할 수 있게 항상 보여준다 */}
+              {modalType === 'location' && (
                 <View style={styles.searchContainer}>
                   <TextInput
                     style={[
@@ -306,6 +312,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                     placeholderTextColor={theme.textSecondary}
                     value={locationSearchText}
                     onChangeText={setLocationSearchText}
+                    autoCorrect={false}
+                    returnKeyType="search"
+                    clearButtonMode="while-editing"
                   />
                 </View>
               )}
@@ -315,7 +324,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                 style={[styles.scrollView, isLocationModal && styles.scrollViewLocation]}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled">
-                {isLoadingLocation ? (
+                {isLoadingLocation && !locationSearchText.trim() ? (
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="small" color={theme.brand} />
                     <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>
