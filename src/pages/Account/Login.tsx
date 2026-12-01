@@ -93,6 +93,7 @@ export default observer(function Login() {
             placeholder="Number or Email"
             placeholderTextColor={theme.placeholder}
             keyboardType="email-address"
+            autoCapitalize="none"
             value={accountStore.loginId}
             onChangeText={handleIdChange}
           />

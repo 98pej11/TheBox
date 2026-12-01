@@ -112,7 +112,10 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
       setIsSearching(true);
       let places: LocationOption[];
       try {
-        places = await getPlaceSearch(query);
+        places = await getPlaceSearch(
+          query,
+          nearbyPlaces.find(p => p.isCurrentLocation),
+        );
       } catch {
         places = nearbyPlaces.filter(p => p.locationName.includes(query));
       }
@@ -120,7 +123,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
         setSearchResults(places);
         setIsSearching(false);
       }
-    }, 500);
+    }, 300);
 
     return () => {
       stale = true;
