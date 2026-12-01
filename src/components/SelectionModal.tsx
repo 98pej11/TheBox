@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useRef} from 'react';
 import {Modal, View, TouchableOpacity, TouchableWithoutFeedback, StyleSheet, ScrollView, TextInput, useColorScheme, ActivityIndicator, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
@@ -44,12 +44,16 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   const [nearbyPlaces, setNearbyPlaces] = useState<LocationOption[]>([]);
   const [searchResults, setSearchResults] = useState<LocationOption[]>([]);
   const [locationSearchText, setLocationSearchText] = useState('');
+  const [searchNotice, setSearchNotice] = useState('');
+  // 429를 받으면 Retry-After 초 동안 서버 검색을 멈춘다 (모달을 닫았다 열어도 유지)
+  const retryAfterRef = useRef(0);
 
   // 위치 모달 열릴 때 주변 장소 자동 검색 + 상태 초기화
   useEffect(() => {
     if (visible && modalType === 'location') {
       setLocationSearchText('');
       setSearchResults([]);
+      setSearchNotice('');
       // 권한 거부 등으로 새로 못 받았을 때 이전에 연 위치의 목록이 남지 않게 비운다
       setNearbyPlaces([]);
       fetchNearbyPlaces();
@@ -102,25 +106,44 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     const query = locationSearchText.trim();
     if (!query) {
       setSearchResults([]);
+      setSearchNotice('');
       setIsSearching(false);
       return;
     }
 
     // 검색어가 바뀐 뒤 늦게 도착한 이전 검색어의 응답이 최신 결과를 덮지 않게 한다
     let stale = false;
+    const localMatches = () =>
+      nearbyPlaces.filter(p => p.locationName.includes(query));
     const timer = setTimeout(async () => {
+      const waitSec = Math.ceil((retryAfterRef.current - Date.now()) / 1000);
+      if (waitSec > 0) {
+        setSearchNotice(`요청이 많아 ${waitSec}초 뒤에 다시 검색할 수 있어요`);
+        setSearchResults(localMatches());
+        return;
+      }
       setIsSearching(true);
       let places: LocationOption[];
+      let notice = '';
       try {
         places = await getPlaceSearch(
           query,
           nearbyPlaces.find(p => p.isCurrentLocation),
         );
-      } catch {
-        places = nearbyPlaces.filter(p => p.locationName.includes(query));
+      } catch (error: any) {
+        const status = error?.response?.status;
+        if (status === 429) {
+          const sec = Number(error.response.headers?.['retry-after']) || 5;
+          retryAfterRef.current = Date.now() + sec * 1000;
+          notice = `요청이 많아 ${sec}초 뒤에 다시 검색할 수 있어요`;
+        } else if (status === 502) {
+          notice = '장소 검색이 잠시 안 돼요. 잠시 뒤 다시 시도해 주세요';
+        }
+        places = localMatches();
       }
       if (!stale) {
         setSearchResults(places);
+        setSearchNotice(notice);
         setIsSearching(false);
       }
     }, 300);
@@ -335,7 +358,14 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                     </AppText>
                   </View>
                 ) : (
-                  renderModalItems()
+                  <>
+                    {searchNotice ? (
+                      <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
+                        {searchNotice}
+                      </AppText>
+                    ) : null}
+                    {renderModalItems()}
+                  </>
                 )}
               </ScrollView>
 
