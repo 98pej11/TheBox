@@ -42,6 +42,7 @@ export default function PhoneNumber() {
               placeholder="Number or Email"
               placeholderTextColor={theme.placeholder}
               keyboardType="email-address"
+              autoCapitalize="none"
               style={{color: theme.text, flex: 1}}
               onChangeText={text => accountStore.setLoginId(text)}
             />

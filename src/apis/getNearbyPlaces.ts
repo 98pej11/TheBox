@@ -8,7 +8,7 @@ export const getNearbyPlaces = async (
   longitude: number,
 ): Promise<LocationOption[]> => {
   const response = await axiosInstance1.get(API.GET_NEARBY_PLACES, {
-    params: {x: longitude, y: latitude, radius: 1000},
+    params: {latitude, longitude, radius: 1000},
     // 서버가 응답하지 않으면 iOS 기본 60초 대신 10초 뒤 대체 목록을 보여준다
     timeout: 10000,
   });
