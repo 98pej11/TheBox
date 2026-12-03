@@ -146,7 +146,7 @@ export default observer(function FriendList() {
           </TouchableOpacity>
         )}
       </View>
-      <View>
+      <View style={styles.listWrapper}>
         <AppText style={[styles.listTitle, {color: theme.text}]}>
           Your Friends ({filteredFriends.length}/{friendsStore.friendCount})
         </AppText>
@@ -157,6 +157,8 @@ export default observer(function FriendList() {
             data={filteredFriends}
             renderItem={renderFriendItem}
             keyExtractor={item => item.id.toString()}
+            contentContainerStyle={styles.listContent}
+            keyboardDismissMode="on-drag"
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.text} />
             }
@@ -209,6 +211,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 40, // 오른쪽 여백
     zIndex: 2,
+  },
+  listWrapper: {
+    flex: 1,
+  },
+  // Footer(absolute)에 마지막 친구가 가리지 않도록
+  listContent: {
+    flexGrow: 1,
+    paddingBottom: 110,
   },
   listTitle: {
     fontSize: 18,

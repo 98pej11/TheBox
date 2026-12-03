@@ -1,4 +1,4 @@
-import React, {useState, useCallback} from 'react';
+import React, {useState, useCallback, useRef} from 'react';
 import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
 import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, TextInput, useColorScheme, } from 'react-native';
@@ -32,20 +32,30 @@ export default observer(function ChatRooms() {
   // API 관련 state
   const [chatRooms, setChatRooms] = useState<ChatRoomResponse[]>([]);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hasLoadedRef = useRef(false);
 
   // 채팅룸 데이터 가져오기
+  // 첫 진입에만 스켈레톤 — 탭 복귀마다 목록이 사라졌다 나타나는 깜빡임을 막는다
   const fetchChatRooms = async () => {
     try {
-      setLoading(true);
+      if (!hasLoadedRef.current) setLoading(true);
       setError(null);
       const data = await getChatRooms();
       setChatRooms(data);
     } catch (err) {
       setError('채팅룸을 불러오는데 실패했습니다.');
     } finally {
+      hasLoadedRef.current = true;
       setLoading(false);
     }
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await fetchChatRooms();
+    setRefreshing(false);
   };
 
   // 화면이 처음 마운트될 때뿐 아니라, 이미 스택에 있던 화면이 다시 포커스될
@@ -185,8 +195,8 @@ export default observer(function ChatRooms() {
           style={styles.chatRoomList}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
-          refreshing={loading}
-          onRefresh={fetchChatRooms}
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
           ListEmptyComponent={renderEmpty}
           ItemSeparatorComponent={() => <View style={[styles.separator, {backgroundColor: theme.border}]} />}
         />
@@ -246,9 +256,10 @@ const styles = StyleSheet.create({
   chatRoomList: {
     flex: 1,
   },
-  // 빈 화면을 세로 가운데에 두기 위해
+  // Footer(absolute)에 마지막 방이 가리지 않도록
   listContent: {
     flexGrow: 1,
+    paddingBottom: 110,
   },
   chatRoomItem: {
     flexDirection: 'row',
