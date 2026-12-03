@@ -3,7 +3,6 @@ import {
   View,
   TextInput,
   StyleSheet,
-  Alert,
   ActivityIndicator,
   useColorScheme,
 } from 'react-native';
@@ -19,6 +18,7 @@ import {
   postPasswordResetEmail,
 } from '@/apis';
 import {AppText} from '@/components/AppText';
+import {showToast} from '@/stores/toastStore';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_LENGTH = 6;
@@ -161,11 +161,8 @@ export default function FindPassword() {
     setSubmitting(true);
     try {
       await patchPasswordReset(email.trim(), password);
-      Alert.alert(
-        '비밀번호 재설정 완료',
-        '새 비밀번호로 로그인해 주세요.',
-        [{text: '확인', onPress: () => navigation.navigate('Login')}],
-      );
+      navigation.navigate('Login');
+      showToast('비밀번호를 재설정했어요. 새 비밀번호로 로그인해 주세요.');
     } catch (error: any) {
       const status = error?.response?.status;
       const message = error?.response?.data?.error;

@@ -7,6 +7,8 @@
  * - 서버가 내 SEND를 돌려줘야 성공, 에러 프레임/연결 실패면 입력을 남긴다
  */
 const mockAlert = jest.fn();
+const mockToast = jest.fn();
+jest.mock('@/stores/toastStore', () => ({showToast: (...a: any[]) => mockToast(...a)}));
 const mockKeyboardDismiss = jest.fn();
 jest.mock('react-native', () => ({
   Alert: {alert: (...a: any[]) => mockAlert(...a)},
@@ -106,7 +108,7 @@ describe('보내지 않는 경우', () => {
     }
     await send(result, 1);
 
-    expect(mockAlert).toHaveBeenCalledWith('알림', '메시지를 입력해주세요.');
+    expect(mockToast).toHaveBeenCalledWith('메시지를 입력해주세요.');
     expect(mockCreateChatRoom).not.toHaveBeenCalled();
   });
 
@@ -167,9 +169,7 @@ describe('전송 실패', () => {
     await send(result, 1);
 
     expect(result.current.commentTexts[1]).toBe('메시지');
-    expect(mockAlert).toHaveBeenCalledWith(
-      '오류',
-      '메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+    expect(mockToast).toHaveBeenCalledWith('메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
     );
   });
 

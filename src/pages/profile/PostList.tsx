@@ -1,7 +1,6 @@
 import React, {useState, useCallback, useRef} from 'react';
 import {observer} from 'mobx-react-lite';
-import {View, ActivityIndicator, TouchableOpacity, StyleSheet, FlatList, Image, useColorScheme, } from 'react-native';
-import {AppText} from '@/components/AppText';
+import {View, TouchableOpacity, StyleSheet, FlatList, Image, useColorScheme, } from 'react-native';
 import {Colors} from '@/styles/colors';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {getPost, getFriendPost} from '@/apis';
@@ -11,6 +10,10 @@ import {accountStore} from '@/stores/accountStore';
 import {normalizeImageUrl} from '@/utils/dateUtils';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
+import {SkeletonGrid} from '@/components/Skeleton';
+import {EmptyState} from '@/components/EmptyState';
+import CameraIcon from '@/statics/icons/Footer/camera.svg';
+import RefreshIcon from '@/statics/icons/refresh.svg';
 
 interface Post {
   id: number;
@@ -136,11 +139,23 @@ export default observer(function PostList({type, userId}: PostListProps) {
       {/* 포스트 목록 */}
       <View style={styles.content}>
         {isLoading ? (
-          <ActivityIndicator size="large" color={theme.text} />
+          <SkeletonGrid count={9} />
         ) : error ? (
-          <AppText style={[styles.errorText, {color: theme.danger}]}>오류 발생: {error}</AppText>
+          <EmptyState icon={RefreshIcon} title="게시물을 불러오지 못했어요" description="잠시 후 다시 들어와 주세요." />
         ) : gridPosts.length === 0 ? (
-          <AppText style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</AppText>
+          type === 'friend' ? (
+            <EmptyState icon={CameraIcon} title="아직 올린 게시물이 없어요" />
+          ) : activeTab === 'mentioned' ? (
+            <EmptyState icon={MentionPostIcon} title="나를 태그한 게시물이 없어요" description="친구가 게시물에 나를 태그하면 여기에 모여요." />
+          ) : (
+            <EmptyState
+              icon={CameraIcon}
+              title="첫 게시물을 올려 보세요"
+              description="오늘 있었던 일을 사진 한 장으로 남겨 봐요."
+              actionLabel="사진 찍기"
+              onAction={() => navigation.navigate('CameraScreen')}
+            />
+          )
         ) : (
           <FlatList
             data={gridPosts}
@@ -148,9 +163,6 @@ export default observer(function PostList({type, userId}: PostListProps) {
             keyExtractor={item => item.id.toString()}
             numColumns={3}
             contentContainerStyle={styles.grid}
-            ListEmptyComponent={
-              <AppText style={[styles.emptyMessage, {color: theme.textSecondary}]}>게시물이 없습니다.</AppText>
-            }
           />
         )}
       </View>
@@ -177,16 +189,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-  },
-  errorText: {
-    textAlign: 'center',
-    marginTop: 20,
-    fontSize: 14,
-  },
-  emptyMessage: {
-    textAlign: 'center',
-    marginTop: 48,
-    fontSize: 14,
   },
   grid: {
     padding: 2,

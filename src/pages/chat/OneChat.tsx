@@ -23,6 +23,7 @@ import ReplyIcon from '@/statics/icons/Chat/reply.svg';
 import {PencilSimple, Flag} from 'phosphor-react-native';
 import TrashIcon from '@/statics/icons/Chat/trash.svg';
 import {formatFullName} from '@/utils/nameUtils';
+import {showToast} from '@/stores/toastStore';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
 const EMOJI_OPTIONS = ['❤️', '😊', '🥳', '😮', '😍', '🥲'];
@@ -182,7 +183,7 @@ export default observer(function OneChat() {
         style: 'destructive',
         onPress: () => {
           if (!websocketStore.sendDelete(target.messageId)) {
-            Alert.alert('알림', '연결 중입니다. 잠시 후 다시 시도해 주세요.');
+            showToast('연결 중입니다. 잠시 후 다시 시도해 주세요.');
           }
         },
       },

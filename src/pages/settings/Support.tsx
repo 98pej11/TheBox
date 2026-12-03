@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, ScrollView, TextInput, TouchableOpacity, Alert, ActivityIndicator, StyleSheet, useColorScheme, } from 'react-native';
+import {View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, useColorScheme, } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {AppText} from '@/components/AppText';
 import {ChoiceChip} from '@/components/ChoiceChip';
@@ -10,6 +10,7 @@ import type {FeedbackKind, FeedbackCategory, FeedbackReplyChannel} from '@/apis'
 import {uploadFeedbackImageToS3} from '@/utils/uploadUtils';
 import {getSettingsStyles} from './settings.styles';
 import {Colors} from '@/styles/colors';
+import {showToast} from '@/stores/toastStore';
 
 const MAX_LENGTH = 1000;
 
@@ -71,12 +72,11 @@ const Support = () => {
         replyChannel: isInquiry ? replyChannel : undefined,
       });
 
-      Alert.alert(
-        isInquiry ? '문의가 접수되었습니다' : '의견이 전달되었습니다',
+      navigation.goBack();
+      showToast(
         isInquiry
-          ? '확인 후 선택하신 방법으로 답변드리겠습니다.'
-          : '소중한 의견 감사합니다.',
-        [{text: '확인', onPress: () => navigation.goBack()}],
+          ? '문의가 접수됐어요. 확인 후 선택하신 방법으로 답변드릴게요.'
+          : '의견이 전달됐어요. 소중한 의견 감사합니다.',
       );
     } catch (error: any) {
       const status = error?.response?.status;

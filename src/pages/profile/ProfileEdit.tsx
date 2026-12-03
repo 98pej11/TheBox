@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, TouchableOpacity, StyleSheet, ScrollView, Alert, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, ScrollView, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import * as ImagePicker from 'expo-image-picker';
 import {putMyProfile} from '@/apis';
@@ -11,6 +11,7 @@ import {getMimeTypeFromPath} from '@/utils/fileUtils';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {Avatar} from '@/components/Avatar';
+import {showToast} from '@/stores/toastStore';
 
 const ProfileEdit = observer(() => {
   const navigation = useNavigation();
@@ -50,7 +51,7 @@ const ProfileEdit = observer(() => {
       navigation.goBack();
     } catch (error) {
       console.error('Failed to save profile:', error);
-      Alert.alert('오류', '프로필 저장에 실패했습니다.');
+      showToast('프로필 저장에 실패했습니다.');
     }
   };
   return (

@@ -2,6 +2,8 @@
  * useEmojiReactions 회귀 테스트 — 리액션 모달
  */
 const mockAlert = jest.fn();
+const mockToast = jest.fn();
+jest.mock('@/stores/toastStore', () => ({showToast: (...a: any[]) => mockToast(...a)}));
 jest.mock('react-native', () => ({Alert: {alert: (...a: any[]) => mockAlert(...a)}}));
 
 const mockPostStore = {
@@ -103,7 +105,7 @@ describe('이모지 선택', () => {
       await result.current.handleEmojiPick('❤️', 1);
     });
 
-    expect(mockAlert).toHaveBeenCalledWith('오류', '반응 추가에 실패했습니다.');
+    expect(mockToast).toHaveBeenCalledWith('반응 추가에 실패했습니다.');
   });
 });
 

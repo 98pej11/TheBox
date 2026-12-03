@@ -17,6 +17,9 @@ import {Colors, StaticColors} from '@/styles/colors';
 import {normalizeImageUrl} from '@/utils/dateUtils';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
+import {EmptyState} from '@/components/EmptyState';
+import CameraIcon from '@/statics/icons/Footer/camera.svg';
+import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 
 const EMOJI_OPTIONS = [
   {emoji: '❤️', iconType: 1},
@@ -207,17 +210,21 @@ export default observer(function AllPosts() {
             <ActivityIndicator color={theme.text} />
           </View>
         ) : members.length === 0 ? (
-          <View style={styles.centerBox}>
-            <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
-              아직 친구가 없어요
-            </AppText>
-          </View>
+          <EmptyState
+            icon={PlusFriendIcon}
+            title="아직 친구가 없어요"
+            description="친구를 추가하면 친구들의 하루가 여기에 모여요."
+            actionLabel="친구 추가하기"
+            onAction={() => navigation.navigate('AddFriend')}
+          />
         ) : pages.length === 0 ? (
-          <View style={styles.centerBox}>
-            <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
-              최근 24시간 내 게시물이 없어요
-            </AppText>
-          </View>
+          <EmptyState
+            icon={CameraIcon}
+            title="최근 24시간 내 게시물이 없어요"
+            description="오늘의 첫 게시물을 올려 친구들에게 안부를 전해 보세요."
+            actionLabel="사진 찍기"
+            onAction={() => navigation.navigate('CameraScreen')}
+          />
         ) : (
           pageHeight > 0 && (
             <FlatList
@@ -389,9 +396,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 14,
   },
   emptyMemberPage: {
     justifyContent: 'center',
