@@ -17,7 +17,6 @@
 		87C83FC2AA9AC3D998DAD7CC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		BD655B0AE4A170DC4796D67A /* libPods-Project.a in Frameworks */ = {isa = PBXBuildFile; fileRef = DB557A43718C10D50925AC45 /* libPods-Project.a */; };
 		EC7CFFD078E9B93BB064F2DC /* libPods-Project-ProjectTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00DC886F9C6A42A880C90BAE /* libPods-Project-ProjectTests.a */; };
-		ECE4089E2FB4B564008736C8 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = ECE4089D2FB4B564008736C8 /* GoogleService-Info.plist */; };
 		F643F9E013EA8BC91B11AFC6 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EF3F56CEC7230C29F2DB369 /* ExpoModulesProvider.swift */; };
 /* End PBXBuildFile section */
 
@@ -57,7 +56,6 @@
 		7EF3F56CEC7230C29F2DB369 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Project/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Project/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		DB557A43718C10D50925AC45 /* libPods-Project.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Project.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		ECE4089D2FB4B564008736C8 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -101,7 +99,6 @@
 		13B07FAE1A68108700A75B9A /* Project */ = {
 			isa = PBXGroup;
 			children = (
-				ECE4089D2FB4B564008736C8 /* GoogleService-Info.plist */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
 				5CE27B0A2F1B000000000002 /* SceneDelegate.h */,
@@ -266,6 +263,11 @@
 					};
 					13B07F861A680F5B00A75B9A = {
 						LastSwiftMigration = 1120;
+						SystemCapabilities = {
+							com.apple.Push = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
@@ -301,7 +303,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
-				ECE4089E2FB4B564008736C8 /* GoogleService-Info.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				87C83FC2AA9AC3D998DAD7CC /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -595,7 +596,7 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.eunjung.thebox;
+				PRODUCT_BUNDLE_IDENTIFIER = com.onus.app;
 				PRODUCT_NAME = Project;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -625,7 +626,7 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
-				PRODUCT_BUNDLE_IDENTIFIER = com.eunjung.thebox;
+				PRODUCT_BUNDLE_IDENTIFIER = com.onus.app;
 				PRODUCT_NAME = Project;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";

@@ -1,4 +1,4 @@
-appId: com.eunjung.thebox
+appId: com.onus.app
 ---
 - launchApp
 - assertVisible: "Sign In"
