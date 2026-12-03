@@ -6,13 +6,17 @@ import {useNavigation} from '@react-navigation/native';
 import {Post, PostsResponse} from '@/types/postTypes';
 import {getPostDeleted, patchPostRestore, deleteHardPost} from '@/apis';
 import {normalizeImageUrl} from '@/utils/dateUtils';
+import {showToast} from '@/stores/toastStore';
+import {SkeletonGrid} from '@/components/Skeleton';
+import {EmptyState} from '@/components/EmptyState';
+import TrashIcon from '@/statics/icons/trash.svg';
 
 const {width} = Dimensions.get('window');
 
 const PostDeleted = () => {
   const [deletedPosts, setDeletedPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [refreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [nextUrl, setNextUrl] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -65,7 +69,7 @@ const PostDeleted = () => {
       setNextUrl(response?.next || null);
     } catch (error) {
       console.error('삭제된 게시물 불러오기 실패:', error);
-      Alert.alert('오류', '삭제된 게시물을 불러오는데 실패했습니다.');
+      showToast('삭제된 게시물을 불러오는데 실패했습니다.');
       setDeletedPosts([]);
       setIsLoading(false);
     }
@@ -132,7 +136,7 @@ const PostDeleted = () => {
   // 선택된 게시물들 복구
   const handleBulkRestore = () => {
     if (selectedPosts.length === 0) {
-      Alert.alert('알림', '복구할 게시물을 선택해주세요.');
+      showToast('복구할 게시물을 선택해주세요.');
       return;
     }
 
@@ -147,13 +151,13 @@ const PostDeleted = () => {
             try {
               await patchPostRestore(selectedPosts);
 
-              Alert.alert('성공', '게시물이 복구되었습니다.');
+              showToast('게시물이 복구되었습니다.');
               setSelectedPosts([]);
               setIsSelectionMode(false);
               fetchDeletedPosts();
             } catch (error) {
               console.error('복구 실패:', error);
-              Alert.alert('오류', '게시물 복구에 실패했습니다.');
+              showToast('게시물 복구에 실패했습니다.');
             }
           },
         },
@@ -164,7 +168,7 @@ const PostDeleted = () => {
   // 선택된 게시물들 영구 삭제
   const handleBulkPermanentDelete = () => {
     if (selectedPosts.length === 0) {
-      Alert.alert('알림', '삭제할 게시물을 선택해주세요.');
+      showToast('삭제할 게시물을 선택해주세요.');
       return;
     }
 
@@ -180,13 +184,13 @@ const PostDeleted = () => {
             try {
               await deleteHardPost(selectedPosts);
 
-              Alert.alert('성공', '게시물이 영구 삭제되었습니다.');
+              showToast('게시물이 영구 삭제되었습니다.');
               setSelectedPosts([]);
               setIsSelectionMode(false);
               fetchDeletedPosts();
             } catch (error) {
               console.error('삭제 실패:', error);
-              Alert.alert('오류', '게시물 삭제에 실패했습니다.');
+              showToast('게시물 삭제에 실패했습니다.');
             }
           },
         },
@@ -239,10 +243,18 @@ const PostDeleted = () => {
   };
 
   const renderEmptyList = () => (
-    <View style={styles.emptyContainer}>
-      <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>삭제된 게시물이 없습니다.</AppText>
-    </View>
+    <EmptyState
+      icon={TrashIcon}
+      title="최근 삭제된 게시물이 없어요"
+      description="삭제한 게시물은 여기로 옮겨져서, 나중에 복구하거나 영구 삭제할 수 있어요."
+    />
   );
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await fetchDeletedPosts();
+    setRefreshing(false);
+  };
 
   const renderFooter = () => {
     if (!isLoadingMore) return null;
@@ -255,9 +267,8 @@ const PostDeleted = () => {
 
   if (isLoading) {
     return (
-      <View style={[styles.loadingContainer, {backgroundColor: theme.background}]}>
-        <ActivityIndicator size="large" color={theme.text} />
-        <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>삭제된 게시물을 불러오는 중...</AppText>
+      <View style={[styles.container, {backgroundColor: theme.background}]}>
+        <SkeletonGrid />
       </View>
     );
   }
@@ -272,6 +283,7 @@ const PostDeleted = () => {
         keyExtractor={(item, index) => item?.id?.toString() || `deleted-${index}`}
         numColumns={3}
         refreshing={refreshing}
+        onRefresh={handleRefresh}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         showsVerticalScrollIndicator={false}
@@ -365,26 +377,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   // 기존 스타일들
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: 10,
-    fontSize: 16,
-  },
   emptyList: {
     flex: 1,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 16,
-    textAlign: 'center',
   },
   gridContainer: {
     padding: 1,

@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, ScrollView, TextInput, TouchableOpacity, Alert, ActivityIndicator, StyleSheet, useColorScheme, } from 'react-native';
+import {View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, useColorScheme, } from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
 import {AppText} from '@/components/AppText';
 import {ChoiceChip} from '@/components/ChoiceChip';
@@ -11,6 +11,7 @@ import {uploadReportImageToS3} from '@/utils/uploadUtils';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {getSettingsStyles} from '@/pages/settings/settings.styles';
 import {Colors} from '@/styles/colors';
+import {showToast} from '@/stores/toastStore';
 
 const MAX_LENGTH = 500;
 
@@ -64,9 +65,8 @@ const Report = () => {
         imageKey,
       });
 
-      Alert.alert('신고가 접수되었습니다', '검토 후 필요한 조치를 하겠습니다.', [
-        {text: '확인', onPress: () => navigation.goBack()},
-      ]);
+      navigation.goBack();
+      showToast('신고가 접수됐어요. 검토 후 필요한 조치를 할게요.');
     } catch (error: any) {
       const status = error?.response?.status;
       const message = error?.response?.data?.message;

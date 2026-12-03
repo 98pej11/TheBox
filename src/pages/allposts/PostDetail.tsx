@@ -16,6 +16,7 @@ import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {sendPostDM} from '@/hooks/useComments';
+import {showToast} from '@/stores/toastStore';
 
 const {width} = Dimensions.get('window');
 
@@ -89,16 +90,16 @@ export default observer(function PostDetail() {
       return;
     }
     if (post.userId === accountStore.userId) {
-      Alert.alert('알림', '내 게시물에는 메시지를 보낼 수 없어요.');
+      showToast('내 게시물에는 메시지를 보낼 수 없어요.');
       return;
     }
     setSendingComment(true);
     try {
       await sendPostDM(post.userId, post.id, text);
       setCommentText('');
-      Alert.alert('전송 완료', '메시지를 보냈어요. 대화는 메시지 탭에서 이어갈 수 있어요.');
+      showToast('메시지를 보냈어요. 대화는 메시지 탭에서 이어갈 수 있어요.');
     } catch {
-      Alert.alert('오류', '메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      showToast('메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
     } finally {
       setSendingComment(false);
     }
@@ -114,17 +115,10 @@ export default observer(function PostDetail() {
         onPress: async () => {
           try {
             await deleteSoftPost(postId);
-            Alert.alert('삭제 완료', '게시물이 삭제되었습니다.', [
-              {
-                text: '확인',
-                onPress: () => navigation.goBack(), // 삭제 후 이전 화면으로 돌아가기
-              },
-            ]);
+            navigation.goBack();
+            showToast('게시물을 삭제했어요. 메뉴의 최근 삭제된 게시물에서 복구할 수 있어요.');
           } catch (error) {
-            Alert.alert(
-              '삭제 실패',
-              '게시물 삭제에 실패했습니다. 다시 시도해주세요.',
-            );
+            showToast('게시물 삭제에 실패했습니다. 다시 시도해주세요.');
           }
         },
       },

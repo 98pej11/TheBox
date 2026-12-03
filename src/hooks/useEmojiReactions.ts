@@ -1,6 +1,6 @@
 import {useState, useRef} from 'react';
-import {Alert} from 'react-native';
 import postStore from '@/stores/postStore';
+import {showToast} from '@/stores/toastStore';
 
 export const useEmojiReactions = () => {
   const [isLoadingStats, setIsLoadingStats] = useState(false);
@@ -53,7 +53,7 @@ export const useEmojiReactions = () => {
         // store 메서드 사용 - patchReaction 응답으로 reactionStat 바로 업데이트됨
         await postStore.updateReaction(currentPostId, iconType);
       } catch (error) {
-        Alert.alert('오류', '반응 추가에 실패했습니다.');
+        showToast('반응 추가에 실패했습니다.');
       }
     }
   };

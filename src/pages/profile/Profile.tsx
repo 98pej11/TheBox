@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
+import {View, StyleSheet, TouchableOpacity, ActivityIndicator, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
@@ -14,6 +14,7 @@ import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 import {Flag} from 'phosphor-react-native';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
+import {showToast} from '@/stores/toastStore';
 
 interface ProfileProps {
   isOwnProfile: boolean;
@@ -59,10 +60,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
       const status = error?.response?.status;
       const serverMessage = error?.response?.data?.error;
       console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
-      Alert.alert(
-        '채팅방을 열지 못했습니다',
-        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
-      );
+      showToast(serverMessage || '채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.');
     } finally {
       setCreatingRoom(false);
     }

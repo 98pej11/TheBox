@@ -6,6 +6,8 @@
  */
 
 const mockAlert = jest.fn();
+const mockToast = jest.fn();
+jest.mock('@/stores/toastStore', () => ({showToast: (...a: any[]) => mockToast(...a)}));
 jest.mock('react-native', () => ({
   Alert: {alert: (...args: any[]) => mockAlert(...args)},
 }));
@@ -300,13 +302,13 @@ describe('error 프레임 — eventType 없이 {error} 만 오는 경우', () =>
   it('알려진 사유는 한국어 문구로 알린다', () => {
     chatStore.handleWebSocketMessage({error: 'Cannot edit this message'});
 
-    expect(mockAlert).toHaveBeenCalledWith('알림', '이 메시지는 수정할 수 없습니다.');
+    expect(mockToast).toHaveBeenCalledWith('이 메시지는 수정할 수 없습니다.');
   });
 
   it('모르는 사유는 기본 문구로 알린다', () => {
     chatStore.handleWebSocketMessage({error: 'Something odd'});
 
-    expect(mockAlert).toHaveBeenCalledWith('알림', '요청을 처리하지 못했습니다.');
+    expect(mockToast).toHaveBeenCalledWith('요청을 처리하지 못했습니다.');
   });
 
   it('수정이 거부되면 편집 모드를 풀어 재전송 루프를 막는다', () => {
@@ -322,7 +324,7 @@ describe('error 프레임 — eventType 없이 {error} 만 오는 경우', () =>
     chatStore.handleWebSocketMessage({});
     chatStore.handleWebSocketMessage(null);
 
-    expect(mockAlert).not.toHaveBeenCalled();
+    expect(mockToast).not.toHaveBeenCalled();
     expect(chatStore.messages).toHaveLength(0);
   });
 

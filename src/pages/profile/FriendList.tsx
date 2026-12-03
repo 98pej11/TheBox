@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {View, TouchableOpacity, StyleSheet, TextInput, FlatList, Alert, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, TextInput, FlatList, Alert, RefreshControl, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import Footer from '@/components/Footer';
 import {Colors} from '@/styles/colors';
@@ -17,6 +17,10 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {Friend} from '@/types/friendTypes';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
+import {SkeletonList} from '@/components/Skeleton';
+import {EmptyState} from '@/components/EmptyState';
+import {showToast} from '@/stores/toastStore';
+import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 
 export default observer(function FriendList() {
   const [searchText, setSearchText] = useState('');
@@ -25,9 +29,18 @@ export default observer(function FriendList() {
 
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
 
+  const [loaded, setLoaded] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
   useEffect(() => {
-    friendsStore.fetchFriendList();
+    friendsStore.fetchFriendList().finally(() => setLoaded(true));
   }, []);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await friendsStore.fetchFriendList();
+    setRefreshing(false);
+  };
 
   // MobX observable에서 직접 계산 (useEffect 대신)
   const filteredFriends = searchText === ''
@@ -63,10 +76,7 @@ export default observer(function FriendList() {
       const status = error?.response?.status;
       const serverMessage = error?.response?.data?.error;
       console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
-      Alert.alert(
-        '채팅방을 열지 못했습니다',
-        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
-      );
+      showToast(serverMessage || '채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.');
     }
   };
 
@@ -76,7 +86,15 @@ export default observer(function FriendList() {
       '정말 삭제하시겠습니까?',
       [
         {text: '취소', style: 'cancel'},
-        {text: '삭제', onPress: () => friendsStore.deleteFriend(id)},
+        {
+          text: '삭제',
+          style: 'destructive',
+          onPress: async () => {
+            await friendsStore.deleteFriend(id);
+            // 스토어가 실패를 삼키므로 목록에 남아 있는지로 결과를 판단한다
+            showToast(friendsStore.getFriend(id) ? '친구를 삭제하지 못했어요.' : '친구를 삭제했어요.');
+          },
+        },
       ],
       {cancelable: true},
     );
@@ -132,11 +150,31 @@ export default observer(function FriendList() {
         <AppText style={[styles.listTitle, {color: theme.text}]}>
           Your Friends ({filteredFriends.length}/{friendsStore.friendCount})
         </AppText>
-        <FlatList
-          data={filteredFriends}
-          renderItem={renderFriendItem}
-          keyExtractor={item => item.id.toString()}
-        />
+        {!loaded && friendsStore.friendList.length === 0 ? (
+          <SkeletonList rows={6} avatarSize={40} />
+        ) : (
+          <FlatList
+            data={filteredFriends}
+            renderItem={renderFriendItem}
+            keyExtractor={item => item.id.toString()}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.text} />
+            }
+            ListEmptyComponent={
+              searchText ? (
+                <EmptyState icon={SearchIcon} title={`'${searchText}' 친구를 찾지 못했어요`} description="이름을 다시 확인해 주세요." />
+              ) : (
+                <EmptyState
+                  icon={PlusFriendIcon}
+                  title="아직 친구가 없어요"
+                  description="초대 링크나 QR 코드로 친구를 추가해 보세요."
+                  actionLabel="친구 추가하기"
+                  onAction={() => navigation.navigate('AddFriend')}
+                />
+              )
+            }
+          />
+        )}
       </View>
       <Footer />
     </View>

@@ -6,6 +6,8 @@
  * 통째로 사라진다. 그 경로들을 잠가 둔다.
  */
 const mockAlert = jest.fn();
+const mockToast = jest.fn();
+jest.mock('@/stores/toastStore', () => ({showToast: (...a: any[]) => mockToast(...a)}));
 jest.mock('react-native', () => ({
   Alert: {alert: (...a: any[]) => mockAlert(...a)},
 }));
@@ -195,9 +197,7 @@ describe('메시지 전송', () => {
     act(() => result.current.handleSendMessage());
 
     expect(result.current.messageText).toBe('안녕');
-    expect(mockAlert).toHaveBeenCalledWith(
-      '알림',
-      expect.stringContaining('연결이 끊겨 전송하지 못했습니다'),
+    expect(mockToast).toHaveBeenCalledWith(expect.stringContaining('연결이 끊겨 전송하지 못했습니다'),
     );
   });
 
@@ -227,7 +227,7 @@ describe('메시지 전송', () => {
     act(() => result.current.handleSendMessage());
 
     expect(mockWs.sendMessage).not.toHaveBeenCalled();
-    expect(mockAlert).toHaveBeenCalledWith('알림', '연결 중입니다...');
+    expect(mockToast).toHaveBeenCalledWith('연결 중입니다...');
   });
 });
 
@@ -302,9 +302,7 @@ describe('메시지 수정', () => {
 
     expect(mockChatStore.clearEditTarget).not.toHaveBeenCalled();
     expect(result.current.messageText).toBe('고침');
-    expect(mockAlert).toHaveBeenCalledWith(
-      '알림',
-      expect.stringContaining('수정하지 못했습니다'),
+    expect(mockToast).toHaveBeenCalledWith(expect.stringContaining('수정하지 못했습니다'),
     );
   });
 });
@@ -340,7 +338,7 @@ describe('콕 — 연타 방지', () => {
     act(() => result.current.handleSendPoke());
 
     expect(mockWs.sendPoke).not.toHaveBeenCalled();
-    expect(mockAlert).not.toHaveBeenCalled();
+    expect(mockToast).not.toHaveBeenCalled();
   });
 });
 
@@ -378,9 +376,7 @@ describe('미디어 전송', () => {
       await result.current.handleSendMedia('file:///a.jpg', 'image/jpeg');
     });
 
-    expect(mockAlert).toHaveBeenCalledWith(
-      '알림',
-      expect.stringContaining('연결이 끊겨 전송하지 못했습니다'),
+    expect(mockToast).toHaveBeenCalledWith(expect.stringContaining('연결이 끊겨 전송하지 못했습니다'),
     );
   });
 
@@ -392,7 +388,7 @@ describe('미디어 전송', () => {
       await result.current.handleSendMedia('file:///a.jpg', 'image/jpeg');
     });
 
-    expect(mockAlert).toHaveBeenCalledWith('오류', '파일을 전송하지 못했습니다.');
+    expect(mockToast).toHaveBeenCalledWith('파일을 전송하지 못했습니다.');
     expect(mockWs.sendMessage).not.toHaveBeenCalled();
   });
 });

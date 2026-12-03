@@ -17,6 +17,10 @@ import {StyleSheet} from 'react-native';
 import {Button} from '@/components/Button';
 import {Card} from '@/components/Card';
 import {alertLocationPermission, getAddressName} from '@/utils/locationUtils';
+import {showToast} from '@/stores/toastStore';
+import {SkeletonCards} from '@/components/Skeleton';
+import {EmptyState} from '@/components/EmptyState';
+import LocationIcon from '@/statics/icons/NewPost/location.svg';
 
 interface NewLocation {
   locationName: string;
@@ -61,6 +65,13 @@ const Wishlist = () => {
     }
   }, []);
 
+  const [refreshing, setRefreshing] = useState(false);
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await fetchItems();
+    setRefreshing(false);
+  };
+
   useFocusEffect(
     useCallback(() => {
       fetchItems();
@@ -93,7 +104,7 @@ const Wishlist = () => {
 
       setNewLocation({locationName, latitude, longitude});
     } catch {
-      Alert.alert('위치를 가져오지 못했습니다');
+      showToast('위치를 가져오지 못했습니다');
     } finally {
       setIsLocating(false);
     }
@@ -102,7 +113,7 @@ const Wishlist = () => {
   const handleSave = async () => {
     const text = newText.trim();
     if (!text) {
-      Alert.alert('가고 싶은 곳/하고 싶은 것을 입력해주세요');
+      showToast('가고 싶은 곳/하고 싶은 것을 입력해주세요');
       return;
     }
     setIsSaving(true);
@@ -118,7 +129,7 @@ const Wishlist = () => {
       setAddModalVisible(false);
     } catch (error: any) {
       const serverMessage = error?.response?.data?.error;
-      Alert.alert('저장하지 못했습니다', serverMessage || '다시 시도해주세요');
+      showToast(serverMessage || '저장하지 못했어요. 다시 시도해 주세요.');
     } finally {
       setIsSaving(false);
     }
@@ -144,7 +155,7 @@ const Wishlist = () => {
             await deleteWishlist(target.id);
             setItems(prev => prev.filter(i => i.id !== target.id));
           } catch {
-            Alert.alert('삭제하지 못했습니다');
+            showToast('삭제하지 못했습니다');
           } finally {
             setActionItem(null);
           }
@@ -156,20 +167,22 @@ const Wishlist = () => {
   return (
     <View style={[styles.container, {backgroundColor: theme.background}]}>
       {isLoading ? (
-        <ActivityIndicator
-          size="small"
-          color={theme.text}
-          style={styles.loading}
-        />
+        <SkeletonCards />
       ) : (
         <FlatList
           data={items}
           keyExtractor={item => item.id.toString()}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, items.length === 0 && styles.emptyList]}
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
           ListEmptyComponent={
-            <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
-              아직 위시리스트가 없습니다.
-            </AppText>
+            <EmptyState
+              icon={LocationIcon}
+              title="가고 싶은 곳을 담아 보세요"
+              description="다녀와서 사진을 올리면 위시리스트가 완료돼요."
+              actionLabel="위시리스트 추가"
+              onAction={openAddModal}
+            />
           }
           renderItem={({item}) => (
             <TouchableOpacity
@@ -379,18 +392,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  loading: {
-    marginTop: 40,
+  emptyList: {
+    flexGrow: 1,
   },
   list: {
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 100,
-  },
-  emptyText: {
-    fontSize: 14,
-    textAlign: 'center',
-    marginTop: 40,
   },
   itemWrapper: {
     marginBottom: 10,

@@ -1,10 +1,11 @@
 import React, {useEffect, useState} from 'react';
-import {View, Switch, ScrollView, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
+import {View, Switch, ScrollView, ActivityIndicator, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {getNotificationSettings, patchNotificationSettings} from '@/apis';
 import {NotificationSettings as Settings} from '@/types/notificationTypes';
 import {getSettingsStyles} from './settings.styles';
 import {Colors} from '@/styles/colors';
+import {showToast} from '@/stores/toastStore';
 
 type ToggleKey = keyof Settings;
 
@@ -47,7 +48,7 @@ const NotificationSettings = () => {
         const data = await getNotificationSettings();
         setSettings(data);
       } catch (error) {
-        Alert.alert('오류', '알림 설정을 불러오지 못했습니다.');
+        showToast('알림 설정을 불러오지 못했습니다.');
       } finally {
         setLoading(false);
       }
@@ -70,7 +71,7 @@ const NotificationSettings = () => {
       setSettings(cur => (cur ? {...cur, ...updated} : updated));
     } catch (error) {
       setSettings(cur => (cur ? {...cur, [key]: prev} : cur));
-      Alert.alert('오류', '설정을 변경하지 못했습니다. 다시 시도해 주세요.');
+      showToast('설정을 변경하지 못했습니다. 다시 시도해 주세요.');
     } finally {
       setPendingKey(null);
     }

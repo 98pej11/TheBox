@@ -1,7 +1,7 @@
 import React, {useState, useCallback} from 'react';
 import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
-import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, TextInput, ActivityIndicator, useColorScheme, } from 'react-native';
+import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, TextInput, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -10,6 +10,7 @@ import {getChatRooms} from '@/apis';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 
 import SearchIcon from '@/statics/icons/Feed/search.svg';
+import EmptySearchIcon from '@/statics/icons/search.svg';
 
 import Footer from '@/components/Footer';
 import {ChatRoomResponse} from '@/types/chat';
@@ -17,6 +18,10 @@ import {chatStore} from '@/stores/chatStore';
 import {Colors} from '@/styles/colors';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
+import {SkeletonList} from '@/components/Skeleton';
+import {EmptyState} from '@/components/EmptyState';
+import ChatIcon from '@/statics/icons/Footer/chat.svg';
+import RefreshIcon from '@/statics/icons/refresh.svg';
 
 export default observer(function ChatRooms() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -109,32 +114,33 @@ export default observer(function ChatRooms() {
   };
 
   // 로딩 화면
-  const renderLoading = () => (
-    <View style={styles.centerContainer}>
-      <ActivityIndicator size="large" color={theme.brand} />
-      <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>채팅룸을 불러오는 중...</AppText>
-    </View>
-  );
+  const renderLoading = () => <SkeletonList avatarSize={50} />;
 
   // 에러 화면
   const renderError = () => (
-    <View style={styles.centerContainer}>
-      <AppText style={[styles.errorText, {color: theme.danger}]}>{error}</AppText>
-      <TouchableOpacity
-        style={[styles.retryButton, {backgroundColor: theme.brand}]}
-        onPress={fetchChatRooms}>
-        <AppText style={[styles.retryText, {color: theme.onBrand}]}>다시 시도</AppText>
-      </TouchableOpacity>
-    </View>
+    <EmptyState
+      icon={RefreshIcon}
+      title="채팅 목록을 불러오지 못했어요"
+      description="인터넷 연결을 확인하고 다시 시도해 주세요."
+      actionLabel="다시 시도"
+      onAction={fetchChatRooms}
+    />
   );
 
   // 빈 목록 화면
-  const renderEmpty = () => (
-    <View style={styles.centerContainer}>
-      <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>채팅룸이 없습니다</AppText>
-      <AppText style={[styles.emptySubText, {color: theme.textSecondary}]}>새로운 대화를 시작해보세요!</AppText>
-    </View>
-  );
+  // 검색 결과 없음과 대화 자체가 없음은 다음 행동이 달라서 나눈다
+  const renderEmpty = () =>
+    searchText ? (
+      <EmptyState icon={EmptySearchIcon} title={`'${searchText}'와(과)의 대화가 없어요`} description="이름을 다시 확인해 주세요." />
+    ) : (
+      <EmptyState
+        icon={ChatIcon}
+        title="아직 대화가 없어요"
+        description="친구 목록에서 보내기 버튼을 눌러 첫 대화를 시작해 보세요."
+        actionLabel="친구 목록 보기"
+        onAction={() => navigation.navigate('FriendList')}
+      />
+    );
 
   return (
     <GestureHandlerRootView style={[styles.container, {backgroundColor: theme.background}]}>
@@ -178,6 +184,7 @@ export default observer(function ChatRooms() {
           keyExtractor={item => item.chatRoomId.toString()}
           style={styles.chatRoomList}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
           refreshing={loading}
           onRefresh={fetchChatRooms}
           ListEmptyComponent={renderEmpty}
@@ -239,6 +246,10 @@ const styles = StyleSheet.create({
   chatRoomList: {
     flex: 1,
   },
+  // 빈 화면을 세로 가운데에 두기 위해
+  listContent: {
+    flexGrow: 1,
+  },
   chatRoomItem: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -276,43 +287,5 @@ const styles = StyleSheet.create({
   timeText: {
     fontSize: 12,
     marginBottom: 5,
-  },
-
-  // 중앙 정렬 컨테이너
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 50,
-  },
-
-  // 로딩 스타일
-  loadingText: {
-    marginTop: 10,
-    fontSize: 16,
-  },
-
-  // 에러 스타일
-  errorText: {
-    fontSize: 16,
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  retryButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  retryText: {
-    fontWeight: 'bold',
-  },
-
-  // 빈 목록 스타일
-  emptyText: {
-    fontSize: 18,
-    marginBottom: 8,
-  },
-  emptySubText: {
-    fontSize: 14,
   },
 });

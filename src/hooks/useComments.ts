@@ -1,8 +1,9 @@
 import {useState, useRef} from 'react';
-import {TextInput, Alert, Keyboard} from 'react-native';
+import {TextInput, Keyboard} from 'react-native';
 import {createChatRoom} from '@/apis';
 import {WS_BASE_URL} from '@/apis/apiEndpoints';
 import {accountStore} from '@/stores/accountStore';
+import {showToast} from '@/stores/toastStore';
 
 const SEND_TIMEOUT_MS = 10000;
 
@@ -77,11 +78,11 @@ export const useComments = () => {
   const handleSendComment = async (postId: number, authorId: number) => {
     const commentText = commentTexts[postId]?.trim();
     if (!commentText) {
-      Alert.alert('알림', '메시지를 입력해주세요.');
+      showToast('메시지를 입력해주세요.');
       return;
     }
     if (authorId === accountStore.userId) {
-      Alert.alert('알림', '내 게시물에는 메시지를 보낼 수 없어요.');
+      showToast('내 게시물에는 메시지를 보낼 수 없어요.');
       return;
     }
     if (sendingPostId !== null) {
@@ -96,10 +97,10 @@ export const useComments = () => {
         [postId]: '',
       }));
       Keyboard.dismiss();
-      Alert.alert('전송 완료', '메시지를 보냈어요. 대화는 메시지 탭에서 이어갈 수 있어요.');
+      showToast('메시지를 보냈어요. 대화는 메시지 탭에서 이어갈 수 있어요.');
     } catch (error) {
       // 입력한 내용은 지우지 않아 다시 보낼 수 있게 둔다
-      Alert.alert('오류', '메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      showToast('메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
     } finally {
       setSendingPostId(null);
     }

@@ -1,11 +1,12 @@
 import React, {useState} from 'react';
-import {View, TextInput, TouchableOpacity, Alert, ActivityIndicator, useColorScheme, } from 'react-native';
+import {View, TextInput, TouchableOpacity, ActivityIndicator, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {useNavigation} from '@react-navigation/native';
 import {patchPassword} from '@/apis';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {getSettingsStyles} from './settings.styles';
 import {Colors} from '@/styles/colors';
+import {showToast} from '@/stores/toastStore';
 
 // 회원가입과 동일한 최소 검증 규칙(8자 이상). 서버가 추가 검증 시 에러 메시지를 노출한다.
 const MIN_LENGTH = 8;
@@ -40,11 +41,8 @@ const PasswordChange = () => {
     setSubmitting(true);
     try {
       await patchPassword(current, next);
-      Alert.alert(
-        '비밀번호 변경 완료',
-        '비밀번호가 변경되었습니다. 보안을 위해 다른 기기에서는 다시 로그인해야 합니다.',
-        [{text: '확인', onPress: () => navigation.goBack()}],
-      );
+      navigation.goBack();
+      showToast('비밀번호를 바꿨어요. 다른 기기에서는 다시 로그인해 주세요.');
     } catch (error: any) {
       const status = error?.response?.status;
       const message = error?.response?.data?.message;

@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import {View, StyleSheet, TouchableOpacity, useColorScheme, Alert, } from 'react-native';
+import {View, StyleSheet, TouchableOpacity, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import * as Clipboard from 'expo-clipboard';
 import QRCode from 'react-native-qrcode-svg';
@@ -11,6 +11,7 @@ import RefreshIcon from '@/statics/icons/refresh.svg';
 import LinkIcon from '@/statics/icons/link.svg';
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
 import {postInvite} from '@/apis';
+import {showToast} from '@/stores/toastStore';
 
 export default function AddFriend() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -29,7 +30,7 @@ export default function AddFriend() {
       setInviteToken(response.data.token);
       setQrTimer(INVITE_TOKEN_TTL_SECONDS);
     } catch (e) {
-      Alert.alert('오류', '초대 코드를 불러오지 못했습니다.');
+      showToast('초대 코드를 불러오지 못했습니다.');
     }
   };
 
@@ -61,7 +62,7 @@ export default function AddFriend() {
     if (!inviteToken) return;
     Clipboard.setStringAsync(`onus://invite/${inviteToken}`);
     setCopied(true);
-    Alert.alert('복사 완료', '링크가 클립보드에 복사되었습니다.');
+    showToast('링크가 클립보드에 복사되었습니다.');
     setTimeout(() => setCopied(false), 2000);
   };
 
