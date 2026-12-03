@@ -73,6 +73,7 @@ import Support from '@/pages/settings/Support';
 import Report from '@/pages/report/Report';
 import {InAppNotification} from '@/components/InAppNotification';
 import {SSENotificationToast} from '@/components/SSENotificationToast';
+import {Toast} from '@/components/Toast';
 
 // 알림 스트림(SSE)이 끊기면 event-source-polyfill이 재연결을 예약하면서 오류를 직접 console.error로 찍는다.
 // 재연결은 라이브러리와 postNotificationStore가 처리하므로 개발 빌드의 빨간 LogBox만 숨긴다.
@@ -386,6 +387,7 @@ const App = observer(() => {
       </NavigationContainer>
       <InAppNotification onPress={handleNotificationPress} />
       <SSENotificationToast onPress={handleSSENotificationPress} />
+      <Toast />
     </View>
   );
 });

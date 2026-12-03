@@ -132,3 +132,42 @@ describe('sseNotificationToastStore', () => {
     expect(sseNotificationToastStore.currentNotification?.postId).toBeUndefined();
   });
 });
+
+describe('toastStore (결과 알림 스낵바)', () => {
+  const {toastStore} = require('../src/stores/toastStore');
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    toastStore.dismiss();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('시간이 지나면 사라지면서 onDismiss로 미뤄 둔 작업을 확정한다', () => {
+    const onDismiss = jest.fn();
+    toastStore.show('삭제했어요', {actionLabel: '실행취소', onAction: jest.fn(), onDismiss});
+    expect(toastStore.current?.message).toBe('삭제했어요');
+    jest.advanceTimersByTime(4000);
+    expect(toastStore.current).toBeNull();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('실행취소를 누르면 onAction만 부르고 onDismiss는 부르지 않는다', () => {
+    const onAction = jest.fn();
+    const onDismiss = jest.fn();
+    toastStore.show('삭제했어요', {actionLabel: '실행취소', onAction, onDismiss});
+    toastStore.pressAction();
+    jest.advanceTimersByTime(10000);
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(onDismiss).not.toHaveBeenCalled();
+  });
+
+  it('새 토스트가 뜨면 앞의 것을 확정하고, 앞 타이머가 새 토스트를 끄지 않는다', () => {
+    const firstDismiss = jest.fn();
+    toastStore.show('첫 번째', {onDismiss: firstDismiss});
+    jest.advanceTimersByTime(2000);
+    toastStore.show('두 번째');
+    expect(firstDismiss).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(1000);
+    expect(toastStore.current?.message).toBe('두 번째');
+  });
+});

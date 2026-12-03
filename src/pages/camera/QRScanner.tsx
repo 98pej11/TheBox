@@ -8,6 +8,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {postAddFriend} from '@/apis';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 import {StaticColors} from '@/styles/colors';
+import {showToast} from '@/stores/toastStore';
 
 export default function QRScanner() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -36,26 +37,19 @@ export default function QRScanner() {
     try {
       const result = await postAddFriend(token);
       friendId = result.data.friend.id;
-      Alert.alert('Success', 'Friend added!', [
-        {
-          text: 'View Profile',
-          onPress: () => navigation.replace('FriendFeed', {id: friendId!}),
-        },
-        {
-          text: 'OK',
-          onPress: () => navigation.goBack(),
-        },
-      ]);
+      // 확인 팝업을 한 번 더 거치지 않고 바로 새 친구 프로필로 보낸다
+      navigation.replace('FriendFeed', {id: friendId!});
+      showToast('친구가 됐어요!');
     } catch (error: any) {
       const errorMessage =
-        error?.response?.data?.error || 'Failed to add friend.';
+        error?.response?.data?.error || '친구를 추가하지 못했어요.';
 
-      Alert.alert('Notice', errorMessage, [
+      Alert.alert('친구 추가', errorMessage, [
         ...(friendId != null
-          ? [{text: 'View Profile', onPress: () => navigation.replace('FriendFeed', {id: friendId!})}]
+          ? [{text: '프로필 보기', onPress: () => navigation.replace('FriendFeed', {id: friendId!})}]
           : []),
         {
-          text: 'OK',
+          text: '확인',
           onPress: () => {
             scannedRef.current = false;
             setScanned(false);

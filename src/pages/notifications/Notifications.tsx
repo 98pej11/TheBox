@@ -1,7 +1,7 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {formatRelativeTimeEn} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
-import {View, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image, useColorScheme, Animated, Alert, } from 'react-native';
+import {View, FlatList, TouchableOpacity, StyleSheet, Image, useColorScheme, Animated, Alert, RefreshControl, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -15,6 +15,11 @@ import {Colors, StaticColors} from '@/styles/colors';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import TrashIcon from '@/statics/icons/Chat/trash.svg';
+import {showToast} from '@/stores/toastStore';
+import {SkeletonList} from '@/components/Skeleton';
+import {EmptyState} from '@/components/EmptyState';
+import NoticeIcon from '@/statics/icons/Feed/notice.svg';
+import RefreshIcon from '@/statics/icons/refresh.svg';
 
 // 이모지 매핑
 const EMOJI_MAP: {[key: number]: string} = {
@@ -35,6 +40,15 @@ export default observer(function Notifications() {
 
   // 현재 열려있는 Swipeable ref 추적
   const openSwipeableRef = useRef<Swipeable | null>(null);
+  // 실행취소를 기다리는 동안 목록에서만 숨겨 둔 알림
+  const [hiddenIds, setHiddenIds] = useState<string[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await postNotificationStore.fetchNotifications();
+    setRefreshing(false);
+  };
 
   useEffect(() => {
     // 화면 진입 시 알림 목록 로드
@@ -42,29 +56,31 @@ export default observer(function Notifications() {
   }, []);
 
   // 삭제 핸들러
+  // 확인 팝업 없이 바로 지우고, 스낵바의 실행취소로 되돌릴 수 있게 한다.
+  // 서버 삭제는 스낵바가 사라질 때(실행취소하지 않았을 때) 확정한다.
   const handleDelete = (item: Notification) => {
-    Alert.alert('알림 삭제', '이 알림을 삭제하시겠습니까?', [
-      {
-        text: '취소',
-        style: 'cancel',
-        onPress: () => {
-          openSwipeableRef.current?.close();
-        },
+    const unhide = () => setHiddenIds(ids => ids.filter(id => id !== item.groupId));
+    openSwipeableRef.current?.close();
+    setHiddenIds(ids => [...ids, item.groupId]);
+    showToast('알림을 삭제했어요', {
+      actionLabel: '실행취소',
+      onAction: unhide,
+      onDismiss: async () => {
+        try {
+          await postNotificationStore.deleteNotification(item.groupId);
+        } catch (error) {
+          console.error('❌ 알림 삭제 실패:', error);
+          showToast('알림을 삭제하지 못했어요.');
+        } finally {
+          unhide();
+        }
       },
-      {
-        text: '삭제',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await postNotificationStore.deleteNotification(item.groupId);
-            openSwipeableRef.current?.close();
-          } catch (error) {
-            console.error('❌ 알림 삭제 실패:', error);
-          }
-        },
-      },
-    ]);
+    });
   };
+
+  const visibleNotifications = postNotificationStore.notifications.filter(
+    n => !hiddenIds.includes(n.groupId),
+  );
 
   // 오른쪽 스와이프 액션 렌더링
   const renderRightActions = (
@@ -202,7 +218,7 @@ export default observer(function Notifications() {
   if (postNotificationStore.isLoading && !postNotificationStore.notifications.length) {
     return (
       <GestureHandlerRootView style={[styles.container, {backgroundColor: theme.background}]}>
-        <ActivityIndicator size="large" color={theme.text} />
+        <SkeletonList />
       </GestureHandlerRootView>
     );
   }
@@ -210,29 +226,30 @@ export default observer(function Notifications() {
   return (
     <GestureHandlerRootView style={[styles.container, {backgroundColor: theme.background}]}>
       {postNotificationStore.error ? (
-        <View style={styles.errorContainer}>
-          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>
-            {postNotificationStore.error}
-          </AppText>
-          <TouchableOpacity
-            style={[styles.retryButton, {backgroundColor: theme.buttonPrimary}]}
-            onPress={() => postNotificationStore.fetchNotifications()}>
-            <AppText style={[styles.retryText, {color: theme.onBrand}]}>Retry</AppText>
-          </TouchableOpacity>
-        </View>
-      ) : postNotificationStore.notifications.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
-            No notifications yet
-          </AppText>
-        </View>
+        <EmptyState
+          icon={RefreshIcon}
+          title="알림을 불러오지 못했어요"
+          description={postNotificationStore.error}
+          actionLabel="다시 시도"
+          onAction={() => postNotificationStore.fetchNotifications()}
+        />
       ) : (
         <FlatList
-          data={postNotificationStore.notifications}
+          data={visibleNotifications}
           renderItem={renderNotification}
           keyExtractor={item => item.groupId}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContainer}
+          contentContainerStyle={visibleNotifications.length ? styles.listContainer : styles.emptyList}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.text} />
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon={NoticeIcon}
+              title="아직 알림이 없어요"
+              description="친구의 반응이나 친구 수락 소식이 여기에 모여요."
+            />
+          }
         />
       )}
     </GestureHandlerRootView>
@@ -243,36 +260,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 40,
-  },
-  errorText: {
-    fontSize: 14,
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  retryButton: {
-    paddingHorizontal: 30,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  retryText: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 16,
-  },
   listContainer: {
     paddingVertical: 8,
+  },
+  emptyList: {
+    flexGrow: 1,
   },
   notificationItem: {
     flexDirection: 'row',

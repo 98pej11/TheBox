@@ -1,4 +1,4 @@
-import {View, Alert, useColorScheme} from 'react-native';
+import {View, useColorScheme} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {Picker} from '@react-native-picker/picker';
@@ -12,6 +12,7 @@ import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
+import {showToast} from '@/stores/toastStore';
 
 // 서버는 14세 미만만 거절하고 과거 연도는 막지 않아, 앱에서 1900년부터로 제한한다
 const MIN_YEAR = 1900;
@@ -58,18 +59,15 @@ export default observer(function Birthday() {
     setSubmitting(true);
     try {
       await accountStore.setSignUp();
-      Alert.alert('Registration successful.');
+      showToast('가입을 환영해요!');
       navigation.reset({
         index: 0,
         routes: [{name: 'Home'}],
       });
     } catch (error: any) {
       // 흔한 비밀번호 등 서버만 아는 거절 사유는 서버 문구를 그대로 보여준다
-      Alert.alert(
-        '가입 실패',
-        error?.response?.data?.message ||
-          '가입에 실패했습니다. 잠시 후 다시 시도해 주세요.',
-      );
+      showToast(error?.response?.data?.message ||
+          '가입에 실패했습니다. 잠시 후 다시 시도해 주세요.');
     } finally {
       setSubmitting(false);
     }
