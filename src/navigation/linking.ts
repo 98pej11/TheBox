@@ -13,8 +13,11 @@ export const setNavigationRef = (
   navigationRef = ref;
 };
 
+// 신규 링크는 onus:// 로 발급하되, 이미 공유됐을 수 있는 기존 thebox:// 링크도 인식한다
+const INVITE_URL_PATTERN = /^(?:onus|thebox):\/\/invite\/(.+)$/;
+
 const handleProfileDeepLink = async (url: string) => {
-  const inviteMatch = url.match(/^thebox:\/\/invite\/(.+)$/);
+  const inviteMatch = url.match(INVITE_URL_PATTERN);
   if (!inviteMatch) return;
 
   const token = inviteMatch[1];
@@ -37,7 +40,7 @@ const handleProfileDeepLink = async (url: string) => {
 };
 
 export const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ['thebox://'],
+  prefixes: ['onus://', 'thebox://'],
   config: {
     screens: {
       PostDetail: {
@@ -57,7 +60,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
   async getInitialURL() {
     const url = await Linking.getInitialURL();
     if (url != null) {
-      const isInvite = /^thebox:\/\/invite\//.test(url);
+      const isInvite = INVITE_URL_PATTERN.test(url);
       await handleProfileDeepLink(url);
       return isInvite ? null : url;
     }
@@ -65,7 +68,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
   },
   subscribe(listener) {
     const subscription = Linking.addEventListener('url', async ({url}) => {
-      const isInvite = /^thebox:\/\/invite\//.test(url);
+      const isInvite = INVITE_URL_PATTERN.test(url);
       await handleProfileDeepLink(url);
       if (!isInvite) {
         listener(url);

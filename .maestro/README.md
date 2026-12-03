@@ -40,5 +40,5 @@ npm run e2e -- -e TEST_EMAIL="..." -e TEST_PASSWORD="..." .maestro/login-to-feed
 
 ## 참고
 
-- iOS bundle id는 `com.eunjung.thebox` (`app.json`의 `com.thebox.app`과 다름 — Xcode 프로젝트 값 기준)
+- iOS bundle id는 `com.onus.app` (App Store Connect 등록값, Xcode·`app.json` 동일)
 - Android는 아직 미설정 — `android/app/build.gradle`의 `applicationId`가 `com.project`로 `app.json`과 어긋나 있어 동기화가 필요합니다.

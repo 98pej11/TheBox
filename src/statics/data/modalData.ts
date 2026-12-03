@@ -23,15 +23,6 @@ export const getModalData = () => {
       name: formatFullName(friend), // 표시될 이름
     })) || [];
 
-  const locationOptions: LocationOption[] = [
-    {
-      locationName: '현재 위치',
-      latitude: 0,
-      longitude: 0,
-      isCurrentLocation: true,
-    },
-  ];
-
   return {
     category: [
       '여행',
@@ -47,6 +38,5 @@ export const getModalData = () => {
       '기타',
     ],
     mention: friendOptions, // 이제 {id, name} 객체 배열
-    location: locationOptions,
   };
 };

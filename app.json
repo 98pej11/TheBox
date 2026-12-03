@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "TheBox",
+    "name": "OnUs",
     "slug": "thebox",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "thebox",
+    "scheme": ["onus", "thebox"],
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "jsEngine": "hermes",
@@ -20,7 +20,7 @@
           "backgroundColor": "#101119"
         }
       },
-      "bundleIdentifier": "com.eunjung.thebox",
+      "bundleIdentifier": "com.onus.app",
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to take photos and scan QR codes.",
         "NSPhotoLibraryUsageDescription": "This app accesses your photos to upload images.",
@@ -37,7 +37,7 @@
           "backgroundColor": "#101119"
         }
       },
-      "package": "com.eunjung.thebox",
+      "package": "com.onus.app",
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
@@ -48,19 +48,19 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow TheBox to access your camera."
+          "cameraPermission": "Allow OnUs to access your camera."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow TheBox to use your location."
+          "locationWhenInUsePermission": "Allow OnUs to use your location."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow TheBox to access your photos."
+          "photosPermission": "Allow OnUs to access your photos."
         }
       ],
       "expo-notifications",

@@ -5,9 +5,10 @@ import {observer} from 'mobx-react-lite';
 import * as Location from 'expo-location';
 import {getModalData, LocationOption} from '@/statics/data/modalData';
 
-import {KAKAO_REST_API_KEY} from '@/apis/apiEndpoints';
+import {getNearbyPlaces, getPlaceSearch} from '@/apis';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors, StaticColors} from '@/styles/colors';
+import {alertLocationPermission, getAddressName} from '@/utils/locationUtils';
 
 interface SelectionModalProps {
   visible: boolean;
@@ -43,13 +44,18 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   const [nearbyPlaces, setNearbyPlaces] = useState<LocationOption[]>([]);
   const [searchResults, setSearchResults] = useState<LocationOption[]>([]);
   const [locationSearchText, setLocationSearchText] = useState('');
-  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [searchNotice, setSearchNotice] = useState('');
+  // 429를 받으면 Retry-After 초 동안 서버 검색을 멈춘다 (모달을 닫았다 열어도 유지)
+  const retryAfterRef = useRef(0);
 
   // 위치 모달 열릴 때 주변 장소 자동 검색 + 상태 초기화
   useEffect(() => {
     if (visible && modalType === 'location') {
       setLocationSearchText('');
       setSearchResults([]);
+      setSearchNotice('');
+      // 권한 거부 등으로 새로 못 받았을 때 이전에 연 위치의 목록이 남지 않게 비운다
+      setNearbyPlaces([]);
       fetchNearbyPlaces();
     }
   }, [visible, modalType]);
@@ -59,65 +65,36 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     try {
       const {status} = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        setIsLoadingLocation(false);
+        alertLocationPermission();
         return;
       }
 
-      const location = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
-      });
+      // 실내에선 High 정확도 측위가 수 초 걸려서, 1분 안에 받은 100m 이내 위치가 있으면 그걸 바로 쓴다
+      const location =
+        (await Location.getLastKnownPositionAsync({
+          maxAge: 60_000,
+          requiredAccuracy: 100,
+        })) ??
+        (await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.High,
+        }));
 
       const {latitude, longitude} = location.coords;
       const places: LocationOption[] = [];
 
-      // 현재 위치 이름은 역지오코딩으로
-      try {
-        const reverseGeocode = await Location.reverseGeocodeAsync({latitude, longitude});
-        if (reverseGeocode.length > 0) {
-          const addr = reverseGeocode[0];
-          const currentName =
-            [addr.district, addr.street, addr.name].filter(Boolean).join(' ') || '현재 위치';
-          places.push({locationName: currentName, latitude, longitude, isCurrentLocation: true});
-        } else {
-          places.push({locationName: '현재 위치', latitude, longitude, isCurrentLocation: true});
-        }
-      } catch {
-        places.push({locationName: '현재 위치', latitude, longitude, isCurrentLocation: true});
-      }
-
-      // 카카오 API로 주변 장소 검색 (음식점, 카페, 관광명소, 문화시설, 지하철역)
-      const categories = ['FD6', 'CE7', 'AT4', 'CT1', 'SW8'];
-      const allPlaces: LocationOption[] = [];
-
-      for (const category of categories) {
-        try {
-          const url = `https://dapi.kakao.com/v2/local/search/category.json?category_group_code=${category}&x=${longitude}&y=${latitude}&radius=1000&size=5&sort=distance`;
-          const response = await fetch(url, {
-            headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`},
-          });
-          const data = await response.json();
-          if (data.documents?.length > 0) {
-            for (const place of data.documents) {
-              if (!allPlaces.find(p => p.locationName === place.place_name)) {
-                allPlaces.push({
-                  locationName: place.place_name,
-                  latitude: parseFloat(place.y),
-                  longitude: parseFloat(place.x),
-                });
-              }
-            }
-          }
-        } catch {}
-      }
-
-      setNearbyPlaces([...places, ...allPlaces.slice(0, 15)]);
-    } catch (error) {
-      setNearbyPlaces([{
-        locationName: '현재 위치',
-        latitude: 0,
-        longitude: 0,
+      places.push({
+        locationName: await getAddressName(latitude, longitude),
+        latitude,
+        longitude,
         isCurrentLocation: true,
-      }]);
+      });
+
+      // 주변 장소를 못 받아도 현재 위치만으로 고를 수 있게 둔다
+      const nearby = await getNearbyPlaces(latitude, longitude).catch(() => []);
+      setNearbyPlaces([...places, ...nearby]);
+    } catch {
+      // 좌표를 못 받으면 (0, 0) 같은 가짜 위치를 넣지 않고 검색만 쓰게 한다
+      setNearbyPlaces([]);
     } finally {
       setIsLoadingLocation(false);
     }
@@ -126,44 +103,54 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   // 검색어 변경 시 지오코딩 검색 (debounce)
   useEffect(() => {
     if (modalType !== 'location') return;
-    if (!locationSearchText.trim()) {
+    const query = locationSearchText.trim();
+    if (!query) {
       setSearchResults([]);
+      setSearchNotice('');
+      setIsSearching(false);
       return;
     }
 
-    if (searchTimerRef.current) {
-      clearTimeout(searchTimerRef.current);
-    }
-
-    searchTimerRef.current = setTimeout(async () => {
+    // 검색어가 바뀐 뒤 늦게 도착한 이전 검색어의 응답이 최신 결과를 덮지 않게 한다
+    let stale = false;
+    const localMatches = () =>
+      nearbyPlaces.filter(p => p.locationName.includes(query));
+    const timer = setTimeout(async () => {
+      const waitSec = Math.ceil((retryAfterRef.current - Date.now()) / 1000);
+      if (waitSec > 0) {
+        setSearchNotice(`요청이 많아 ${waitSec}초 뒤에 다시 검색할 수 있어요`);
+        setSearchResults(localMatches());
+        return;
+      }
       setIsSearching(true);
+      let places: LocationOption[];
+      let notice = '';
       try {
-        const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(locationSearchText.trim())}&size=15`;
-        const response = await fetch(url, {
-          headers: {Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`},
-        });
-        const data = await response.json();
-        const places: LocationOption[] = (data.documents || []).map((place: any) => ({
-          locationName: place.place_name,
-          latitude: parseFloat(place.y),
-          longitude: parseFloat(place.x),
-        }));
-        setSearchResults(places);
-      } catch {
-        setSearchResults(
-          nearbyPlaces.filter(p =>
-            p.locationName.includes(locationSearchText.trim()),
-          ),
+        places = await getPlaceSearch(
+          query,
+          nearbyPlaces.find(p => p.isCurrentLocation),
         );
-      } finally {
+      } catch (error: any) {
+        const status = error?.response?.status;
+        if (status === 429) {
+          const sec = Number(error.response.headers?.['retry-after']) || 5;
+          retryAfterRef.current = Date.now() + sec * 1000;
+          notice = `요청이 많아 ${sec}초 뒤에 다시 검색할 수 있어요`;
+        } else if (status === 502) {
+          notice = '장소 검색이 잠시 안 돼요. 잠시 뒤 다시 시도해 주세요';
+        }
+        places = localMatches();
+      }
+      if (!stale) {
+        setSearchResults(places);
+        setSearchNotice(notice);
         setIsSearching(false);
       }
-    }, 500);
+    }, 300);
 
     return () => {
-      if (searchTimerRef.current) {
-        clearTimeout(searchTimerRef.current);
-      }
+      stale = true;
+      clearTimeout(timer);
     };
   }, [locationSearchText]);
 
@@ -252,7 +239,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
             {modalType === 'location' && locationSearchText.trim()
               ? '검색 결과가 없습니다'
               : modalType === 'location'
-              ? '주변 장소를 찾는 중...'
+              ? '주변 장소를 찾지 못했어요. 장소를 검색해 보세요'
               : '항목이 없습니다'}
           </AppText>
         </View>
@@ -336,7 +323,8 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
               </View>
 
               {/* 위치 검색 입력 */}
-              {modalType === 'location' && !isLoadingLocation && (
+              {/* 위치를 잡는 동안에도 바로 검색할 수 있게 항상 보여준다 */}
+              {modalType === 'location' && (
                 <View style={styles.searchContainer}>
                   <TextInput
                     style={[
@@ -350,6 +338,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                     placeholderTextColor={theme.textSecondary}
                     value={locationSearchText}
                     onChangeText={setLocationSearchText}
+                    autoCorrect={false}
+                    returnKeyType="search"
+                    clearButtonMode="while-editing"
                   />
                 </View>
               )}
@@ -359,7 +350,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                 style={[styles.scrollView, isLocationModal && styles.scrollViewLocation]}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled">
-                {isLoadingLocation ? (
+                {isLoadingLocation && !locationSearchText.trim() ? (
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="small" color={theme.brand} />
                     <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>
@@ -367,7 +358,14 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                     </AppText>
                   </View>
                 ) : (
-                  renderModalItems()
+                  <>
+                    {searchNotice ? (
+                      <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
+                        {searchNotice}
+                      </AppText>
+                    ) : null}
+                    {renderModalItems()}
+                  </>
                 )}
               </ScrollView>
 

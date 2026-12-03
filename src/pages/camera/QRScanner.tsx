@@ -29,7 +29,7 @@ export default function QRScanner() {
     setScanned(true);
     setIsProcessing(true);
 
-    const inviteMatch = data.match(/^thebox:\/\/invite\/(.+)$/);
+    const inviteMatch = data.match(/^(?:onus|thebox):\/\/invite\/(.+)$/);
     const token = inviteMatch ? inviteMatch[1] : data;
 
     let friendId: number | undefined;
