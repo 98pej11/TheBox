@@ -1,8 +1,6 @@
 "CFBundleDisplayName" = "OnUs";
-"NSCameraUsageDescription" = "Camera access is needed to take photos in the app.";
+"NSCameraUsageDescription" = "Camera access is needed to take photos and videos and to scan friend QR codes.";
 "NSMicrophoneUsageDescription" = "Microphone access is needed to record sound when you take videos.";
-"NSLocalNetworkUsageDescription" = "Local network access is needed to connect to the Metro bundler (development server) during development.";
 "NSPhotoLibraryAddUsageDescription" = "Photo library access is needed to save photos.";
 "NSPhotoLibraryUsageDescription" = "Photo library access is needed to choose photos in the app.";
 "NSLocationWhenInUseUsageDescription" = "Location access is needed to find places nearby.";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "Location access is needed to find places nearby.";

@@ -1,8 +1,6 @@
 "CFBundleDisplayName" = "OnUs";
-"NSCameraUsageDescription" = "アプリで写真を撮るにはカメラへのアクセスが必要です。";
+"NSCameraUsageDescription" = "写真・動画の撮影と友だち追加用QRコードの読み取りにカメラへのアクセスが必要です。";
 "NSMicrophoneUsageDescription" = "動画の撮影時に音声を録音するにはマイクへのアクセスが必要です。";
-"NSLocalNetworkUsageDescription" = "開発中にMetroバンドラー（開発用サーバー）に接続するため、ローカルネットワークへのアクセスが必要です。";
 "NSPhotoLibraryAddUsageDescription" = "写真を保存するには写真ライブラリへの追加権限が必要です。";
 "NSPhotoLibraryUsageDescription" = "アプリで写真を選ぶには写真ライブラリへのアクセスが必要です。";
 "NSLocationWhenInUseUsageDescription" = "近くの場所を探すために位置情報へのアクセスが必要です。";
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "近くの場所を探すために位置情報へのアクセスが必要です。";
