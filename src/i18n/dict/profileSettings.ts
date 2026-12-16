@@ -8,7 +8,7 @@ const profileSettings: Dict = {
   '로그아웃': {en: 'Log out', ja: 'ログアウト'},
   '프로필 관리': {en: 'Edit profile', ja: 'プロフィール'},
   '친구 관리': {en: 'Friends', ja: '友達'},
-  '위시리스트': {en: 'Wishlist', ja: 'ウィッシュリスト'},
+  '위시리스트': {en: 'Wishlist', ja: 'ウィッシュ'},
   '생성 중...': {en: 'Creating...', ja: '作成中...'},
   '메세지 보내기': {en: 'Message', ja: 'メッセージ'},
   '사용자 신고': {en: 'Report user', ja: 'ユーザーを通報'},
