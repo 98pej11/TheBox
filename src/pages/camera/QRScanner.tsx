@@ -1,14 +1,12 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {View, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, } from 'react-native';
+import {View, StyleSheet, TouchableOpacity, ActivityIndicator, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
-import {postAddFriend} from '@/apis';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 import {StaticColors} from '@/styles/colors';
-import {showToast} from '@/stores/toastStore';
 import {t} from '@/i18n';
 
 export default function QRScanner() {
@@ -34,33 +32,8 @@ export default function QRScanner() {
     const inviteMatch = data.match(/^(?:onus|thebox):\/\/invite\/(.+)$/);
     const token = inviteMatch ? inviteMatch[1] : data;
 
-    let friendId: number | undefined;
-    try {
-      const result = await postAddFriend(token);
-      friendId = result.data.friend.id;
-      // 확인 팝업을 한 번 더 거치지 않고 바로 새 친구 프로필로 보낸다
-      navigation.replace('FriendFeed', {id: friendId!});
-      showToast(t('친구가 됐어요!'));
-    } catch (error: any) {
-      const errorMessage =
-        error?.response?.data?.error || t('친구를 추가하지 못했어요.');
-
-      Alert.alert(t('친구 추가'), errorMessage, [
-        ...(friendId != null
-          ? [{text: t('프로필 보기'), onPress: () => navigation.replace('FriendFeed', {id: friendId!})}]
-          : []),
-        {
-          text: t('확인'),
-          onPress: () => {
-            scannedRef.current = false;
-            setScanned(false);
-            setIsProcessing(false);
-          },
-        },
-      ]);
-    } finally {
-      setIsProcessing(false);
-    }
+    // 스캔만으로는 친구가 되지 않는다. 초대 링크와 같은 확인 화면을 거친다
+    navigation.replace('InviteConfirm', {token});
   };
 
   if (!permission?.granted) {

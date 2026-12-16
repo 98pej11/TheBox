@@ -27,6 +27,7 @@ export type RootStackParamList = {
   Notifications: undefined;
   AddFriend: undefined;
   QRScanner: undefined;
+  InviteConfirm: {token: string};
   CalendarDay: {date: string};
   AccountSettings: undefined;
   NotificationSettings: undefined;

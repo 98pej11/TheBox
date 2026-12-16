@@ -8,7 +8,7 @@ const profileSettings: Dict = {
   '로그아웃': {en: 'Log out', ja: 'ログアウト'},
   '프로필 관리': {en: 'Edit profile', ja: 'プロフィール'},
   '친구 관리': {en: 'Friends', ja: '友達'},
-  '위시리스트': {en: 'Wishlist', ja: 'ウィッシュリスト'},
+  '위시리스트': {en: 'Wishlist', ja: 'ウィッシュ'},
   '생성 중...': {en: 'Creating...', ja: '作成中...'},
   '메세지 보내기': {en: 'Message', ja: 'メッセージ'},
   '사용자 신고': {en: 'Report user', ja: 'ユーザーを通報'},
@@ -265,5 +265,15 @@ const profileSettings: Dict = {
   '저장 중...': {en: 'Saving...', ja: '保存中...'},
   '📷 지금 바로 찍기': {en: '📷 Take a photo now', ja: '📷 今すぐ撮る'},
   '삭제(완료 없이 포기)': {en: 'Delete (give up)', ja: '削除（完了せずにあきらめる）'},
+  // 초대 확인 화면
+  '친구 초대': {en: 'Friend invite', ja: '友達招待'},
+  '친구가 되면 서로의 게시물을 볼 수 있어요.': {en: "Once you're friends, you can see each other's posts.", ja: '友達になると、お互いの投稿を見られます。'},
+  '이미 친구예요.': {en: "You're already friends.", ja: 'すでに友達です。'},
+  '추가 중...': {en: 'Adding...', ja: '追加中...'},
+  '닫기': {en: 'Close', ja: '閉じる'},
+  '내 초대 링크예요. 친구에게 보내 주세요.': {en: 'This is your own invite link. Send it to a friend.', ja: 'これはあなたの招待リンクです。友達に送ってください。'},
+  '초대 링크가 만료됐거나 올바르지 않아요. 친구에게 새 링크를 받아 주세요.': {en: 'This invite link has expired or is invalid. Ask your friend for a new one.', ja: '招待リンクの期限が切れているか、正しくありません。友達に新しいリンクをもらってください。'},
+  '초대 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.': {en: "Couldn't load the invite. Please try again later.", ja: '招待情報を読み込めませんでした。しばらくしてからもう一度お試しください。'},
+  '로그인한 뒤 초대 링크를 다시 열어 주세요.': {en: 'Log in, then open the invite link again.', ja: 'ログインしてから、もう一度招待リンクを開いてください。'},
 };
 export default profileSettings;
