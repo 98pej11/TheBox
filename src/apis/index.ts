@@ -44,6 +44,8 @@ export {patchPasswordReset} from './patchPasswordReset';
 export {patchPostRestore} from './patchPostRestore';
 export {patchReaction} from './patchReaction';
 export {postAddFriend} from './postAddFriend';
+export {getInvitePreview} from './getInvitePreview';
+export type {InvitePreview} from './getInvitePreview';
 export {postChatFilePresignedUrl} from './postChatFilePresignedUrl';
 export {postDeviceToken} from './postDeviceToken';
 export {postEmailCode} from './postEmailCode';

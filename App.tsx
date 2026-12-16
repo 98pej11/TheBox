@@ -36,7 +36,7 @@ import {accountStore} from '@/stores/accountStore';
 import {chatStore} from '@/stores/chatStore';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 
-import {linking, setNavigationRef} from '@/navigation/linking';
+import {linking} from '@/navigation/linking';
 import {getChatRooms} from '@/apis/getChatRooms';
 import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
 
@@ -61,6 +61,7 @@ import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
 import AddFriend from '@/pages/profile/AddFriend';
+import InviteConfirm from '@/pages/profile/InviteConfirm';
 import Wishlist from '@/pages/wishlist/Wishlist';
 import RecordHub from '@/pages/record/RecordHub';
 import CalendarDay from '@/pages/calendar/CalendarDay';
@@ -83,7 +84,6 @@ LogBox.ignoreLogs(['NetworkError', /No activity within \d+ milliseconds/]);
 
 const Stack = createStackNavigator<RootStackParamList>();
 const navigationRef = React.createRef<NavigationContainerRef<RootStackParamList>>();
-setNavigationRef(navigationRef);
 
 const App = observer(() => {
   const colorScheme = useColorScheme();
@@ -325,6 +325,16 @@ const App = observer(() => {
             name="QRScanner"
             component={QRScanner}
             options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="InviteConfirm"
+            component={InviteConfirm}
+            options={{
+              headerTitle: t('친구 초대'),
+              headerBackTitle: '',
+              headerTintColor: globalHeaderTintColor,
+              headerStyle: {backgroundColor},
+            }}
           />
           <Stack.Screen
             name="CalendarDay"

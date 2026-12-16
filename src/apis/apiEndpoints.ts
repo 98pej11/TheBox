@@ -45,6 +45,7 @@ export const API = {
   DELETE_FRIEND: (id: number) => `/friends/${id}`,
   GET_FRIEND_PROFILE: (id: number) => `/friends/${id}/profile`,
   POST_INVITE: '/friends/invite',
+  GET_INVITE_PREVIEW: '/friends/invite/preview',
 
   // 알림
   GET_NOTIFICATIONS: '/notifications/',
