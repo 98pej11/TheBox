@@ -12,6 +12,12 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ko</string>
+		<string>en</string>
+		<string>ja</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -64,7 +70,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>근처 장소를 찾기 위해 위치 권한이 필요합니다.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>앱에서 사진을 찍으려면 카메라 접근이 필요합니다.</string>
+	<string>동영상을 찍을 때 소리를 녹음하려면 마이크 접근이 필요합니다.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>사진을 저장하려면 사진 라이브러리 추가 권한이 필요합니다.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

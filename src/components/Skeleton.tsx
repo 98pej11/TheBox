@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {Animated, Dimensions, StyleSheet, View, ViewStyle, useColorScheme} from 'react-native';
 import {getTheme} from '@/styles/colors';
+import {t} from '@/i18n';
 
 // 스피너 대신 "곧 이런 모양이 나온다"를 먼저 보여 주는 자리표시자.
 // 화면당 한 번만 애니메이션을 돌리고 그 안의 박스들이 같이 깜빡이게 한다.
@@ -28,7 +29,7 @@ function Box({style}: {style: ViewStyle}) {
 export function SkeletonList({rows = 8, avatarSize = 44}: {rows?: number; avatarSize?: number}) {
   const opacity = usePulse();
   return (
-    <Animated.View style={{opacity}} accessibilityLabel="불러오는 중" accessible>
+    <Animated.View style={{opacity}} accessibilityLabel={t('불러오는 중')} accessible>
       {Array.from({length: rows}).map((_, i) => (
         <View key={i} style={styles.row}>
           <Box style={{width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2}} />
@@ -46,7 +47,7 @@ export function SkeletonList({rows = 8, avatarSize = 44}: {rows?: number; avatar
 export function SkeletonCards({count = 4}: {count?: number}) {
   const opacity = usePulse();
   return (
-    <Animated.View style={[styles.cards, {opacity}]} accessibilityLabel="불러오는 중" accessible>
+    <Animated.View style={[styles.cards, {opacity}]} accessibilityLabel={t('불러오는 중')} accessible>
       {Array.from({length: count}).map((_, i) => (
         <Box key={i} style={{height: 72, borderRadius: 16, marginBottom: 12}} />
       ))}
@@ -59,7 +60,7 @@ export function SkeletonGrid({count = 12}: {count?: number}) {
   const opacity = usePulse();
   const size = (Dimensions.get('window').width - 4) / 3;
   return (
-    <Animated.View style={[styles.grid, {opacity}]} accessibilityLabel="불러오는 중" accessible>
+    <Animated.View style={[styles.grid, {opacity}]} accessibilityLabel={t('불러오는 중')} accessible>
       {Array.from({length: count}).map((_, i) => (
         <Box key={i} style={{width: size, height: size, margin: 0.5, borderRadius: 0}} />
       ))}

@@ -21,6 +21,7 @@ import {showToast} from '@/stores/toastStore';
 import {SkeletonCards} from '@/components/Skeleton';
 import {EmptyState} from '@/components/EmptyState';
 import LocationIcon from '@/statics/icons/NewPost/location.svg';
+import {t} from '@/i18n';
 
 interface NewLocation {
   locationName: string;
@@ -104,7 +105,7 @@ const Wishlist = () => {
 
       setNewLocation({locationName, latitude, longitude});
     } catch {
-      showToast('위치를 가져오지 못했습니다');
+      showToast(t('위치를 가져오지 못했습니다'));
     } finally {
       setIsLocating(false);
     }
@@ -113,7 +114,7 @@ const Wishlist = () => {
   const handleSave = async () => {
     const text = newText.trim();
     if (!text) {
-      showToast('가고 싶은 곳/하고 싶은 것을 입력해주세요');
+      showToast(t('가고 싶은 곳/하고 싶은 것을 입력해주세요'));
       return;
     }
     setIsSaving(true);
@@ -129,7 +130,7 @@ const Wishlist = () => {
       setAddModalVisible(false);
     } catch (error: any) {
       const serverMessage = error?.response?.data?.error;
-      showToast(serverMessage || '저장하지 못했어요. 다시 시도해 주세요.');
+      showToast(serverMessage || t('저장하지 못했어요. 다시 시도해 주세요.'));
     } finally {
       setIsSaving(false);
     }
@@ -145,17 +146,17 @@ const Wishlist = () => {
   const handleDelete = () => {
     if (!actionItem) return;
     const target = actionItem;
-    Alert.alert('위시리스트 삭제', '완료 없이 포기하고 삭제할까요?', [
-      {text: '취소', style: 'cancel'},
+    Alert.alert(t('위시리스트 삭제'), t('완료 없이 포기하고 삭제할까요?'), [
+      {text: t('취소'), style: 'cancel'},
       {
-        text: '삭제',
+        text: t('삭제'),
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteWishlist(target.id);
             setItems(prev => prev.filter(i => i.id !== target.id));
           } catch {
-            showToast('삭제하지 못했습니다');
+            showToast(t('삭제하지 못했습니다'));
           } finally {
             setActionItem(null);
           }
@@ -178,9 +179,9 @@ const Wishlist = () => {
           ListEmptyComponent={
             <EmptyState
               icon={LocationIcon}
-              title="가고 싶은 곳을 담아 보세요"
-              description="다녀와서 사진을 올리면 위시리스트가 완료돼요."
-              actionLabel="위시리스트 추가"
+              title={t('가고 싶은 곳을 담아 보세요')}
+              description={t('다녀와서 사진을 올리면 위시리스트가 완료돼요.')}
+              actionLabel={t('위시리스트 추가')}
               onAction={openAddModal}
             />
           }
@@ -216,7 +217,7 @@ const Wishlist = () => {
         onPress={openAddModal}
         activeOpacity={0.8}>
         <AppText style={[styles.addButtonText, {color: theme.onBrand}]}>
-          + 추가하기
+          {t('+ 추가하기')}
         </AppText>
       </TouchableOpacity>
 
@@ -247,11 +248,11 @@ const Wishlist = () => {
               />
             </View>
             <AppText style={[styles.sheetTitle, {color: theme.text}]}>
-              새 위시
+              {t('새 위시')}
             </AppText>
 
             <AppText style={[styles.fieldLabel, {color: theme.textSecondary}]}>
-              가고 싶은 곳/하고 싶은 것
+              {t('가고 싶은 곳/하고 싶은 것')}
             </AppText>
             <TextInput
               style={[
@@ -261,7 +262,7 @@ const Wishlist = () => {
                   color: theme.text,
                 },
               ]}
-              placeholder="예: 그 피자집 가보기"
+              placeholder={t('예: 그 피자집 가보기')}
               placeholderTextColor={theme.textSecondary}
               value={newText}
               onChangeText={setNewText}
@@ -273,7 +274,7 @@ const Wishlist = () => {
                 styles.fieldLabel,
                 {color: theme.textSecondary, marginTop: 14},
               ]}>
-              링크 (선택)
+              {t('링크 (선택)')}
             </AppText>
             <TextInput
               style={[
@@ -283,7 +284,7 @@ const Wishlist = () => {
                   color: theme.text,
                 },
               ]}
-              placeholder="URL 붙여넣기"
+              placeholder={t('URL 붙여넣기')}
               placeholderTextColor={theme.textSecondary}
               value={newLink}
               onChangeText={setNewLink}
@@ -295,7 +296,7 @@ const Wishlist = () => {
                 styles.fieldLabel,
                 {color: theme.textSecondary, marginTop: 14},
               ]}>
-              장소 (선택)
+              {t('장소 (선택)')}
             </AppText>
             {newLocation ? (
               <View
@@ -309,7 +310,7 @@ const Wishlist = () => {
                 </AppText>
                 <TouchableOpacity onPress={() => setNewLocation(null)}>
                   <AppText style={{color: theme.textSecondary, fontSize: 12}}>
-                    지우기
+                    {t('지우기')}
                   </AppText>
                 </TouchableOpacity>
               </View>
@@ -325,7 +326,7 @@ const Wishlist = () => {
                   <ActivityIndicator size="small" color={theme.text} />
                 ) : (
                   <AppText style={{color: theme.textSecondary, fontSize: 13}}>
-                    현재 위치 추가
+                    {t('현재 위치 추가')}
                   </AppText>
                 )}
               </TouchableOpacity>
@@ -336,7 +337,7 @@ const Wishlist = () => {
               style={[styles.saveButton, isSaving && {opacity: 0.6}]}
               onPress={handleSave}
               disabled={isSaving}>
-              {isSaving ? '저장 중...' : '저장'}
+              {isSaving ? t('저장 중...') : t('저장')}
             </Button>
           </View>
         </KeyboardAvoidingView>
@@ -372,11 +373,11 @@ const Wishlist = () => {
               variant="primary"
               style={styles.captureButton}
               onPress={handleCapture}>
-              📷 지금 바로 찍기
+              {t('📷 지금 바로 찍기')}
             </Button>
             <TouchableOpacity style={styles.deleteButton} onPress={handleDelete}>
               <AppText style={[styles.deleteButtonText, {color: theme.textSecondary}]}>
-                삭제(완료 없이 포기)
+                {t('삭제(완료 없이 포기)')}
               </AppText>
             </TouchableOpacity>
           </View>

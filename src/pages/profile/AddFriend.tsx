@@ -12,6 +12,7 @@ import LinkIcon from '@/statics/icons/link.svg';
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
 import {postInvite} from '@/apis';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 export default function AddFriend() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -30,7 +31,7 @@ export default function AddFriend() {
       setInviteToken(response.data.token);
       setQrTimer(INVITE_TOKEN_TTL_SECONDS);
     } catch (e) {
-      showToast('초대 코드를 불러오지 못했습니다.');
+      showToast(t('초대 코드를 불러오지 못했습니다.'));
     }
   };
 
@@ -62,7 +63,7 @@ export default function AddFriend() {
     if (!inviteToken) return;
     Clipboard.setStringAsync(`onus://invite/${inviteToken}`);
     setCopied(true);
-    showToast('링크가 클립보드에 복사되었습니다.');
+    showToast(t('링크가 클립보드에 복사되었습니다.'));
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -87,7 +88,7 @@ export default function AddFriend() {
             </View>
           </TouchableOpacity>
           <AppText style={[styles.linkLabel, {color: theme.text}]}>
-            {copied ? 'Copied!' : 'Link'}
+            {copied ? t('복사됨!') : t('링크')}
           </AppText>
         </View>
 
@@ -103,7 +104,7 @@ export default function AddFriend() {
               <CameraIcon width={24} height={24} color={theme.text} />
             </View>
           </TouchableOpacity>
-          <AppText style={[styles.linkLabel, {color: theme.text}]}>Scan</AppText>
+          <AppText style={[styles.linkLabel, {color: theme.text}]}>{t('스캔')}</AppText>
         </View>
       </View>
 

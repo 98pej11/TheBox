@@ -16,6 +16,7 @@ import {useModal} from '@/hooks/useModal';
 import {useImageCrop} from '@/hooks/useImageCrop';
 import {getMimeTypeFromPath, toFileUri} from '@/utils/fileUtils';
 import {uploadPostMediaToS3} from '@/utils/uploadUtils';
+import {t} from '@/i18n';
 
 type NewPostRouteProp = RouteProp<RootStackParamList, 'NewPost'>;
 
@@ -74,7 +75,7 @@ export default function NewPost() {
   if (!mediaPath) {
     return (
       <View style={[styles.container, {backgroundColor: theme.background}]}>
-        <AppText style={[styles.errorText, {color: theme.text}]}>미디어 파일이 없습니다.</AppText>
+        <AppText style={[styles.errorText, {color: theme.text}]}>{t('미디어 파일이 없습니다.')}</AppText>
       </View>
     );
   }
@@ -140,9 +141,9 @@ export default function NewPost() {
             completeError?.response?.data,
           );
           Alert.alert(
-            '위시리스트 완료 처리만 실패했습니다',
+            t('위시리스트 완료 처리만 실패했습니다'),
             completeMessage ||
-              '사진은 정상적으로 게시됐습니다. 위시리스트 항목은 그대로 남아 있으니 잠시 후 다시 시도해주세요.',
+              t('사진은 정상적으로 게시됐습니다. 위시리스트 항목은 그대로 남아 있으니 잠시 후 다시 시도해주세요.'),
           );
         }
       }
@@ -153,8 +154,8 @@ export default function NewPost() {
       const serverMessage = error?.response?.data?.error;
       console.error('업로드 실패:', status, error?.response?.data, error?.message);
       Alert.alert(
-        '게시글을 업로드하지 못했습니다',
-        serverMessage || `status ${status ?? '?'}: ${error?.message ?? '알 수 없는 오류'}`,
+        t('게시글을 업로드하지 못했습니다'),
+        serverMessage || `status ${status ?? '?'}: ${error?.message ?? t('알 수 없는 오류')}`,
       );
     }
   };
@@ -191,7 +192,7 @@ export default function NewPost() {
             color: theme.text,
           },
         ]}
-        placeholder="add the content..."
+        placeholder={t('내용을 입력하세요...')}
         placeholderTextColor={theme.textSecondary}
         multiline
         value={text}
@@ -202,7 +203,7 @@ export default function NewPost() {
         <TouchableOpacity
           style={[styles.confirmButton, {backgroundColor: theme.brand}]}
           onPress={handleConfirm}>
-          <AppText style={[styles.buttonText, {color: theme.onBrand}]}>Upload</AppText>
+          <AppText style={[styles.buttonText, {color: theme.onBrand}]}>{t('업로드')}</AppText>
         </TouchableOpacity>
       </View>
 

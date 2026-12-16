@@ -18,6 +18,7 @@ import {normalizeImageUrl} from '@/utils/dateUtils';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
 import {EmptyState} from '@/components/EmptyState';
+import {t} from '@/i18n';
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
 
@@ -152,8 +153,10 @@ export default observer(function AllPosts() {
       {/* 게시 현황 요약 */}
       {feed && feed.totalMemberCount > 0 && (
         <AppText style={[styles.summary, {color: theme.textSecondary}]}>
-          친구 {feed.totalMemberCount}명 중 {feed.postedMemberCount}명이 최근
-          24시간 내 게시했어요
+          {t('친구 {total}명 중 {posted}명이 최근 24시간 내 게시했어요', {
+            total: feed.totalMemberCount,
+            posted: feed.postedMemberCount,
+          })}
         </AppText>
       )}
 
@@ -212,17 +215,17 @@ export default observer(function AllPosts() {
         ) : members.length === 0 ? (
           <EmptyState
             icon={PlusFriendIcon}
-            title="아직 친구가 없어요"
-            description="친구를 추가하면 친구들의 하루가 여기에 모여요."
-            actionLabel="친구 추가하기"
+            title={t('아직 친구가 없어요')}
+            description={t('친구를 추가하면 친구들의 하루가 여기에 모여요.')}
+            actionLabel={t('친구 추가하기')}
             onAction={() => navigation.navigate('AddFriend')}
           />
         ) : pages.length === 0 ? (
           <EmptyState
             icon={CameraIcon}
-            title="최근 24시간 내 게시물이 없어요"
-            description="오늘의 첫 게시물을 올려 친구들에게 안부를 전해 보세요."
-            actionLabel="사진 찍기"
+            title={t('최근 24시간 내 게시물이 없어요')}
+            description={t('오늘의 첫 게시물을 올려 친구들에게 안부를 전해 보세요.')}
+            actionLabel={t('사진 찍기')}
             onAction={() => navigation.navigate('CameraScreen')}
           />
         ) : (
@@ -277,7 +280,7 @@ export default observer(function AllPosts() {
                   top: Math.max(50, emojiReactions.emojiButtonLayout.y - 110),
                 },
               ]}>
-              <AppText style={[styles.emojiTitle, {color: theme.textSecondary}]}>Send Reaction</AppText>
+              <AppText style={[styles.emojiTitle, {color: theme.textSecondary}]}>{t('반응 보내기')}</AppText>
               <View style={styles.emojiRow}>
                 {EMOJI_OPTIONS.map((opt, index) => {
                   const reactionData = postStore.reactionStat?.reactions.find(
@@ -336,7 +339,7 @@ const EmptyMemberPage: React.FC<EmptyMemberPageProps> = ({
     />
     <AppText style={[styles.emptyMemberName, {color: theme.text}]}>{userName}</AppText>
     <AppText style={[styles.emptyMemberText, {color: theme.textSecondary}]}>
-      아직 최근 24시간 내 게시물이 없어요
+      {t('아직 최근 24시간 내 게시물이 없어요')}
     </AppText>
   </View>
 );

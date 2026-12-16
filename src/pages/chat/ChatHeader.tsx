@@ -1,5 +1,6 @@
 import React from 'react';
 import {View, TouchableOpacity, StyleSheet, useColorScheme, } from 'react-native';
+import {t} from '@/i18n';
 import {AppText} from '@/components/AppText';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {ChatRoomResponse} from '@/types/chat';
@@ -41,7 +42,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <AppText style={[styles.headerTitle, {color: theme.text}]}>
             {chatRoom
               ? formatFullName(chatRoom.userSummary)
-              : '채팅'}
+              : t('채팅')}
           </AppText>
         </View>
       </View>

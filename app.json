@@ -4,7 +4,10 @@
     "slug": "thebox",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": ["onus", "thebox"],
+    "scheme": [
+      "onus",
+      "thebox"
+    ],
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "jsEngine": "hermes",
@@ -66,7 +69,8 @@
       "expo-notifications",
       "expo-asset",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-localization"
     ]
   }
 }

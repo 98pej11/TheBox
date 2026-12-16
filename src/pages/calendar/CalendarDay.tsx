@@ -11,6 +11,7 @@ import {accountStore} from '@/stores/accountStore';
 import {friendsStore} from '@/stores/friendsStore';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
+import {t} from '@/i18n';
 
 const {width: SCREEN_WIDTH, height: SCREEN_HEIGHT} = Dimensions.get('window');
 
@@ -32,7 +33,7 @@ const PostCard = observer(function PostCard({post}: {post: CalendarPost}) {
     ? formatFullName(accountStore.userInfo)
     : friend
     ? formatFullName(friend)
-    : `user ${post.userId}`;
+    : t('사용자 {id}', {id: post.userId});
 
   const handleUserPress = () => {
     if (isOwnPost) {
@@ -105,7 +106,7 @@ export default observer(function CalendarDay() {
     return (
       <SafeAreaView style={[styles.container, {backgroundColor: theme.background}]}>
         <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
-          게시물이 없습니다.
+          {t('게시물이 없습니다.')}
         </AppText>
       </SafeAreaView>
     );

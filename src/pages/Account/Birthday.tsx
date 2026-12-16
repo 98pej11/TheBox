@@ -13,6 +13,7 @@ import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 // 서버는 14세 미만만 거절하고 과거 연도는 막지 않아, 앱에서 1900년부터로 제한한다
 const MIN_YEAR = 1900;
@@ -59,7 +60,7 @@ export default observer(function Birthday() {
     setSubmitting(true);
     try {
       await accountStore.setSignUp();
-      showToast('가입을 환영해요!');
+      showToast(t('가입을 환영해요!'));
       navigation.reset({
         index: 0,
         routes: [{name: 'Home'}],
@@ -67,7 +68,7 @@ export default observer(function Birthday() {
     } catch (error: any) {
       // 흔한 비밀번호 등 서버만 아는 거절 사유는 서버 문구를 그대로 보여준다
       showToast(error?.response?.data?.message ||
-          '가입에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+          t('가입에 실패했습니다. 잠시 후 다시 시도해 주세요.'));
     } finally {
       setSubmitting(false);
     }
@@ -77,7 +78,7 @@ export default observer(function Birthday() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <AppText variant="title">what's your birthday</AppText>
+          <AppText variant="title">{t('생일을 알려주세요')}</AppText>
           <View style={S.pickerBox}>
             <Picker
               selectedValue={selectedYear}
@@ -131,7 +132,7 @@ export default observer(function Birthday() {
         </View>
         <View style={S.buttonBox}>
           <Button variant="primary" disabled={submitting} onPress={handleSignUp}>
-            Continue
+            {t('계속')}
           </Button>
         </View>
       </View>

@@ -1,6 +1,7 @@
 import React from 'react';
 import {formatTime, formatDate} from '@/utils/dateUtils';
 import {View, Image, StyleSheet, TouchableOpacity, Dimensions, useColorScheme, } from 'react-native';
+import {t} from '@/i18n';
 import {AppText} from '@/components/AppText';
 import {Video, ResizeMode} from 'expo-av';
 import {Message, ChatRoomResponse} from '@/types/chat';
@@ -63,7 +64,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
         <AppText
           style={[styles.replyTextOutside, {color: theme.textSecondary}]}
           numberOfLines={1}>
-          {item.originTarget?.originContent || '원본 메시지'}
+          {item.originTarget?.originContent || t('원본 메시지')}
         </AppText>
       </View>
     );
@@ -89,11 +90,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           <File size={14} color={theme.textSecondary} weight="fill" />
         </View>
         <View style={styles.postContentOutside}>
-          <AppText style={[styles.postLabelOutside, {color: theme.brand}]}>포스트</AppText>
+          <AppText style={[styles.postLabelOutside, {color: theme.brand}]}>{t('포스트')}</AppText>
           <AppText
             style={[styles.postTextOutside, {color: theme.textSecondary}]}
             numberOfLines={1}>
-            {item.originTarget?.originContent || '포스트 내용'}
+            {item.originTarget?.originContent || t('포스트 내용')}
           </AppText>
         </View>
       </View>
@@ -192,7 +193,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                     styles.deletedText,
                     {color: theme.textSecondary},
                   ]}>
-                  삭제된 메시지입니다
+                  {t('삭제된 메시지입니다')}
                 </AppText>
               ) : isPoke ? (
                 <AppText
@@ -202,7 +203,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                       ? {color: theme.bubbleMeText}
                       : {color: theme.text},
                   ]}>
-                  콕
+                  {t('콕')}
                 </AppText>
               ) : isImage ? (
                 <Image
@@ -247,7 +248,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
             {isEdited && (
               <AppText style={[styles.editedMark, {color: theme.textSecondary}]}>
-                수정됨
+                {t('수정됨')}
               </AppText>
             )}
 

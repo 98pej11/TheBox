@@ -9,6 +9,7 @@ import {postAddFriend} from '@/apis';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 import {StaticColors} from '@/styles/colors';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 export default function QRScanner() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -39,17 +40,17 @@ export default function QRScanner() {
       friendId = result.data.friend.id;
       // 확인 팝업을 한 번 더 거치지 않고 바로 새 친구 프로필로 보낸다
       navigation.replace('FriendFeed', {id: friendId!});
-      showToast('친구가 됐어요!');
+      showToast(t('친구가 됐어요!'));
     } catch (error: any) {
       const errorMessage =
-        error?.response?.data?.error || '친구를 추가하지 못했어요.';
+        error?.response?.data?.error || t('친구를 추가하지 못했어요.');
 
-      Alert.alert('친구 추가', errorMessage, [
+      Alert.alert(t('친구 추가'), errorMessage, [
         ...(friendId != null
-          ? [{text: '프로필 보기', onPress: () => navigation.replace('FriendFeed', {id: friendId!})}]
+          ? [{text: t('프로필 보기'), onPress: () => navigation.replace('FriendFeed', {id: friendId!})}]
           : []),
         {
-          text: '확인',
+          text: t('확인'),
           onPress: () => {
             scannedRef.current = false;
             setScanned(false);
@@ -65,7 +66,7 @@ export default function QRScanner() {
   if (!permission?.granted) {
     return (
       <View style={styles.center}>
-        <AppText style={styles.message}>Camera permission is required.</AppText>
+        <AppText style={styles.message}>{t('카메라 권한이 필요해요.')}</AppText>
       </View>
     );
   }
@@ -94,14 +95,14 @@ export default function QRScanner() {
           <View style={styles.sideOverlay} />
         </View>
         <View style={styles.bottomOverlay}>
-          <AppText style={styles.guideText}>QR scan</AppText>
+          <AppText style={styles.guideText}>{t('QR 스캔')}</AppText>
         </View>
       </View>
 
       {isProcessing && (
         <View style={styles.processingOverlay}>
           <ActivityIndicator size="large" color={StaticColors.onMedia} />
-          <AppText style={styles.processingText}>Adding friend...</AppText>
+          <AppText style={styles.processingText}>{t('친구 추가 중...')}</AppText>
         </View>
       )}
 

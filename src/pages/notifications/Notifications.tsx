@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {formatRelativeTimeEn} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
 import {View, FlatList, TouchableOpacity, StyleSheet, Image, useColorScheme, Animated, Alert, RefreshControl, } from 'react-native';
+import {t} from '@/i18n';
 import {AppText} from '@/components/AppText';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -62,15 +63,15 @@ export default observer(function Notifications() {
     const unhide = () => setHiddenIds(ids => ids.filter(id => id !== item.groupId));
     openSwipeableRef.current?.close();
     setHiddenIds(ids => [...ids, item.groupId]);
-    showToast('알림을 삭제했어요', {
-      actionLabel: '실행취소',
+    showToast(t('알림을 삭제했어요'), {
+      actionLabel: t('실행취소'),
       onAction: unhide,
       onDismiss: async () => {
         try {
           await postNotificationStore.deleteNotification(item.groupId);
         } catch (error) {
           console.error('❌ 알림 삭제 실패:', error);
-          showToast('알림을 삭제하지 못했어요.');
+          showToast(t('알림을 삭제하지 못했어요.'));
         } finally {
           unhide();
         }
@@ -111,7 +112,7 @@ export default observer(function Notifications() {
       } else if (item.eventType === 'INQUIRY_REPLIED') {
         // 답장 전문이 payload에 들어 있어 이동할 화면 없이 바로 보여준다
         const payload = item.payload as InquiryRepliedPayload;
-        Alert.alert('문의 답변', payload.replyText);
+        Alert.alert(t('문의 답변'), payload.replyText);
       } else if (item.eventType === 'POKE') {
         const payload = item.payload as PokePayload;
         const chatRooms = await getChatRooms();
@@ -228,9 +229,9 @@ export default observer(function Notifications() {
       {postNotificationStore.error ? (
         <EmptyState
           icon={RefreshIcon}
-          title="알림을 불러오지 못했어요"
+          title={t('알림을 불러오지 못했어요')}
           description={postNotificationStore.error}
-          actionLabel="다시 시도"
+          actionLabel={t('다시 시도')}
           onAction={() => postNotificationStore.fetchNotifications()}
         />
       ) : (
@@ -246,8 +247,8 @@ export default observer(function Notifications() {
           ListEmptyComponent={
             <EmptyState
               icon={NoticeIcon}
-              title="아직 알림이 없어요"
-              description="친구의 반응이나 친구 수락 소식이 여기에 모여요."
+              title={t('아직 알림이 없어요')}
+              description={t('친구의 반응이나 친구 수락 소식이 여기에 모여요.')}
             />
           }
         />

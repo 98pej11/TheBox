@@ -8,11 +8,16 @@ import {useNavigation} from '@react-navigation/native';
 import {getCalendarMonth} from '@/apis';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
+import {lang} from '@/i18n';
 
 // 요일 헤더
-const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const WEEKDAYS = {
+  ko: ['일', '월', '화', '수', '목', '금', '토'],
+  en: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+  ja: ['日', '月', '火', '水', '木', '金', '土'],
+}[lang];
 
-// 월 이름
+// 영어 월 이름 (한국어·일본어는 숫자로 쓴다)
 const MONTHS = [
   'January',
   'February',
@@ -111,7 +116,13 @@ const Calendar = () => {
             <ChevronLeft width={20} height={20} color={theme.textSecondary} />
           </TouchableOpacity>
           <AppText style={[styles.monthTitle, {color: theme.text}]}>
-            {year} {MONTHS[month]}
+            {
+              {
+                ko: `${year}년 ${month + 1}월`,
+                en: `${year} ${MONTHS[month]}`,
+                ja: `${year}年${month + 1}月`,
+              }[lang]
+            }
           </AppText>
           <TouchableOpacity onPress={goToNextMonth}>
             <ChevronRight width={20} height={20} color={theme.textSecondary} />

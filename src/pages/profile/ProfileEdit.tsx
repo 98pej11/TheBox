@@ -12,6 +12,7 @@ import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {Avatar} from '@/components/Avatar';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 const ProfileEdit = observer(() => {
   const navigation = useNavigation();
@@ -51,7 +52,7 @@ const ProfileEdit = observer(() => {
       navigation.goBack();
     } catch (error) {
       console.error('Failed to save profile:', error);
-      showToast('프로필 저장에 실패했습니다.');
+      showToast(t('프로필 저장에 실패했습니다.'));
     }
   };
   return (
@@ -64,14 +65,14 @@ const ProfileEdit = observer(() => {
             style={{borderWidth: 2, borderColor: theme.border}}
           />
         </TouchableOpacity>
-        <AppText style={[styles.imageText, {color: theme.brand}]}>사진 수정</AppText>
+        <AppText style={[styles.imageText, {color: theme.brand}]}>{t('사진 수정')}</AppText>
       </View>
 
       <Button
         variant="primary"
         style={styles.confirmButton}
         onPress={handleSave}>
-        Confirm
+        {t('저장')}
       </Button>
     </ScrollView>
   );

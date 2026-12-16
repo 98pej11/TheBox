@@ -10,6 +10,7 @@ import {showToast} from '@/stores/toastStore';
 import {SkeletonGrid} from '@/components/Skeleton';
 import {EmptyState} from '@/components/EmptyState';
 import TrashIcon from '@/statics/icons/trash.svg';
+import {t} from '@/i18n';
 
 const {width} = Dimensions.get('window');
 
@@ -38,7 +39,7 @@ const PostDeleted = () => {
             <TouchableOpacity
               style={styles.headerSelectButton}
               onPress={toggleSelectionMode}>
-              <AppText style={[styles.headerButtonText, {color: theme.brand}]}>선택</AppText>
+              <AppText style={[styles.headerButtonText, {color: theme.brand}]}>{t('선택')}</AppText>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
@@ -46,8 +47,8 @@ const PostDeleted = () => {
               onPress={toggleSelectAll}>
               <AppText style={[styles.headerSelectAllText, {color: theme.brand}]}>
                 {selectedPosts.length === deletedPosts.length
-                  ? '전체 해제'
-                  : '전체 선택'}
+                  ? t('전체 해제')
+                  : t('전체 선택')}
               </AppText>
             </TouchableOpacity>
           )}
@@ -69,7 +70,7 @@ const PostDeleted = () => {
       setNextUrl(response?.next || null);
     } catch (error) {
       console.error('삭제된 게시물 불러오기 실패:', error);
-      showToast('삭제된 게시물을 불러오는데 실패했습니다.');
+      showToast(t('삭제된 게시물을 불러오는데 실패했습니다.'));
       setDeletedPosts([]);
       setIsLoading(false);
     }
@@ -136,28 +137,28 @@ const PostDeleted = () => {
   // 선택된 게시물들 복구
   const handleBulkRestore = () => {
     if (selectedPosts.length === 0) {
-      showToast('복구할 게시물을 선택해주세요.');
+      showToast(t('복구할 게시물을 선택해주세요.'));
       return;
     }
 
     Alert.alert(
-      '게시물 복구',
-      `선택된 ${selectedPosts.length}개의 게시물을 복구하시겠습니까?`,
+      t('게시물 복구'),
+      t('선택된 {n}개의 게시물을 복구하시겠습니까?', {n: selectedPosts.length}),
       [
-        {text: '취소', style: 'cancel'},
+        {text: t('취소'), style: 'cancel'},
         {
-          text: '복구',
+          text: t('복구'),
           onPress: async () => {
             try {
               await patchPostRestore(selectedPosts);
 
-              showToast('게시물이 복구되었습니다.');
+              showToast(t('게시물이 복구되었습니다.'));
               setSelectedPosts([]);
               setIsSelectionMode(false);
               fetchDeletedPosts();
             } catch (error) {
               console.error('복구 실패:', error);
-              showToast('게시물 복구에 실패했습니다.');
+              showToast(t('게시물 복구에 실패했습니다.'));
             }
           },
         },
@@ -168,29 +169,29 @@ const PostDeleted = () => {
   // 선택된 게시물들 영구 삭제
   const handleBulkPermanentDelete = () => {
     if (selectedPosts.length === 0) {
-      showToast('삭제할 게시물을 선택해주세요.');
+      showToast(t('삭제할 게시물을 선택해주세요.'));
       return;
     }
 
     Alert.alert(
-      '영구 삭제',
-      `선택된 ${selectedPosts.length}개의 게시물을 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.`,
+      t('영구 삭제'),
+      t('선택된 {n}개의 게시물을 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.', {n: selectedPosts.length}),
       [
-        {text: '취소', style: 'cancel'},
+        {text: t('취소'), style: 'cancel'},
         {
-          text: '삭제',
+          text: t('삭제'),
           style: 'destructive',
           onPress: async () => {
             try {
               await deleteHardPost(selectedPosts);
 
-              showToast('게시물이 영구 삭제되었습니다.');
+              showToast(t('게시물이 영구 삭제되었습니다.'));
               setSelectedPosts([]);
               setIsSelectionMode(false);
               fetchDeletedPosts();
             } catch (error) {
               console.error('삭제 실패:', error);
-              showToast('게시물 삭제에 실패했습니다.');
+              showToast(t('게시물 삭제에 실패했습니다.'));
             }
           },
         },
@@ -217,7 +218,7 @@ const PostDeleted = () => {
         ) : (
           <View style={[styles.textPreview, {backgroundColor: theme.surface}]}>
             <AppText style={[styles.textPreviewContent, {color: theme.textSecondary}]} numberOfLines={4}>
-              {item.text || '내용 없음'}
+              {item.text || t('내용 없음')}
             </AppText>
           </View>
         )}
@@ -245,8 +246,8 @@ const PostDeleted = () => {
   const renderEmptyList = () => (
     <EmptyState
       icon={TrashIcon}
-      title="최근 삭제된 게시물이 없어요"
-      description="삭제한 게시물은 여기로 옮겨져서, 나중에 복구하거나 영구 삭제할 수 있어요."
+      title={t('최근 삭제된 게시물이 없어요')}
+      description={t('삭제한 게시물은 여기로 옮겨져서, 나중에 복구하거나 영구 삭제할 수 있어요.')}
     />
   );
 
@@ -301,17 +302,17 @@ const PostDeleted = () => {
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={handleBulkRestore}>
-            <AppText style={[styles.restoreButtonText, {color: theme.brand}]}>복원</AppText>
+            <AppText style={[styles.restoreButtonText, {color: theme.brand}]}>{t('복원')}</AppText>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={handleBulkPermanentDelete}>
-            <AppText style={[styles.deleteButtonText, {color: theme.danger}]}>삭제</AppText>
+            <AppText style={[styles.deleteButtonText, {color: theme.danger}]}>{t('삭제')}</AppText>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.actionButton]}
             onPress={toggleSelectionMode}>
-            <AppText style={[styles.cancelButtonText, {color: theme.textSecondary}]}>취소</AppText>
+            <AppText style={[styles.cancelButtonText, {color: theme.textSecondary}]}>{t('취소')}</AppText>
           </TouchableOpacity>
         </View>
       )}

@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import {lang, t} from '@/i18n';
 
 const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -26,16 +27,23 @@ export const formatTime = (utcString: string): string => {
   }
 };
 
+// 언어별 날짜 형식. 영어 월 이름은 dayjs 기본(영어)을 쓴다
+const DATE_FORMAT = {
+  full: {ko: 'YYYY년 M월 D일', en: 'MMM D, YYYY', ja: 'YYYY年M月D日'},
+  monthDay: {ko: 'M월 D일', en: 'MMM D', ja: 'M月D日'},
+  dots: {ko: 'YYYY. MM. DD.', en: 'MMM D, YYYY', ja: 'YYYY/MM/DD'},
+};
+
 // "2024년 3월 19일" — 채팅 날짜 구분선
 export const formatDate = (utcString: string): string => {
   try {
-    return toLocal(utcString).format('YYYY년 M월 D일');
+    return toLocal(utcString).format(DATE_FORMAT.full[lang]);
   } catch {
     return '';
   }
 };
 
-// 상대 시간 (한국어) — 채팅방 목록
+// 상대 시간 (기기 언어) — 채팅방 목록
 export const formatRelativeTimeKo = (utcString: string): string => {
   try {
     const date = toLocal(utcString);
@@ -44,11 +52,11 @@ export const formatRelativeTimeKo = (utcString: string): string => {
     const diffHours = now.diff(date, 'hour');
     const diffDays = now.diff(date, 'day');
 
-    if (diffMins < 1) return '방금 전';
-    if (diffMins < 60) return `${diffMins}분 전`;
-    if (diffHours < 24) return `${diffHours}시간 전`;
-    if (diffDays < 7) return `${diffDays}일 전`;
-    return date.format('M월 D일');
+    if (diffMins < 1) return t('방금 전');
+    if (diffMins < 60) return t('{n}분 전', {n: diffMins});
+    if (diffHours < 24) return t('{n}시간 전', {n: diffHours});
+    if (diffDays < 7) return t('{n}일 전', {n: diffDays});
+    return date.format(DATE_FORMAT.monthDay[lang]);
   } catch {
     return '';
   }
@@ -78,7 +86,7 @@ export const formatPostDateTime = (utcString: string): {date: string; time: stri
   try {
     const local = toLocal(utcString);
     return {
-      date: local.format('YYYY. MM. DD.'),
+      date: local.format(DATE_FORMAT.dots[lang]),
       time: local.format('HH:mm'),
     };
   } catch {
