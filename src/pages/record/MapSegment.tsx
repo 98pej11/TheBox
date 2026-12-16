@@ -12,6 +12,7 @@ import {
 } from '@/apis';
 import {accountStore} from '@/stores/accountStore';
 import {Avatar} from '@/components/Avatar';
+import {t} from '@/i18n';
 
 const SHEET_HORIZONTAL_PADDING = 20;
 const PHOTO_WIDTH = Dimensions.get('window').width - SHEET_HORIZONTAL_PADDING * 2;
@@ -244,7 +245,7 @@ const MapSegment = () => {
                         <View style={styles.photoEmpty}>
                           <AppText
                             style={{color: theme.textSecondary, fontSize: 12}}>
-                            사진이 없습니다.
+                            {t('사진이 없습니다.')}
                           </AppText>
                         </View>
                       ) : (
@@ -287,7 +288,7 @@ const MapSegment = () => {
                             styles.scoreCaption,
                             {color: theme.textSecondary},
                           ]}>
-                          / 5 · 내 취향
+                          {t('/ 5 · 내 취향')}
                         </AppText>
                       </View>
                     ) : null}
@@ -297,14 +298,14 @@ const MapSegment = () => {
                         styles.friendSectionLabel,
                         {color: theme.textSecondary},
                       ]}>
-                      다녀간 친구 · 탭하면 사진 보기
+                      {t('다녀간 친구 · 탭하면 사진 보기')}
                     </AppText>
                   </>
                 }
                 ListEmptyComponent={
                   <AppText
                     style={[styles.emptyText, {color: theme.textSecondary}]}>
-                    다녀간 친구가 없습니다.
+                    {t('다녀간 친구가 없습니다.')}
                   </AppText>
                 }
                 renderItem={({item}) => {

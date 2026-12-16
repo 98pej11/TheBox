@@ -1,4 +1,5 @@
 import {makeAutoObservable, runInAction} from 'mobx';
+import {t} from '@/i18n';
 import {
   getPost,
   getFriendPost,
@@ -41,7 +42,7 @@ class PostStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.error = '피드를 불러오는 중 오류가 발생했습니다.';
+        this.error = t('피드를 불러오는 중 오류가 발생했습니다.');
         this.isFeedLoading = false;
       });
     }
@@ -61,7 +62,7 @@ class PostStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
+        this.error = t('데이터를 불러오는 중 오류가 발생했습니다.');
         this.isLoading = false;
         this.posts = [];
       });
@@ -84,7 +85,7 @@ class PostStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
+        this.error = t('데이터를 불러오는 중 오류가 발생했습니다.');
         this.isLoading = false;
         this.posts = [];
       });
@@ -112,7 +113,7 @@ class PostStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.error = '추가 데이터를 불러오는 중 오류가 발생했습니다.';
+        this.error = t('추가 데이터를 불러오는 중 오류가 발생했습니다.');
         this.isLoadingMore = false;
       });
     }
@@ -138,7 +139,7 @@ class PostStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.error = '추가 데이터를 불러오는 중 오류가 발생했습니다.';
+        this.error = t('추가 데이터를 불러오는 중 오류가 발생했습니다.');
         this.isLoadingMore = false;
       });
     }
@@ -160,7 +161,7 @@ class PostStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
+        this.error = t('데이터를 불러오는 중 오류가 발생했습니다.');
       });
     }
   }
@@ -186,7 +187,7 @@ class PostStore {
       });
     } catch (error) {
       runInAction(() => {
-        this.error = '데이터를 불러오는 중 오류가 발생했습니다.';
+        this.error = t('데이터를 불러오는 중 오류가 발생했습니다.');
       });
     }
   }

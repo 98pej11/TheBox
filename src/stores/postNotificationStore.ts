@@ -5,6 +5,7 @@ import {getNotifications, patchNotificationRead, deleteNotification as deleteNot
 import {notificationSSE} from '../services/notificationSSE';
 import {sseNotificationToastStore} from './sseNotificationToastStore';
 import {accountStore} from './accountStore';
+import {t} from '@/i18n';
 
 /**
  * 알림 관리 Store
@@ -54,7 +55,7 @@ export class PostNotificationStore {
     } catch (err: any) {
       runInAction(() => {
         this.isLoading = false;
-        this.error = err?.message || '알림을 불러오는데 실패했습니다.';
+        this.error = err?.message || t('알림을 불러오는데 실패했습니다.');
       });
     }
   };
@@ -230,7 +231,7 @@ export class PostNotificationStore {
       fromUserId: event.fromUser?.id,
       fromUserName:
         event.fromUser?.name ??
-        (event.eventType === 'INQUIRY_REPLIED' ? '고객센터' : ''),
+        (event.eventType === 'INQUIRY_REPLIED' ? t('고객센터') : ''),
       message: event.message,
       postId,
     });

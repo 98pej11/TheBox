@@ -1,5 +1,6 @@
 import React from 'react';
 import {View, StyleSheet, Animated, useColorScheme, } from 'react-native';
+import {t} from '@/i18n';
 import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import {chatStore} from '@/stores/chatStore';
@@ -97,7 +98,7 @@ export const ChatTypingIndicator: React.FC = observer(() => {
             />
           </View>
           <AppText style={[styles.typingText, {color: theme.textSecondary}]}>
-            {userName}님이 입력 중
+            {t('{name}님이 입력 중', {name: userName})}
           </AppText>
         </View>
       </View>

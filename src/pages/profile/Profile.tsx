@@ -15,6 +15,7 @@ import {Flag} from 'phosphor-react-native';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 interface ProfileProps {
   isOwnProfile: boolean;
@@ -60,7 +61,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
       const status = error?.response?.status;
       const serverMessage = error?.response?.data?.error;
       console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
-      showToast(serverMessage || '채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.');
+      showToast(serverMessage || t('채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.'));
     } finally {
       setCreatingRoom(false);
     }
@@ -93,7 +94,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               ]}
               onPress={() => navigation.navigate('ProfileEdit')}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                프로필 관리
+                {t('프로필 관리')}
               </AppText>
             </TouchableOpacity>
             <TouchableOpacity
@@ -103,7 +104,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               ]}
               onPress={handleFriendsButtonPress}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                친구 관리
+                {t('친구 관리')}
               </AppText>
             </TouchableOpacity>
             <TouchableOpacity
@@ -113,7 +114,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               ]}
               onPress={() => navigation.navigate('Wishlist')}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                위시리스트
+                {t('위시리스트')}
               </AppText>
             </TouchableOpacity>
             <TouchableOpacity
@@ -144,12 +145,12 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
                     styles.buttonText,
                     {marginLeft: 8, color: theme.text},
                   ]}>
-                  생성 중...
+                  {t('생성 중...')}
                 </AppText>
               </View>
             ) : (
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                메세지 보내기
+                {t('메세지 보내기')}
               </AppText>
             )}
           </TouchableOpacity>
@@ -157,7 +158,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             <TouchableOpacity
               style={[styles.iconButton, {backgroundColor: theme.elevated}]}
               accessibilityRole="button"
-              accessibilityLabel="사용자 신고"
+              accessibilityLabel={t('사용자 신고')}
               onPress={() =>
                 navigation.navigate('Report', {targetType: 'USER', targetId: userId})
               }>

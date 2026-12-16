@@ -2,6 +2,7 @@ import React, {useState, useCallback, useRef} from 'react';
 import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
 import {View, TouchableOpacity, StyleSheet, FlatList, SafeAreaView, TextInput, useColorScheme, } from 'react-native';
+import {t} from '@/i18n';
 import {AppText} from '@/components/AppText';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
@@ -78,12 +79,13 @@ export default observer(function ChatRooms() {
 
   // IMAGE/VIDEO는 content가 URL이라 목록엔 라벨로 대신 보여준다
   const getLastMessagePreview = (lastMessage: ChatRoomResponse['lastMessage']) => {
-    if (!lastMessage) return '대화를 시작해보세요';
-    const prefix = lastMessage.isMyMessage ? '나: ' : '';
-    if (lastMessage.messageType === 'IMAGE') return `${prefix}사진`;
-    if (lastMessage.messageType === 'VIDEO') return `${prefix}동영상`;
-    if (lastMessage.messageType === 'POKE') return `${prefix}콕`;
-    return `${prefix}${lastMessage.content ?? ''}`;
+    if (!lastMessage) return t('대화를 시작해보세요');
+    const body =
+      lastMessage.messageType === 'IMAGE' ? t('사진')
+      : lastMessage.messageType === 'VIDEO' ? t('동영상')
+      : lastMessage.messageType === 'POKE' ? t('콕')
+      : lastMessage.content ?? '';
+    return lastMessage.isMyMessage ? t('나: {text}', {text: body}) : body;
   };
 
   // 검색 필터링
@@ -130,9 +132,9 @@ export default observer(function ChatRooms() {
   const renderError = () => (
     <EmptyState
       icon={RefreshIcon}
-      title="채팅 목록을 불러오지 못했어요"
-      description="인터넷 연결을 확인하고 다시 시도해 주세요."
-      actionLabel="다시 시도"
+      title={t('채팅 목록을 불러오지 못했어요')}
+      description={t('인터넷 연결을 확인하고 다시 시도해 주세요.')}
+      actionLabel={t('다시 시도')}
       onAction={fetchChatRooms}
     />
   );
@@ -141,13 +143,13 @@ export default observer(function ChatRooms() {
   // 검색 결과 없음과 대화 자체가 없음은 다음 행동이 달라서 나눈다
   const renderEmpty = () =>
     searchText ? (
-      <EmptyState icon={EmptySearchIcon} title={`'${searchText}'와(과)의 대화가 없어요`} description="이름을 다시 확인해 주세요." />
+      <EmptyState icon={EmptySearchIcon} title={t("'{query}'와(과)의 대화가 없어요", {query: searchText})} description={t('이름을 다시 확인해 주세요.')} />
     ) : (
       <EmptyState
         icon={ChatIcon}
-        title="아직 대화가 없어요"
-        description="친구 목록에서 보내기 버튼을 눌러 첫 대화를 시작해 보세요."
-        actionLabel="친구 목록 보기"
+        title={t('아직 대화가 없어요')}
+        description={t('친구 목록에서 보내기 버튼을 눌러 첫 대화를 시작해 보세요.')}
+        actionLabel={t('친구 목록 보기')}
         onAction={() => navigation.navigate('FriendList')}
       />
     );
@@ -158,7 +160,7 @@ export default observer(function ChatRooms() {
 
       {/* 헤더 */}
       <View style={[styles.header, {borderBottomColor: theme.border}]}>
-        <AppText style={[styles.headerTitle, {color: theme.text}]}>채팅</AppText>
+        <AppText style={[styles.headerTitle, {color: theme.text}]}>{t('채팅')}</AppText>
       </View>
 
       {/* 검색바 */}
@@ -167,7 +169,7 @@ export default observer(function ChatRooms() {
           <SearchIcon width={16} height={16} style={styles.searchIcon} color={theme.textSecondary} />
           <TextInput
             style={[styles.searchInput, {color: theme.text}]}
-            placeholder="친구 검색..."
+            placeholder={t('친구 검색...')}
             value={searchText}
             onChangeText={setSearchText}
             placeholderTextColor={theme.textSecondary}

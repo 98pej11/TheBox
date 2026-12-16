@@ -5,6 +5,7 @@ import {Colors} from '@/styles/colors';
 import Footer from '@/components/Footer';
 import MapSegment from './MapSegment';
 import Calendar from '@/pages/calendar/Calendar';
+import {t} from '@/i18n';
 
 type Segment = 'map' | 'calendar';
 
@@ -31,7 +32,7 @@ const RecordHub = () => {
               styles.segmentLabel,
               {color: segment === 'map' ? theme.text : theme.textSecondary},
             ]}>
-            지도
+            {t('지도')}
           </AppText>
         </TouchableOpacity>
         <TouchableOpacity
@@ -48,7 +49,7 @@ const RecordHub = () => {
               styles.segmentLabel,
               {color: segment === 'calendar' ? theme.text : theme.textSecondary},
             ]}>
-            캘린더
+            {t('캘린더')}
           </AppText>
         </TouchableOpacity>
       </View>

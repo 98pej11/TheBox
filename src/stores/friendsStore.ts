@@ -1,5 +1,6 @@
 import {makeAutoObservable, runInAction} from 'mobx';
 
+import {t} from '@/i18n';
 import {getFriendList, deleteFriend, getFriendProfile} from '@/apis';
 
 import {UserInfo, UserProfile} from '../types/accountTypes';
@@ -72,7 +73,7 @@ class FriendsStore {
   // 👇 추가: userId로 친구 이름 가져오기
   getFriendName = (userId: number): string => {
     const friend = this.getFriend(userId);
-    if (!friend) return '사용자';
+    if (!friend) return t('사용자');
     return formatFullName(friend);
   };
 

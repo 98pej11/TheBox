@@ -11,6 +11,7 @@ import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
+import {t} from '@/i18n';
 
 export default observer(function Verification() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -27,11 +28,11 @@ export default observer(function Verification() {
       <View style={S.container}>
         <View style={S.inputBox}>
           <AppText variant="title">
-            verify your {from === 'email' ? 'email' : 'number'}
+            {from === 'email' ? t('이메일 인증') : t('전화번호 인증')}
           </AppText>
           <TextInput
             style={S.inputField}
-            placeholder="6 Digit Code"
+            placeholder={t('6자리 인증 코드')}
             placeholderTextColor={theme.placeholder}
             keyboardType="numeric"
             maxLength={6}
@@ -52,7 +53,7 @@ export default observer(function Verification() {
                 navigation.navigate('Email');
               }
             }}>
-            Continue
+            {t('계속')}
           </Button>
         </View>
       </View>

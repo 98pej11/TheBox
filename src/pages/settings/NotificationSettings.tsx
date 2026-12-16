@@ -6,6 +6,7 @@ import {NotificationSettings as Settings} from '@/types/notificationTypes';
 import {getSettingsStyles} from './settings.styles';
 import {Colors} from '@/styles/colors';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 type ToggleKey = keyof Settings;
 
@@ -16,19 +17,19 @@ const ITEMS: {
 }[] = [
   {
     key: 'chatNotificationEnabled',
-    title: '채팅 알림',
-    subtitle: '새 채팅 메시지 푸시 알림을 받습니다.',
+    title: t('채팅 알림'),
+    subtitle: t('새 채팅 메시지 푸시 알림을 받습니다.'),
   },
   {
     key: 'activityNotificationEnabled',
-    title: '활동 알림',
-    subtitle: '반응, 태그, 친구 수락 알림을 받습니다.',
+    title: t('활동 알림'),
+    subtitle: t('반응, 태그, 친구 수락 알림을 받습니다.'),
   },
   {
     key: 'readReceiptsEnabled',
-    title: '읽음 표시',
+    title: t('읽음 표시'),
     subtitle:
-      '채팅 읽음 표시를 상대에게 노출합니다. 서로 켜져 있어야 표시됩니다.',
+      t('채팅 읽음 표시를 상대에게 노출합니다. 서로 켜져 있어야 표시됩니다.'),
   },
 ];
 
@@ -48,7 +49,7 @@ const NotificationSettings = () => {
         const data = await getNotificationSettings();
         setSettings(data);
       } catch (error) {
-        showToast('알림 설정을 불러오지 못했습니다.');
+        showToast(t('알림 설정을 불러오지 못했습니다.'));
       } finally {
         setLoading(false);
       }
@@ -71,7 +72,7 @@ const NotificationSettings = () => {
       setSettings(cur => (cur ? {...cur, ...updated} : updated));
     } catch (error) {
       setSettings(cur => (cur ? {...cur, [key]: prev} : cur));
-      showToast('설정을 변경하지 못했습니다. 다시 시도해 주세요.');
+      showToast(t('설정을 변경하지 못했습니다. 다시 시도해 주세요.'));
     } finally {
       setPendingKey(null);
     }
@@ -111,7 +112,7 @@ const NotificationSettings = () => {
           ))}
         </View>
         <AppText style={S.sectionFooter}>
-          읽음 표시는 나와 상대방이 모두 켜 두었을 때만 서로에게 보입니다.
+          {t('읽음 표시는 나와 상대방이 모두 켜 두었을 때만 서로에게 보입니다.')}
         </AppText>
       </View>
     </ScrollView>

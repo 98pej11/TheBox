@@ -2,11 +2,12 @@ import {makeAutoObservable, runInAction} from 'mobx';
 import {ChatRoomResponse, Message} from '@/types/chat';
 import {accountStore} from '@/stores/accountStore';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 // 서버가 eventType 없이 {"error": "..."} 프레임으로 돌려주는 실패 사유 → 사용자 문구
 const ERROR_MESSAGES: Record<string, string> = {
-  'Cannot edit this message': '이 메시지는 수정할 수 없습니다.',
-  'Cannot delete this message': '이 메시지는 삭제할 수 없습니다.',
+  'Cannot edit this message': t('이 메시지는 수정할 수 없습니다.'),
+  'Cannot delete this message': t('이 메시지는 삭제할 수 없습니다.'),
 };
 
 class ChatStore {
@@ -229,7 +230,7 @@ class ChatStore {
 
   // 수정/삭제 등이 거부되면 요청자에게만 error 프레임이 온다 — 알리고 편집 모드를 푼다
   private handleErrorFrame = (error: string) => {
-    showToast(ERROR_MESSAGES[error] ?? '요청을 처리하지 못했습니다.');
+    showToast(ERROR_MESSAGES[error] ?? t('요청을 처리하지 못했습니다.'));
 
     // 수정이 거부됐는데 입력창이 편집 모드로 남아 있으면 계속 재전송하게 된다
     if (error === 'Cannot edit this message') {
@@ -317,7 +318,7 @@ class ChatStore {
       roomKey: data.roomKey,
       userId,
       userName,
-      content: data.eventType === 'POKE' ? '콕' : data.content,
+      content: data.eventType === 'POKE' ? t('콕') : data.content,
       messageId: Number(data.messageId),
       profileUrl,
     });

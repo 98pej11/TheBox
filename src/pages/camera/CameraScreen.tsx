@@ -17,6 +17,7 @@ import CameraUploadIcon from '@/statics/icons/Camera/camera_upload.svg';
 import CameraRevertIcon from '@/statics/icons/Camera/camera_revert.svg';
 import CameraFlashIcon from '@/statics/icons/Camera/camera_flash.svg';
 import {StaticColors} from '@/styles/colors';
+import {t} from '@/i18n';
 
 export default function CameraScreen() {
   const [cameraType, setCameraType] = useState<CameraType>('back');
@@ -291,7 +292,7 @@ export default function CameraScreen() {
   if (!permission?.granted) {
     return (
       <View style={styles.center}>
-        <AppText style={styles.message}>Camera permission is required.</AppText>
+        <AppText style={styles.message}>{t('카메라 권한이 필요해요.')}</AppText>
       </View>
     );
   }
@@ -360,13 +361,13 @@ export default function CameraScreen() {
             <TouchableOpacity onPress={handleRetake}>
               <View style={{alignItems: 'center', gap: 3}}>
                 <CameraRevertIcon color={StaticColors.onMedia} />
-                <AppText style={styles.bottomText}>retake</AppText>
+                <AppText style={styles.bottomText}>{t('다시 찍기')}</AppText>
               </View>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleConfirm}>
               <View style={{alignItems: 'center', gap: 3}}>
                 <CameraUploadIcon color={StaticColors.onMedia} />
-                <AppText style={styles.bottomText}>upload</AppText>
+                <AppText style={styles.bottomText}>{t('올리기')}</AppText>
               </View>
             </TouchableOpacity>
           </View>
@@ -464,7 +465,7 @@ export default function CameraScreen() {
               styles.modeText,
               recordingMode === 'photo' && styles.modeTextActive,
             ]}>
-            PHOTO
+            {t('사진')}
           </AppText>
         </TouchableOpacity>
         <TouchableOpacity
@@ -478,7 +479,7 @@ export default function CameraScreen() {
               styles.modeText,
               recordingMode === 'video' && styles.modeTextActive,
             ]}>
-            VIDEO
+            {t('동영상')}
           </AppText>
         </TouchableOpacity>
       </View>
@@ -571,6 +572,7 @@ const styles = StyleSheet.create({
     color: StaticColors.onMediaMuted,
     fontSize: 12,
     fontWeight: 'bold',
+    textTransform: 'uppercase',
   },
   modeTextActive: {
     color: StaticColors.onMediaInverse,

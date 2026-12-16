@@ -1,5 +1,6 @@
 import React from 'react';
 import {View, TouchableOpacity, TextInput, StyleSheet, Platform, useColorScheme, } from 'react-native';
+import {t} from '@/i18n';
 import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import {chatStore} from '@/stores/chatStore';
@@ -37,7 +38,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
             <View style={[styles.replyBar, {backgroundColor: theme.brand}]} />
             <View style={styles.replyContent}>
               <AppText style={[styles.replyLabel, {color: theme.brand}]}>
-                메시지 수정 중
+                {t('메시지 수정 중')}
               </AppText>
               <AppText
                 style={[styles.replyText, {color: theme.textSecondary}]}
@@ -65,7 +66,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
             ]}>
             <View style={styles.replyBar} />
             <View style={styles.replyContent}>
-              <AppText style={[styles.replyLabel, {color: theme.brand}]}>답글 중</AppText>
+              <AppText style={[styles.replyLabel, {color: theme.brand}]}>{t('답글 중')}</AppText>
               <AppText
                 style={[styles.replyText, {color: theme.textSecondary}]}
                 numberOfLines={1}>
@@ -97,7 +98,7 @@ export const ChatInput: React.FC<ChatInputProps> = observer(
             ]}>
             <TextInput
               style={[styles.textInput, {color: theme.text}]}
-              placeholder="메시지를 입력하세요..."
+              placeholder={t('메시지를 입력하세요...')}
               value={messageText}
               onChangeText={onChangeText}
               multiline

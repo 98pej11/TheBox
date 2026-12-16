@@ -5,6 +5,7 @@ import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {getSettingsStyles} from './settings.styles';
+import {t} from '@/i18n';
 
 type Styles = ReturnType<typeof getSettingsStyles>;
 
@@ -46,29 +47,29 @@ const AccountSettings = () => {
   return (
     <ScrollView style={S.container} contentContainerStyle={S.content}>
       <View style={S.section}>
-        <AppText style={S.sectionHeader}>알림</AppText>
+        <AppText style={S.sectionHeader}>{t('알림')}</AppText>
         <View style={S.card}>
           <SettingsRow
             S={S}
-            title="알림 설정"
-            subtitle="채팅·활동 알림과 읽음 표시를 관리합니다"
+            title={t('알림 설정')}
+            subtitle={t('채팅·활동 알림과 읽음 표시를 관리합니다')}
             onPress={() => navigation.navigate('NotificationSettings')}
           />
         </View>
       </View>
 
       <View style={S.section}>
-        <AppText style={S.sectionHeader}>계정</AppText>
+        <AppText style={S.sectionHeader}>{t('계정')}</AppText>
         <View style={S.card}>
           <SettingsRow
             S={S}
-            title="비밀번호 변경"
+            title={t('비밀번호 변경')}
             onPress={() => navigation.navigate('PasswordChange')}
             divider
           />
           <SettingsRow
             S={S}
-            title="회원 탈퇴"
+            title={t('회원 탈퇴')}
             destructive
             onPress={() => navigation.navigate('DeleteAccount')}
           />

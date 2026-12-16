@@ -6,6 +6,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {Wordmark} from '@/components/Wordmark';
+import {t} from '@/i18n';
 
 export default function Home() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -19,12 +20,12 @@ export default function Home() {
       </View>
       <View style={S.buttonBox}>
         <Button variant="primary" onPress={() => navigation.navigate('Login')}>
-          Sign In
+          {t('로그인')}
         </Button>
         <Button
           variant="secondary"
           onPress={() => navigation.navigate('Email')}>
-          Create on Account
+          {t('계정 만들기')}
         </Button>
       </View>
     </View>

@@ -3,12 +3,13 @@ import {Modal, View, TouchableOpacity, TouchableWithoutFeedback, StyleSheet, Scr
 import {AppText} from '@/components/AppText';
 import {observer} from 'mobx-react-lite';
 import * as Location from 'expo-location';
-import {getModalData, LocationOption} from '@/statics/data/modalData';
+import {getModalData, LocationOption, categoryLabel} from '@/statics/data/modalData';
 
 import {getNearbyPlaces, getPlaceSearch} from '@/apis';
 import CheckIcon from '@/statics/icons/NewPost/check.svg';
 import {Colors, StaticColors} from '@/styles/colors';
 import {alertLocationPermission, getAddressName} from '@/utils/locationUtils';
+import {t} from '@/i18n';
 
 interface SelectionModalProps {
   visible: boolean;
@@ -118,7 +119,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     const timer = setTimeout(async () => {
       const waitSec = Math.ceil((retryAfterRef.current - Date.now()) / 1000);
       if (waitSec > 0) {
-        setSearchNotice(`요청이 많아 ${waitSec}초 뒤에 다시 검색할 수 있어요`);
+        setSearchNotice(t('요청이 많아 {n}초 뒤에 다시 검색할 수 있어요', {n: waitSec}));
         setSearchResults(localMatches());
         return;
       }
@@ -135,9 +136,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
         if (status === 429) {
           const sec = Number(error.response.headers?.['retry-after']) || 5;
           retryAfterRef.current = Date.now() + sec * 1000;
-          notice = `요청이 많아 ${sec}초 뒤에 다시 검색할 수 있어요`;
+          notice = t('요청이 많아 {n}초 뒤에 다시 검색할 수 있어요', {n: sec});
         } else if (status === 502) {
-          notice = '장소 검색이 잠시 안 돼요. 잠시 뒤 다시 시도해 주세요';
+          notice = t('장소 검색이 잠시 안 돼요. 잠시 뒤 다시 시도해 주세요');
         }
         places = localMatches();
       }
@@ -157,11 +158,11 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
   const getModalTitle = (): string => {
     switch (modalType) {
       case 'category':
-        return '카테고리';
+        return t('카테고리');
       case 'mention':
-        return '친구 태그';
+        return t('친구 태그');
       case 'location':
-        return '위치 추가';
+        return t('위치 추가');
       default:
         return '';
     }
@@ -204,7 +205,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
     } else if (modalType === 'location' && typeof item === 'object') {
       return item.locationName;
     }
-    return item;
+    return modalType === 'category' ? categoryLabel(item) : item;
   };
 
   const getModalItems = () => {
@@ -225,7 +226,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
         <View style={styles.emptyContainer}>
           <ActivityIndicator size="small" color={theme.brand} />
           <AppText style={[styles.emptyText, {color: theme.textSecondary, marginTop: 8}]}>
-            검색 중...
+            {t('검색 중...')}
           </AppText>
         </View>
       );
@@ -237,10 +238,10 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
         <View style={styles.emptyContainer}>
           <AppText style={[styles.emptyText, {color: theme.textSecondary}]}>
             {modalType === 'location' && locationSearchText.trim()
-              ? '검색 결과가 없습니다'
+              ? t('검색 결과가 없습니다')
               : modalType === 'location'
-              ? '주변 장소를 찾지 못했어요. 장소를 검색해 보세요'
-              : '항목이 없습니다'}
+              ? t('주변 장소를 찾지 못했어요. 장소를 검색해 보세요')
+              : t('항목이 없습니다')}
           </AppText>
         </View>
       );
@@ -285,7 +286,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                   styles.currentLocationBadge,
                   {color: theme.brand, backgroundColor: theme.accentSoft},
                 ]}>
-                현위치
+                {t('현위치')}
               </AppText>
             )}
           </View>
@@ -334,7 +335,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                         color: theme.text,
                       },
                     ]}
-                    placeholder="장소 검색..."
+                    placeholder={t('장소 검색...')}
                     placeholderTextColor={theme.textSecondary}
                     value={locationSearchText}
                     onChangeText={setLocationSearchText}
@@ -354,7 +355,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
                   <View style={styles.loadingContainer}>
                     <ActivityIndicator size="small" color={theme.brand} />
                     <AppText style={[styles.loadingText, {color: theme.textSecondary}]}>
-                      주변 장소를 찾고 있어요
+                      {t('주변 장소를 찾고 있어요')}
                     </AppText>
                   </View>
                 ) : (
@@ -373,13 +374,13 @@ export const SelectionModal: React.FC<SelectionModalProps> = observer(({
               <View style={[styles.bottomButtons, {borderTopColor: theme.border}]}>
                 <TouchableOpacity style={styles.bottomButton} onPress={onCancel}>
                   <AppText style={[styles.cancelButtonText, {color: theme.textSecondary}]}>
-                    취소
+                    {t('취소')}
                   </AppText>
                 </TouchableOpacity>
                 <View style={[styles.buttonDivider, {backgroundColor: theme.border}]} />
                 <TouchableOpacity style={styles.bottomButton} onPress={onConfirm}>
                   <AppText style={[styles.confirmButtonText, {color: theme.brand}]}>
-                    확인
+                    {t('확인')}
                   </AppText>
                 </TouchableOpacity>
               </View>

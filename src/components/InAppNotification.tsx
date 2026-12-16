@@ -4,6 +4,7 @@ import {View, TouchableOpacity, StyleSheet, Animated, Platform, Image, useColorS
 import {AppText} from '@/components/AppText';
 import {getTheme, StaticColors} from '@/styles/colors';
 import {chatToastStore} from '@/stores/chatToastStore';
+import {t} from '@/i18n';
 
 interface InAppNotificationProps {
   onPress?: (roomKey: string) => void;
@@ -62,7 +63,7 @@ export const InAppNotification: React.FC<InAppNotificationProps> = observer(
             {/* 텍스트 */}
             <View style={styles.textContainer}>
               <AppText style={[styles.userName, {color: theme.text}]} numberOfLines={1}>
-                {userName || '새 메시지'}
+                {userName || t('새 메시지')}
               </AppText>
               <AppText style={[styles.message, {color: theme.textSecondary}]} numberOfLines={2}>
                 {content}

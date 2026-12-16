@@ -19,6 +19,7 @@ import {
 } from '@/apis';
 import {AppText} from '@/components/AppText';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_LENGTH = 6;
@@ -89,7 +90,7 @@ export default function FindPassword() {
   // 1단계: 인증 코드 발송 (계정 유무와 무관하게 항상 200)
   const handleSendCode = async () => {
     if (!EMAIL_REGEX.test(email.trim())) {
-      setServerError('올바른 이메일 형식이 아닙니다.');
+      setServerError(t('올바른 이메일 형식이 아닙니다.'));
       return;
     }
     setServerError('');
@@ -106,14 +107,14 @@ export default function FindPassword() {
       if (status === 429) {
         setServerError(
           throttleSec
-            ? `요청이 너무 잦습니다. ${throttleSec}초 후 다시 시도해 주세요.`
-            : '요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.',
+            ? t('요청이 너무 잦습니다. {n}초 후 다시 시도해 주세요.', {n: throttleSec})
+            : t('요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.'),
         );
       } else if (status === 400) {
-        setServerError(message || '올바른 이메일 형식이 아닙니다.');
+        setServerError(message || t('올바른 이메일 형식이 아닙니다.'));
       } else {
         setServerError(
-          '인증 코드 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+          t('인증 코드 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.'),
         );
       }
     } finally {
@@ -139,13 +140,13 @@ export default function FindPassword() {
       if (status === 429) {
         setServerError(
           throttleSec
-            ? `요청이 너무 잦습니다. ${throttleSec}초 후 다시 시도해 주세요.`
-            : '요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.',
+            ? t('요청이 너무 잦습니다. {n}초 후 다시 시도해 주세요.', {n: throttleSec})
+            : t('요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.'),
         );
       } else if (status === 400 || status === 404) {
-        setServerError('인증 코드가 올바르지 않거나 만료되었습니다.');
+        setServerError(t('인증 코드가 올바르지 않거나 만료되었습니다.'));
       } else {
-        setServerError('인증에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        setServerError(t('인증에 실패했습니다. 잠시 후 다시 시도해 주세요.'));
       }
     } finally {
       setSubmitting(false);
@@ -162,7 +163,7 @@ export default function FindPassword() {
     try {
       await patchPasswordReset(email.trim(), password);
       navigation.navigate('Login');
-      showToast('비밀번호를 재설정했어요. 새 비밀번호로 로그인해 주세요.');
+      showToast(t('비밀번호를 재설정했어요. 새 비밀번호로 로그인해 주세요.'));
     } catch (error: any) {
       const status = error?.response?.status;
       const message = error?.response?.data?.error;
@@ -170,16 +171,16 @@ export default function FindPassword() {
       if (status === 429) {
         setServerError(
           throttleSec
-            ? `요청이 너무 잦습니다. ${throttleSec}초 후 다시 시도해 주세요.`
-            : '요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.',
+            ? t('요청이 너무 잦습니다. {n}초 후 다시 시도해 주세요.', {n: throttleSec})
+            : t('요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요.'),
         );
       } else if (status === 400 || status === 401 || status === 403) {
         setServerError(
-          '인증이 만료되었거나 비밀번호가 규칙에 맞지 않습니다. 처음부터 다시 시도해 주세요.',
+          t('인증이 만료되었거나 비밀번호가 규칙에 맞지 않습니다. 처음부터 다시 시도해 주세요.'),
         );
       } else {
         setServerError(
-          '비밀번호 재설정에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+          t('비밀번호 재설정에 실패했습니다. 잠시 후 다시 시도해 주세요.'),
         );
       }
     } finally {
@@ -201,12 +202,12 @@ export default function FindPassword() {
       return (
         <>
           <AppText variant="body" color="secondary" style={styles.description}>
-            가입하신 이메일 주소를 입력하시면{'\n'}인증 코드를 보내드릴게요.
+            {t('가입하신 이메일 주소를 입력하시면{br}인증 코드를 보내드릴게요.', {br: '\n'})}
           </AppText>
           <View style={styles.inputBox}>
             <TextInput
               style={inputStyle}
-              placeholder="가입한 이메일"
+              placeholder={t('가입한 이메일')}
               placeholderTextColor={theme.placeholder}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -229,12 +230,12 @@ export default function FindPassword() {
       return (
         <>
           <AppText variant="body" color="secondary" style={styles.description}>
-            {email}로{'\n'}보내드린 6자리 인증 코드를 입력해 주세요.
+            {t('{email}로{br}보내드린 6자리 인증 코드를 입력해 주세요.', {email, br: '\n'})}
           </AppText>
           <View style={styles.inputBox}>
             <TextInput
               style={inputStyle}
-              placeholder="6자리 인증 코드"
+              placeholder={t('6자리 인증 코드')}
               placeholderTextColor={theme.placeholder}
               keyboardType="number-pad"
               maxLength={CODE_LENGTH}
@@ -246,11 +247,11 @@ export default function FindPassword() {
             />
             {remainSec > 0 ? (
               <AppText variant="body" color="secondary" style={styles.helperText}>
-                남은 시간 {formatTime(remainSec)}
+                {t('남은 시간 {time}', {time: formatTime(remainSec)})}
               </AppText>
             ) : (
               <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>
-                인증 시간이 만료되었습니다. 코드를 다시 받아주세요.
+                {t('인증 시간이 만료되었습니다. 코드를 다시 받아주세요.')}
               </AppText>
             )}
             {serverError ? (
@@ -258,7 +259,7 @@ export default function FindPassword() {
             ) : null}
             <TouchableOpacity onPress={handleSendCode} disabled={submitting}>
               <AppText variant="body" color="secondary" style={styles.linkText}>
-                인증 코드 다시 받기
+                {t('인증 코드 다시 받기')}
               </AppText>
             </TouchableOpacity>
           </View>
@@ -269,12 +270,12 @@ export default function FindPassword() {
     return (
       <>
         <AppText variant="body" color="secondary" style={styles.description}>
-          새로 사용할 비밀번호를 입력해 주세요.
+          {t('새로 사용할 비밀번호를 입력해 주세요.')}
         </AppText>
         <View style={styles.inputBox}>
           <TextInput
             style={inputStyle}
-            placeholder="새 비밀번호 (8자 이상)"
+            placeholder={t('새 비밀번호 (8자 이상)')}
             placeholderTextColor={theme.placeholder}
             secureTextEntry
             autoCapitalize="none"
@@ -286,12 +287,12 @@ export default function FindPassword() {
           />
           {password.length > 0 && !lengthValid ? (
             <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>
-              비밀번호는 8자 이상이어야 합니다.
+              {t('비밀번호는 8자 이상이어야 합니다.')}
             </AppText>
           ) : null}
           <TextInput
             style={inputStyle}
-            placeholder="새 비밀번호 확인"
+            placeholder={t('새 비밀번호 확인')}
             placeholderTextColor={theme.placeholder}
             secureTextEntry
             autoCapitalize="none"
@@ -302,15 +303,15 @@ export default function FindPassword() {
             }}
           />
           {confirm.length > 0 && !matchValid ? (
-            <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>비밀번호가 일치하지 않습니다.</AppText>
+            <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>{t('비밀번호가 일치하지 않습니다.')}</AppText>
           ) : null}
           {remainSec > 0 ? (
             <AppText variant="body" color="secondary" style={styles.helperText}>
-              {formatTime(remainSec)} 안에 완료해 주세요.
+              {t('{time} 안에 완료해 주세요.', {time: formatTime(remainSec)})}
             </AppText>
           ) : (
             <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>
-              인증이 만료되었습니다. 처음부터 다시 시도해 주세요.
+              {t('인증이 만료되었습니다. 처음부터 다시 시도해 주세요.')}
             </AppText>
           )}
           {serverError ? (
@@ -323,10 +324,10 @@ export default function FindPassword() {
 
   const buttonLabel =
     step === 'email'
-      ? '인증 코드 받기'
+      ? t('인증 코드 받기')
       : step === 'code'
-      ? '인증하기'
-      : '비밀번호 재설정';
+      ? t('인증하기')
+      : t('비밀번호 재설정');
 
   const canSubmit =
     !submitting &&

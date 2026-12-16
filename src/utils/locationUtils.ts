@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import type {LocationGeocodedAddress} from 'expo-location';
 import {Alert, Linking} from 'react-native';
+import {t} from '@/i18n';
 
 // iOS는 name에 "테헤란로 123"처럼 street가 이미 포함돼 와서, 뒤 항목에 통째로 들어 있는 앞 항목은 뺀다.
 // 단어 단위로 지우면 "1길 1"처럼 원래 같은 단어가 반복되는 주소가 깨지므로 항목 단위로 비교한다.
@@ -32,7 +33,7 @@ export const getAddressName = async (
 };
 
 export const alertLocationPermission = () =>
-  Alert.alert('위치 권한이 필요합니다', '설정에서 위치 접근을 허용해주세요', [
-    {text: '취소', style: 'cancel'},
-    {text: '설정 열기', onPress: () => Linking.openSettings()},
+  Alert.alert(t('위치 권한이 필요합니다'), t('설정에서 위치 접근을 허용해주세요'), [
+    {text: t('취소'), style: 'cancel'},
+    {text: t('설정 열기'), onPress: () => Linking.openSettings()},
   ]);

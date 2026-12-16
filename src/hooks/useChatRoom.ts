@@ -6,6 +6,7 @@ import {enterChatRoom, getOneChatRoom} from '@/apis';
 import {Message} from '@/types/chat';
 import {uploadChatMediaToS3} from '@/utils/uploadUtils';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 export const useChatRoom = () => {
   const {selectedChatRoom} = chatStore;
@@ -115,7 +116,7 @@ export const useChatRoom = () => {
       const token = accountStore.accessToken;
       websocketStore.connect(selectedChatRoom.roomKey, token);
     } catch (err) {
-      setError('채팅방 입장에 실패했습니다.');
+      setError(t('채팅방 입장에 실패했습니다.'));
     } finally {
       setLoading(false);
     }
@@ -123,7 +124,7 @@ export const useChatRoom = () => {
 
   const handleSendMessage = () => {
     if (!websocketStore.isConnected || !selectedChatRoom) {
-      showToast('연결 중입니다...');
+      showToast(t('연결 중입니다...'));
       return;
     }
 
@@ -142,7 +143,7 @@ export const useChatRoom = () => {
           // 이때 입력/편집 상태를 지우면 사용자가 친 내용이 유실되므로 그대로 둔다
           const sent = websocketStore.sendEdit(messageId, next);
           if (!sent) {
-            showToast('연결이 끊겨 수정하지 못했습니다. 다시 시도해주세요.');
+            showToast(t('연결이 끊겨 수정하지 못했습니다. 다시 시도해주세요.'));
             return;
           }
         }
@@ -172,13 +173,13 @@ export const useChatRoom = () => {
 
       // 전송 실패 시 입력 내용을 유지해 재전송할 수 있게 한다
       if (!sent) {
-        showToast('연결이 끊겨 전송하지 못했습니다. 다시 시도해주세요.');
+        showToast(t('연결이 끊겨 전송하지 못했습니다. 다시 시도해주세요.'));
         return;
       }
 
       setMessageText('');
     } catch (err) {
-      showToast('메시지 처리에 실패했습니다.');
+      showToast(t('메시지 처리에 실패했습니다.'));
     }
   };
 
@@ -198,7 +199,7 @@ export const useChatRoom = () => {
 
   const handleSendMedia = async (fileUri: string, mimeType: string) => {
     if (!websocketStore.isConnected || !selectedChatRoom) {
-      showToast('연결 중입니다...');
+      showToast(t('연결 중입니다...'));
       return;
     }
 
@@ -215,10 +216,10 @@ export const useChatRoom = () => {
         messageType,
       );
       if (!sent) {
-        showToast('연결이 끊겨 전송하지 못했습니다. 다시 시도해주세요.');
+        showToast(t('연결이 끊겨 전송하지 못했습니다. 다시 시도해주세요.'));
       }
     } catch (err) {
-      showToast('파일을 전송하지 못했습니다.');
+      showToast(t('파일을 전송하지 못했습니다.'));
     }
   };
 
