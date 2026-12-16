@@ -2,6 +2,10 @@
 export const API_BASE_URL = 'https://dev-api.joinonus.app';
 export const WS_BASE_URL = 'wss://dev-api.joinonus.app';
 
+// shortcut: 아직 호스팅 전이라 임시 주소다. web-landing/terms.html·privacy.html을 올린 뒤 실제 주소로 바꾼다
+export const TERMS_URL = 'https://joinonus.app/terms';
+export const PRIVACY_URL = 'https://joinonus.app/privacy';
+
 export const API = {
   // 사용자
   SIGN_IN: '/users/sign-in',

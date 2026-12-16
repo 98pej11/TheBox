@@ -11,6 +11,7 @@ import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
 import {t} from '@/i18n';
+import {TermsNotice} from '@/components/TermsNotice';
 
 export default function Email() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -47,12 +48,7 @@ export default function Email() {
           />
         </View>
         <View style={S.buttonBox}>
-          <AppText
-            variant="body"
-            color="secondary"
-            style={{textDecorationLine: 'underline'}}>
-            {t('서비스 이용약관 및 정책')}
-          </AppText>
+          <TermsNotice />
           <Button
             variant={isValid ? 'primary' : 'secondary'}
             disabled={!isValid}
