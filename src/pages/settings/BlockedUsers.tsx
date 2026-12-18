@@ -16,7 +16,7 @@ const unblock = (userId: number) =>
     if (e?.response?.data?.code !== 'BLOCK_NOT_FOUND') throw e;
   });
 
-// 마이페이지 오른쪽 위 메뉴 > 사용자 차단 관리. "차단 해제"와 "완전 삭제"의 차이는 그 사람과의 채팅방을 남기는지뿐
+// 계정 관리 > 사용자 차단 관리. "차단 해제"와 "완전 삭제"의 차이는 그 사람과의 채팅방을 남기는지뿐
 export default function BlockedUsers() {
   const theme = useColorScheme() === 'dark' ? Colors.dark : Colors.light;
   const [users, setUsers] = useState<BlockedUser[] | null>(null);

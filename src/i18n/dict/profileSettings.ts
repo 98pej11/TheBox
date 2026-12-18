@@ -49,9 +49,9 @@ const profileSettings: Dict = {
     en: "Couldn't remove. Please try again later.",
     ja: '削除できませんでした。しばらくしてからもう一度お試しください。',
   },
-  '차단한 회원이에요. 마이페이지 오른쪽 위 메뉴 > 사용자 차단 관리에서 해제한 뒤 다시 시도하세요.': {
-    en: "You've blocked this user. Unblock them in My page > menu (top right) > Blocked users, then try again.",
-    ja: 'ブロックしたユーザーです。マイページ右上のメニュー > ブロック管理で解除してから、もう一度お試しください。',
+  '차단한 회원이에요. 계정 관리 > 사용자 차단 관리에서 해제한 뒤 다시 시도하세요.': {
+    en: "You've blocked this user. Unblock them in Account > Blocked users, then try again.",
+    ja: 'ブロックしたユーザーです。アカウント管理 > ブロック管理で解除してから、もう一度お試しください。',
   },
   '채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.': {
     en: "Couldn't open the chat. Please try again later.",

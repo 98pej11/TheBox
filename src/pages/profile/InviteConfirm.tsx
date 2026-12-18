@@ -14,7 +14,7 @@ import {accountStore} from '@/stores/accountStore';
 import {t} from '@/i18n';
 
 // 내가 차단한 사람의 링크면 409 BLOCKED_MEMBER (나를 차단한 사람의 링크는 일반 "유효하지 않은 링크"로 온다)
-const BLOCKED_MESSAGE = t('차단한 회원이에요. 마이페이지 오른쪽 위 메뉴 > 사용자 차단 관리에서 해제한 뒤 다시 시도하세요.');
+const BLOCKED_MESSAGE = t('차단한 회원이에요. 계정 관리 > 사용자 차단 관리에서 해제한 뒤 다시 시도하세요.');
 const isBlockedMember = (e: any) => e?.response?.data?.code === 'BLOCKED_MEMBER';
 
 // 초대 링크·QR로 들어오면 초대한 사람을 먼저 보여주고, "추가"를 눌러야만 친구가 된다

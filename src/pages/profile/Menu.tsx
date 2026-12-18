@@ -10,7 +10,7 @@ import {useNavigation, CommonActions} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import TrashIcon from '@/statics/icons/trash.svg';
-import {Headset, Prohibit} from 'phosphor-react-native';
+import {Headset} from 'phosphor-react-native';
 import {accountStore} from '@/stores/accountStore';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 import {t} from '@/i18n';
@@ -56,11 +56,6 @@ const Menu = () => {
     navigation.navigate('AccountSettings');
   };
 
-  const handleBlockedUsers = () => {
-    closeModal();
-    navigation.navigate('BlockedUsers');
-  };
-
   const handleSupport = () => {
     closeModal();
     navigation.navigate('Support');
@@ -91,12 +86,6 @@ const Menu = () => {
                 onPress={handleAccountSettings}>
                 <UserIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
                 <AppText style={[styles.modalText, {color: theme.text}]}>{t('계정 관리')}</AppText>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.menuItem, {borderBottomColor: theme.border}]}
-                onPress={handleBlockedUsers}>
-                <Prohibit size={20} style={styles.iconMargin} color={theme.text} />
-                <AppText style={[styles.modalText, {color: theme.text}]}>{t('사용자 차단 관리')}</AppText>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.menuItem, {borderBottomColor: theme.border}]}
