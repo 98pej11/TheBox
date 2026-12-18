@@ -46,6 +46,9 @@ export const API = {
   GET_FRIEND_PROFILE: (id: number) => `/friends/${id}/profile`,
   POST_INVITE: '/friends/invite',
   GET_INVITE_PREVIEW: '/friends/invite/preview',
+  BLOCK_FRIEND: (friendId: number) => `/friends/${friendId}/block`,
+  GET_BLOCKS: '/friends/blocks',
+  DELETE_BLOCK: (userId: number) => `/friends/blocks/${userId}`,
 
   // 알림
   GET_NOTIFICATIONS: '/notifications/',

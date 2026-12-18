@@ -70,6 +70,7 @@ import AccountSettings from '@/pages/settings/AccountSettings';
 import NotificationSettings from '@/pages/settings/NotificationSettings';
 import PasswordChange from '@/pages/settings/PasswordChange';
 import DeleteAccount from '@/pages/settings/DeleteAccount';
+import BlockedUsers from '@/pages/settings/BlockedUsers';
 import Support from '@/pages/settings/Support';
 import Report from '@/pages/report/Report';
 import {InAppNotification} from '@/components/InAppNotification';
@@ -358,6 +359,11 @@ const App = observer(() => {
             name="PasswordChange"
             component={PasswordChange}
             options={{headerTitle: t('비밀번호 변경'), headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="BlockedUsers"
+            component={BlockedUsers}
+            options={{headerTitle: t('사용자 차단 관리'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="DeleteAccount"

@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
-import {View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, useColorScheme, } from 'react-native';
+import {View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, Alert, useColorScheme, } from 'react-native';
 import {useNavigation, useRoute, RouteProp} from '@react-navigation/native';
+import {StackNavigationProp} from '@react-navigation/stack';
 import {AppText} from '@/components/AppText';
 import {ChoiceChip} from '@/components/ChoiceChip';
 import {ImageAttachField, AttachedImage} from '@/components/ImageAttachField';
@@ -12,6 +13,7 @@ import {RootStackParamList} from '@/types/navigationTypes';
 import {getSettingsStyles} from '@/pages/settings/settings.styles';
 import {Colors} from '@/styles/colors';
 import {showToast} from '@/stores/toastStore';
+import {friendsStore} from '@/stores/friendsStore';
 import {t} from '@/i18n';
 
 const MAX_LENGTH = 500;
@@ -37,7 +39,7 @@ const NOT_FOUND: Record<ReportTargetType, string> = {
 
 // 신고 — 게시물 상세, 채팅 메시지 길게 누르기, 친구 프로필에서 진입
 const Report = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
   const {targetType, targetId} =
     useRoute<RouteProp<RootStackParamList, 'Report'>>().params;
   const colorScheme = useColorScheme();
@@ -72,8 +74,24 @@ const Report = () => {
         imageKey,
       });
 
-      navigation.goBack();
       showToast(t('신고가 접수됐어요. 검토 후 필요한 조치를 할게요.'));
+      if (targetType !== 'USER') {
+        navigation.goBack();
+        return;
+      }
+      // 차단하면 친구가 아니라 신고가 막히므로, 신고를 먼저 받고 차단을 묻는다
+      Alert.alert(t('이 친구를 차단할까요?'), undefined, [
+        {text: t('나중에'), style: 'cancel', onPress: () => navigation.goBack()},
+        {
+          text: t('차단'),
+          style: 'destructive',
+          onPress: async () => {
+            // 사용자 신고는 친구 프로필에서만 들어오므로, 차단되면 그 프로필까지 닫는다
+            const blocked = await friendsStore.blockFriend(targetId);
+            navigation.pop(blocked ? 2 : 1);
+          },
+        },
+      ]);
     } catch (error: any) {
       const status = error?.response?.status;
       const message = error?.response?.data?.message;
