@@ -4,7 +4,7 @@
  * 화면마다 `${lastName} ${firstName}` / `lastName + firstName`이 섞여 있어
  * formatFullName 하나로 통일했다. 띄어쓰기가 다시 끼어들면 여기서 잡는다.
  */
-import {formatFullName} from '../src/utils/nameUtils';
+import {formatFullName, formatChatPartnerName} from '../src/utils/nameUtils';
 
 describe('formatFullName', () => {
   it('성과 이름을 띄어쓰기 없이 붙인다', () => {
@@ -37,5 +37,16 @@ describe('formatFullName', () => {
     expect(formatFullName({lastName: 'Park', firstName: 'Eunjung'})).toBe(
       'ParkEunjung',
     );
+  });
+});
+
+describe('formatChatPartnerName', () => {
+  it('친구가 아니면(isFriend: false) 이름 대신 "알 수 없음"', () => {
+    expect(formatChatPartnerName({isFriend: false, lastName: null, firstName: null})).toBe('알 수 없음');
+  });
+
+  it('친구이거나 값이 없으면 이름 그대로', () => {
+    expect(formatChatPartnerName({isFriend: true, lastName: '김', firstName: '지수'})).toBe('김지수');
+    expect(formatChatPartnerName({lastName: '김', firstName: '지수'})).toBe('김지수');
   });
 });

@@ -23,7 +23,7 @@ import CopyIcon from '@/statics/icons/Chat/copy.svg';
 import ReplyIcon from '@/statics/icons/Chat/reply.svg';
 import {PencilSimple, Flag} from 'phosphor-react-native';
 import TrashIcon from '@/statics/icons/Chat/trash.svg';
-import {formatFullName} from '@/utils/nameUtils';
+import {formatChatPartnerName} from '@/utils/nameUtils';
 import {showToast} from '@/stores/toastStore';
 
 const {width: SCREEN_WIDTH} = Dimensions.get('window');
@@ -212,12 +212,15 @@ export default observer(function OneChat() {
       <AppText style={[styles.emptyChatText, {color: theme.textSecondary}]}>
         {chatStore.selectedChatRoom
           ? t('{name}님과의 대화를 시작해보세요!', {
-              name: formatFullName(chatStore.selectedChatRoom.userSummary),
+              name: formatChatPartnerName(chatStore.selectedChatRoom.userSummary),
             })
           : t('대화를 시작해보세요!')}
       </AppText>
     </View>
   );
+
+  // 친구가 아닌 방(삭제·차단 구별 없음)은 지난 대화만 보여주고 보낼 수 없게 한다
+  const canSend = chatStore.selectedChatRoom?.userSummary.isFriend !== false;
 
   if (loading) {
     return (
@@ -264,7 +267,7 @@ export default observer(function OneChat() {
       <ChatHeader
         chatRoom={chatStore.selectedChatRoom}
         onBackPress={() => navigation.goBack()}
-        onPokePress={handleSendPoke}
+        onPokePress={canSend ? handleSendPoke : undefined}
       />
 
       <KeyboardAvoidingView
@@ -301,13 +304,21 @@ export default observer(function OneChat() {
           />
           <ChatTypingIndicator />
         </View>
-        <ChatInput
-          messageText={messageText}
-          isConnected={chatStore.isConnected}
-          onChangeText={handleMessageTextChange}
-          onSend={handleSendMessage}
-          onCameraPress={handleAttachPress}
-        />
+        {canSend ? (
+          <ChatInput
+            messageText={messageText}
+            isConnected={chatStore.isConnected}
+            onChangeText={handleMessageTextChange}
+            onSend={handleSendMessage}
+            onCameraPress={handleAttachPress}
+          />
+        ) : (
+          <View style={[styles.notFriendNotice, {borderTopColor: theme.border}]}>
+            <AppText style={[styles.notFriendText, {color: theme.textSecondary}]}>
+              {t('친구가 아니라서 메시지를 보낼 수 없어요.')}
+            </AppText>
+          </View>
+        )}
       </KeyboardAvoidingView>
 
       {/* 공유 리액션 모달 (1개만 렌더) */}
@@ -547,6 +558,17 @@ const styles = StyleSheet.create({
   },
   retryText: {
     fontWeight: 'bold',
+  },
+  notFriendNotice: {
+    borderTopWidth: 1,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: Platform.OS === 'ios' ? 40 : 16,
+    alignItems: 'center',
+  },
+  notFriendText: {
+    fontSize: 14,
+    textAlign: 'center',
   },
   // Modal styles
   modalOverlay: {
