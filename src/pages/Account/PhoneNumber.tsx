@@ -12,6 +12,7 @@ import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
 import {t} from '@/i18n';
+import {TermsNotice} from '@/components/TermsNotice';
 
 export default function PhoneNumber() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -50,12 +51,7 @@ export default function PhoneNumber() {
           </View>
         </View>
         <View style={S.buttonBox}>
-          <AppText
-            variant="body"
-            color="secondary"
-            style={{textDecorationLine: 'underline'}}>
-            {t('서비스 이용약관 및 정책')}
-          </AppText>
+          <TermsNotice />
           <Button
             variant="secondary"
             onPress={() => {
