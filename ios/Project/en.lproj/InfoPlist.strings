@@ -1,6 +1,5 @@
 "CFBundleDisplayName" = "OnUs";
 "NSCameraUsageDescription" = "Camera access is needed to take photos and videos and to scan friend QR codes.";
 "NSMicrophoneUsageDescription" = "Microphone access is needed to record sound when you take videos.";
-"NSPhotoLibraryAddUsageDescription" = "Photo library access is needed to save photos.";
-"NSPhotoLibraryUsageDescription" = "Photo library access is needed to choose photos in the app.";
-"NSLocationWhenInUseUsageDescription" = "Location access is needed to find places nearby.";
+"NSPhotoLibraryUsageDescription" = "Photo library access is needed to choose photos and videos for your profile, posts, and chats.";
+"NSLocationWhenInUseUsageDescription" = "Location access is needed to find nearby places when you add a place to a post or wishlist.";
