@@ -165,10 +165,14 @@ export const useChatRoom = () => {
 
         sent = websocketStore.sendMessage(messageText.trim(), originId, originType);
         if (sent) {
+          chatStore.trackSend(messageText.trim(), 'TEXT');
           chatStore.clearReplyTarget();
         }
       } else {
         sent = websocketStore.sendMessage(messageText.trim());
+        if (sent) {
+          chatStore.trackSend(messageText.trim(), 'TEXT');
+        }
       }
 
       // 전송 실패 시 입력 내용을 유지해 재전송할 수 있게 한다
@@ -194,7 +198,9 @@ export const useChatRoom = () => {
     if (now - lastPokeSentAtRef.current < POKE_DEBOUNCE_MS) return;
     lastPokeSentAtRef.current = now;
 
-    websocketStore.sendPoke();
+    if (websocketStore.sendPoke()) {
+      chatStore.trackSend(null, 'POKE');
+    }
   };
 
   const handleSendMedia = async (fileUri: string, mimeType: string) => {
@@ -217,6 +223,9 @@ export const useChatRoom = () => {
       );
       if (!sent) {
         showToast(t('연결이 끊겨 전송하지 못했습니다. 다시 시도해주세요.'));
+      } else {
+        // 거절되면 서버 URL이 없으니 기기 안의 파일로 말풍선을 보여준다
+        chatStore.trackSend(fileUri, messageType);
       }
     } catch (err) {
       showToast(t('파일을 전송하지 못했습니다.'));

@@ -156,9 +156,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 style={[
                   styles.timeText,
                   styles.timeLeftOfBubble,
-                  {color: theme.textSecondary},
+                  {color: item.failed ? theme.danger : theme.textSecondary},
                 ]}>
-                {formatTime(displayTime)}
+                {item.failed ? t('보낼 수 없어요') : formatTime(displayTime)}
               </AppText>
             )}
 
@@ -166,7 +166,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               activeOpacity={isDeleted ? 1 : 0.9}
               // 삭제된 메시지와 콕은 답장·복사·수정 대상이 될 수 없다
               onLongPress={
-                isDeleted || isPoke ? undefined : () => onLongPress(item)
+                // 보내지 못한 메시지는 서버에 없어 답장·반응·수정할 수 없다
+                isDeleted || isPoke || item.failed ? undefined : () => onLongPress(item)
               }
               style={[
                 // 삭제되면 원래 타입(콕/미디어)과 무관하게 일반 말풍선 모양으로 되돌린다

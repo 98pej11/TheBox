@@ -59,6 +59,17 @@ const AccountSettings = () => {
       </View>
 
       <View style={S.section}>
+        <AppText style={S.sectionHeader}>{t('친구')}</AppText>
+        <View style={S.card}>
+          <SettingsRow
+            S={S}
+            title={t('사용자 차단 관리')}
+            onPress={() => navigation.navigate('BlockedUsers')}
+          />
+        </View>
+      </View>
+
+      <View style={S.section}>
         <AppText style={S.sectionHeader}>{t('계정')}</AppText>
         <View style={S.card}>
           <SettingsRow

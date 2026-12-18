@@ -87,5 +87,12 @@ const chatNotifications: Dict = {
     ja: '友達のリアクションや友達承認のお知らせがここに届きます。',
   },
   '고객센터': {en: 'Support', ja: 'サポート'},
+  // 친구가 아닌 채팅방 (삭제·차단 구별 없음)
+  '알 수 없음': {en: 'Unknown', ja: '不明'},
+  '보낼 수 없어요': {en: "Can't send", ja: '送信できません'},
+  '친구가 아니라서 메시지를 보낼 수 없어요.': {
+    en: "You can't message this person because you're not friends.",
+    ja: '友達ではないため、メッセージを送れません。',
+  },
 };
 export default chatNotifications;

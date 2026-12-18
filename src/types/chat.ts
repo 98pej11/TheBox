@@ -3,8 +3,10 @@ export interface ChatRoomResponse {
   roomKey: string;
   userSummary: {
     userId: number;
-    firstName: string;
-    lastName: string;
+    // 친구가 아니면(삭제·차단) false이고 이름·사진은 null로 온다. 앱이 직접 만든 방은 생략
+    isFriend?: boolean;
+    firstName: string | null;
+    lastName: string | null;
     profileImageUrl: string | null;
   };
   // 방에 메시지가 하나도 없으면 null
@@ -35,6 +37,8 @@ export interface Message {
   isDelete?: boolean;
   // 수정된 메시지면 true — "수정됨" 표시. 서버는 수정 시각을 주지 않는다
   isEdit?: boolean;
+  // 친구가 아니라 서버가 거절한(NOT_FRIEND) 내 메시지 — 서버 id가 없어 앱에만 남는다
+  failed?: boolean;
 }
 
 export interface OriginTarget {

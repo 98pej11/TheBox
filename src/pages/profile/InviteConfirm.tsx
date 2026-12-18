@@ -13,6 +13,10 @@ import {showToast} from '@/stores/toastStore';
 import {accountStore} from '@/stores/accountStore';
 import {t} from '@/i18n';
 
+// 내가 차단한 사람의 링크면 409 BLOCKED_MEMBER (나를 차단한 사람의 링크는 일반 "유효하지 않은 링크"로 온다)
+const BLOCKED_MESSAGE = t('차단한 회원이에요. 계정 관리 > 사용자 차단 관리에서 해제한 뒤 다시 시도하세요.');
+const isBlockedMember = (e: any) => e?.response?.data?.code === 'BLOCKED_MEMBER';
+
 // 초대 링크·QR로 들어오면 초대한 사람을 먼저 보여주고, "추가"를 눌러야만 친구가 된다
 export default function InviteConfirm() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -32,7 +36,9 @@ export default function InviteConfirm() {
       .then(setPreview)
       .catch(e => {
         const server = e?.response?.data?.error;
-        if (server === 'Cannot add yourself as a friend') {
+        if (isBlockedMember(e)) {
+          setError(BLOCKED_MESSAGE);
+        } else if (server === 'Cannot add yourself as a friend') {
           setError(t('내 초대 링크예요. 친구에게 보내 주세요.'));
         } else if (server === 'Invalid invite token') {
           setError(t('초대 링크가 만료됐거나 올바르지 않아요. 친구에게 새 링크를 받아 주세요.'));
@@ -58,7 +64,9 @@ export default function InviteConfirm() {
       setAdding(false);
       Alert.alert(
         t('친구 추가'),
-        e?.response?.data?.error || t('친구를 추가하지 못했어요.'),
+        isBlockedMember(e)
+          ? BLOCKED_MESSAGE
+          : e?.response?.data?.error || t('친구를 추가하지 못했어요.'),
       );
     }
   };

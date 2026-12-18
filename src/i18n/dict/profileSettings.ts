@@ -11,7 +11,48 @@ const profileSettings: Dict = {
   '위시리스트': {en: 'Wishlist', ja: 'ウィッシュ'},
   '생성 중...': {en: 'Creating...', ja: '作成中...'},
   '메세지 보내기': {en: 'Message', ja: 'メッセージ'},
-  '사용자 신고': {en: 'Report user', ja: 'ユーザーを通報'},
+  '더 보기': {en: 'More', ja: 'その他'},
+
+  // 차단 (상대에게는 알리지 않는다 — 차단당한 쪽 화면은 친구 삭제와 같다)
+  '차단하기': {en: 'Block', ja: 'ブロックする'},
+  '차단': {en: 'Block', ja: 'ブロック'},
+  '친구 차단': {en: 'Block friend', ja: '友達をブロック'},
+  '차단하면 친구 목록에서 사라지고, 해제 전까지 다시 친구가 될 수 없어요. 상대에게는 알리지 않아요.': {
+    en: "They'll be removed from your friends and can't become your friend again until you unblock them. They won't be notified.",
+    ja: '友達リストから消え、解除するまで再び友達になれません。相手には通知されません。',
+  },
+  '차단했어요.': {en: 'Blocked.', ja: 'ブロックしました。'},
+  '차단하지 못했어요. 잠시 후 다시 시도해 주세요.': {
+    en: "Couldn't block. Please try again later.",
+    ja: 'ブロックできませんでした。しばらくしてからもう一度お試しください。',
+  },
+  '이 친구를 차단할까요?': {en: 'Block this friend?', ja: 'この友達をブロックしますか？'},
+  '나중에': {en: 'Not now', ja: 'あとで'},
+  '사용자 차단 관리': {en: 'Blocked users', ja: 'ブロック管理'},
+  '차단한 회원이 없어요': {en: 'No blocked users', ja: 'ブロックしたユーザーはいません'},
+  '차단한 회원을 불러오지 못했어요': {en: "Couldn't load blocked users", ja: 'ブロックしたユーザーを読み込めませんでした'},
+  '차단 해제': {en: 'Unblock', ja: 'ブロック解除'},
+  '해제': {en: 'Unblock', ja: '解除'},
+  '해제해도 친구로 돌아가지 않아요. 다시 친구가 되려면 초대 링크가 필요해요.': {
+    en: "Unblocking won't make you friends again. You'll need a new invite link.",
+    ja: '解除しても友達には戻りません。再び友達になるには招待リンクが必要です。',
+  },
+  '차단을 해제했어요.': {en: 'Unblocked.', ja: 'ブロックを解除しました。'},
+  '차단을 해제하지 못했어요.': {en: "Couldn't unblock.", ja: 'ブロックを解除できませんでした。'},
+  '완전 삭제': {en: 'Remove', ja: '完全に削除'},
+  '차단 기록을 지우고, 이 사람과의 채팅방도 내 목록에서 나가요. 다시 친구가 되면 대화가 되살아나요.': {
+    en: "This clears the block and leaves your chat with them. If you become friends again, the chat comes back.",
+    ja: 'ブロック記録を消し、この人とのチャットからも退出します。再び友達になるとトークが戻ります。',
+  },
+  '삭제했어요.': {en: 'Removed.', ja: '削除しました。'},
+  '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.': {
+    en: "Couldn't remove. Please try again later.",
+    ja: '削除できませんでした。しばらくしてからもう一度お試しください。',
+  },
+  '차단한 회원이에요. 계정 관리 > 사용자 차단 관리에서 해제한 뒤 다시 시도하세요.': {
+    en: "You've blocked this user. Unblock them in Account > Blocked users, then try again.",
+    ja: 'ブロックしたユーザーです。アカウント管理 > ブロック管理で解除してから、もう一度お試しください。',
+  },
   '채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.': {
     en: "Couldn't open the chat. Please try again later.",
     ja: 'チャットを開けませんでした。しばらくしてからもう一度お試しください。',

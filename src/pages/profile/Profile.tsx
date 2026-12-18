@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, ActivityIndicator, useColorScheme, } from 'react-native';
+import {View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
@@ -11,7 +11,7 @@ import {friendsStore} from '@/stores/friendsStore';
 import {chatStore} from '@/stores/chatStore';
 import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
-import {Flag} from 'phosphor-react-native';
+import {DotsThree} from 'phosphor-react-native';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
 import {showToast} from '@/stores/toastStore';
@@ -65,6 +65,35 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
     } finally {
       setCreatingRoom(false);
     }
+  };
+
+  const confirmBlock = (id: number) => {
+    Alert.alert(
+      t('친구 차단'),
+      t('차단하면 친구 목록에서 사라지고, 해제 전까지 다시 친구가 될 수 없어요. 상대에게는 알리지 않아요.'),
+      [
+        {text: t('취소'), style: 'cancel'},
+        {
+          text: t('차단'),
+          style: 'destructive',
+          onPress: async () => {
+            // 차단하면 더는 친구가 아니라 이 프로필을 볼 수 없다
+            if (await friendsStore.blockFriend(id)) navigation.goBack();
+          },
+        },
+      ],
+    );
+  };
+
+  const openUserMenu = (id: number) => {
+    Alert.alert(formatFullName(userInfo), undefined, [
+      {
+        text: t('신고하기'),
+        onPress: () => navigation.navigate('Report', {targetType: 'USER', targetId: id}),
+      },
+      {text: t('차단하기'), style: 'destructive', onPress: () => confirmBlock(id)},
+      {text: t('취소'), style: 'cancel'},
+    ], {cancelable: true});
   };
 
   return (
@@ -158,11 +187,9 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             <TouchableOpacity
               style={[styles.iconButton, {backgroundColor: theme.elevated}]}
               accessibilityRole="button"
-              accessibilityLabel={t('사용자 신고')}
-              onPress={() =>
-                navigation.navigate('Report', {targetType: 'USER', targetId: userId})
-              }>
-              <Flag size={18} color={theme.text} />
+              accessibilityLabel={t('더 보기')}
+              onPress={() => openUserMenu(userId)}>
+              <DotsThree size={18} color={theme.text} weight="bold" />
             </TouchableOpacity>
           ) : null}
           </>

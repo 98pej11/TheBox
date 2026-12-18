@@ -17,7 +17,7 @@ import Footer from '@/components/Footer';
 import {ChatRoomResponse} from '@/types/chat';
 import {chatStore} from '@/stores/chatStore';
 import {Colors} from '@/styles/colors';
-import {formatFullName} from '@/utils/nameUtils';
+import {formatChatPartnerName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
 import {SkeletonList} from '@/components/Skeleton';
 import {EmptyState} from '@/components/EmptyState';
@@ -90,13 +90,13 @@ export default observer(function ChatRooms() {
 
   // 검색 필터링
   const filteredChatRooms = chatRooms.filter(room => {
-    const fullName = formatFullName(room.userSummary);
+    const fullName = formatChatPartnerName(room.userSummary);
     return fullName.toLowerCase().includes(searchText.toLowerCase());
   });
 
   // 채팅룸 아이템 렌더링
   const renderChatRoomItem = ({item}: {item: ChatRoomResponse}) => {
-    const fullName = formatFullName(item.userSummary);
+    const fullName = formatChatPartnerName(item.userSummary);
 
     return (
       <TouchableOpacity

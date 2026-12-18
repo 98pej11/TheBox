@@ -5,7 +5,7 @@ import {AppText} from '@/components/AppText';
 import {MaterialCommunityIcons} from '@expo/vector-icons';
 import {ChatRoomResponse} from '@/types/chat';
 import {Colors} from '@/styles/colors';
-import {formatFullName} from '@/utils/nameUtils';
+import {formatChatPartnerName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
 
 interface ChatHeaderProps {
@@ -41,7 +41,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <View>
           <AppText style={[styles.headerTitle, {color: theme.text}]}>
             {chatRoom
-              ? formatFullName(chatRoom.userSummary)
+              ? formatChatPartnerName(chatRoom.userSummary)
               : t('채팅')}
           </AppText>
         </View>
