@@ -13,6 +13,7 @@ import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
 import {PasswordInput} from '@/components/PasswordInput';
+import {t} from '@/i18n';
 
 export default observer(function Password() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -27,15 +28,15 @@ export default observer(function Password() {
   const emailLocal = (accountStore.userInfo.email.split('@')[0] || '').toLowerCase();
   const rules = [
     {
-      label: '12자 이상',
+      label: t('12자 이상'),
       ok: password.length >= 12,
     },
     {
-      label: '숫자로만 이루어지지 않음',
+      label: t('숫자로만 이루어지지 않음'),
       ok: password.length > 0 && !/^\d+$/.test(password),
     },
     {
-      label: '이메일(로그인 아이디)을 포함하지 않음',
+      label: t('이메일(로그인 아이디)을 포함하지 않음'),
       ok:
         password.length > 0 &&
         (emailLocal.length === 0 ||
@@ -54,10 +55,10 @@ export default observer(function Password() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <AppText variant="title">choose a password</AppText>
+          <AppText variant="title">{t('비밀번호를 정해 주세요')}</AppText>
           <PasswordInput
             containerStyle={[S.inputField, isError && {borderColor: theme.danger}]}
-            placeholder="password"
+            placeholder={t('비밀번호')}
             placeholderTextColor={theme.placeholder}
             value={password}
             onChangeText={text => accountStore.setPassword(text)}
@@ -80,14 +81,14 @@ export default observer(function Password() {
           </View>
           <PasswordInput
             containerStyle={[S.inputField, isError && {borderColor: theme.danger}]}
-            placeholder="password check"
+            placeholder={t('비밀번호 확인')}
             placeholderTextColor={theme.placeholder}
             value={check}
             onChangeText={text => setCheck(text)}
           />
           {isError && (
             <AppText variant="body" style={{color: theme.danger, marginTop: 3}}>
-              Passwords do not match
+              {t('비밀번호가 일치하지 않아요')}
             </AppText>
           )}
         </View>
@@ -96,7 +97,7 @@ export default observer(function Password() {
             variant={isValid ? 'primary' : 'secondary'}
             disabled={!isValid}
             onPress={() => navigation.navigate('Name')}>
-            Continue
+            {t('계속')}
           </Button>
         </View>
       </View>

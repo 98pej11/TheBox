@@ -10,12 +10,13 @@ import {postNotificationStore} from '@/stores/postNotificationStore';
 import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {getSettingsStyles} from './settings.styles';
 import {Colors} from '@/styles/colors';
+import {t} from '@/i18n';
 
 const CONSEQUENCES = [
-  '프로필과 계정 정보가 비활성화됩니다.',
-  '작성한 게시물과 반응, 친구 관계가 정리됩니다.',
-  '탈퇴 후 30일 동안 계정이 보관되며, 이 기간 안에 다시 로그인하면 복구됩니다.',
-  '30일이 지나면 계정이 완전히 삭제되어 복구할 수 없습니다.',
+  t('프로필과 계정 정보가 비활성화됩니다.'),
+  t('작성한 게시물과 반응, 친구 관계가 정리됩니다.'),
+  t('탈퇴 후 30일 동안 계정이 보관되며, 이 기간 안에 다시 로그인하면 복구됩니다.'),
+  t('30일이 지나면 계정이 완전히 삭제되어 복구할 수 없습니다.'),
 ];
 
 const DeleteAccount = () => {
@@ -49,9 +50,9 @@ const DeleteAccount = () => {
       const status = error?.response?.status;
       const message = error?.response?.data?.message;
       if (status === 400 || status === 401) {
-        setServerError(message || '비밀번호가 올바르지 않습니다.');
+        setServerError(message || t('비밀번호가 올바르지 않습니다.'));
       } else {
-        setServerError('회원 탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        setServerError(t('회원 탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.'));
       }
     }
   };
@@ -61,11 +62,11 @@ const DeleteAccount = () => {
       return;
     }
     Alert.alert(
-      '정말 탈퇴하시겠어요?',
-      '30일 안에 다시 로그인하면 복구할 수 있고, 30일이 지나면 계정과 데이터가 완전히 삭제됩니다.',
+      t('정말 탈퇴하시겠어요?'),
+      t('30일 안에 다시 로그인하면 복구할 수 있고, 30일이 지나면 계정과 데이터가 완전히 삭제됩니다.'),
       [
-        {text: '취소', style: 'cancel'},
-        {text: '탈퇴하기', style: 'destructive', onPress: performDelete},
+        {text: t('취소'), style: 'cancel'},
+        {text: t('탈퇴하기'), style: 'destructive', onPress: performDelete},
       ],
     );
   };
@@ -74,7 +75,7 @@ const DeleteAccount = () => {
     <KeyboardAvoidingWrapper>
       <ScrollView style={S.container} contentContainerStyle={S.content}>
         <View style={S.warnBody}>
-          <AppText style={S.warnTitle}>회원 탈퇴 전에 확인해 주세요</AppText>
+          <AppText style={S.warnTitle}>{t('회원 탈퇴 전에 확인해 주세요')}</AppText>
           <View style={S.warnList}>
             {CONSEQUENCES.map((line, i) => (
               <View key={i} style={S.warnItem}>
@@ -84,15 +85,15 @@ const DeleteAccount = () => {
             ))}
           </View>
 
-          <AppText style={S.label}>비밀번호 확인</AppText>
+          <AppText style={S.label}>{t('비밀번호 확인')}</AppText>
           <TextInput
             style={[S.input, serverError ? S.inputError : null]}
-            placeholder="현재 비밀번호를 입력하세요"
+            placeholder={t('현재 비밀번호를 입력하세요')}
             placeholderTextColor={theme.placeholder}
             secureTextEntry
             value={password}
-            onChangeText={t => {
-              setPassword(t);
+            onChangeText={text => {
+              setPassword(text);
               setServerError('');
             }}
           />
@@ -107,7 +108,7 @@ const DeleteAccount = () => {
           {submitting ? (
             <ActivityIndicator color={theme.danger} />
           ) : (
-            <AppText style={S.destructiveButtonText}>회원 탈퇴</AppText>
+            <AppText style={S.destructiveButtonText}>{t('회원 탈퇴')}</AppText>
           )}
         </TouchableOpacity>
       </ScrollView>

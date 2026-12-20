@@ -24,6 +24,7 @@ const mockChatStore: any = {
   clearEditTarget: jest.fn(),
   clearReplyTarget: jest.fn(),
   addMessage: jest.fn(),
+  trackSend: jest.fn(),
 };
 jest.mock('@/stores/chatStore', () => ({
   get chatStore() {

@@ -13,6 +13,7 @@ import TrashIcon from '@/statics/icons/trash.svg';
 import {Headset} from 'phosphor-react-native';
 import {accountStore} from '@/stores/accountStore';
 import {postNotificationStore} from '@/stores/postNotificationStore';
+import {t} from '@/i18n';
 
 const Menu = () => {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -84,30 +85,30 @@ const Menu = () => {
                 style={[styles.menuItem, {borderBottomColor: theme.border}]}
                 onPress={handleAccountSettings}>
                 <UserIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
-                <AppText style={[styles.modalText, {color: theme.text}]}>계정 관리</AppText>
+                <AppText style={[styles.modalText, {color: theme.text}]}>{t('계정 관리')}</AppText>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.menuItem, {borderBottomColor: theme.border}]}
                 onPress={handleDeletedPosts}>
                 <TrashIcon width={20} height={20} style={styles.iconMargin} color={theme.text} />
-                <AppText style={[styles.modalText, {color: theme.text}]}>최근 삭제된 게시물</AppText>
+                <AppText style={[styles.modalText, {color: theme.text}]}>{t('최근 삭제된 게시물')}</AppText>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.menuItem, {borderBottomColor: theme.border}]}
                 onPress={handleSupport}>
                 <Headset size={20} style={styles.iconMargin} color={theme.text} />
-                <AppText style={[styles.modalText, {color: theme.text}]}>고객센터</AppText>
+                <AppText style={[styles.modalText, {color: theme.text}]}>{t('고객센터')}</AppText>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleLogout}
                 style={styles.lastMenuItem}>
                 <LogoutIcon width={20} height={20} style={styles.iconMargin} color={theme.danger} />
-                <AppText style={[styles.logoutText, {color: theme.danger}]}>로그아웃</AppText>
+                <AppText style={[styles.logoutText, {color: theme.danger}]}>{t('로그아웃')}</AppText>
               </TouchableOpacity>
             </View>
             <View style={[styles.modalContent2, {backgroundColor: theme.modalBackground, borderTopColor: theme.border}]}>
               <TouchableOpacity onPress={closeModal}>
-                <AppText style={[styles.cancelText, {color: theme.text}]}>취소</AppText>
+                <AppText style={[styles.cancelText, {color: theme.text}]}>{t('취소')}</AppText>
               </TouchableOpacity>
             </View>
           </View>

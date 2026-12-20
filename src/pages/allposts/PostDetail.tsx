@@ -17,6 +17,8 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {sendPostDM} from '@/hooks/useComments';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
+import {categoryLabel} from '@/statics/data/modalData';
 
 const {width} = Dimensions.get('window');
 
@@ -73,7 +75,7 @@ export default observer(function PostDetail() {
       const postData = await getPostDetail(postId);
       setPost(postData);
     } catch (err) {
-      setError('게시물을 불러오는데 실패했습니다.');
+      setError(t('게시물을 불러오는데 실패했습니다.'));
     } finally {
       setIsLoading(false);
     }
@@ -90,16 +92,16 @@ export default observer(function PostDetail() {
       return;
     }
     if (post.userId === accountStore.userId) {
-      showToast('내 게시물에는 메시지를 보낼 수 없어요.');
+      showToast(t('내 게시물에는 메시지를 보낼 수 없어요.'));
       return;
     }
     setSendingComment(true);
     try {
       await sendPostDM(post.userId, post.id, text);
       setCommentText('');
-      showToast('메시지를 보냈어요. 대화는 메시지 탭에서 이어갈 수 있어요.');
+      showToast(t('메시지를 보냈어요. 대화는 메시지 탭에서 이어갈 수 있어요.'));
     } catch {
-      showToast('메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      showToast(t('메시지 전송에 실패했습니다. 잠시 후 다시 시도해 주세요.'));
     } finally {
       setSendingComment(false);
     }
@@ -107,18 +109,18 @@ export default observer(function PostDetail() {
 
 
   const handleDeletePost = (postId: number) => {
-    Alert.alert('게시물 삭제', '정말로 이 게시물을 삭제하시겠습니까?', [
-      {text: '취소', style: 'cancel'},
+    Alert.alert(t('게시물 삭제'), t('정말로 이 게시물을 삭제하시겠습니까?'), [
+      {text: t('취소'), style: 'cancel'},
       {
-        text: '삭제',
+        text: t('삭제'),
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteSoftPost(postId);
             navigation.goBack();
-            showToast('게시물을 삭제했어요. 메뉴의 최근 삭제된 게시물에서 복구할 수 있어요.');
+            showToast(t('게시물을 삭제했어요. 메뉴의 최근 삭제된 게시물에서 복구할 수 있어요.'));
           } catch (error) {
-            showToast('게시물 삭제에 실패했습니다. 다시 시도해주세요.');
+            showToast(t('게시물 삭제에 실패했습니다. 다시 시도해주세요.'));
           }
         },
       },
@@ -141,7 +143,7 @@ export default observer(function PostDetail() {
         <View style={[styles.container, {backgroundColor: theme.background}]}>
           <View style={styles.loadingContainer}>
             <AppText style={[styles.errorText, {color: theme.danger}]}>
-              {error || '게시물을 찾을 수 없습니다.'}
+              {error || t('게시물을 찾을 수 없습니다.')}
             </AppText>
           </View>
         </View>
@@ -194,10 +196,10 @@ export default observer(function PostDetail() {
                 )}
                 <View style={styles.userDetails}>
                   <AppText style={[styles.username, {color: theme.text}]}>
-                    {authorName || '알 수 없는 사용자'}
+                    {authorName || t('알 수 없는 사용자')}
                   </AppText>
                   <AppText style={[styles.postMeta, {color: theme.textSecondary}]}>
-                    {date} {'>'} {time} {'>'} {post.categories.join(', ')}
+                    {date} {'>'} {time} {'>'} {post.categories.map(categoryLabel).join(', ')}
                   </AppText>
                 </View>
               </View>
@@ -205,7 +207,7 @@ export default observer(function PostDetail() {
                 <TouchableOpacity
                   style={styles.deleteButton}
                   accessibilityRole="button"
-                  accessibilityLabel="게시물 삭제"
+                  accessibilityLabel={t('게시물 삭제')}
                   onPress={() => handleDeletePost(post.id)}>
                   <TrashIcon width={20} height={20} color={theme.textSecondary} />
                 </TouchableOpacity>
@@ -213,7 +215,7 @@ export default observer(function PostDetail() {
                 <TouchableOpacity
                   style={styles.deleteButton}
                   accessibilityRole="button"
-                  accessibilityLabel="게시물 신고"
+                  accessibilityLabel={t('게시물 신고')}
                   onPress={() =>
                     navigation.navigate('Report', {targetType: 'POST', targetId: post.id})
                   }>
@@ -234,7 +236,7 @@ export default observer(function PostDetail() {
                   />
                 ) : (
                   <View style={[styles.videoPlaceholder, {backgroundColor: theme.inputBackground}]}>
-                    <AppText style={[styles.videoText, {color: theme.textSecondary}]}>Video Content</AppText>
+                    <AppText style={[styles.videoText, {color: theme.textSecondary}]}>{t('동영상')}</AppText>
                   </View>
                 )}
               </View>
@@ -254,7 +256,7 @@ export default observer(function PostDetail() {
                 <TextInput
                   ref={inputRef}
                   style={[styles.textInput, {color: theme.text}]}
-                  placeholder="send message.."
+                  placeholder={t('메시지 보내기..')}
                   placeholderTextColor={theme.textSecondary}
                   value={commentText}
                   onChangeText={handleCommentChange}

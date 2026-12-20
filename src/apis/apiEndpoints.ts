@@ -1,6 +1,9 @@
-// 개발 서버 도메인. HTTP·SSE는 https, 채팅 WebSocket은 wss로 같은 도메인을 쓴다
-export const API_BASE_URL = 'https://dev-api.joinonus.app';
-export const WS_BASE_URL = 'wss://dev-api.joinonus.app';
+// 운영 서버 도메인. HTTP·SSE는 https, 채팅 WebSocket은 wss로 같은 도메인을 쓴다
+export const API_BASE_URL = 'https://api.joinonus.app';
+export const WS_BASE_URL = 'wss://api.joinonus.app';
+
+export const TERMS_URL = 'https://joinonus.app/terms';
+export const PRIVACY_URL = 'https://joinonus.app/privacy';
 
 export const API = {
   // 사용자
@@ -45,6 +48,10 @@ export const API = {
   DELETE_FRIEND: (id: number) => `/friends/${id}`,
   GET_FRIEND_PROFILE: (id: number) => `/friends/${id}/profile`,
   POST_INVITE: '/friends/invite',
+  GET_INVITE_PREVIEW: '/friends/invite/preview',
+  BLOCK_FRIEND: (friendId: number) => `/friends/${friendId}/block`,
+  GET_BLOCKS: '/friends/blocks',
+  DELETE_BLOCK: (userId: number) => `/friends/blocks/${userId}`,
 
   // 알림
   GET_NOTIFICATIONS: '/notifications/',

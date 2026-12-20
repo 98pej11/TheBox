@@ -10,6 +10,7 @@ import MessageFilledIcon from '@/statics/icons/Feed/message_filled.svg';
 import SendIcon from '@/statics/icons/Feed/send.svg';
 import {MapPin} from 'phosphor-react-native';
 import {Avatar} from '@/components/Avatar';
+import {t} from '@/i18n';
 
 const INTERACTION_HEIGHT = 64;
 // 사진을 화면 끝까지 붙이지 않고 양옆에 여백을 준다 (카드처럼 보이게)
@@ -157,7 +158,7 @@ const PostItem: React.FC<PostItemProps> = ({
           <TextInput
             ref={inputRef}
             style={[styles.textInput, {color: theme.text}]}
-            placeholder="send message.."
+            placeholder={t('메시지 보내기..')}
             placeholderTextColor={theme.textSecondary}
             value={commentText}
             onChangeText={onCommentChange}

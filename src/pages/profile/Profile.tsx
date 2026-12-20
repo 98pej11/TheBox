@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, ActivityIndicator, useColorScheme, } from 'react-native';
+import {View, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, useColorScheme, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {useNavigation} from '@react-navigation/native';
@@ -11,10 +11,11 @@ import {friendsStore} from '@/stores/friendsStore';
 import {chatStore} from '@/stores/chatStore';
 import {createChatRoom} from '@/apis';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
-import {Flag} from 'phosphor-react-native';
+import {DotsThree} from 'phosphor-react-native';
 import {formatFullName} from '@/utils/nameUtils';
 import {Avatar} from '@/components/Avatar';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 interface ProfileProps {
   isOwnProfile: boolean;
@@ -60,10 +61,39 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
       const status = error?.response?.status;
       const serverMessage = error?.response?.data?.error;
       console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
-      showToast(serverMessage || '채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.');
+      showToast(serverMessage || t('채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.'));
     } finally {
       setCreatingRoom(false);
     }
+  };
+
+  const confirmBlock = (id: number) => {
+    Alert.alert(
+      t('친구 차단'),
+      t('차단하면 친구 목록에서 사라지고, 해제 전까지 다시 친구가 될 수 없어요. 상대에게는 알리지 않아요.'),
+      [
+        {text: t('취소'), style: 'cancel'},
+        {
+          text: t('차단'),
+          style: 'destructive',
+          onPress: async () => {
+            // 차단하면 더는 친구가 아니라 이 프로필을 볼 수 없다
+            if (await friendsStore.blockFriend(id)) navigation.goBack();
+          },
+        },
+      ],
+    );
+  };
+
+  const openUserMenu = (id: number) => {
+    Alert.alert(formatFullName(userInfo), undefined, [
+      {
+        text: t('신고하기'),
+        onPress: () => navigation.navigate('Report', {targetType: 'USER', targetId: id}),
+      },
+      {text: t('차단하기'), style: 'destructive', onPress: () => confirmBlock(id)},
+      {text: t('취소'), style: 'cancel'},
+    ], {cancelable: true});
   };
 
   return (
@@ -93,7 +123,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               ]}
               onPress={() => navigation.navigate('ProfileEdit')}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                프로필 관리
+                {t('프로필 관리')}
               </AppText>
             </TouchableOpacity>
             <TouchableOpacity
@@ -103,7 +133,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               ]}
               onPress={handleFriendsButtonPress}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                친구 관리
+                {t('친구 관리')}
               </AppText>
             </TouchableOpacity>
             <TouchableOpacity
@@ -113,7 +143,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               ]}
               onPress={() => navigation.navigate('Wishlist')}>
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                위시리스트
+                {t('위시리스트')}
               </AppText>
             </TouchableOpacity>
             <TouchableOpacity
@@ -144,12 +174,12 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
                     styles.buttonText,
                     {marginLeft: 8, color: theme.text},
                   ]}>
-                  생성 중...
+                  {t('생성 중...')}
                 </AppText>
               </View>
             ) : (
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                메세지 보내기
+                {t('메세지 보내기')}
               </AppText>
             )}
           </TouchableOpacity>
@@ -157,11 +187,9 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
             <TouchableOpacity
               style={[styles.iconButton, {backgroundColor: theme.elevated}]}
               accessibilityRole="button"
-              accessibilityLabel="사용자 신고"
-              onPress={() =>
-                navigation.navigate('Report', {targetType: 'USER', targetId: userId})
-              }>
-              <Flag size={18} color={theme.text} />
+              accessibilityLabel={t('더 보기')}
+              onPress={() => openUserMenu(userId)}>
+              <DotsThree size={18} color={theme.text} weight="bold" />
             </TouchableOpacity>
           ) : null}
           </>

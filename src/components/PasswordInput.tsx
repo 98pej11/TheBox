@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import {Eye, EyeSlash} from 'phosphor-react-native';
 import {Colors} from '@/styles/colors';
+import {t} from '@/i18n';
 
 interface PasswordInputProps
   extends Omit<TextInputProps, 'secureTextEntry' | 'style'> {
@@ -36,7 +37,7 @@ export function PasswordInput({containerStyle, ...inputProps}: PasswordInputProp
         onPress={() => setVisible(v => !v)}
         hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
         accessibilityRole="button"
-        accessibilityLabel={visible ? '비밀번호 가리기' : '비밀번호 보기'}>
+        accessibilityLabel={visible ? t('비밀번호 가리기') : t('비밀번호 보기')}>
         {visible ? (
           <EyeSlash size={20} color={theme.textSecondary} />
         ) : (

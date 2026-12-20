@@ -17,14 +17,15 @@ import {StackNavigationProp} from '@react-navigation/stack';
 import {footerStore} from '@/stores/footerStore';
 import {accountStore} from '@/stores/accountStore';
 import {Avatar} from '@/components/Avatar';
+import {t} from '@/i18n';
 
 const leftTabs = [
-  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Record', displayName: '기록'},
-  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat', displayName: '메시지'},
+  {Icon: MapIcon, FillIcon: MapFillIcon, label: 'Record', displayName: t('기록')},
+  {Icon: ChatIcon, FillIcon: ChatFillIcon, label: 'Chat', displayName: t('메시지')},
 ];
 
 const rightTabs = [
-  {Icon: UserIcon, FillIcon: UserFillIcon, label: 'AllPosts', displayName: '전체피드'},
+  {Icon: UserIcon, FillIcon: UserFillIcon, label: 'AllPosts', displayName: t('전체피드')},
 ];
 
 const Footer = observer(() => {
@@ -104,7 +105,7 @@ const Footer = observer(() => {
             styles.tabLabel,
             {color: currentRouteName === 'MyFeed' ? theme.text : theme.textSecondary},
           ]}>
-          마이
+          {t('마이')}
         </AppText>
       </TouchableOpacity>
     </View>

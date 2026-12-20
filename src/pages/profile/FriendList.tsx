@@ -21,6 +21,7 @@ import {SkeletonList} from '@/components/Skeleton';
 import {EmptyState} from '@/components/EmptyState';
 import {showToast} from '@/stores/toastStore';
 import PlusFriendIcon from '@/statics/icons/plus_friend.svg';
+import {t} from '@/i18n';
 
 export default observer(function FriendList() {
   const [searchText, setSearchText] = useState('');
@@ -76,23 +77,23 @@ export default observer(function FriendList() {
       const status = error?.response?.status;
       const serverMessage = error?.response?.data?.error;
       console.error('채팅룸 생성 실패:', status, error?.response?.data, error?.message);
-      showToast(serverMessage || '채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.');
+      showToast(serverMessage || t('채팅방을 열지 못했어요. 잠시 후 다시 시도해 주세요.'));
     }
   };
 
   const handleDelete = (id: number) => {
     Alert.alert(
-      '친구 삭제',
-      '정말 삭제하시겠습니까?',
+      t('친구 삭제'),
+      t('정말 삭제하시겠습니까?'),
       [
-        {text: '취소', style: 'cancel'},
+        {text: t('취소'), style: 'cancel'},
         {
-          text: '삭제',
+          text: t('삭제'),
           style: 'destructive',
           onPress: async () => {
             await friendsStore.deleteFriend(id);
             // 스토어가 실패를 삼키므로 목록에 남아 있는지로 결과를 판단한다
-            showToast(friendsStore.getFriend(id) ? '친구를 삭제하지 못했어요.' : '친구를 삭제했어요.');
+            showToast(friendsStore.getFriend(id) ? t('친구를 삭제하지 못했어요.') : t('친구를 삭제했어요.'));
           },
         },
       ],
@@ -133,7 +134,7 @@ export default observer(function FriendList() {
         </View>
         <TextInput
           style={[styles.input, {backgroundColor: theme.inputBackground, borderColor: theme.border, color: theme.text}]}
-          placeholder="search your friend"
+          placeholder={t('친구 검색')}
           placeholderTextColor={theme.textSecondary}
           value={searchText}
           onChangeText={setSearchText}
@@ -146,9 +147,9 @@ export default observer(function FriendList() {
           </TouchableOpacity>
         )}
       </View>
-      <View>
+      <View style={styles.listWrapper}>
         <AppText style={[styles.listTitle, {color: theme.text}]}>
-          Your Friends ({filteredFriends.length}/{friendsStore.friendCount})
+          {t('내 친구 ({shown}/{total})', {shown: filteredFriends.length, total: friendsStore.friendCount})}
         </AppText>
         {!loaded && friendsStore.friendList.length === 0 ? (
           <SkeletonList rows={6} avatarSize={40} />
@@ -157,18 +158,20 @@ export default observer(function FriendList() {
             data={filteredFriends}
             renderItem={renderFriendItem}
             keyExtractor={item => item.id.toString()}
+            contentContainerStyle={styles.listContent}
+            keyboardDismissMode="on-drag"
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.text} />
             }
             ListEmptyComponent={
               searchText ? (
-                <EmptyState icon={SearchIcon} title={`'${searchText}' 친구를 찾지 못했어요`} description="이름을 다시 확인해 주세요." />
+                <EmptyState icon={SearchIcon} title={t("'{query}' 친구를 찾지 못했어요", {query: searchText})} description={t('이름을 다시 확인해 주세요.')} />
               ) : (
                 <EmptyState
                   icon={PlusFriendIcon}
-                  title="아직 친구가 없어요"
-                  description="초대 링크나 QR 코드로 친구를 추가해 보세요."
-                  actionLabel="친구 추가하기"
+                  title={t('아직 친구가 없어요')}
+                  description={t('초대 링크나 QR 코드로 친구를 추가해 보세요.')}
+                  actionLabel={t('친구 추가하기')}
                   onAction={() => navigation.navigate('AddFriend')}
                 />
               )
@@ -209,6 +212,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 40, // 오른쪽 여백
     zIndex: 2,
+  },
+  listWrapper: {
+    flex: 1,
+  },
+  // Footer(absolute)에 마지막 친구가 가리지 않도록
+  listContent: {
+    flexGrow: 1,
+    paddingBottom: 110,
   },
   listTitle: {
     fontSize: 18,

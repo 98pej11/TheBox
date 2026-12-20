@@ -10,6 +10,7 @@ import {AppText} from '@/components/AppText';
 import {manipulateAsync, SaveFormat} from 'expo-image-manipulator';
 import {Colors, StaticColors} from '@/styles/colors';
 import {toFileUri} from '@/utils/fileUtils';
+import {t} from '@/i18n';
 
 interface ImageCropperProps {
   photo?: string;
@@ -338,7 +339,7 @@ export const ImageCropper = forwardRef<ImageCropperHandle, ImageCropperProps>(
     return (
       <View style={styles.cropContainer}>
         <View style={[styles.imageContainer, {backgroundColor: theme.background}]}>
-          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>이미지가 없습니다.</AppText>
+          <AppText style={[styles.errorText, {color: theme.textSecondary}]}>{t('이미지가 없습니다.')}</AppText>
         </View>
       </View>
     );

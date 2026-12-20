@@ -2,12 +2,18 @@ import {makeAutoObservable, runInAction} from 'mobx';
 import {ChatRoomResponse, Message} from '@/types/chat';
 import {accountStore} from '@/stores/accountStore';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 // 서버가 eventType 없이 {"error": "..."} 프레임으로 돌려주는 실패 사유 → 사용자 문구
 const ERROR_MESSAGES: Record<string, string> = {
-  'Cannot edit this message': '이 메시지는 수정할 수 없습니다.',
-  'Cannot delete this message': '이 메시지는 삭제할 수 없습니다.',
+  'Cannot edit this message': t('이 메시지는 수정할 수 없습니다.'),
+  'Cannot delete this message': t('이 메시지는 삭제할 수 없습니다.'),
+  // 서버가 code 없이 문장만 보낼 때의 안전장치. code가 NOT_FRIEND면 handleNotFriend가 먼저 처리한다
+  'Not friends': t('보낼 수 없어요'),
 };
+
+// 서버에 거절당해 앱에만 남는 메시지의 id — 서버 id(양수)와 겹치지 않게 음수로 센다
+let failedMessageSeq = 0;
 
 class ChatStore {
   selectedChatRoom: ChatRoomResponse | null = null;
@@ -19,6 +25,8 @@ class ChatStore {
   replyTarget: Message | null = null;
   // 수정 중인 메시지 — 있으면 입력창이 편집 모드로 전환된다
   editTarget: Message | null = null;
+  // 보냈지만 아직 브로드캐스트를 못 받은 내 메시지 (보낸 순서). NOT_FRIEND가 오면 맨 앞이 거절된 것
+  pendingSends: {content: string | null; messageType: Message['messageType']}[] = [];
 
   constructor() {
     makeAutoObservable(this, {
@@ -69,13 +77,14 @@ class ChatStore {
     // 브로드캐스트가 없으므로 알리지 않으면 화면이 그대로라 먹통처럼 보인다.
     if (!data?.eventType) {
       if (data?.error) {
-        this.handleErrorFrame(String(data.error));
+        this.handleErrorFrame(String(data.error), data.code);
       }
       return;
     }
 
     switch (data.eventType) {
       case 'SEND':
+        this.settlePendingSend(data);
         this.handleNewMessage(data);
         this.handleNotificationMessage(data);
         break;
@@ -89,6 +98,7 @@ class ChatStore {
         this.handleTyping(data);
         break;
       case 'POKE':
+        this.settlePendingSend(data);
         this.handlePoke(data);
         this.handleNotificationMessage(data);
         break;
@@ -227,9 +237,59 @@ class ChatStore {
     });
   };
 
+  trackSend = (content: string | null, messageType: Message['messageType']) => {
+    this.pendingSends.push({content, messageType});
+  };
+
+  // 내가 보낸 게 브로드캐스트로 돌아오면 성공한 것이라 대기열에서 뺀다
+  private settlePendingSend = (data: any) => {
+    if (Number(data.userId || 0) === this.currentUserId) {
+      runInAction(() => {
+        this.pendingSends.shift();
+      });
+    }
+  };
+
+  // 친구가 아니게 된 방(삭제·차단 구별 없음): 거절된 메시지를 "보낼 수 없어요"로 남기고,
+  // 서버가 다음에 방 목록에서 주는 모양(isFriend: false, 이름·사진 숨김)으로 바꿔 입력창을 닫는다
+  private handleNotFriend = () => {
+    runInAction(() => {
+      const rejected = this.pendingSends.shift();
+      if (rejected) {
+        this.messages.push({
+          messageId: --failedMessageSeq,
+          userId: this.currentUserId ?? 0,
+          isMyMessage: true,
+          messageType: rejected.messageType,
+          originTarget: null,
+          content: rejected.content,
+          createdAt: new Date().toISOString(),
+          failed: true,
+        });
+      }
+      const room = this.selectedChatRoom;
+      if (room) {
+        room.userSummary = {
+          userId: room.userSummary.userId,
+          isFriend: false,
+          firstName: null,
+          lastName: null,
+          profileImageUrl: null,
+        };
+      }
+      this.editTarget = null;
+      this.replyTarget = null;
+    });
+  };
+
   // 수정/삭제 등이 거부되면 요청자에게만 error 프레임이 온다 — 알리고 편집 모드를 푼다
-  private handleErrorFrame = (error: string) => {
-    showToast(ERROR_MESSAGES[error] ?? '요청을 처리하지 못했습니다.');
+  private handleErrorFrame = (error: string, code?: string) => {
+    if (code === 'NOT_FRIEND') {
+      this.handleNotFriend();
+      return;
+    }
+
+    showToast(ERROR_MESSAGES[error] ?? t('요청을 처리하지 못했습니다.'));
 
     // 수정이 거부됐는데 입력창이 편집 모드로 남아 있으면 계속 재전송하게 된다
     if (error === 'Cannot edit this message') {
@@ -317,7 +377,7 @@ class ChatStore {
       roomKey: data.roomKey,
       userId,
       userName,
-      content: data.eventType === 'POKE' ? '콕' : data.content,
+      content: data.eventType === 'POKE' ? t('콕') : data.content,
       messageId: Number(data.messageId),
       profileUrl,
     });
@@ -342,6 +402,7 @@ class ChatStore {
   clearMessages = () => {
     runInAction(() => {
       this.messages = [];
+      this.pendingSends = [];
     });
   };
 

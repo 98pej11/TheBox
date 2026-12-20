@@ -10,6 +10,8 @@ import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
+import {t} from '@/i18n';
+import {TermsNotice} from '@/components/TermsNotice';
 
 export default function Email() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -35,10 +37,10 @@ export default function Email() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <AppText variant="title">what's your email</AppText>
+          <AppText variant="title">{t('이메일을 알려주세요')}</AppText>
           <TextInput
             style={S.inputField}
-            placeholder="Email"
+            placeholder={t('이메일')}
             placeholderTextColor={theme.placeholder}
             keyboardType="email-address"
             autoCapitalize="none"
@@ -46,12 +48,7 @@ export default function Email() {
           />
         </View>
         <View style={S.buttonBox}>
-          <AppText
-            variant="body"
-            color="secondary"
-            style={{textDecorationLine: 'underline'}}>
-            Terms of service and policy
-          </AppText>
+          <TermsNotice />
           <Button
             variant={isValid ? 'primary' : 'secondary'}
             disabled={!isValid}
@@ -59,7 +56,7 @@ export default function Email() {
               accountStore.sendEmailCode();
               navigation.navigate('Verification', {from: 'email'});
             }}>
-            Continue
+            {t('계속')}
           </Button>
         </View>
       </View>

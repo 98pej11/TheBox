@@ -36,7 +36,7 @@ import {accountStore} from '@/stores/accountStore';
 import {chatStore} from '@/stores/chatStore';
 import {postNotificationStore} from '@/stores/postNotificationStore';
 
-import {linking, setNavigationRef} from '@/navigation/linking';
+import {linking} from '@/navigation/linking';
 import {getChatRooms} from '@/apis/getChatRooms';
 import {SSEToastNotification} from '@/stores/sseNotificationToastStore';
 
@@ -61,6 +61,7 @@ import AllPosts from '@/pages/allposts/AllPosts';
 import PostDetail from '@/pages/allposts/PostDetail';
 import PostDeleted from '@/pages/profile/PostDeleted';
 import AddFriend from '@/pages/profile/AddFriend';
+import InviteConfirm from '@/pages/profile/InviteConfirm';
 import Wishlist from '@/pages/wishlist/Wishlist';
 import RecordHub from '@/pages/record/RecordHub';
 import CalendarDay from '@/pages/calendar/CalendarDay';
@@ -69,11 +70,13 @@ import AccountSettings from '@/pages/settings/AccountSettings';
 import NotificationSettings from '@/pages/settings/NotificationSettings';
 import PasswordChange from '@/pages/settings/PasswordChange';
 import DeleteAccount from '@/pages/settings/DeleteAccount';
+import BlockedUsers from '@/pages/settings/BlockedUsers';
 import Support from '@/pages/settings/Support';
 import Report from '@/pages/report/Report';
 import {InAppNotification} from '@/components/InAppNotification';
 import {SSENotificationToast} from '@/components/SSENotificationToast';
 import {Toast} from '@/components/Toast';
+import {t} from '@/i18n';
 
 // 알림 스트림(SSE)이 끊기면 event-source-polyfill이 재연결을 예약하면서 오류를 직접 console.error로 찍는다.
 // 재연결은 라이브러리와 postNotificationStore가 처리하므로 개발 빌드의 빨간 LogBox만 숨긴다.
@@ -82,7 +85,6 @@ LogBox.ignoreLogs(['NetworkError', /No activity within \d+ milliseconds/]);
 
 const Stack = createStackNavigator<RootStackParamList>();
 const navigationRef = React.createRef<NavigationContainerRef<RootStackParamList>>();
-setNavigationRef(navigationRef);
 
 const App = observer(() => {
   const colorScheme = useColorScheme();
@@ -188,42 +190,42 @@ const App = observer(() => {
           <Stack.Screen
             name="Login"
             component={Login}
-            options={{headerTitle: 'Login', headerBackTitle: ''}}
+            options={{headerTitle: t('로그인'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="FindPassword"
             component={FindPassword}
-            options={{headerTitle: '비밀번호 찾기', headerBackTitle: ''}}
+            options={{headerTitle: t('비밀번호 찾기'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Email"
             component={Email}
-            options={{headerTitle: 'Create', headerBackTitle: ''}}
+            options={{headerTitle: t('계정 만들기'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Password"
             component={Password}
-            options={{headerTitle: 'Create', headerBackTitle: ''}}
+            options={{headerTitle: t('계정 만들기'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Name"
             component={Name}
-            options={{headerTitle: 'Create', headerBackTitle: ''}}
+            options={{headerTitle: t('계정 만들기'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Birthday"
             component={Birthday}
-            options={{headerTitle: 'Create', headerBackTitle: ''}}
+            options={{headerTitle: t('계정 만들기'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="PhoneNumber"
             component={PhoneNumber}
-            options={{headerTitle: 'Create', headerBackTitle: ''}}
+            options={{headerTitle: t('계정 만들기'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Verification"
             component={Verification}
-            options={{headerTitle: 'Create', headerBackTitle: ''}}
+            options={{headerTitle: t('계정 만들기'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="MyFeed"
@@ -235,17 +237,17 @@ const App = observer(() => {
           <Stack.Screen
             name="ProfileEdit"
             component={ProfileEdit}
-            options={{headerTitle: 'Edit', headerBackTitle: ''}}
+            options={{headerTitle: t('프로필 수정'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="FriendList"
             component={FriendList}
-            options={{headerTitle: 'Friends', headerBackTitle: ''}}
+            options={{headerTitle: t('친구'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Wishlist"
             component={Wishlist}
-            options={{headerTitle: '위시리스트', headerBackTitle: ''}}
+            options={{headerTitle: t('위시리스트'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="FriendFeed"
@@ -268,7 +270,7 @@ const App = observer(() => {
           <Stack.Screen
             name="NewPost"
             component={NewPost}
-            options={{headerTitle: 'New Post', headerBackTitle: ''}}
+            options={{headerTitle: t('새 게시물'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="AllPosts"
@@ -278,12 +280,12 @@ const App = observer(() => {
           <Stack.Screen
             name="PostDetail"
             component={PostDetail}
-            options={{headerTitle: 'Post Detail', headerBackTitle: ''}}
+            options={{headerTitle: t('게시물'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="PostDeleted"
             component={PostDeleted}
-            options={{headerTitle: '최근 삭제된 게시물', headerBackTitle: ''}}
+            options={{headerTitle: t('최근 삭제된 게시물'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Chat"
@@ -299,7 +301,7 @@ const App = observer(() => {
             name="Notifications"
             component={Notifications}
             options={{
-              headerTitle: 'Notifications',
+              headerTitle: t('알림'),
               headerBackTitle: '',
               headerTintColor: globalHeaderTintColor,
               headerStyle: {backgroundColor},
@@ -309,7 +311,7 @@ const App = observer(() => {
             name="AddFriend"
             component={AddFriend}
             options={{
-              headerTitle: 'Add Your Bestfriend',
+              headerTitle: t('친한 친구 추가하기'),
               headerBackTitle: '',
               headerTintColor: globalHeaderTintColor,
               headerStyle: {backgroundColor},
@@ -326,6 +328,16 @@ const App = observer(() => {
             options={{headerShown: false}}
           />
           <Stack.Screen
+            name="InviteConfirm"
+            component={InviteConfirm}
+            options={{
+              headerTitle: t('친구 초대'),
+              headerBackTitle: '',
+              headerTintColor: globalHeaderTintColor,
+              headerStyle: {backgroundColor},
+            }}
+          />
+          <Stack.Screen
             name="CalendarDay"
             component={CalendarDay}
             options={({route}) => ({
@@ -336,28 +348,33 @@ const App = observer(() => {
           <Stack.Screen
             name="AccountSettings"
             component={AccountSettings}
-            options={{headerTitle: '계정 관리', headerBackTitle: ''}}
+            options={{headerTitle: t('계정 관리'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="NotificationSettings"
             component={NotificationSettings}
-            options={{headerTitle: '알림 설정', headerBackTitle: ''}}
+            options={{headerTitle: t('알림 설정'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="PasswordChange"
             component={PasswordChange}
-            options={{headerTitle: '비밀번호 변경', headerBackTitle: ''}}
+            options={{headerTitle: t('비밀번호 변경'), headerBackTitle: ''}}
+          />
+          <Stack.Screen
+            name="BlockedUsers"
+            component={BlockedUsers}
+            options={{headerTitle: t('사용자 차단 관리'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="DeleteAccount"
             component={DeleteAccount}
-            options={{headerTitle: '회원 탈퇴', headerBackTitle: ''}}
+            options={{headerTitle: t('회원 탈퇴'), headerBackTitle: ''}}
           />
           <Stack.Screen
             name="Support"
             component={Support}
             options={({navigation}) => ({
-              headerTitle: '고객센터',
+              headerTitle: t('고객센터'),
               headerBackTitle: '',
               // 뒤로 갈 곳이 없으면(알림 등으로 바로 진입) 마이피드로 보낸다
               headerLeft: () => (
@@ -365,7 +382,7 @@ const App = observer(() => {
                   style={styles.headerBackButton}
                   hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
                   accessibilityRole="button"
-                  accessibilityLabel="뒤로 가기"
+                  accessibilityLabel={t('뒤로 가기')}
                   onPress={() => {
                     if (navigation.canGoBack()) {
                       navigation.goBack();
@@ -381,7 +398,7 @@ const App = observer(() => {
           <Stack.Screen
             name="Report"
             component={Report}
-            options={{headerTitle: '신고하기', headerBackTitle: ''}}
+            options={{headerTitle: t('신고하기'), headerBackTitle: ''}}
           />
         </Stack.Navigator>
       </NavigationContainer>

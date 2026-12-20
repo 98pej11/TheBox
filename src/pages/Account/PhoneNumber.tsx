@@ -11,6 +11,8 @@ import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
+import {t} from '@/i18n';
+import {TermsNotice} from '@/components/TermsNotice';
 
 export default function PhoneNumber() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -23,7 +25,7 @@ export default function PhoneNumber() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <AppText variant="title">what's your number</AppText>
+          <AppText variant="title">{t('전화번호를 알려주세요')}</AppText>
           <View style={S.countryCodeBox}>
             <RNPickerSelect
               onValueChange={value => setCountryCode(value)}
@@ -39,7 +41,7 @@ export default function PhoneNumber() {
               }}
             />
             <TextInput
-              placeholder="Number or Email"
+              placeholder={t('전화번호 또는 이메일')}
               placeholderTextColor={theme.placeholder}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -49,18 +51,13 @@ export default function PhoneNumber() {
           </View>
         </View>
         <View style={S.buttonBox}>
-          <AppText
-            variant="body"
-            color="secondary"
-            style={{textDecorationLine: 'underline'}}>
-            Terms of service and policy
-          </AppText>
+          <TermsNotice />
           <Button
             variant="secondary"
             onPress={() => {
               navigation.navigate('Verification', {from: 'number'});
             }}>
-            Continue
+            {t('계속')}
           </Button>
         </View>
       </View>

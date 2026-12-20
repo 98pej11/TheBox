@@ -10,6 +10,7 @@ import KeyboardAvoidingWrapper from '@/components/KeyboardAvoidingWrapper';
 import {Colors} from '@/styles/colors';
 import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
+import {t} from '@/i18n';
 
 export default observer(function Name() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -24,10 +25,10 @@ export default observer(function Name() {
     <KeyboardAvoidingWrapper>
       <View style={S.container}>
         <View style={S.inputBox}>
-          <AppText variant="title">what's your name</AppText>
+          <AppText variant="title">{t('이름을 알려주세요')}</AppText>
           <TextInput
             style={S.inputField}
-            placeholder="first name"
+            placeholder={t('이름')}
             placeholderTextColor={theme.placeholder}
             keyboardType="default"
             value={accountStore.userInfo.firstName}
@@ -35,7 +36,7 @@ export default observer(function Name() {
           />
           <TextInput
             style={S.inputField}
-            placeholder="last name"
+            placeholder={t('성')}
             placeholderTextColor={theme.placeholder}
             keyboardType="default"
             value={accountStore.userInfo.lastName}
@@ -49,7 +50,7 @@ export default observer(function Name() {
             onPress={() => {
               navigation.navigate('Birthday');
             }}>
-            Continue
+            {t('계속')}
           </Button>
         </View>
       </View>

@@ -4,7 +4,10 @@
     "slug": "thebox",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": ["onus", "thebox"],
+    "scheme": [
+      "onus",
+      "thebox"
+    ],
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "jsEngine": "hermes",
@@ -22,9 +25,10 @@
       },
       "bundleIdentifier": "com.onus.app",
       "infoPlist": {
-        "NSCameraUsageDescription": "This app uses the camera to take photos and scan QR codes.",
-        "NSPhotoLibraryUsageDescription": "This app accesses your photos to upload images.",
-        "NSLocationWhenInUseUsageDescription": "This app uses your location to show nearby content on the map."
+        "NSCameraUsageDescription": "사진·동영상을 찍고 친구 추가 QR 코드를 스캔하려면 카메라 접근이 필요합니다.",
+        "NSMicrophoneUsageDescription": "동영상을 찍을 때 소리를 녹음하려면 마이크 접근이 필요합니다.",
+        "NSPhotoLibraryUsageDescription": "프로필 사진이나 게시물·채팅에 첨부할 사진과 동영상을 고르려면 사진 보관함 접근이 필요합니다.",
+        "NSLocationWhenInUseUsageDescription": "게시물이나 위시리스트에 장소를 붙일 때 근처 장소를 찾으려면 위치 접근이 필요합니다."
       }
     },
     "android": {
@@ -45,28 +49,20 @@
       ]
     },
     "plugins": [
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow OnUs to access your camera."
-        }
-      ],
+      "expo-camera",
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow OnUs to use your location."
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false
         }
       ],
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "Allow OnUs to access your photos."
-        }
-      ],
+      "expo-image-picker",
       "expo-notifications",
       "expo-asset",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-localization"
     ]
   }
 }

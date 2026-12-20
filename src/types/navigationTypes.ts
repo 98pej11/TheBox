@@ -27,11 +27,13 @@ export type RootStackParamList = {
   Notifications: undefined;
   AddFriend: undefined;
   QRScanner: undefined;
+  InviteConfirm: {token: string};
   CalendarDay: {date: string};
   AccountSettings: undefined;
   NotificationSettings: undefined;
   PasswordChange: undefined;
   DeleteAccount: undefined;
+  BlockedUsers: undefined;
   Support: undefined;
   Report: {
     targetType: 'POST' | 'CHAT_MESSAGE' | 'USER';

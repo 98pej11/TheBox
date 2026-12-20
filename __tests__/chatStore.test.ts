@@ -374,3 +374,45 @@ describe('구독 관리', () => {
     expect(mockWebsocketStore.removeMessageHandler).toHaveBeenCalledWith(handler);
   });
 });
+
+describe('NOT_FRIEND — 친구가 아니게 된 방', () => {
+  const ROOM = {
+    chatRoomId: 9,
+    roomKey: 'k',
+    userSummary: {userId: OTHER, isFriend: true, firstName: '지수', lastName: '김', profileImageUrl: 'https://cdn/x.jpg'},
+    lastMessage: null,
+  };
+  const notFriend = {error: 'Not friends', code: 'NOT_FRIEND'};
+
+  it('거절된 메시지를 "보낼 수 없어요"로 남기고 방을 친구 아님으로 바꾼다', () => {
+    chatStore.setSelectedChatRoom({...ROOM, userSummary: {...ROOM.userSummary}});
+    chatStore.trackSend('안녕', 'TEXT');
+
+    chatStore.handleWebSocketMessage(notFriend);
+
+    expect(chatStore.messages).toHaveLength(1);
+    expect(chatStore.messages[0]).toMatchObject({content: '안녕', isMyMessage: true, failed: true});
+    expect(chatStore.messages[0].messageId).toBeLessThan(0);
+    expect(chatStore.selectedChatRoom?.userSummary).toEqual({
+      userId: OTHER, isFriend: false, firstName: null, lastName: null, profileImageUrl: null,
+    });
+    expect(mockToast).not.toHaveBeenCalled();
+  });
+
+  it('이미 브로드캐스트로 돌아온 메시지는 거절된 것으로 보지 않는다', () => {
+    chatStore.trackSend('첫째', 'TEXT');
+    chatStore.trackSend('둘째', 'TEXT');
+    chatStore.handleWebSocketMessage(send({messageId: 200, userId: ME, content: '첫째'}));
+
+    chatStore.handleWebSocketMessage(notFriend);
+
+    const failed = chatStore.messages.filter(m => m.failed);
+    expect(failed).toHaveLength(1);
+    expect(failed[0].content).toBe('둘째');
+  });
+
+  it('보낸 게 없을 때 온 NOT_FRIEND는 말풍선을 만들지 않는다', () => {
+    chatStore.handleWebSocketMessage(notFriend);
+    expect(chatStore.messages).toHaveLength(0);
+  });
+});

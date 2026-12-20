@@ -4,11 +4,17 @@
 const mockGetFriendList = jest.fn();
 const mockGetFriendProfile = jest.fn();
 const mockDeleteFriend = jest.fn();
+const mockPostBlockFriend = jest.fn();
+const mockToast = jest.fn();
+const mockChatStore = {selectedChatRoom: null as any, clearSelectedChatRoom: jest.fn()};
+jest.mock('@/stores/toastStore', () => ({showToast: (...a: any[]) => mockToast(...a)}));
+jest.mock('@/stores/chatStore', () => ({chatStore: mockChatStore}));
 
 jest.mock('@/apis', () => ({
   getFriendList: (...a: any[]) => mockGetFriendList(...a),
   getFriendProfile: (...a: any[]) => mockGetFriendProfile(...a),
   deleteFriend: (...a: any[]) => mockDeleteFriend(...a),
+  postBlockFriend: (...a: any[]) => mockPostBlockFriend(...a),
 }));
 
 import {friendsStore} from '../src/stores/friendsStore';
@@ -129,5 +135,42 @@ describe('친구 프로필 조회', () => {
 
     expect(friendsStore.userInfo.firstName).toBe('지수');
     expect(friendsStore.userProfile.profileMessage).toBe('안녕');
+  });
+});
+
+describe('친구 차단', () => {
+  beforeEach(() => {
+    friendsStore.friendList = [...FRIENDS] as any;
+    friendsStore.friendCount = 2;
+    mockChatStore.selectedChatRoom = null;
+  });
+
+  it('성공하면 목록에서 빼고, 그 사람과의 열린 채팅을 닫는다', async () => {
+    mockPostBlockFriend.mockResolvedValue({blockedUserId: 2});
+    mockChatStore.selectedChatRoom = {userSummary: {userId: 2}};
+
+    expect(await friendsStore.blockFriend(2)).toBe(true);
+
+    expect(friendsStore.friendList.map(f => f.id)).toEqual([1]);
+    expect(friendsStore.friendCount).toBe(1);
+    expect(mockChatStore.clearSelectedChatRoom).toHaveBeenCalled();
+    expect(mockToast).toHaveBeenCalledWith('차단했어요.');
+  });
+
+  it('다른 사람과의 채팅은 닫지 않는다', async () => {
+    mockPostBlockFriend.mockResolvedValue({blockedUserId: 2});
+    mockChatStore.selectedChatRoom = {userSummary: {userId: 1}};
+
+    await friendsStore.blockFriend(2);
+
+    expect(mockChatStore.clearSelectedChatRoom).not.toHaveBeenCalled();
+  });
+
+  it('실패하면 목록을 그대로 두고 false를 돌려준다', async () => {
+    mockPostBlockFriend.mockRejectedValue({response: {status: 404, data: {code: 'NOT_FRIEND'}}});
+
+    expect(await friendsStore.blockFriend(2)).toBe(false);
+
+    expect(friendsStore.friendList).toHaveLength(2);
   });
 });

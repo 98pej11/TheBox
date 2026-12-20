@@ -5,6 +5,7 @@ import {X} from 'phosphor-react-native';
 import {AppText} from '@/components/AppText';
 import {Colors} from '@/styles/colors';
 import {getMimeTypeFromPath} from '@/utils/fileUtils';
+import {t} from '@/i18n';
 
 export interface AttachedImage {
   uri: string;
@@ -46,7 +47,7 @@ export function ImageAttachField({image, onChange}: ImageAttachFieldProps) {
         <TouchableOpacity
           style={[styles.removeImage, {backgroundColor: theme.text}]}
           accessibilityRole="button"
-          accessibilityLabel="첨부한 사진 삭제"
+          accessibilityLabel={t('첨부한 사진 삭제')}
           hitSlop={12}
           onPress={() => onChange(null)}>
           <X size={12} color={theme.background} weight="bold" />
@@ -63,7 +64,7 @@ export function ImageAttachField({image, onChange}: ImageAttachFieldProps) {
       ]}
       activeOpacity={0.8}
       accessibilityRole="button"
-      accessibilityLabel="사진 첨부"
+      accessibilityLabel={t('사진 첨부')}
       onPress={pickImage}>
       <AppText style={[styles.addImageText, {color: theme.textSecondary}]}>+</AppText>
     </TouchableOpacity>

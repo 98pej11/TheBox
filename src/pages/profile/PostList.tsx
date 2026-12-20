@@ -14,6 +14,7 @@ import {SkeletonGrid} from '@/components/Skeleton';
 import {EmptyState} from '@/components/EmptyState';
 import CameraIcon from '@/statics/icons/Footer/camera.svg';
 import RefreshIcon from '@/statics/icons/refresh.svg';
+import {t} from '@/i18n';
 
 interface Post {
   id: number;
@@ -141,18 +142,18 @@ export default observer(function PostList({type, userId}: PostListProps) {
         {isLoading ? (
           <SkeletonGrid count={9} />
         ) : error ? (
-          <EmptyState icon={RefreshIcon} title="게시물을 불러오지 못했어요" description="잠시 후 다시 들어와 주세요." />
+          <EmptyState icon={RefreshIcon} title={t('게시물을 불러오지 못했어요')} description={t('잠시 후 다시 들어와 주세요.')} />
         ) : gridPosts.length === 0 ? (
           type === 'friend' ? (
-            <EmptyState icon={CameraIcon} title="아직 올린 게시물이 없어요" />
+            <EmptyState icon={CameraIcon} title={t('아직 올린 게시물이 없어요')} />
           ) : activeTab === 'mentioned' ? (
-            <EmptyState icon={MentionPostIcon} title="나를 태그한 게시물이 없어요" description="친구가 게시물에 나를 태그하면 여기에 모여요." />
+            <EmptyState icon={MentionPostIcon} title={t('나를 태그한 게시물이 없어요')} description={t('친구가 게시물에 나를 태그하면 여기에 모여요.')} />
           ) : (
             <EmptyState
               icon={CameraIcon}
-              title="첫 게시물을 올려 보세요"
-              description="오늘 있었던 일을 사진 한 장으로 남겨 봐요."
-              actionLabel="사진 찍기"
+              title={t('첫 게시물을 올려 보세요')}
+              description={t('오늘 있었던 일을 사진 한 장으로 남겨 봐요.')}
+              actionLabel={t('사진 찍기')}
               onAction={() => navigation.navigate('CameraScreen')}
             />
           )

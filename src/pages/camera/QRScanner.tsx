@@ -1,14 +1,13 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {View, StyleSheet, TouchableOpacity, Alert, ActivityIndicator, } from 'react-native';
+import {View, StyleSheet, TouchableOpacity, ActivityIndicator, } from 'react-native';
 import {AppText} from '@/components/AppText';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import {useNavigation} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
-import {postAddFriend} from '@/apis';
 import CameraCloseIcon from '@/statics/icons/Camera/camera_close.svg';
 import {StaticColors} from '@/styles/colors';
-import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 export default function QRScanner() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -33,39 +32,14 @@ export default function QRScanner() {
     const inviteMatch = data.match(/^(?:onus|thebox):\/\/invite\/(.+)$/);
     const token = inviteMatch ? inviteMatch[1] : data;
 
-    let friendId: number | undefined;
-    try {
-      const result = await postAddFriend(token);
-      friendId = result.data.friend.id;
-      // 확인 팝업을 한 번 더 거치지 않고 바로 새 친구 프로필로 보낸다
-      navigation.replace('FriendFeed', {id: friendId!});
-      showToast('친구가 됐어요!');
-    } catch (error: any) {
-      const errorMessage =
-        error?.response?.data?.error || '친구를 추가하지 못했어요.';
-
-      Alert.alert('친구 추가', errorMessage, [
-        ...(friendId != null
-          ? [{text: '프로필 보기', onPress: () => navigation.replace('FriendFeed', {id: friendId!})}]
-          : []),
-        {
-          text: '확인',
-          onPress: () => {
-            scannedRef.current = false;
-            setScanned(false);
-            setIsProcessing(false);
-          },
-        },
-      ]);
-    } finally {
-      setIsProcessing(false);
-    }
+    // 스캔만으로는 친구가 되지 않는다. 초대 링크와 같은 확인 화면을 거친다
+    navigation.replace('InviteConfirm', {token});
   };
 
   if (!permission?.granted) {
     return (
       <View style={styles.center}>
-        <AppText style={styles.message}>Camera permission is required.</AppText>
+        <AppText style={styles.message}>{t('카메라 권한이 필요해요.')}</AppText>
       </View>
     );
   }
@@ -94,14 +68,14 @@ export default function QRScanner() {
           <View style={styles.sideOverlay} />
         </View>
         <View style={styles.bottomOverlay}>
-          <AppText style={styles.guideText}>QR scan</AppText>
+          <AppText style={styles.guideText}>{t('QR 스캔')}</AppText>
         </View>
       </View>
 
       {isProcessing && (
         <View style={styles.processingOverlay}>
           <ActivityIndicator size="large" color={StaticColors.onMedia} />
-          <AppText style={styles.processingText}>Adding friend...</AppText>
+          <AppText style={styles.processingText}>{t('친구 추가 중...')}</AppText>
         </View>
       )}
 

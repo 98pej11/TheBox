@@ -11,26 +11,27 @@ import {uploadFeedbackImageToS3} from '@/utils/uploadUtils';
 import {getSettingsStyles} from './settings.styles';
 import {Colors} from '@/styles/colors';
 import {showToast} from '@/stores/toastStore';
+import {t} from '@/i18n';
 
 const MAX_LENGTH = 1000;
 
 const KINDS: {value: FeedbackKind; label: string; hint: string}[] = [
-  {value: 'INQUIRY', label: '문의', hint: '답변이 필요한 질문이나 문제'},
-  {value: 'FEEDBACK', label: '의견', hint: '답변 없이 전달만 하는 의견'},
+  {value: 'INQUIRY', label: t('문의'), hint: t('답변이 필요한 질문이나 문제')},
+  {value: 'FEEDBACK', label: t('의견'), hint: t('답변 없이 전달만 하는 의견')},
 ];
 
 const CATEGORIES: {value: FeedbackCategory; label: string}[] = [
-  {value: 'BUG', label: '오류'},
-  {value: 'SUGGESTION', label: '제안'},
-  {value: 'ACCOUNT', label: '계정'},
-  {value: 'USAGE', label: '이용 방법'},
-  {value: 'OTHER', label: '기타'},
+  {value: 'BUG', label: t('오류')},
+  {value: 'SUGGESTION', label: t('제안')},
+  {value: 'ACCOUNT', label: t('계정')},
+  {value: 'USAGE', label: t('이용 방법')},
+  {value: 'OTHER', label: t('기타')},
 ];
 
 const REPLY_CHANNELS: {value: FeedbackReplyChannel; label: string}[] = [
-  {value: 'BOTH', label: '앱 알림 + 이메일'},
-  {value: 'IN_APP', label: '앱 알림'},
-  {value: 'EMAIL', label: '이메일'},
+  {value: 'BOTH', label: t('앱 알림 + 이메일')},
+  {value: 'IN_APP', label: t('앱 알림')},
+  {value: 'EMAIL', label: t('이메일')},
 ];
 
 // 고객센터 — 마이피드 우측 상단 메뉴 > 고객센터에서 진입. 문의/의견을 접수한다.
@@ -75,16 +76,16 @@ const Support = () => {
       navigation.goBack();
       showToast(
         isInquiry
-          ? '문의가 접수됐어요. 확인 후 선택하신 방법으로 답변드릴게요.'
-          : '의견이 전달됐어요. 소중한 의견 감사합니다.',
+          ? t('문의가 접수됐어요. 확인 후 선택하신 방법으로 답변드릴게요.')
+          : t('의견이 전달됐어요. 소중한 의견 감사합니다.'),
       );
     } catch (error: any) {
       const status = error?.response?.status;
       const message = error?.response?.data?.message;
       if (status === 400) {
-        setServerError(message || '입력 내용을 다시 확인해 주세요.');
+        setServerError(message || t('입력 내용을 다시 확인해 주세요.'));
       } else {
-        setServerError('접수에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        setServerError(t('접수에 실패했습니다. 잠시 후 다시 시도해 주세요.'));
       }
     } finally {
       setSubmitting(false);
@@ -98,7 +99,7 @@ const Support = () => {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
         <View style={S.fieldGroup}>
-          <AppText style={S.label}>유형</AppText>
+          <AppText style={S.label}>{t('유형')}</AppText>
           <View style={styles.chipRow}>
             {KINDS.map(k => (
               <ChoiceChip
@@ -113,7 +114,7 @@ const Support = () => {
             {KINDS.find(k => k.value === kind)?.hint}
           </AppText>
 
-          <AppText style={S.label}>분류</AppText>
+          <AppText style={S.label}>{t('분류')}</AppText>
           <View style={styles.chipRow}>
             {CATEGORIES.map(c => (
               <ChoiceChip
@@ -125,21 +126,21 @@ const Support = () => {
             ))}
           </View>
 
-          <AppText style={S.label}>내용</AppText>
+          <AppText style={S.label}>{t('내용')}</AppText>
           <TextInput
             style={[S.input, styles.textArea, serverError ? S.inputError : null]}
             placeholder={
               isInquiry
-                ? '어떤 점이 궁금하거나 불편하셨나요?'
-                : '전하고 싶은 의견을 적어 주세요.'
+                ? t('어떤 점이 궁금하거나 불편하셨나요?')
+                : t('전하고 싶은 의견을 적어 주세요.')
             }
             placeholderTextColor={theme.placeholder}
             multiline
             maxLength={MAX_LENGTH}
             textAlignVertical="top"
             value={content}
-            onChangeText={t => {
-              setContent(t);
+            onChangeText={text => {
+              setContent(text);
               setServerError('');
             }}
           />
@@ -147,12 +148,12 @@ const Support = () => {
             {content.length} / {MAX_LENGTH}
           </AppText>
 
-          <AppText style={S.label}>사진 첨부 (선택)</AppText>
+          <AppText style={S.label}>{t('사진 첨부 (선택)')}</AppText>
           <ImageAttachField image={image} onChange={setImage} />
 
           {isInquiry ? (
             <>
-              <AppText style={S.label}>답변 받는 방법</AppText>
+              <AppText style={S.label}>{t('답변 받는 방법')}</AppText>
               <View style={styles.chipRow}>
                 {REPLY_CHANNELS.map(r => (
                   <ChoiceChip
@@ -164,7 +165,7 @@ const Support = () => {
                 ))}
               </View>
               <AppText style={S.helperText}>
-                앱 알림을 고르면 답변이 알림 목록에 도착합니다.
+                {t('앱 알림을 고르면 답변이 알림 목록에 도착합니다.')}
               </AppText>
             </>
           ) : null}
@@ -181,7 +182,7 @@ const Support = () => {
             <ActivityIndicator color={theme.onBrand} />
           ) : (
             <AppText style={S.primaryButtonText}>
-              {isInquiry ? '문의 보내기' : '의견 보내기'}
+              {isInquiry ? t('문의 보내기') : t('의견 보내기')}
             </AppText>
           )}
         </TouchableOpacity>
