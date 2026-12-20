@@ -321,7 +321,7 @@ export default observer(function OneChat() {
         )}
       </KeyboardAvoidingView>
 
-      {/* 공유 리액션 모달 (1개만 렌더) */}
+      {/* 공유 리액션 모달 (1개만 렌더). 친구가 아닌 방은 서버가 공감·답글·수정을 거절(NOT_FRIEND)하므로 복사·신고·삭제만 둔다 */}
       <Modal
         visible={showReactionModal}
         transparent={true}
@@ -331,6 +331,7 @@ export default observer(function OneChat() {
           <View style={styles.modalOverlay}>
             <TouchableWithoutFeedback>
               <View style={styles.centeredContent}>
+                {canSend && (
                 <View
                   style={[
                     styles.emojiBar,
@@ -351,6 +352,7 @@ export default observer(function OneChat() {
                     ))}
                   </View>
                 </View>
+                )}
 
                 {selectedMessage && (
                   <View
@@ -391,12 +393,14 @@ export default observer(function OneChat() {
                         styles.optionsMenu,
                         {maxWidth: 150, backgroundColor: theme.cardBackground},
                       ]}>
+                      {canSend && (
                       <TouchableOpacity
                         style={[styles.optionItem, {borderBottomColor: theme.border}]}
                         onPress={handleReply}>
                         <ReplyIcon width={18} height={18} color={theme.text} />
                         <AppText style={[styles.optionText, {color: theme.text}]}>{t('답글 달기')}</AppText>
                       </TouchableOpacity>
+                      )}
 
                       <TouchableOpacity
                         style={
@@ -424,12 +428,14 @@ export default observer(function OneChat() {
                       {/* 수정·삭제는 본인 메시지에만 노출 */}
                       {selectedMessage.isMyMessage && (
                         <>
+                          {canSend && (
                           <TouchableOpacity
                             style={[styles.optionItem, {borderBottomColor: theme.border}]}
                             onPress={handleEdit}>
                             <PencilSimple size={18} color={theme.text} />
                             <AppText style={[styles.optionText, {color: theme.text}]}>{t('수정')}</AppText>
                           </TouchableOpacity>
+                          )}
 
                           <TouchableOpacity
                             style={[styles.optionItem, styles.optionItemLast]}
