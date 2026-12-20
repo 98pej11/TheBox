@@ -4,8 +4,7 @@ import {API} from './apiEndpoints';
 export interface InvitePreview {
   firstName?: string;
   lastName?: string;
-  imageUrl?: string | null;
-  isFriend?: boolean;
+  imageUrl?: string; // 사진이 없으면 빈 문자열
 }
 
 /**
@@ -17,14 +16,6 @@ export const getInvitePreview = async (inviteToken: string): Promise<InvitePrevi
   const response = await axiosInstance1.get(API.GET_INVITE_PREVIEW, {
     params: {invite_token: inviteToken},
   });
-  const data = response.data?.data ?? {};
-  if (__DEV__) console.log('[invite preview]', JSON.stringify(data));
-  // shortcut: 성공 응답 모양을 아직 못 봐서 흔한 이름들을 받아 준다. 실제 응답을 보면 한 가지로 줄일 것
-  const user = data.inviter ?? data.user ?? data.friend ?? data;
-  return {
-    firstName: user.firstName,
-    lastName: user.lastName,
-    imageUrl: user.imageUrl ?? user.profileImageUrl ?? null,
-    isFriend: data.isFriend ?? data.alreadyFriends ?? user.isFriend,
-  };
+  // 응답: {"data": {"inviter": {id, firstName, lastName, imageUrl}}}
+  return response.data?.data?.inviter ?? {};
 };

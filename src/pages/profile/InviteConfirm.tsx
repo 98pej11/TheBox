@@ -91,28 +91,18 @@ export default function InviteConfirm() {
             {name || t('친구 초대')}
           </AppText>
           <AppText style={[styles.desc, {color: theme.textSecondary}]}>
-            {preview?.isFriend
-              ? t('이미 친구예요.')
-              : t('친구가 되면 서로의 게시물을 볼 수 있어요.')}
+            {t('친구가 되면 서로의 게시물을 볼 수 있어요.')}
           </AppText>
-          {preview?.isFriend ? (
-            <Button style={styles.button} onPress={close}>
-              {t('닫기')}
-            </Button>
-          ) : (
-            <>
-              <Button style={styles.button} onPress={add} disabled={adding}>
-                {adding ? t('추가 중...') : t('친구 추가')}
-              </Button>
-              <Button
-                style={styles.button}
-                variant="secondary"
-                onPress={close}
-                disabled={adding}>
-                {t('취소')}
-              </Button>
-            </>
-          )}
+          <Button style={styles.button} onPress={add} disabled={adding}>
+            {adding ? t('추가 중...') : t('친구 추가')}
+          </Button>
+          <Button
+            style={styles.button}
+            variant="secondary"
+            onPress={close}
+            disabled={adding}>
+            {t('취소')}
+          </Button>
         </>
       )}
     </View>
