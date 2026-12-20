@@ -113,4 +113,6 @@ export interface NotificationSettings {
   chatNotificationEnabled: boolean;
   activityNotificationEnabled: boolean;
   readReceiptsEnabled: boolean;
+  // 게시물 위치 저장 동의. 아직 묻지 않았으면 비어 있고, 서버는 true일 때만 게시물 위치를 저장한다
+  locationCaptureEnabled?: boolean | null;
 }

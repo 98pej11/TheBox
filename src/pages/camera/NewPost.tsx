@@ -7,11 +7,13 @@ import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {StackNavigationProp} from '@react-navigation/stack';
 import {RootStackParamList} from '@/types/navigationTypes';
 import {friendsStore} from '@/stores/friendsStore';
-import {postUpload, postWishlistComplete} from '@/apis';
+import {getNotificationSettings, patchNotificationSettings, postUpload, postWishlistComplete} from '@/apis';
 import {ImageCropper, ImageCropperHandle} from '@/components/ImageCropper';
 import {VideoCropper} from '@/components/VideoCropper';
 import {SelectionButtons} from '@/components/SelectionButtons';
 import {SelectionModal} from '@/components/SelectionModal';
+import {LocationConsentModal} from '@/components/LocationConsentModal';
+import {showToast} from '@/stores/toastStore';
 import {useModal} from '@/hooks/useModal';
 import {useImageCrop} from '@/hooks/useImageCrop';
 import {getMimeTypeFromPath, toFileUri} from '@/utils/fileUtils';
@@ -53,6 +55,39 @@ export default function NewPost() {
     toggleMentionSelection,
     setLocationData,
   } = useModal();
+
+  // 위치 저장 동의(locationCaptureEnabled). 동의 전에는 장소 선택창을 열지 않는다 — 서버가 위치를 버리기 때문
+  const [consentVisible, setConsentVisible] = useState(false);
+  const locationAgreed = useRef(false);
+
+  const handleOpenModal = async (type: 'category' | 'mention' | 'location') => {
+    if (type === 'location' && !locationAgreed.current) {
+      try {
+        locationAgreed.current = (await getNotificationSettings()).locationCaptureEnabled === true;
+      } catch {
+        // 설정을 못 읽으면 동의 화면을 보여 다시 받는다
+      }
+      if (!locationAgreed.current) {
+        setConsentVisible(true);
+        return;
+      }
+    }
+    openModal(type);
+  };
+
+  const handleConsent = async (agreed: boolean) => {
+    setConsentVisible(false);
+    try {
+      await patchNotificationSettings({locationCaptureEnabled: agreed});
+    } catch {
+      showToast(t('설정을 변경하지 못했습니다. 다시 시도해 주세요.'));
+      return;
+    }
+    if (agreed) {
+      locationAgreed.current = true;
+      openModal('location');
+    }
+  };
 
   useEffect(() => {
     friendsStore.fetchFriendList();
@@ -171,7 +206,7 @@ export default function NewPost() {
       extraScrollHeight={150}
       scrollEnabled={!isDragging}
       keyboardShouldPersistTaps="handled">
-      <SelectionButtons selectedItems={selectedItems} onOpenModal={openModal} />
+      <SelectionButtons selectedItems={selectedItems} onOpenModal={handleOpenModal} />
 
       {isVideo ? (
         <VideoCropper video={mediaPath!} onDurationChange={setVideoDuration} />
@@ -254,6 +289,8 @@ export default function NewPost() {
           onToggleItem={setLocationData as (item: string | number | {}) => void}
         />
       )}
+
+      <LocationConsentModal visible={consentVisible} onAnswer={handleConsent} />
     </KeyboardAwareScrollView>
   );
 }
