@@ -1,8 +1,7 @@
-// 개발 서버 도메인. HTTP·SSE는 https, 채팅 WebSocket은 wss로 같은 도메인을 쓴다
-export const API_BASE_URL = 'https://dev-api.joinonus.app';
-export const WS_BASE_URL = 'wss://dev-api.joinonus.app';
+// 운영 서버 도메인. HTTP·SSE는 https, 채팅 WebSocket은 wss로 같은 도메인을 쓴다
+export const API_BASE_URL = 'https://api.joinonus.app';
+export const WS_BASE_URL = 'wss://api.joinonus.app';
 
-// shortcut: 아직 호스팅 전이라 임시 주소다. web-landing/terms.html·privacy.html을 올린 뒤 실제 주소로 바꾼다
 export const TERMS_URL = 'https://joinonus.app/terms';
 export const PRIVACY_URL = 'https://joinonus.app/privacy';
 
