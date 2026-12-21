@@ -310,6 +310,7 @@ const profileSettings: Dict = {
   '친구 초대': {en: 'Friend invite', ja: '友達招待'},
   '친구가 되면 서로의 게시물을 볼 수 있어요.': {en: "Once you're friends, you can see each other's posts.", ja: '友達になると、お互いの投稿を見られます。'},
   '추가 중...': {en: 'Adding...', ja: '追加中...'},
+  '이미 친구예요.': {en: "You're already friends.", ja: 'すでに友達です。'},
   '닫기': {en: 'Close', ja: '閉じる'},
   '내 초대 링크예요. 친구에게 보내 주세요.': {en: 'This is your own invite link. Send it to a friend.', ja: 'これはあなたの招待リンクです。友達に送ってください。'},
   '초대 링크가 만료됐거나 올바르지 않아요. 친구에게 새 링크를 받아 주세요.': {en: 'This invite link has expired or is invalid. Ask your friend for a new one.', ja: '招待リンクの期限が切れているか、正しくありません。友達に新しいリンクをもらってください。'},
