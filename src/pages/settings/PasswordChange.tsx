@@ -9,8 +9,8 @@ import {Colors} from '@/styles/colors';
 import {showToast} from '@/stores/toastStore';
 import {t} from '@/i18n';
 
-// 회원가입과 동일한 최소 검증 규칙(8자 이상). 서버가 추가 검증 시 에러 메시지를 노출한다.
-const MIN_LENGTH = 8;
+// 회원가입과 동일한 최소 길이(12자 이상). 서버가 추가 검증 시 에러 메시지를 노출한다.
+const MIN_LENGTH = 12;
 
 const PasswordChange = () => {
   const navigation = useNavigation();
@@ -83,14 +83,14 @@ const PasswordChange = () => {
                 S.input,
                 next.length > 0 && !lengthValid ? S.inputError : null,
               ]}
-              placeholder={t('새 비밀번호 (8자 이상)')}
+              placeholder={t('새 비밀번호 (12자 이상)')}
               placeholderTextColor={theme.placeholder}
               secureTextEntry
               value={next}
               onChangeText={setNext}
             />
             {next.length > 0 && !lengthValid ? (
-              <AppText style={S.errorText}>{t('비밀번호는 8자 이상이어야 합니다.')}</AppText>
+              <AppText style={S.errorText}>{t('비밀번호는 12자 이상이어야 합니다.')}</AppText>
             ) : next.length > 0 && !notSameAsCurrent ? (
               <AppText style={S.errorText}>
                 {t('현재 비밀번호와 다른 비밀번호를 입력해 주세요.')}

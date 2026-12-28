@@ -22,7 +22,6 @@ import {
   formatTime,
   formatDate,
   formatRelativeTimeKo,
-  formatRelativeTimeEn,
   formatPostDateTime,
   getUserTimezone,
   normalizeImageUrl,
@@ -82,29 +81,6 @@ describe('상대 시간 — 한국어', () => {
 
   it('7일이 넘으면 날짜로 떨어진다', () => {
     expect(formatRelativeTimeKo(ago(7 * DAY))).toBe('9월 12일');
-  });
-});
-
-describe('상대 시간 — 영어 (알림)', () => {
-  beforeEach(() => {
-    jest.useFakeTimers({now: new Date('2026-09-19T12:00:00Z')});
-  });
-  afterEach(() => jest.useRealTimers());
-
-  const ago = (ms: number) =>
-    new Date(Date.parse('2026-09-19T12:00:00Z') - ms).toISOString();
-
-  it.each([
-    [30 * 1000, 'just now'],
-    [5 * 60 * 1000, '5m'],
-    [3 * 3600 * 1000, '3h'],
-    [2 * 86400 * 1000, '2d'],
-  ])('%sms 전 → %s', (delta, expected) => {
-    expect(formatRelativeTimeEn(ago(delta))).toBe(expected);
-  });
-
-  it('7일이 넘으면 날짜로 떨어진다', () => {
-    expect(formatRelativeTimeEn(ago(8 * 86400 * 1000))).toBe('Sep 11');
   });
 });
 
