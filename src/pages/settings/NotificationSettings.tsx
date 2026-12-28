@@ -31,6 +31,11 @@ const ITEMS: {
     subtitle:
       t('채팅 읽음 표시를 상대에게 노출합니다. 서로 켜져 있어야 표시됩니다.'),
   },
+  {
+    key: 'locationCaptureEnabled',
+    title: t('위치 저장'),
+    subtitle: t('게시물에 붙인 장소의 이름과 좌표를 저장합니다. 끄면 위치 없이 올라갑니다.'),
+  },
 ];
 
 const NotificationSettings = () => {
@@ -103,7 +108,7 @@ const NotificationSettings = () => {
                 <AppText style={S.rowSubtitle}>{item.subtitle}</AppText>
               </View>
               <Switch
-                value={settings[item.key]}
+                value={!!settings[item.key]}
                 onValueChange={v => handleToggle(item.key, v)}
                 disabled={pendingKey !== null}
                 trackColor={{false: theme.borderStrong, true: theme.buttonPrimary}}

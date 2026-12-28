@@ -17,6 +17,10 @@ import {t} from '@/i18n';
 const BLOCKED_MESSAGE = t('차단한 회원이에요. 계정 관리 > 사용자 차단 관리에서 해제한 뒤 다시 시도하세요.');
 const isBlockedMember = (e: any) => e?.response?.data?.code === 'BLOCKED_MEMBER';
 
+// 이미 친구인 사람의 링크면 409 ALREADY_FRIENDS (미리보기와 친구 추가 모두)
+const ALREADY_FRIENDS_MESSAGE = t('이미 친구예요.');
+const isAlreadyFriends = (e: any) => e?.response?.data?.code === 'ALREADY_FRIENDS';
+
 // 초대 링크·QR로 들어오면 초대한 사람을 먼저 보여주고, "추가"를 눌러야만 친구가 된다
 export default function InviteConfirm() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -38,6 +42,8 @@ export default function InviteConfirm() {
         const server = e?.response?.data?.error;
         if (isBlockedMember(e)) {
           setError(BLOCKED_MESSAGE);
+        } else if (isAlreadyFriends(e)) {
+          setError(ALREADY_FRIENDS_MESSAGE);
         } else if (server === 'Cannot add yourself as a friend') {
           setError(t('내 초대 링크예요. 친구에게 보내 주세요.'));
         } else if (server === 'Invalid invite token') {
@@ -66,6 +72,8 @@ export default function InviteConfirm() {
         t('친구 추가'),
         isBlockedMember(e)
           ? BLOCKED_MESSAGE
+          : isAlreadyFriends(e)
+          ? ALREADY_FRIENDS_MESSAGE
           : e?.response?.data?.error || t('친구를 추가하지 못했어요.'),
       );
     }

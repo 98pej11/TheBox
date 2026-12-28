@@ -310,6 +310,7 @@ const profileSettings: Dict = {
   '친구 초대': {en: 'Friend invite', ja: '友達招待'},
   '친구가 되면 서로의 게시물을 볼 수 있어요.': {en: "Once you're friends, you can see each other's posts.", ja: '友達になると、お互いの投稿を見られます。'},
   '추가 중...': {en: 'Adding...', ja: '追加中...'},
+  '이미 친구예요.': {en: "You're already friends.", ja: 'すでに友達です。'},
   '닫기': {en: 'Close', ja: '閉じる'},
   '내 초대 링크예요. 친구에게 보내 주세요.': {en: 'This is your own invite link. Send it to a friend.', ja: 'これはあなたの招待リンクです。友達に送ってください。'},
   '초대 링크가 만료됐거나 올바르지 않아요. 친구에게 새 링크를 받아 주세요.': {en: 'This invite link has expired or is invalid. Ask your friend for a new one.', ja: '招待リンクの期限が切れているか、正しくありません。友達に新しいリンクをもらってください。'},
@@ -338,5 +339,27 @@ const profileSettings: Dict = {
   '인증 코드 다시 받기': {en: 'Resend code', ja: '認証コードを再送する'},
   '보내는 중...': {en: 'Sending...', ja: '送信中...'},
   '확인 중...': {en: 'Checking...', ja: '確認中...'},
+  // 위치 저장 동의
+  '위치 저장 안내': {en: 'Saving your location', ja: '位置情報の保存について'},
+  '게시물에 장소를 붙이면, 고른 장소(또는 현재 위치)의 이름과 좌표를 게시물과 함께 저장해요.': {
+    en: 'When you add a place to a post, we save the name and coordinates of the place you picked (or your current location) with the post.',
+    ja: '投稿に場所を付けると、選んだ場所（または現在地）の名前と座標を投稿と一緒に保存します。',
+  },
+  '저장된 위치는 내 친구에게만 보여요.': {en: 'Only your friends can see saved locations.', ja: '保存された位置は友達だけに表示されます。'},
+  '주변 장소를 찾을 때 보내는 현재 위치는 저장하지 않아요.': {
+    en: "Your current location sent to find nearby places isn't saved.",
+    ja: '近くの場所を探すときに送る現在地は保存しません。',
+  },
+  '설정 > 알림 설정에서 언제든 끌 수 있어요.': {
+    en: 'You can turn this off anytime in Settings > Notification settings.',
+    ja: '設定 > 通知設定でいつでもオフにできます。',
+  },
+  '동의하고 계속': {en: 'Agree and continue', ja: '同意して続ける'},
+  '동의 안 함': {en: "Don't agree", ja: '同意しない'},
+  '위치 저장': {en: 'Save location', ja: '位置情報の保存'},
+  '게시물에 붙인 장소의 이름과 좌표를 저장합니다. 끄면 위치 없이 올라갑니다.': {
+    en: "Save the name and coordinates of places you add to posts. When off, posts are uploaded without a location.",
+    ja: '投稿に付けた場所の名前と座標を保存します。オフにすると位置なしで投稿されます。',
+  },
 };
 export default profileSettings;
