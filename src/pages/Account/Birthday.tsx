@@ -66,6 +66,11 @@ export default observer(function Birthday() {
         routes: [{name: 'Home'}],
       });
     } catch (error: any) {
+      if (error?.response?.data?.code === 'BLOCKED_WORD') {
+        showToast(t('이름에 사용할 수 없는 표현이 있어요'));
+        navigation.navigate('Name');
+        return;
+      }
       // 흔한 비밀번호 등 서버만 아는 거절 사유는 서버 문구를 그대로 보여준다
       showToast(error?.response?.data?.message ||
           t('가입에 실패했습니다. 잠시 후 다시 시도해 주세요.'));

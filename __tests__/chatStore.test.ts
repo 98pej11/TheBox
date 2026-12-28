@@ -416,3 +416,25 @@ describe('NOT_FRIEND — 친구가 아니게 된 방', () => {
     expect(chatStore.messages).toHaveLength(0);
   });
 });
+
+describe('BLOCKED_WORD — 금지어로 거절된 메시지', () => {
+  const blocked = {error: 'Contains blocked words', code: 'BLOCKED_WORD'};
+
+  it('말풍선을 남기지 않고, 안내 후 거절된 글을 입력창에 돌려줄 수 있게 한다', () => {
+    chatStore.trackSend('나쁜 말', 'TEXT');
+
+    chatStore.handleWebSocketMessage(blocked);
+
+    expect(chatStore.messages).toHaveLength(0);
+    expect(chatStore.pendingSends).toHaveLength(0);
+    expect(mockToast).toHaveBeenCalledWith('사용할 수 없는 표현이 있어요');
+    expect(chatStore.takeDraftToRestore()).toBe('나쁜 말');
+    expect(chatStore.draftToRestore).toBeNull();
+  });
+
+  it('대기 중인 전송이 없으면(수정 거절) 안내만 한다', () => {
+    chatStore.handleWebSocketMessage(blocked);
+    expect(mockToast).toHaveBeenCalledWith('사용할 수 없는 표현이 있어요');
+    expect(chatStore.draftToRestore).toBeNull();
+  });
+});

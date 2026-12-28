@@ -13,7 +13,6 @@ export const postSignUp = async (
     password,
     firstName: userInfo.firstName,
     lastName: userInfo.lastName,
-    phoneNumber: userInfo.phoneNumber,
     birthDay: userInfo.birthday,
     termsAgreed: true,
   });

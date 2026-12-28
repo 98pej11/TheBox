@@ -153,6 +153,10 @@ export default function NewPost() {
       const status = error?.response?.status;
       const serverMessage = error?.response?.data?.error;
       console.error('업로드 실패:', status, error?.response?.data, error?.message);
+      if (error?.response?.data?.code === 'BLOCKED_WORD') {
+        Alert.alert(t('게시글을 업로드하지 못했습니다'), t('사용할 수 없는 표현이 있어요'));
+        return;
+      }
       Alert.alert(
         t('게시글을 업로드하지 못했습니다'),
         serverMessage || `status ${status ?? '?'}: ${error?.message ?? t('알 수 없는 오류')}`,

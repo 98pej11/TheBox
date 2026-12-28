@@ -34,30 +34,16 @@ export const getStyles = (colorScheme: ColorSchemeName) => {
       borderRadius: 40,
       color: theme.text,
     },
-    countryCodeBox: {
-      alignSelf: 'stretch',
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginBottom: 20,
-      backgroundColor: theme.inputBackground,
-      borderColor: theme.inputBorder,
-      borderWidth: 1,
-      height: 50,
-      paddingLeft: 15,
-      borderRadius: 40,
+    errorText: {
+      marginTop: 8,
+      color: theme.danger,
     },
-    picker: {
-      width: 50,
-      borderRightWidth: 1,
-      height: 50,
-      borderColor: theme.inputBorder,
-      paddingLeft: 5,
-      marginRight: 10,
-      color: theme.text,
+    resendButton: {
+      marginTop: 16,
     },
-    countryCodeText: {
-      fontSize: 18,
-      color: theme.text,
+    resendText: {
+      color: theme.textSecondary,
+      textDecorationLine: 'underline',
     },
     pickerBox: {
       alignSelf: 'stretch',
