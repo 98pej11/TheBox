@@ -179,7 +179,7 @@ export default observer(function Profile({isOwnProfile, userId}: ProfileProps) {
               </View>
             ) : (
               <AppText style={[styles.buttonText, {color: theme.text}]}>
-                {t('메세지 보내기')}
+                {t('메시지 보내기')}
               </AppText>
             )}
           </TouchableOpacity>

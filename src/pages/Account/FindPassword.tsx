@@ -23,8 +23,8 @@ import {t} from '@/i18n';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE_LENGTH = 6;
-// 비밀번호 변경 화면과 동일한 최소 검증 규칙(8자 이상)
-const MIN_LENGTH = 8;
+// 비밀번호 변경 화면과 동일한 최소 검증 규칙(12자 이상)
+const MIN_LENGTH = 12;
 // 코드 검증 성공 시점부터 재설정 가능한 시간(서버 정책 10분)
 const RESET_WINDOW_SEC = 10 * 60;
 
@@ -275,7 +275,7 @@ export default function FindPassword() {
         <View style={styles.inputBox}>
           <TextInput
             style={inputStyle}
-            placeholder={t('새 비밀번호 (8자 이상)')}
+            placeholder={t('새 비밀번호 (12자 이상)')}
             placeholderTextColor={theme.placeholder}
             secureTextEntry
             autoCapitalize="none"
@@ -287,7 +287,7 @@ export default function FindPassword() {
           />
           {password.length > 0 && !lengthValid ? (
             <AppText variant="body" style={[styles.errorText, {color: theme.danger}]}>
-              {t('비밀번호는 8자 이상이어야 합니다.')}
+              {t('비밀번호는 12자 이상이어야 합니다.')}
             </AppText>
           ) : null}
           <TextInput

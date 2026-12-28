@@ -400,13 +400,7 @@ export default function CameraScreen() {
       </View>
 
       {isRecording && (
-        <View
-          style={[
-            styles.recordingIndicator,
-            {
-              top: 20,
-            },
-          ]}>
+        <View style={styles.recordingIndicator}>
           <View style={styles.recordingDot} />
           <AppText style={styles.recordingText}>
             REC {formatTime(recordingTime)} / {formatTime(MAX_VIDEO_DURATION)}
@@ -515,9 +509,11 @@ const styles = StyleSheet.create({
   },
   camera: {},
 
+  // 왼쪽 위 닫기(X)·오른쪽 위 전환 버튼 사이, 가운데에 둔다
   recordingIndicator: {
     position: 'absolute',
-    left: 20,
+    top: 20,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255, 0, 0, 0.8)',

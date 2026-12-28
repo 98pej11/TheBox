@@ -10,7 +10,7 @@ const profileSettings: Dict = {
   '친구 관리': {en: 'Friends', ja: '友達'},
   '위시리스트': {en: 'Wishlist', ja: 'ウィッシュ'},
   '생성 중...': {en: 'Creating...', ja: '作成中...'},
-  '메세지 보내기': {en: 'Message', ja: 'メッセージ'},
+  '메시지 보내기': {en: 'Message', ja: 'メッセージ'},
   '더 보기': {en: 'More', ja: 'その他'},
 
   // 차단 (상대에게는 알리지 않는다 — 차단당한 쪽 화면은 친구 삭제와 같다)

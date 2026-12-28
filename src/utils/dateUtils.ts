@@ -43,7 +43,7 @@ export const formatDate = (utcString: string): string => {
   }
 };
 
-// 상대 시간 (기기 언어) — 채팅방 목록
+// 상대 시간 (기기 언어) — 채팅방 목록, 알림 목록
 export const formatRelativeTimeKo = (utcString: string): string => {
   try {
     const date = toLocal(utcString);
@@ -57,25 +57,6 @@ export const formatRelativeTimeKo = (utcString: string): string => {
     if (diffHours < 24) return t('{n}시간 전', {n: diffHours});
     if (diffDays < 7) return t('{n}일 전', {n: diffDays});
     return date.format(DATE_FORMAT.monthDay[lang]);
-  } catch {
-    return '';
-  }
-};
-
-// 상대 시간 (영어) — 알림
-export const formatRelativeTimeEn = (utcString: string): string => {
-  try {
-    const date = toLocal(utcString);
-    const now = dayjs();
-    const diffMins = now.diff(date, 'minute');
-    const diffHours = now.diff(date, 'hour');
-    const diffDays = now.diff(date, 'day');
-
-    if (diffMins < 1) return 'just now';
-    if (diffMins < 60) return `${diffMins}m`;
-    if (diffHours < 24) return `${diffHours}h`;
-    if (diffDays < 7) return `${diffDays}d`;
-    return date.format('MMM D');
   } catch {
     return '';
   }

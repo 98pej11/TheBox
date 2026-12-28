@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {formatRelativeTimeEn} from '@/utils/dateUtils';
+import {formatRelativeTimeKo} from '@/utils/dateUtils';
 import {observer} from 'mobx-react-lite';
 import {View, FlatList, TouchableOpacity, StyleSheet, Image, useColorScheme, Animated, Alert, RefreshControl, } from 'react-native';
 import {t} from '@/i18n';
@@ -32,7 +32,7 @@ const EMOJI_MAP: {[key: number]: string} = {
   6: '🥲',
 };
 
-const formatTime = (createdAt: string): string => formatRelativeTimeEn(createdAt);
+const formatTime = (createdAt: string): string => formatRelativeTimeKo(createdAt);
 
 export default observer(function Notifications() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();

@@ -121,13 +121,13 @@ const accountPosts: Dict = {
     en: 'Enter your new password.',
     ja: '新しいパスワードを入力してください。',
   },
-  '새 비밀번호 (8자 이상)': {
-    en: 'New password (8+ characters)',
-    ja: '新しいパスワード（8文字以上）',
+  '새 비밀번호 (12자 이상)': {
+    en: 'New password (12+ characters)',
+    ja: '新しいパスワード（12文字以上）',
   },
-  '비밀번호는 8자 이상이어야 합니다.': {
-    en: 'Password must be at least 8 characters.',
-    ja: 'パスワードは8文字以上にしてください。',
+  '비밀번호는 12자 이상이어야 합니다.': {
+    en: 'Password must be at least 12 characters.',
+    ja: 'パスワードは12文字以上にしてください。',
   },
   '새 비밀번호 확인': {en: 'Confirm new password', ja: '新しいパスワード（確認）'},
   '비밀번호가 일치하지 않습니다.': {
