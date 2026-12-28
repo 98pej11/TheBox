@@ -72,7 +72,7 @@ export default observer(function Birthday() {
         return;
       }
       // 흔한 비밀번호 등 서버만 아는 거절 사유는 서버 문구를 그대로 보여준다
-      showToast(error?.response?.data?.message ||
+      showToast(error?.response?.data?.error || error?.response?.data?.message ||
           t('가입에 실패했습니다. 잠시 후 다시 시도해 주세요.'));
     } finally {
       setSubmitting(false);
