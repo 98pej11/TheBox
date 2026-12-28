@@ -12,6 +12,15 @@ export const useChatRoom = () => {
   const {selectedChatRoom} = chatStore;
 
   const [messageText, setMessageText] = useState('');
+
+  // 금지어로 거절된 글을 입력창에 되돌린다. 그 사이 새로 친 글이 있으면 덮지 않는다
+  const draftToRestore = chatStore.draftToRestore;
+  useEffect(() => {
+    if (draftToRestore) {
+      const draft = chatStore.takeDraftToRestore();
+      setMessageText(cur => cur || draft || '');
+    }
+  }, [draftToRestore]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

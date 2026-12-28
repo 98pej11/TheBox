@@ -12,6 +12,7 @@ import {Button} from '@/components/Button';
 import {AppText} from '@/components/AppText';
 import {t} from '@/i18n';
 import {TermsNotice} from '@/components/TermsNotice';
+import {showToast} from '@/stores/toastStore';
 
 export default function Email() {
   const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
@@ -20,6 +21,7 @@ export default function Email() {
   const theme = colorScheme === 'dark' ? Colors.dark : Colors.light;
 
   const [isValid, setIsValid] = useState(false);
+  const [sending, setSending] = useState(false);
 
   // 이메일 형식 검사 함수
   const validateEmail = (text: string) => {
@@ -51,12 +53,19 @@ export default function Email() {
           <TermsNotice />
           <Button
             variant={isValid ? 'primary' : 'secondary'}
-            disabled={!isValid}
-            onPress={() => {
-              accountStore.sendEmailCode();
+            disabled={!isValid || sending}
+            onPress={async () => {
+              setSending(true);
+              const sent = await accountStore.sendEmailCode();
+              setSending(false);
+              if (!sent) {
+                showToast(t('인증 메일을 보내지 못했어요. 이메일을 확인하고 다시 시도해 주세요.'));
+                return;
+              }
+              accountStore.setDigitCode('');
               navigation.navigate('Verification', {from: 'email'});
             }}>
-            {t('계속')}
+            {sending ? t('보내는 중...') : t('계속')}
           </Button>
         </View>
       </View>

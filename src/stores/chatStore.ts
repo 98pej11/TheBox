@@ -27,6 +27,8 @@ class ChatStore {
   editTarget: Message | null = null;
   // 보냈지만 아직 브로드캐스트를 못 받은 내 메시지 (보낸 순서). NOT_FRIEND가 오면 맨 앞이 거절된 것
   pendingSends: {content: string | null; messageType: Message['messageType']}[] = [];
+  // 금지어로 거절된 내 글 — 입력창이 가져가 다시 채운다
+  draftToRestore: string | null = null;
 
   constructor() {
     makeAutoObservable(this, {
@@ -282,10 +284,32 @@ class ChatStore {
     });
   };
 
+  // 말풍선은 브로드캐스트를 받아야 그려지므로 남는 말풍선은 없다. 대기열 맨 앞(거절된 전송)만 빼고 글을 돌려준다.
+  // shortcut: 수정(EDIT)이 거절된 경우는 대기열에 없어 안내만 한다 — 수정한 글을 되살리려면 수정 중인 내용을 따로 들고 있어야 함
+  private handleBlockedWord = () => {
+    showToast(t('사용할 수 없는 표현이 있어요'));
+    runInAction(() => {
+      const rejected = this.pendingSends.shift();
+      if (rejected?.messageType === 'TEXT' && rejected.content) {
+        this.draftToRestore = rejected.content;
+      }
+    });
+  };
+
+  takeDraftToRestore = () => {
+    const draft = this.draftToRestore;
+    this.draftToRestore = null;
+    return draft;
+  };
+
   // 수정/삭제 등이 거부되면 요청자에게만 error 프레임이 온다 — 알리고 편집 모드를 푼다
   private handleErrorFrame = (error: string, code?: string) => {
     if (code === 'NOT_FRIEND') {
       this.handleNotFriend();
+      return;
+    }
+    if (code === 'BLOCKED_WORD') {
+      this.handleBlockedWord();
       return;
     }
 
@@ -403,6 +427,7 @@ class ChatStore {
     runInAction(() => {
       this.messages = [];
       this.pendingSends = [];
+      this.draftToRestore = null;
     });
   };
 

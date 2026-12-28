@@ -311,11 +311,13 @@ export class AccountStore {
     this.password = value;
   }
 
-  async sendEmailCode() {
+  // 발송 실패를 삼키면 사용자는 오지 않는 메일을 기다리게 된다 — 결과를 돌려줘 화면에서 안내한다
+  async sendEmailCode(): Promise<boolean> {
     try {
       await postEmailCode(this.userInfo.email);
+      return true;
     } catch (error) {
-      // error handled silently
+      return false;
     }
   }
 

@@ -316,6 +316,29 @@ const profileSettings: Dict = {
   '초대 링크가 만료됐거나 올바르지 않아요. 친구에게 새 링크를 받아 주세요.': {en: 'This invite link has expired or is invalid. Ask your friend for a new one.', ja: '招待リンクの期限が切れているか、正しくありません。友達に新しいリンクをもらってください。'},
   '초대 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.': {en: "Couldn't load the invite. Please try again later.", ja: '招待情報を読み込めませんでした。しばらくしてからもう一度お試しください。'},
   '로그인한 뒤 초대 링크를 다시 열어 주세요.': {en: 'Log in, then open the invite link again.', ja: 'ログインしてから、もう一度招待リンクを開いてください。'},
+  // 금지어·회원가입
+  '사용할 수 없는 표현이 있어요': {en: 'This contains words that aren\'t allowed.', ja: '使用できない表現が含まれています。'},
+  '이름에 사용할 수 없는 표현이 있어요': {en: 'Your name contains words that aren\'t allowed.', ja: '名前に使用できない表現が含まれています。'},
+  '인증 메일을 보내지 못했어요. 이메일을 확인하고 다시 시도해 주세요.': {
+    en: "Couldn't send the verification email. Check your email address and try again.",
+    ja: '認証メールを送れませんでした。メールアドレスを確認して、もう一度お試しください。',
+  },
+  '인증 메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.': {
+    en: "Couldn't send the verification email. Please try again later.",
+    ja: '認証メールを送れませんでした。しばらくしてからもう一度お試しください。',
+  },
+  '인증 코드가 맞지 않거나 만료됐어요. 다시 확인해 주세요.': {
+    en: 'The code is wrong or has expired. Please check it again.',
+    ja: '認証コードが正しくないか、期限が切れています。もう一度確認してください。',
+  },
+  '인증 코드를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.': {
+    en: "Couldn't check the code. Please try again later.",
+    ja: '認証コードを確認できませんでした。しばらくしてからもう一度お試しください。',
+  },
+  '인증 코드를 다시 보냈어요.': {en: 'We sent you a new code.', ja: '認証コードを再送しました。'},
+  '인증 코드 다시 받기': {en: 'Resend code', ja: '認証コードを再送する'},
+  '보내는 중...': {en: 'Sending...', ja: '送信中...'},
+  '확인 중...': {en: 'Checking...', ja: '確認中...'},
   // 위치 저장 동의
   '위치 저장 안내': {en: 'Saving your location', ja: '位置情報の保存について'},
   '게시물에 장소를 붙이면, 고른 장소(또는 현재 위치)의 이름과 좌표를 게시물과 함께 저장해요.': {
